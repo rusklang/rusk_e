@@ -11,3 +11,5 @@ g++ -std=c++20 -o /tmp/rusk-epsilon /tmp/rusk-epsilon.cpp
 ```
 
 配列の引数を更新した結果 `40`、元の配列の値 `10`、コピー側の値 `30`、外側の変数を2回更新した結果 `8` を順に出力します。
+
+処理系は [MIT](LICENSE) で配布します。生成C++に含まれるRusk提供コードには [MIT-0](LICENSE-MIT-0) も適用できます。

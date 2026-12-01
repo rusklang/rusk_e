@@ -289,7 +289,7 @@ impl Emitter {
     }
 
     fn finish(self) -> String {
-        let mut cpp = String::from("#include <cstdint>\n");
+        let mut cpp = String::from("// Rusk-provided code: MIT-0\n#include <cstdint>\n");
         if self.vector {
             cpp.push_str("#include <vector>\n");
         }

@@ -1,0 +1,26 @@
+Rusk の生成 C++ に対する追加の利用許諾
+
+生成 C++ に組み込まれる Rusk 提供コードのうち、Rusk の著作権者が許諾できる
+部分は、下記の MIT No Attribution License (MIT-0) の条件でも利用できます。
+この範囲には Rusk が提供するランタイム、標準ライブラリ、出力用のコード断片が含まれます。
+
+利用者が与えたソースや外部リソースの利用条件は、それぞれの権利者が定めます。
+
+MIT No Attribution License
+
+Copyright (c) 2026 shogo314
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
