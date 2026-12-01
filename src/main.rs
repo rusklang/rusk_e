@@ -1,7 +1,8 @@
 mod backend;
 mod compiler;
 mod frontend;
-mod ir;
+mod hir;
+mod lir;
 
 use std::{
     env, fs,

@@ -3,6 +3,8 @@
 %line_comment "//"
 %%
 Rusk: Output;
-Output: OutputKeyword IntLiteral ';'^;
-OutputKeyword: 'wt' ?= /[ \t\r\n]|\/\//;
+Output: OutputKeyword Literal ';'^;
+OutputKeyword: 'wt' ?= /[ \t\r\n']|\/\//;
+Literal: IntLiteral | CharLiteral;
 IntLiteral: /[0-9]+/;
+CharLiteral: /'(\\.|[^'\\\r\n])'/;

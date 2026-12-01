@@ -1,4 +1,4 @@
-use crate::ir::lir::{Operation, Program, Terminator, ValueId};
+use crate::lir::{Operation, Program, Terminator, ValueId};
 use std::fmt::Write;
 
 pub(crate) fn generate(program: &Program) -> String {
@@ -13,7 +13,14 @@ pub(crate) fn generate(program: &Program) -> String {
             } => {
                 writeln!(cpp, "    const std::int64_t v{id} = {value}LL;").unwrap();
             }
-            Operation::WriteInt(ValueId(id)) => {
+            Operation::Char {
+                result: ValueId(id),
+                value,
+            } => {
+                let literal: String = value.escape_ascii().map(char::from).collect();
+                writeln!(cpp, "    const char v{id} = '{literal}';").unwrap();
+            }
+            Operation::Write(ValueId(id)) => {
                 writeln!(cpp, "    std::cout << v{id} << '\\n';").unwrap();
             }
         }
