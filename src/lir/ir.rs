@@ -90,6 +90,7 @@ pub(crate) enum Operation {
         value: Operand,
     },
     Call {
+        destination: Option<LocalId>,
         function: FunctionId,
         arguments: Vec<Operand>,
     },
@@ -109,7 +110,7 @@ pub(crate) enum RuntimeError {
 }
 
 pub(crate) enum Terminator {
-    Return,
+    Return(Option<Operand>),
     Fail(RuntimeError),
     Jump(BlockId),
     Branch {
@@ -129,6 +130,7 @@ pub(crate) struct Function {
     // Every other slot must be assigned before it is read.
     pub(crate) locals: Vec<Type>,
     pub(crate) parameter_count: usize,
+    pub(crate) return_type: Option<Type>,
     pub(crate) blocks: Vec<BasicBlock>,
 }
 

@@ -1,7 +1,11 @@
-in a: Int, b: Int;
-while b != 0 {
-    let r = a % b;
-    a = b;
-    b = r;
+fn gcd(a: Int, b: Int) -> Int {
+    while b != 0 {
+        let r = a % b;
+        a = b;
+        b = r;
+    }
+    return a;
 }
-wt a;
+
+in a: Int, b: Int;
+wt gcd(a, b);

@@ -1,4 +1,4 @@
-use super::EntryLowering;
+use super::FunctionLowering;
 use crate::{
     lir::{BinaryOp, CheckedOp, Operand, Operation, RuntimeError, Terminator, Type},
     source::Position,
@@ -10,7 +10,7 @@ pub(super) enum DivisionResult {
     Remainder,
 }
 
-impl EntryLowering {
+impl FunctionLowering {
     pub(super) fn checked(
         &mut self,
         op: CheckedOp,

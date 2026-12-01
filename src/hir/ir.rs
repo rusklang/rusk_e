@@ -3,7 +3,18 @@ use crate::source::Position;
 pub(crate) struct Program {
     pub(crate) locals: Vec<Type>,
     pub(crate) statements: Vec<Statement>,
+    pub(crate) functions: Vec<Function>,
 }
+
+pub(crate) struct Function {
+    pub(crate) locals: Vec<Type>,
+    pub(crate) parameter_count: usize,
+    pub(crate) result: Type,
+    pub(crate) statements: Vec<Statement>,
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct FunctionId(pub(crate) usize);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Type {
@@ -21,6 +32,7 @@ pub(crate) enum Statement {
         value: Value,
     },
     Write(Value),
+    Return(Value),
     ReadInt {
         destination: LocalId,
         position: Position,
@@ -41,6 +53,17 @@ pub(crate) enum Value {
     Char(u8),
     Bool(bool),
     Local(LocalId),
+    If {
+        condition: Box<Value>,
+        then_value: Box<Value>,
+        else_value: Box<Value>,
+        result: Type,
+    },
+    Call {
+        function: FunctionId,
+        result: Type,
+        arguments: Vec<Value>,
+    },
     Binary {
         op: ArithmeticOp,
         position: Position,
@@ -80,6 +103,7 @@ impl Value {
             Self::Char(_) => Type::Char,
             Self::Bool(_) | Self::Compare { .. } => Type::Bool,
             Self::Local(LocalId(index)) => locals[*index],
+            Self::Call { result, .. } | Self::If { result, .. } => *result,
         }
     }
 }

@@ -1,10 +1,10 @@
-use super::EntryLowering;
+use super::FunctionLowering;
 use crate::{
     lir::{BinaryOp, LocalId, Operand, Operation, RuntimeError, Type},
     source::Position,
 };
 
-impl EntryLowering {
+impl FunctionLowering {
     pub(super) fn read_integer(&mut self, destination: LocalId, position: Position) {
         let status = self.local(Type::Int);
         self.operations.push(Operation::ReadInt {

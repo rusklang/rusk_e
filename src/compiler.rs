@@ -247,6 +247,53 @@ mod tests {
     }
 
     #[test]
+    fn lowers_short_circuit_and_to_a_hir_if_expression() {
+        let path = Path::new("example.rusk");
+        let cst = syntax::parse_cst("wt true && false;", path).unwrap();
+        let ast = syntax::ast::lower(&cst);
+        let hir = hir::lower(&ast, path).unwrap();
+        assert!(matches!(
+            hir.statements.as_slice(),
+            [hir::Statement::Write(hir::Value::If {
+                condition,
+                then_value,
+                else_value,
+                result: hir::Type::Bool,
+            })] if matches!(condition.as_ref(), hir::Value::Bool(true))
+                && matches!(then_value.as_ref(), hir::Value::Bool(false))
+                && matches!(else_value.as_ref(), hir::Value::Bool(false))
+        ));
+    }
+
+    #[test]
+    fn checks_if_expression_and_conjunction_types() {
+        let path = Path::new("example.rusk");
+        for (source, message) in [
+            (
+                "wt if 1 { 2 } else { 3 };",
+                "'if' requires a Bool condition",
+            ),
+            (
+                "wt if true { 1 } else { 'A' };",
+                "if branches must have the same type, got Int and Char",
+            ),
+            ("wt false && 1;", "'&&' requires Bool operands"),
+            ("wt 1 && false;", "'&&' requires Bool operands"),
+        ] {
+            let diagnostic = transpile(source, path).unwrap_err();
+            assert!(
+                diagnostic.starts_with("example.rusk:") && diagnostic.ends_with(message),
+                "{diagnostic}"
+            );
+        }
+        assert!(
+            transpile("wt if true { 1 };", path)
+                .unwrap_err()
+                .starts_with("example.rusk: syntax error:")
+        );
+    }
+
+    #[test]
     fn checks_while_condition_and_scope() {
         let path = Path::new("example.rusk");
         for (source, expected) in [
@@ -264,6 +311,58 @@ mod tests {
             ),
         ] {
             assert_eq!(transpile(source, path).unwrap_err(), expected);
+        }
+    }
+
+    #[test]
+    fn diagnoses_invalid_functions_and_calls() {
+        let path = Path::new("example.rusk");
+        for (source, message) in [
+            ("return 1;", "'return' is only allowed inside a function"),
+            (
+                "fn f() -> Int {}",
+                "function 'f' may finish without returning a value",
+            ),
+            (
+                "fn f(x: Bool) -> Int { if x { return 1; } }",
+                "function 'f' may finish without returning a value",
+            ),
+            (
+                "fn f() -> Int { while false { return 1; } }",
+                "function 'f' may finish without returning a value",
+            ),
+            (
+                "fn f() -> Int { return 'A'; }",
+                "return expects Int, got Char",
+            ),
+            ("wt missing();", "undefined function 'missing'"),
+            ("fn f() -> Other { return 1; }", "unknown type 'Other'"),
+            (
+                "fn f(x: Int) -> Int { return x; } wt f();",
+                "'f' expects 1 arguments, got 0",
+            ),
+            (
+                "fn f(x: Int) -> Int { return x; } wt f(false);",
+                "argument 1 of 'f' expects Int, got Bool",
+            ),
+            (
+                "fn f(x: Int, x: Int) -> Int { return x; }",
+                "duplicate variable 'x'",
+            ),
+            (
+                "fn f() -> Int { return 1; } fn f() -> Int { return 2; }",
+                "duplicate function 'f'",
+            ),
+            (
+                "let x = 1; fn f() -> Int { return x; }",
+                "undefined variable 'x'",
+            ),
+        ] {
+            let diagnostic = transpile(source, path).unwrap_err();
+            assert!(
+                diagnostic.starts_with("example.rusk:") && diagnostic.ends_with(message),
+                "{diagnostic}"
+            );
         }
     }
 

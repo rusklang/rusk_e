@@ -1,59 +1,91 @@
 mod arithmetic;
+mod control;
 mod input;
 
 use self::arithmetic::DivisionResult;
 use super::{
-    BasicBlock, BinaryOp, BlockId, CharOperand, CheckedOp, Function, LocalId, Operand, Operation,
-    Program, RuntimeError, Terminator, Type, integer_output,
+    BasicBlock, BinaryOp, BlockId, CharOperand, CheckedOp, Function, FunctionId, LocalId, Operand,
+    Operation, Program, RuntimeError, Terminator, Type, integer_output,
 };
 use crate::hir;
 
 pub(crate) fn lower(hir: &hir::Program) -> Program {
-    let locals = hir
-        .locals
-        .iter()
-        .map(|ty| match ty {
-            hir::Type::Int => Type::Int,
-            hir::Type::Char => Type::Char,
-            hir::Type::Bool => Type::Bool,
-        })
-        .collect();
-    let mut entry = EntryLowering {
-        locals,
+    let integer_output = FunctionId(hir.functions.len());
+    let (entry, mut needs_integer_output) =
+        lower_body(&hir.locals, &hir.statements, 0, None, integer_output);
+    let mut functions = Vec::with_capacity(hir.functions.len());
+    for function in &hir.functions {
+        let (function, writes_integer) = lower_body(
+            &function.locals,
+            &function.statements,
+            function.parameter_count,
+            Some(lower_type(function.result)),
+            integer_output,
+        );
+        needs_integer_output |= writes_integer;
+        functions.push(function);
+    }
+    if needs_integer_output {
+        functions.extend(integer_output::functions(FunctionId(integer_output.0 + 1)));
+    }
+    Program { entry, functions }
+}
+
+fn lower_type(ty: hir::Type) -> Type {
+    match ty {
+        hir::Type::Int => Type::Int,
+        hir::Type::Char => Type::Char,
+        hir::Type::Bool => Type::Bool,
+    }
+}
+
+fn lower_body(
+    locals: &[hir::Type],
+    statements: &[hir::Statement],
+    parameter_count: usize,
+    return_type: Option<Type>,
+    integer_output: FunctionId,
+) -> (Function, bool) {
+    let mut body = FunctionLowering {
+        locals: locals.iter().copied().map(lower_type).collect(),
         blocks: vec![None],
         active_block: BlockId(0),
         operations: Vec::new(),
+        integer_output,
         needs_integer_output: false,
     };
-    entry.statements(&hir.statements);
-    entry.end_block(Terminator::Return);
-    Program {
-        entry: Function {
-            locals: entry.locals,
-            parameter_count: 0,
-            blocks: entry
+    if body.statements(statements) {
+        assert!(
+            return_type.is_none(),
+            "a value-returning function must not fall through"
+        );
+        body.end_block(Terminator::Return(None));
+    }
+    (
+        Function {
+            locals: body.locals,
+            parameter_count,
+            return_type,
+            blocks: body
                 .blocks
                 .into_iter()
                 .map(|block| block.expect("LIR block must be terminated"))
                 .collect(),
         },
-        functions: if entry.needs_integer_output {
-            integer_output::functions()
-        } else {
-            Vec::new()
-        },
-    }
+        body.needs_integer_output,
+    )
 }
 
-struct EntryLowering {
+struct FunctionLowering {
     locals: Vec<Type>,
     blocks: Vec<Option<BasicBlock>>,
     active_block: BlockId,
     operations: Vec<Operation>,
+    integer_output: FunctionId,
     needs_integer_output: bool,
 }
 
-impl EntryLowering {
+impl FunctionLowering {
     fn local(&mut self, ty: Type) -> LocalId {
         let local = LocalId(self.locals.len());
         self.locals.push(ty);
@@ -98,7 +130,7 @@ impl EntryLowering {
         self.start_block(success);
     }
 
-    fn statements(&mut self, statements: &[hir::Statement]) {
+    fn statements(&mut self, statements: &[hir::Statement]) -> bool {
         for statement in statements {
             match statement {
                 hir::Statement::Assign { destination, value } => {
@@ -118,45 +150,28 @@ impl EntryLowering {
                     let value = self.value(value);
                     self.write(value);
                 }
+                hir::Statement::Return(value) => {
+                    let value = self.value(value);
+                    self.end_block(Terminator::Return(Some(value)));
+                    return false;
+                }
                 hir::Statement::While { condition, body } => {
-                    let test = self.new_block();
-                    let body_target = self.new_block();
-                    let done = self.new_block();
-                    self.end_block(Terminator::Jump(test));
-
-                    self.start_block(test);
-                    let condition = self.value(condition);
-                    self.branch(condition, body_target, done);
-
-                    self.start_block(body_target);
-                    self.statements(body);
-                    self.end_block(Terminator::Jump(test));
-
-                    self.start_block(done);
+                    if !self.while_statement(condition, body) {
+                        return false;
+                    }
                 }
                 hir::Statement::If {
                     condition,
                     then_block,
                     else_block,
                 } => {
-                    let condition = self.value(condition);
-                    let then_target = self.new_block();
-                    let else_target = self.new_block();
-                    let done = self.new_block();
-                    self.branch(condition, then_target, else_target);
-
-                    self.start_block(then_target);
-                    self.statements(then_block);
-                    self.end_block(Terminator::Jump(done));
-
-                    self.start_block(else_target);
-                    self.statements(else_block);
-                    self.end_block(Terminator::Jump(done));
-
-                    self.start_block(done);
+                    if !self.if_statement(condition, then_block, else_block) {
+                        return false;
+                    }
                 }
             }
         }
+        true
     }
 
     fn value(&mut self, value: &hir::Value) -> Operand {
@@ -165,6 +180,29 @@ impl EntryLowering {
             hir::Value::Char(value) => Operand::Char(*value),
             hir::Value::Bool(value) => Operand::Bool(*value),
             hir::Value::Local(hir::LocalId(local)) => Operand::Local(LocalId(*local)),
+            hir::Value::If {
+                condition,
+                then_value,
+                else_value,
+                result,
+            } => self.if_expression(condition, then_value, else_value, lower_type(*result)),
+            hir::Value::Call {
+                function,
+                result,
+                arguments,
+            } => {
+                let arguments = arguments
+                    .iter()
+                    .map(|argument| self.value(argument))
+                    .collect();
+                let destination = self.local(lower_type(*result));
+                self.operations.push(Operation::Call {
+                    destination: Some(destination),
+                    function: FunctionId(function.0),
+                    arguments,
+                });
+                Operand::Local(destination)
+            }
             hir::Value::Compare { op, left, right } => {
                 let left = self.value(left);
                 let right = self.value(right);
@@ -233,7 +271,8 @@ impl EntryLowering {
                 Type::Int => {
                     self.needs_integer_output = true;
                     self.operations.push(Operation::Call {
-                        function: integer_output::WRITE_INTEGER,
+                        destination: None,
+                        function: self.integer_output,
                         arguments: vec![value],
                     });
                 }

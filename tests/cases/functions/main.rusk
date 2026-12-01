@@ -1,0 +1,51 @@
+let a = read_number();
+wt pack(a, a);
+wt a;
+wt pack(trace(1), trace(2));
+let letter = 'A';
+let flag = true;
+wt change(letter, flag);
+wt letter;
+wt flag;
+wt even(6);
+wt even(7);
+wt constant();
+
+fn pack(x: Int, y: Int) -> Int {
+    x = x + 1;
+    return x * 10 + y;
+}
+fn trace(x: Int) -> Int {
+    wt x;
+    return x;
+}
+fn change(c: Char, flag: Bool) -> Char {
+    if flag {
+        flag = false;
+        c = 'B';
+        return c;
+    } else {
+        return 'C';
+    }
+}
+fn even(n: Int) -> Bool {
+    if n == 0 {
+        return true;
+    }
+    return odd(n - 1);
+}
+fn odd(n: Int) -> Bool {
+    if n == 0 {
+        return false;
+    }
+    return even(n - 1);
+}
+fn constant() -> Int {
+    while true {
+        return 7;
+    }
+}
+fn read_number() -> Int {
+    in n: Int;
+    return n;
+}

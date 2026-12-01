@@ -66,9 +66,10 @@ fn emit_function(
     errors: &mut RuntimeErrors<'_>,
 ) {
     if let Some(id) = id {
-        write!(ir, "define internal void @rusk.fn.{id}(").unwrap();
+        let result = function.return_type.map_or("void", llvm_type);
+        write!(ir, "define internal {result} @rusk.fn.{id}(").unwrap();
     } else {
-        assert!(function.parameter_types().is_empty());
+        assert!(function.parameter_types().is_empty() && function.return_type.is_none());
         ir.push_str("define i32 @main(");
     }
     for (index, &ty) in function.parameter_types().iter().enumerate() {
@@ -94,6 +95,7 @@ fn emit_function(
     let mut emitter = FunctionEmitter {
         ir,
         locals: &function.locals,
+        return_type: function.return_type,
         functions,
         next_temp: 0,
         errors,
@@ -111,6 +113,7 @@ fn emit_function(
 struct FunctionEmitter<'a, 'source> {
     ir: &'a mut String,
     locals: &'a [Type],
+    return_type: Option<Type>,
     functions: &'a [Function],
     next_temp: usize,
     errors: &'a mut RuntimeErrors<'source>,
@@ -211,10 +214,13 @@ impl FunctionEmitter<'_, '_> {
                 self.store(destination, Type::Char, &result);
             }
             Operation::Call {
+                destination,
                 function: FunctionId(function),
                 ref arguments,
             } => {
-                let parameters = self.functions[function].parameter_types();
+                let callee = &self.functions[function];
+                let parameters = callee.parameter_types();
+                let return_type = callee.return_type;
                 assert_eq!(arguments.len(), parameters.len(), "argument count mismatch");
                 let arguments = arguments
                     .iter()
@@ -224,12 +230,20 @@ impl FunctionEmitter<'_, '_> {
                         format!("{} {value}", llvm_type(ty))
                     })
                     .collect::<Vec<_>>();
-                writeln!(
-                    self.ir,
-                    "  call void @rusk.fn.{function}({})",
-                    arguments.join(", ")
-                )
-                .unwrap();
+                let arguments = arguments.join(", ");
+                match (return_type, destination) {
+                    (None, None) => {
+                        writeln!(self.ir, "  call void @rusk.fn.{function}({arguments})").unwrap();
+                    }
+                    (Some(ty), Some(destination)) => {
+                        let value = self.temporary(format_args!(
+                            "call {} @rusk.fn.{function}({arguments})",
+                            llvm_type(ty)
+                        ));
+                        self.store(destination, ty, &value);
+                    }
+                    _ => unreachable!("LIR call does not match the function's result"),
+                }
             }
             Operation::ReadInt {
                 destination,
@@ -256,8 +270,18 @@ impl FunctionEmitter<'_, '_> {
 
     fn terminator(&mut self, terminator: &Terminator, is_entry: bool) {
         match *terminator {
-            Terminator::Return if is_entry => self.ir.push_str("  ret i32 0\n"),
-            Terminator::Return => self.ir.push_str("  ret void\n"),
+            Terminator::Return(None) if is_entry => self.ir.push_str("  ret i32 0\n"),
+            Terminator::Return(None) => {
+                assert!(self.return_type.is_none());
+                self.ir.push_str("  ret void\n");
+            }
+            Terminator::Return(Some(value)) => {
+                let ty = self
+                    .return_type
+                    .expect("LIR return value requires a result type");
+                let value = self.operand(value, ty);
+                writeln!(self.ir, "  ret {} {value}", llvm_type(ty)).unwrap();
+            }
             Terminator::Fail(ref error) => self.errors.emit_failure(self.ir, error),
             Terminator::Jump(BlockId(target)) => {
                 writeln!(self.ir, "  br label %bb{target}").unwrap();
@@ -290,6 +314,7 @@ mod tests {
             entry: Function {
                 locals: vec![Type::Int, Type::Int],
                 parameter_count: 0,
+                return_type: None,
                 blocks: vec![BasicBlock {
                     operations: vec![
                         Operation::Assign {
@@ -305,7 +330,7 @@ mod tests {
                             value: Operand::Local(local),
                         },
                     ],
-                    terminator: Terminator::Return,
+                    terminator: Terminator::Return(None),
                 }],
             },
             functions: vec![],

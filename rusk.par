@@ -2,8 +2,16 @@
 %title "Rusk epsilon"
 %line_comment "//"
 %%
-Rusk: Statement { Statement };
-Statement: Declaration | Assignment | Output | IfStatement | WhileStatement | Input;
+Rusk: Item { Item };
+Item: FunctionDeclaration | Statement;
+FunctionDeclaration: FnKeyword^ Identifier '('^ [ Parameters ] ')'^ '->'^ TypeName Block;
+Parameters: Parameter { ','^ Parameter };
+Parameter: Identifier ':'^ TypeName;
+TypeName: Identifier;
+FnKeyword: 'fn' ?= /[^A-Za-z0-9_]/;
+Statement: Declaration | Assignment | Output | IfStatement | WhileStatement | Input | ReturnStatement;
+ReturnStatement: ReturnKeyword Expression ';'^;
+ReturnKeyword: 'return' ?= /[^A-Za-z0-9_]/;
 WhileStatement: WhileKeyword^ Expression Block;
 WhileKeyword: 'while' ?= /[^A-Za-z0-9_]/;
 Input: InputKeyword^ InputBinding { ','^ InputBinding } ';'^;
@@ -19,7 +27,9 @@ Assignment: Identifier '='^ Expression ';'^;
 Output: OutputKeyword^ Expression ';'^;
 LetKeyword: 'let' ?= /[^A-Za-z0-9_]/;
 OutputKeyword: 'wt' ?= /[^A-Za-z0-9_]/;
-Expression: Sum [ Comparison ];
+Expression: Compared { Conjunction };
+Conjunction: '&&' Compared;
+Compared: Sum [ Comparison ];
 Comparison: Equal | NotEqual | Less | LessEqual | Greater | GreaterEqual;
 Equal: '==' Sum;
 NotEqual: '!=' Sum;
@@ -38,7 +48,12 @@ Divide: '/' Unary;
 Remainder: '%' Unary;
 Unary: Negation | Primary;
 Negation: '-' Unary;
-Primary: IntLiteral | CharLiteral | TrueLiteral | FalseLiteral | Identifier | Parenthesized;
+Primary: IntLiteral | CharLiteral | TrueLiteral | FalseLiteral | NamedValue | Parenthesized | IfExpression;
+IfExpression: IfKeyword Expression ValueBlock ElseKeyword^ ValueBlock;
+ValueBlock: '{'^ Expression '}'^;
+NamedValue: Identifier [ CallArguments ];
+CallArguments: '('^ [ Arguments ] ')'^;
+Arguments: Expression { ','^ Expression };
 TrueLiteral: 'true' ?= /[^A-Za-z0-9_]/;
 FalseLiteral: 'false' ?= /[^A-Za-z0-9_]/;
 Parenthesized: '('^ Expression ')'^;

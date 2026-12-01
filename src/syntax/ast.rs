@@ -1,6 +1,7 @@
 use super::rusk_grammar_trait::{
-    Additive, Block, Comparison, Expression as CstExpression, InputBinding, Multiplicative,
-    Primary, Product, Rusk, Statement as CstStatement, Sum, Unary,
+    Additive, Block, Compared, Comparison, Expression as CstExpression, FunctionDeclaration,
+    InputBinding, Item, Multiplicative, NamedValue, Primary, Product, Rusk,
+    Statement as CstStatement, Sum, Unary,
 };
 use crate::source::Position;
 use parol_runtime::Token;
@@ -8,6 +9,14 @@ use std::iter;
 
 pub(crate) struct Program {
     pub(crate) statements: Vec<Statement>,
+    pub(crate) functions: Vec<Function>,
+}
+
+pub(crate) struct Function {
+    pub(crate) name: Lexeme,
+    pub(crate) parameters: Vec<TypedBinding>,
+    pub(crate) result: Lexeme,
+    pub(crate) body: Vec<Statement>,
 }
 
 pub(crate) enum Statement {
@@ -20,7 +29,11 @@ pub(crate) enum Statement {
         value: Expression,
     },
     Write(Expression),
-    Read(Vec<ReadBinding>),
+    Read(Vec<TypedBinding>),
+    Return {
+        keyword: Lexeme,
+        value: Expression,
+    },
     While {
         condition: Expression,
         body: Vec<Statement>,
@@ -32,7 +45,7 @@ pub(crate) enum Statement {
     },
 }
 
-pub(crate) struct ReadBinding {
+pub(crate) struct TypedBinding {
     pub(crate) name: Lexeme,
     pub(crate) ty: Lexeme,
 }
@@ -45,6 +58,21 @@ pub(crate) enum Expression {
         token: Lexeme,
     },
     Name(Lexeme),
+    Call {
+        name: Lexeme,
+        arguments: Vec<Expression>,
+    },
+    If {
+        keyword: Lexeme,
+        condition: Box<Expression>,
+        then_value: Box<Expression>,
+        else_value: Box<Expression>,
+    },
+    And {
+        operator: Lexeme,
+        left: Box<Expression>,
+        right: Box<Expression>,
+    },
     Negate {
         operator: Lexeme,
         operand: Box<Expression>,
@@ -69,7 +97,10 @@ impl Expression {
             Self::Int(token) | Self::Char(token) | Self::Name(token) | Self::Bool { token, .. } => {
                 token.position
             }
+            Self::Call { name, .. } => name.position,
+            Self::If { keyword, .. } => keyword.position,
             Self::Negate { operator, .. }
+            | Self::And { operator, .. }
             | Self::Binary { operator, .. }
             | Self::Compare { operator, .. } => operator.position,
         }
@@ -113,11 +144,49 @@ impl Lexeme {
 }
 
 pub(crate) fn lower(cst: &Rusk<'_>) -> Program {
-    let statements = iter::once(cst.statement.as_ref())
-        .chain(cst.rusk_list.iter().map(|item| item.statement.as_ref()))
-        .map(lower_statement)
-        .collect();
-    Program { statements }
+    let mut statements = Vec::new();
+    let mut functions = Vec::new();
+    for item in
+        iter::once(cst.item.as_ref()).chain(cst.rusk_list.iter().map(|item| item.item.as_ref()))
+    {
+        match item {
+            Item::FunctionDeclaration(item) => {
+                functions.push(lower_function(&item.function_declaration))
+            }
+            Item::Statement(item) => statements.push(lower_statement(&item.statement)),
+        }
+    }
+    Program {
+        statements,
+        functions,
+    }
+}
+
+fn lower_function(function: &FunctionDeclaration<'_>) -> Function {
+    let parameters = function
+        .function_declaration_opt
+        .as_ref()
+        .map_or_else(Vec::new, |part| {
+            let parameters = &part.parameters;
+            iter::once(parameters.parameter.as_ref())
+                .chain(
+                    parameters
+                        .parameters_list
+                        .iter()
+                        .map(|item| item.parameter.as_ref()),
+                )
+                .map(|parameter| TypedBinding {
+                    name: Lexeme::from_token(&parameter.identifier.identifier),
+                    ty: Lexeme::from_token(&parameter.type_name.identifier.identifier),
+                })
+                .collect()
+        });
+    Function {
+        name: Lexeme::from_token(&function.identifier.identifier),
+        parameters,
+        result: Lexeme::from_token(&function.type_name.identifier.identifier),
+        body: lower_block(&function.block),
+    }
 }
 
 fn lower_statement(statement: &CstStatement<'_>) -> Statement {
@@ -132,6 +201,13 @@ fn lower_statement(statement: &CstStatement<'_>) -> Statement {
         },
         CstStatement::Output(statement) => {
             Statement::Write(lower_expression(&statement.output.expression))
+        }
+        CstStatement::ReturnStatement(statement) => {
+            let statement = &statement.return_statement;
+            Statement::Return {
+                keyword: Lexeme::from_token(&statement.return_keyword.return_keyword),
+                value: lower_expression(&statement.expression),
+            }
         }
         CstStatement::Input(statement) => {
             let input = &statement.input;
@@ -167,8 +243,8 @@ fn lower_statement(statement: &CstStatement<'_>) -> Statement {
     }
 }
 
-fn lower_input_binding(binding: &InputBinding<'_>) -> ReadBinding {
-    ReadBinding {
+fn lower_input_binding(binding: &InputBinding<'_>) -> TypedBinding {
+    TypedBinding {
         name: Lexeme::from_token(&binding.identifier.identifier),
         ty: Lexeme::from_token(&binding.identifier0.identifier),
     }
@@ -183,8 +259,21 @@ fn lower_block(block: &Block<'_>) -> Vec<Statement> {
 }
 
 fn lower_expression(expression: &CstExpression<'_>) -> Expression {
+    let mut left = lower_compared(&expression.compared);
+    for tail in &expression.expression_list {
+        let tail = &tail.conjunction;
+        left = Expression::And {
+            operator: Lexeme::from_token(&tail.amp_amp),
+            left: Box::new(left),
+            right: Box::new(lower_compared(&tail.compared)),
+        };
+    }
+    left
+}
+
+fn lower_compared(expression: &Compared<'_>) -> Expression {
     let left = lower_sum(&expression.sum);
-    let Some(tail) = &expression.expression_opt else {
+    let Some(tail) = &expression.compared_opt else {
         return left;
     };
     let (op, operator, right) = match tail.comparison.as_ref() {
@@ -293,11 +382,42 @@ fn lower_unary(expression: &Unary<'_>) -> Expression {
             value: false,
             token: Lexeme::from_token(&literal.false_literal.false_literal),
         },
-        Primary::Identifier(name) => {
-            Expression::Name(Lexeme::from_token(&name.identifier.identifier))
+        Primary::NamedValue(value) => lower_named_value(&value.named_value),
+        Primary::IfExpression(expression) => {
+            let expression = &expression.if_expression;
+            Expression::If {
+                keyword: Lexeme::from_token(&expression.if_keyword.if_keyword),
+                condition: Box::new(lower_expression(&expression.expression)),
+                then_value: Box::new(lower_expression(&expression.value_block.expression)),
+                else_value: Box::new(lower_expression(&expression.value_block0.expression)),
+            }
         }
         Primary::Parenthesized(expression) => {
             lower_expression(&expression.parenthesized.expression)
         }
     }
+}
+
+fn lower_named_value(value: &NamedValue<'_>) -> Expression {
+    let name = Lexeme::from_token(&value.identifier.identifier);
+    let Some(call) = &value.named_value_opt else {
+        return Expression::Name(name);
+    };
+    let arguments = call
+        .call_arguments
+        .call_arguments_opt
+        .as_ref()
+        .map_or_else(Vec::new, |part| {
+            let arguments = &part.arguments;
+            iter::once(arguments.expression.as_ref())
+                .chain(
+                    arguments
+                        .arguments_list
+                        .iter()
+                        .map(|item| item.expression.as_ref()),
+                )
+                .map(lower_expression)
+                .collect()
+        });
+    Expression::Call { name, arguments }
 }

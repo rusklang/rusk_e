@@ -3,20 +3,18 @@ use super::{
     Terminator, Type,
 };
 
-pub(super) const WRITE_INTEGER: FunctionId = FunctionId(0);
-const WRITE_DIGITS: FunctionId = FunctionId(1);
-
-pub(super) fn functions() -> Vec<Function> {
-    vec![write_integer(), write_digits()]
+pub(super) fn functions(digits_id: FunctionId) -> Vec<Function> {
+    vec![write_integer(digits_id), write_digits(digits_id)]
 }
 
-fn write_integer() -> Function {
+fn write_integer(digits_id: FunctionId) -> Function {
     let value = LocalId(0);
     let negative = LocalId(1);
     let value_operand = Operand::Local(value);
     Function {
         locals: vec![Type::Int, Type::Bool],
         parameter_count: 1,
+        return_type: None,
         blocks: vec![
             BasicBlock {
                 operations: vec![Operation::Binary {
@@ -46,16 +44,17 @@ fn write_integer() -> Function {
             },
             BasicBlock {
                 operations: vec![Operation::Call {
-                    function: WRITE_DIGITS,
+                    destination: None,
+                    function: digits_id,
                     arguments: vec![value_operand],
                 }],
-                terminator: Terminator::Return,
+                terminator: Terminator::Return(None),
             },
         ],
     }
 }
 
-fn write_digits() -> Function {
+fn write_digits(digits_id: FunctionId) -> Function {
     let value = Operand::Local(LocalId(0));
     let quotient = LocalId(1);
     let has_more_digits = LocalId(2);
@@ -64,6 +63,7 @@ fn write_digits() -> Function {
     Function {
         locals: vec![Type::Int, Type::Int, Type::Bool, Type::Int, Type::Char],
         parameter_count: 1,
+        return_type: None,
         blocks: vec![
             BasicBlock {
                 operations: vec![
@@ -88,7 +88,8 @@ fn write_digits() -> Function {
             },
             BasicBlock {
                 operations: vec![Operation::Call {
-                    function: WRITE_DIGITS,
+                    destination: None,
+                    function: digits_id,
                     arguments: vec![Operand::Local(quotient)],
                 }],
                 terminator: Terminator::Jump(BlockId(2)),
@@ -113,7 +114,7 @@ fn write_digits() -> Function {
                     },
                     Operation::Write(CharOperand::Local(character)),
                 ],
-                terminator: Terminator::Return,
+                terminator: Terminator::Return(None),
             },
         ],
     }
