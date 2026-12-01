@@ -11,10 +11,8 @@ if (( ${#sources[@]} == 0 )); then
 fi
 
 for fixture in tests/cases/*.in tests/cases/*.out; do
-    if [[ ! -f "${fixture%.*}.rusk" ]]; then
-        printf 'Missing Rusk source for %s\n' "$fixture" >&2
-        exit 1
-    fi
+    printf 'Place input and output files in a test case directory: %s\n' "$fixture" >&2
+    exit 1
 done
 
 for group in tests/cases/*/; do
@@ -50,8 +48,8 @@ check_output() {
 for source in "${sources[@]}"; do
     stem=${source%.rusk}
     inputs=("$stem"/*.in)
-    if [[ ! -f "$stem.out" ]] && { [[ -f "$stem.in" ]] || (( ${#inputs[@]} == 0 )); }; then
-        printf 'Missing expected output for %s\n' "$source" >&2
+    if (( ${#inputs[@]} == 0 )); then
+        printf 'Missing input cases for %s\n' "$source" >&2
         exit 1
     fi
 
@@ -63,13 +61,6 @@ for source in "${sources[@]}"; do
     [[ -s "$work_dir/program.ll" ]]
     "${CLANG:-clang}" -Wno-override-module "$work_dir/program.ll" -o "$work_dir/transpiled"
 
-    if [[ -f "$stem.out" ]]; then
-        input="$stem.in"
-        if [[ ! -f "$input" ]]; then
-            input=/dev/null
-        fi
-        check_output "$input" "$stem.out"
-    fi
     for input in "${inputs[@]}"; do
         printf '  Input %s\n' "$input"
         check_output "$input" "${input%.in}.out"
