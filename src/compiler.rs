@@ -1,12 +1,12 @@
-use crate::{backend::cpp, frontend, hir, lir};
+use crate::{backend::llvm, frontend, hir, lir};
 use std::path::Path;
 
-pub(crate) fn compile(source: &str, path: &Path) -> Result<String, String> {
+pub(crate) fn transpile(source: &str, path: &Path) -> Result<String, String> {
     let cst = frontend::parse_cst(source, path)?;
     let ast = frontend::ast::lower(&cst);
     let hir = hir::lower(&ast, path)?;
     let lir = lir::lower(&hir);
-    Ok(cpp::generate(&lir))
+    Ok(llvm::generate(&lir))
 }
 
 #[cfg(test)]
@@ -24,19 +24,20 @@ mod tests {
         let hir = hir::lower(&ast, path).unwrap();
         assert!(matches!(hir.output, hir::Literal::Int(42)));
         let lir = lir::lower(&hir);
+        assert_eq!(lir.locals, [lir::Type::Int]);
         assert!(matches!(
             lir.entry.operations.as_slice(),
             [
-                lir::Operation::Int {
-                    result: lir::ValueId(0),
-                    value: 42
+                lir::Operation::Assign {
+                    destination: lir::LocalId(0),
+                    value: lir::Operand::Int(42),
                 },
-                lir::Operation::Write(lir::ValueId(0))
+                lir::Operation::Write(lir::Operand::Local(lir::LocalId(0)))
             ]
         ));
-        let cpp = compile(source, path).unwrap();
-        assert!(cpp.contains("const std::int64_t v0 = 42LL;"));
-        assert!(cpp.contains("std::cout << v0 << '\\n';"));
+        let ir = transpile(source, path).unwrap();
+        assert!(ir.contains("store i64 42, ptr %slot0"));
+        assert!(ir.contains("call i32 (ptr, ...) @printf(ptr @.int_format, i64 %v1)"));
     }
 
     #[test]
@@ -50,19 +51,21 @@ mod tests {
         let hir = hir::lower(&ast, path).unwrap();
         assert!(matches!(hir.output, hir::Literal::Char(b'A')));
         let lir = lir::lower(&hir);
+        assert_eq!(lir.locals, [lir::Type::Char]);
         assert!(matches!(
             lir.entry.operations.as_slice(),
             [
-                lir::Operation::Char {
-                    result: lir::ValueId(0),
-                    value: b'A'
+                lir::Operation::Assign {
+                    destination: lir::LocalId(0),
+                    value: lir::Operand::Char(b'A'),
                 },
-                lir::Operation::Write(lir::ValueId(0))
+                lir::Operation::Write(lir::Operand::Local(lir::LocalId(0)))
             ]
         ));
-        let cpp = compile(source, path).unwrap();
-        assert!(cpp.contains("const char v0 = 'A';"));
-        assert!(cpp.contains("std::cout << v0 << '\\n';"));
+        let ir = transpile(source, path).unwrap();
+        assert!(ir.contains("store i8 65, ptr %slot0"));
+        assert!(ir.contains("%char1 = zext i8 %v1 to i32"));
+        assert!(ir.contains("call i32 @putchar(i32 %char1)"));
     }
 
     #[test]
@@ -89,15 +92,15 @@ mod tests {
     fn rejects_invalid_character_literals() {
         let path = Path::new("example.rusk");
         for source in ["wt '';", "wt 'ab';", "wt '\n';", "wt 'a;"] {
-            let error = compile(source, path).unwrap_err();
+            let error = transpile(source, path).unwrap_err();
             assert!(error.starts_with("example.rusk: syntax error:"), "{error}");
         }
         assert_eq!(
-            compile("\nwt 'あ';", path).unwrap_err(),
+            transpile("\nwt 'あ';", path).unwrap_err(),
             "example.rusk:2:4: Char requires one ASCII character"
         );
         assert_eq!(
-            compile(r"wt '\q';", path).unwrap_err(),
+            transpile(r"wt '\q';", path).unwrap_err(),
             "example.rusk:1:4: unsupported character escape"
         );
     }
@@ -106,10 +109,10 @@ mod tests {
     fn rejects_invalid_syntax_and_out_of_range_integers() {
         let path = Path::new("example.rusk");
         for source in ["", "wt42;", "wt 42", "wt 42; wt 43;", "wt 4 + 2;"] {
-            let error = compile(source, path).unwrap_err();
+            let error = transpile(source, path).unwrap_err();
             assert!(error.starts_with("example.rusk: syntax error:"), "{error}");
         }
-        let error = compile("\nwt 9223372036854775808;", path).unwrap_err();
+        let error = transpile("\nwt 9223372036854775808;", path).unwrap_err();
         assert_eq!(
             error,
             "example.rusk:2:4: integer literal out of range for Int"
