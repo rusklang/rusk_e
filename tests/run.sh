@@ -17,31 +17,63 @@ for fixture in tests/cases/*.in tests/cases/*.out; do
     fi
 done
 
+for group in tests/cases/*/; do
+    if [[ ! -f "${group%/}.rusk" ]]; then
+        printf 'Missing Rusk source for %s\n' "$group" >&2
+        exit 1
+    fi
+    for input in "$group"*.in; do
+        if [[ ! -f "${input%.in}.out" ]]; then
+            printf 'Missing expected output for %s\n' "$input" >&2
+            exit 1
+        fi
+    done
+    for expected in "$group"*.out; do
+        if [[ ! -f "${expected%.out}.in" ]]; then
+            printf 'Missing input for %s\n' "$expected" >&2
+            exit 1
+        fi
+    done
+done
+
 work_dir=$(mktemp -d)
 trap 'rm -rf -- "$work_dir"' EXIT
 
+check_output() {
+    local input=$1 expected=$2
+    "$work_dir/program" <"$input" >"$work_dir/actual.out"
+    diff -u -- "$expected" "$work_dir/actual.out"
+    "$work_dir/transpiled" <"$input" >"$work_dir/actual.out"
+    diff -u -- "$expected" "$work_dir/actual.out"
+}
+
 for source in "${sources[@]}"; do
-    expected=${source%.rusk}.out
-    if [[ ! -f "$expected" ]]; then
+    stem=${source%.rusk}
+    inputs=("$stem"/*.in)
+    if [[ ! -f "$stem.out" ]] && { [[ -f "$stem.in" ]] || (( ${#inputs[@]} == 0 )); }; then
         printf 'Missing expected output for %s\n' "$source" >&2
         exit 1
     fi
-    input="${source%.rusk}.in"
-    if [[ ! -f "$input" ]]; then
-        input=/dev/null
-    fi
+
     printf 'Testing %s\n' "$source"
     cargo run --locked --quiet -- compile "$source" -o "$work_dir/program"
-    "$work_dir/program" <"$input" >"$work_dir/actual.out"
-    diff -u -- "$expected" "$work_dir/actual.out"
-
     cargo run --locked --quiet -- transpile "$source" --target llvm-ir -o "$work_dir/program.ll"
     cargo run --locked --quiet -- transpile "$source" >"$work_dir/stdout.ll"
     diff -u -- "$work_dir/program.ll" "$work_dir/stdout.ll"
     [[ -s "$work_dir/program.ll" ]]
     "${CLANG:-clang}" -Wno-override-module "$work_dir/program.ll" -o "$work_dir/transpiled"
-    "$work_dir/transpiled" <"$input" >"$work_dir/actual.out"
-    diff -u -- "$expected" "$work_dir/actual.out"
+
+    if [[ -f "$stem.out" ]]; then
+        input="$stem.in"
+        if [[ ! -f "$input" ]]; then
+            input=/dev/null
+        fi
+        check_output "$input" "$stem.out"
+    fi
+    for input in "${inputs[@]}"; do
+        printf '  Input %s\n' "$input"
+        check_output "$input" "${input%.in}.out"
+    done
 done
 
 if cargo run --locked --quiet -- transpile --target cpp "${sources[0]}" -o "$work_dir/program.cpp" 2>"$work_dir/error"; then

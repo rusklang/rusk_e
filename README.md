@@ -78,4 +78,8 @@ cargo run --locked -- transpile examples/hello.rusk --target llvm-ir -o /tmp/rus
 
 ## テスト
 
-`bash tests/run.sh` で出力テストを実行します。ケースを追加するときは、`tests/cases/` に同じ名前の `.rusk` と `.out` を置きます。標準入力が必要なら同じ名前の `.in` も置きます。`.rusk` にはコンパイルする Rusk ソース、`.out` には改行を含む期待どおりの標準出力を書きます。テストは `compile` が作る実行ファイルと、`transpile` が出力した LLVM IR を Clang でビルドした実行ファイルをそれぞれ実行し、標準出力を `.out` と照合します。
+`bash tests/run.sh` で出力テストを実行します。入力ケースが1つなら、`tests/cases/` に同じ名前の `.rusk` と `.out` を置きます。標準入力が必要なら同じ名前の `.in` も置きます。
+
+1つの Rusk ソースに複数の入力を試す場合は、ソースと同じ名前のディレクトリに `.in` と `.out` を組にして置きます。たとえば `tests/cases/gcd.rusk` に対する `tests/cases/gcd/both_nonzero.in` と `tests/cases/gcd/both_nonzero.out` が1組です。別の名前で組を追加すると、同じ実行ファイルで各入力を試します。
+
+`.out` には改行を含む期待どおりの標準出力を書きます。テストは `compile` が作る実行ファイルと、`transpile` が出力した LLVM IR を Clang でビルドした実行ファイルをそれぞれ実行し、標準出力を `.out` と照合します。
