@@ -78,6 +78,10 @@ cargo run --locked -- transpile examples/hello.rusk --target llvm-ir -o /tmp/rus
 
 ## テスト
 
-`bash tests/run.sh` で出力テストを実行します。Rusk ソースは `tests/cases/` に置き、同名のディレクトリに `.in` と `.out` を組にして置きます。たとえば `tests/cases/gcd.rusk` に対する `tests/cases/gcd/both_nonzero.in` と `tests/cases/gcd/both_nonzero.out` が1組です。別の名前で組を追加すると、同じ実行ファイルで各入力を試します。標準入力を使わないケースでは空の `.in` を置きます。
+`bash tests/run.sh` で入出力と実行時エラーをテストします。`tests/cases/<名前>/` に `main.rusk` と、ケースごとの期待標準出力 `<ケース名>.out` を置きます。たとえば GCD は `tests/cases/gcd/main.rusk` と `both_nonzero.out` などを使います。
 
-`.out` には改行を含む期待どおりの標準出力を書きます。テストは `compile` が作る実行ファイルと、`transpile` が出力した LLVM IR を Clang でビルドした実行ファイルをそれぞれ実行し、標準出力を `.out` と照合します。
+- 標準入力が必要なら、同じケース名の `.in` を置きます。省略時は空の標準入力を渡します。
+- 実行時エラーを期待するなら、同じケース名の `.err` に期待標準エラーを書きます。終了コード `1` も照合します。`.err` の省略時は、標準エラーが空で終了コードが `0` であることを確認します。
+- `.out` には改行を含む期待標準出力を書きます。標準出力が空なら空ファイルを置きます。
+
+各 `main.rusk` を `compile` と `transpile` 経由で実行ファイルにし、それぞれを同じディレクトリ内の全ケースに使います。
