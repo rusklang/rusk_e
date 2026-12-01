@@ -1,34 +1,45 @@
 %start Rusk
 %title "Rusk epsilon"
 %line_comment "//"
+
 %%
+
+// Program and function declarations.
 Rusk: Item { Item };
 Item: FunctionDeclaration | Statement;
-FunctionDeclaration: FnKeyword^ Identifier '('^ [ Parameters ] ')'^ '->'^ TypeName Block;
-Parameters: Parameter { ','^ Parameter };
-Parameter: Identifier ':'^ TypeName;
-TypeName: Identifier;
-FnKeyword: 'fn' ?= /[^A-Za-z0-9_]/;
-Statement: Declaration | Assignment | Output | IfStatement | WhileStatement | Input | ReturnStatement;
-ReturnStatement: ReturnKeyword Expression ';'^;
-ReturnKeyword: 'return' ?= /[^A-Za-z0-9_]/;
-WhileStatement: WhileKeyword^ Expression Block;
-WhileKeyword: 'while' ?= /[^A-Za-z0-9_]/;
-Input: InputKeyword^ InputBinding { ','^ InputBinding } ';'^;
-InputBinding: Identifier ':'^ Identifier;
-InputKeyword: 'in' ?= /[^A-Za-z0-9_]/;
-IfStatement: IfKeyword^ Expression Block [ ElseBlock ];
-ElseBlock: ElseKeyword^ Block;
-Block: '{'^ { Statement } '}'^;
-IfKeyword: 'if' ?= /[^A-Za-z0-9_]/;
-ElseKeyword: 'else' ?= /[^A-Za-z0-9_]/;
+
+FunctionDeclaration
+    : FnKeyword^ Identifier@name '('^ [ Bindings ] ')'^
+      '->'^ Identifier@result Block@body
+    ;
+Bindings: TypedBinding { ','^ TypedBinding };
+TypedBinding: Identifier@name ':'^ Identifier@ty;
+
+// Statements and their blocks.
+Statement
+    : Declaration
+    | Assignment
+    | Input
+    | Output
+    | ReturnStatement
+    | IfStatement
+    | WhileStatement
+    ;
 Declaration: LetKeyword^ Identifier '='^ Expression ';'^;
 Assignment: Identifier '='^ Expression ';'^;
+Input: InputKeyword^ Bindings ';'^;
 Output: OutputKeyword^ Expression ';'^;
-LetKeyword: 'let' ?= /[^A-Za-z0-9_]/;
-OutputKeyword: 'wt' ?= /[^A-Za-z0-9_]/;
+ReturnStatement: ReturnKeyword Expression ';'^;
+
+IfStatement: IfKeyword^ Expression@condition Block@then_block [ ElseBlock ];
+ElseBlock: ElseKeyword^ Block;
+WhileStatement: WhileKeyword^ Expression@condition Block@body;
+Block: '{'^ { Statement } '}'^;
+
+// Expression precedence, from lowest to highest.
 Expression: Compared { Conjunction };
 Conjunction: '&&' Compared;
+
 Compared: Sum [ Comparison ];
 Comparison: Equal | NotEqual | Less | LessEqual | Greater | GreaterEqual;
 Equal: '==' Sum;
@@ -37,26 +48,52 @@ Less: '<' Sum;
 LessEqual: '<=' Sum;
 Greater: '>' Sum;
 GreaterEqual: '>=' Sum;
+
 Sum: Product { Additive };
 Additive: Add | Subtract;
 Add: '+' Product;
 Subtract: '-' Product;
+
 Product: Unary { Multiplicative };
 Multiplicative: Multiply | Divide | Remainder;
 Multiply: '*' Unary;
 Divide: '/' Unary;
 Remainder: '%' Unary;
+
 Unary: Negation | Primary;
 Negation: '-' Unary;
-Primary: IntLiteral | CharLiteral | TrueLiteral | FalseLiteral | NamedValue | Parenthesized | IfExpression;
-IfExpression: IfKeyword Expression ValueBlock ElseKeyword^ ValueBlock;
+Primary
+    : IntLiteral
+    | CharLiteral
+    | TrueLiteral
+    | FalseLiteral
+    | NamedValue
+    | Parenthesized
+    | IfExpression
+    ;
+Parenthesized: '('^ Expression ')'^;
+IfExpression
+    : IfKeyword@keyword Expression@condition ValueBlock@then_value
+      ElseKeyword^ ValueBlock@else_value
+    ;
 ValueBlock: '{'^ Expression '}'^;
+
 NamedValue: Identifier [ CallArguments ];
 CallArguments: '('^ [ Arguments ] ')'^;
 Arguments: Expression { ','^ Expression };
+
+// Keywords must end at an identifier boundary.
+FnKeyword: 'fn' ?= /[^A-Za-z0-9_]/;
+LetKeyword: 'let' ?= /[^A-Za-z0-9_]/;
+InputKeyword: 'in' ?= /[^A-Za-z0-9_]/;
+OutputKeyword: 'wt' ?= /[^A-Za-z0-9_]/;
+ReturnKeyword: 'return' ?= /[^A-Za-z0-9_]/;
+IfKeyword: 'if' ?= /[^A-Za-z0-9_]/;
+ElseKeyword: 'else' ?= /[^A-Za-z0-9_]/;
+WhileKeyword: 'while' ?= /[^A-Za-z0-9_]/;
 TrueLiteral: 'true' ?= /[^A-Za-z0-9_]/;
 FalseLiteral: 'false' ?= /[^A-Za-z0-9_]/;
-Parenthesized: '('^ Expression ')'^;
+
 IntLiteral: /[0-9]+/;
 CharLiteral: /'(\\.|[^'\\\r\n])'/;
 Identifier: /[A-Za-z_][A-Za-z0-9_]*/;
