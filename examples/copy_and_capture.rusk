@@ -1,0 +1,21 @@
+let original = [10, 20];
+let copied = original;
+copied[0] = 30;
+
+fn update(values: Vec<Int>) {
+    values[0] = 40;
+    wt values[0];
+}
+update(original);
+wt original[0];
+wt copied[0];
+
+{
+    let total = 0;
+    fn add(amount: Int) {
+        total += amount;
+    }
+    add(3);
+    add(5);
+    wt total;
+}
