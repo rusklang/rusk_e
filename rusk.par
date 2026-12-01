@@ -2,9 +2,14 @@
 %title "Rusk epsilon"
 %line_comment "//"
 %%
-Rusk: Output;
-Output: OutputKeyword Literal ';'^;
-OutputKeyword: 'wt' ?= /[ \t\r\n']|\/\//;
-Literal: IntLiteral | CharLiteral;
+Rusk: Statement { Statement };
+Statement: Declaration | Assignment | Output;
+Declaration: LetKeyword^ Identifier '='^ Expression ';'^;
+Assignment: Identifier '='^ Expression ';'^;
+Output: OutputKeyword^ Expression ';'^;
+LetKeyword: 'let' ?= /[^A-Za-z0-9_]/;
+OutputKeyword: 'wt' ?= /[^A-Za-z0-9_]/;
+Expression: IntLiteral | CharLiteral | Identifier;
 IntLiteral: /[0-9]+/;
 CharLiteral: /'(\\.|[^'\\\r\n])'/;
+Identifier: /[A-Za-z_][A-Za-z0-9_]*/;

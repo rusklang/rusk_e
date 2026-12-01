@@ -1,6 +1,15 @@
 # Rusk ε版
 
-値のコピーを基本とするRuskを開発しています。`wt 42;` や `wt 'A';` のように、10進整数または文字のリテラルを一つ出力できます。
+値のコピーを基本とするRuskを開発しています。`wt 42;` や `wt 'A';` のように、10進整数や文字を出力できます。複数の文を書けます。`let` で変数を宣言すると初期値から `Int` または `Char` が決まり、あとから同じ型の値を代入できます。
+
+```rusk
+let x = 1;
+wt x;
+x = 42;
+wt x;
+```
+
+この例は `1`、`42` を1行ずつ出力します。同じ名前での再宣言や宣言前の変数参照はエラーになります。
 
 ```sh
 cargo run --locked -- compile examples/hello.rusk -o /tmp/rusk-epsilon
@@ -19,7 +28,7 @@ cargo run --locked -- transpile examples/hello.rusk --target llvm-ir -o /tmp/rus
 
 文字リテラルは単引用符で囲みます。ASCII文字1個、またはエスケープ `\n`、`\r`、`\t`、`\0`、`\\`、`\'`、`\"` を指定できます。改行文字は `\n` で書きます。
 
-コンパイルは Parol で生成したパーサーで始まり、CST、AST、HIR、LIR を経てテキスト形式の LLVM IR を生成します。HIR ではリテラルを `Int` または `Char` として検査します。LIR は型付きローカル変数と一つの基本ブロックを持ちます。ブロック内では `Assign` で同じローカル変数に繰り返し代入できます。`Write` は `Char` の定数またはローカル変数の値を1文字出力します。HIR から LIR への変換では整数リテラルの出力を10進の各桁に展開し、`wt` の末尾の改行も `Write` で表します。LLVM IR ではローカル変数を `alloca`・`load`・`store`、各 `Write` を1回の `putchar` 呼び出しで表します。
+コンパイルは Parol で生成したパーサーで始まり、CST、AST、HIR、LIR を経てテキスト形式の LLVM IR を生成します。HIR では変数の名前解決と型検査を行います。LIR は型付きローカル変数と一つの基本ブロックを持ちます。ブロック内では `Assign` で同じローカル変数に繰り返し代入できます。`Write` は `Char` の定数またはローカル変数の値を1文字出力します。現時点の整数値は文の順に追跡して、HIR から LIR への変換で出力を10進の各桁に展開します。`wt` の末尾の改行も `Write` で表します。LLVM IR ではローカル変数を `alloca`・`load`・`store`、各 `Write` を1回の `putchar` 呼び出しで表します。
 
 処理系は [MIT](LICENSE) で配布します。生成した LLVM IRに含まれるRusk提供コードには [MIT-0](LICENSE-MIT-0) も適用できます。
 

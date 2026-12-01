@@ -9,10 +9,6 @@ pub(crate) struct LocalId(pub(crate) usize);
 
 #[derive(Clone, Copy)]
 pub(crate) enum Operand {
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "integer expressions are not lowered yet")
-    )]
     Int(i64),
     Char(u8),
     Local(LocalId),

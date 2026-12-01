@@ -1,0 +1,11 @@
+let x = 1;
+let copy = x;
+wt x;
+x = 42;
+wt x;
+wt copy;
+let c = 'A';
+wt c;
+let next = 'B';
+c = next;
+wt c;
