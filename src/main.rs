@@ -2,6 +2,7 @@ mod codegen;
 mod compiler;
 mod hir;
 mod lir;
+mod source;
 mod syntax;
 
 use std::{

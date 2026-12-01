@@ -1,69 +1,261 @@
-use crate::lir::{CharOperand, LocalId, Operand, Operation, Program, Terminator, Type};
-use std::fmt::Write;
+mod runtime_error;
+
+use crate::lir::{
+    BinaryOp, BlockId, CharOperand, CheckedOp, Function, FunctionId, LocalId, Operand, Operation,
+    Program, Terminator, Type,
+};
+use runtime_error::RuntimeErrors;
+use std::{
+    fmt::{Display, Write},
+    path::Path,
+};
 
 fn llvm_type(ty: Type) -> &'static str {
     match ty {
         Type::Int => "i64",
         Type::Char => "i8",
+        Type::Bool => "i1",
     }
 }
 
-fn emit_operand(ir: &mut String, operand: Operand, ty: Type, index: usize) -> String {
-    match operand {
-        Operand::Int(value) => value.to_string(),
-        Operand::Char(value) => value.to_string(),
-        Operand::Local(LocalId(local)) => {
-            let name = format!("%v{index}");
-            writeln!(ir, "  {name} = load {}, ptr %slot{local}", llvm_type(ty)).unwrap();
-            name
-        }
-    }
-}
-
-pub(crate) fn generate(program: &Program) -> String {
+pub(crate) fn generate(program: &Program, source: &Path) -> String {
     let mut ir = String::from(concat!(
         "; Rusk-provided code: MIT-0\n",
-        "declare i32 @putchar(i32)\n\n",
-        "define i32 @main() {\n",
-        "entry:\n",
+        "declare i32 @putchar(i32)\n",
+        "declare { i64, i1 } @llvm.sadd.with.overflow.i64(i64, i64)\n",
+        "declare { i64, i1 } @llvm.ssub.with.overflow.i64(i64, i64)\n",
+        "declare { i64, i1 } @llvm.smul.with.overflow.i64(i64, i64)\n\n",
     ));
-    for (index, &ty) in program.locals.iter().enumerate() {
+    let mut errors = RuntimeErrors::new(source);
+    emit_function(
+        &mut ir,
+        &program.entry,
+        &program.functions,
+        None,
+        &mut errors,
+    );
+    for (index, function) in program.functions.iter().enumerate() {
+        ir.push('\n');
+        emit_function(
+            &mut ir,
+            function,
+            &program.functions,
+            Some(index),
+            &mut errors,
+        );
+    }
+    errors.emit_runtime(&mut ir);
+    ir
+}
+
+fn emit_function(
+    ir: &mut String,
+    function: &Function,
+    functions: &[Function],
+    id: Option<usize>,
+    errors: &mut RuntimeErrors<'_>,
+) {
+    if let Some(id) = id {
+        write!(ir, "define internal void @rusk.fn.{id}(").unwrap();
+    } else {
+        assert!(function.parameter_types().is_empty());
+        ir.push_str("define i32 @main(");
+    }
+    for (index, &ty) in function.parameter_types().iter().enumerate() {
+        if index != 0 {
+            ir.push_str(", ");
+        }
+        write!(ir, "{} %arg{index}", llvm_type(ty)).unwrap();
+    }
+    ir.push_str(") {\nentry:\n");
+    for (index, &ty) in function.locals.iter().enumerate() {
         writeln!(ir, "  %slot{index} = alloca {}", llvm_type(ty)).unwrap();
     }
+    for (index, &ty) in function.parameter_types().iter().enumerate() {
+        writeln!(
+            ir,
+            "  store {} %arg{index}, ptr %slot{index}",
+            llvm_type(ty)
+        )
+        .unwrap();
+    }
+    ir.push_str("  br label %bb0\n");
 
-    for (index, operation) in program.entry.operations.iter().enumerate() {
+    let mut emitter = FunctionEmitter {
+        ir,
+        locals: &function.locals,
+        functions,
+        next_temp: 0,
+        errors,
+    };
+    for (index, block) in function.blocks.iter().enumerate() {
+        writeln!(emitter.ir, "bb{index}:").unwrap();
+        for operation in &block.operations {
+            emitter.operation(operation);
+        }
+        emitter.terminator(&block.terminator, id.is_none());
+    }
+    emitter.ir.push_str("}\n");
+}
+
+struct FunctionEmitter<'a, 'source> {
+    ir: &'a mut String,
+    locals: &'a [Type],
+    functions: &'a [Function],
+    next_temp: usize,
+    errors: &'a mut RuntimeErrors<'source>,
+}
+
+impl FunctionEmitter<'_, '_> {
+    fn temporary(&mut self, instruction: impl Display) -> String {
+        let name = format!("%v{}", self.next_temp);
+        self.next_temp += 1;
+        writeln!(self.ir, "  {name} = {instruction}").unwrap();
+        name
+    }
+
+    fn operand(&mut self, value: Operand, expected: Type) -> String {
+        assert_eq!(value.ty(self.locals), expected, "operand type mismatch");
+        match value {
+            Operand::Int(value) => value.to_string(),
+            Operand::Char(value) => value.to_string(),
+            Operand::Bool(value) => value.to_string(),
+            Operand::Local(LocalId(local)) => self.temporary(format_args!(
+                "load {}, ptr %slot{local}",
+                llvm_type(expected)
+            )),
+        }
+    }
+
+    fn store(&mut self, LocalId(destination): LocalId, ty: Type, value: &str) {
+        assert_eq!(self.locals[destination], ty, "assignment type mismatch");
+        writeln!(
+            self.ir,
+            "  store {} {value}, ptr %slot{destination}",
+            llvm_type(ty)
+        )
+        .unwrap();
+    }
+
+    fn operation(&mut self, operation: &Operation) {
         match *operation {
-            Operation::Assign {
-                destination: LocalId(local),
-                value,
+            Operation::Assign { destination, value } => {
+                let ty = value.ty(self.locals);
+                let value = self.operand(value, ty);
+                self.store(destination, ty, &value);
+            }
+            Operation::Binary {
+                destination,
+                op,
+                left,
+                right,
             } => {
-                let ty = value.ty(&program.locals);
-                assert_eq!(ty, program.locals[local], "assignment type mismatch");
-                let value = emit_operand(&mut ir, value, ty, index);
-                writeln!(ir, "  store {} {value}, ptr %slot{local}", llvm_type(ty)).unwrap();
+                let (instruction, input_type, output_type) = match op {
+                    BinaryOp::Add => ("add", Type::Int, Type::Int),
+                    BinaryOp::Sub => ("sub", Type::Int, Type::Int),
+                    BinaryOp::UnsignedDiv => ("udiv", Type::Int, Type::Int),
+                    BinaryOp::UnsignedRem => ("urem", Type::Int, Type::Int),
+                    BinaryOp::SignedDiv => ("sdiv", Type::Int, Type::Int),
+                    BinaryOp::SignedRem => ("srem", Type::Int, Type::Int),
+                    BinaryOp::SignedLessThan => ("icmp slt", Type::Int, Type::Bool),
+                    BinaryOp::SignedLessEqual => ("icmp sle", Type::Int, Type::Bool),
+                    BinaryOp::SignedGreaterThan => ("icmp sgt", Type::Int, Type::Bool),
+                    BinaryOp::SignedGreaterEqual => ("icmp sge", Type::Int, Type::Bool),
+                    BinaryOp::Equal => ("icmp eq", Type::Int, Type::Bool),
+                    BinaryOp::NotEqual => ("icmp ne", Type::Int, Type::Bool),
+                    BinaryOp::BitXor => ("xor", Type::Int, Type::Int),
+                    BinaryOp::BoolAnd => ("and", Type::Bool, Type::Bool),
+                };
+                let left = self.operand(left, input_type);
+                let right = self.operand(right, input_type);
+                let input_type = llvm_type(input_type);
+                let result =
+                    self.temporary(format_args!("{instruction} {input_type} {left}, {right}"));
+                self.store(destination, output_type, &result);
+            }
+            Operation::CheckedBinary {
+                destination,
+                overflow,
+                op,
+                left,
+                right,
+            } => {
+                let intrinsic = match op {
+                    CheckedOp::Add => "llvm.sadd.with.overflow.i64",
+                    CheckedOp::Subtract => "llvm.ssub.with.overflow.i64",
+                    CheckedOp::Multiply => "llvm.smul.with.overflow.i64",
+                };
+                let left = self.operand(left, Type::Int);
+                let right = self.operand(right, Type::Int);
+                let pair = self.temporary(format_args!(
+                    "call {{ i64, i1 }} @{intrinsic}(i64 {left}, i64 {right})"
+                ));
+                let value = self.temporary(format_args!("extractvalue {{ i64, i1 }} {pair}, 0"));
+                self.store(destination, Type::Int, &value);
+                let flag = self.temporary(format_args!("extractvalue {{ i64, i1 }} {pair}, 1"));
+                self.store(overflow, Type::Bool, &flag);
+            }
+            Operation::TruncateToChar { destination, value } => {
+                let value = self.operand(value, Type::Int);
+                let result = self.temporary(format_args!("trunc i64 {value} to i8"));
+                self.store(destination, Type::Char, &result);
+            }
+            Operation::Call {
+                function: FunctionId(function),
+                ref arguments,
+            } => {
+                let parameters = self.functions[function].parameter_types();
+                assert_eq!(arguments.len(), parameters.len(), "argument count mismatch");
+                let arguments = arguments
+                    .iter()
+                    .zip(parameters)
+                    .map(|(&argument, &ty)| {
+                        let value = self.operand(argument, ty);
+                        format!("{} {value}", llvm_type(ty))
+                    })
+                    .collect::<Vec<_>>();
+                writeln!(
+                    self.ir,
+                    "  call void @rusk.fn.{function}({})",
+                    arguments.join(", ")
+                )
+                .unwrap();
             }
             Operation::Write(character) => {
                 let value = match character {
                     CharOperand::Constant(value) => value.to_string(),
                     CharOperand::Local(local) => {
-                        let operand = Operand::Local(local);
-                        let ty = operand.ty(&program.locals);
-                        assert_eq!(ty, Type::Char, "Write requires a Char local");
-                        let value = emit_operand(&mut ir, operand, ty, index);
-                        let result = format!("%char{index}");
-                        writeln!(ir, "  {result} = zext i8 {value} to i32").unwrap();
-                        result
+                        let value = self.operand(Operand::Local(local), Type::Char);
+                        self.temporary(format_args!("zext i8 {value} to i32"))
                     }
                 };
-                writeln!(ir, "  call i32 @putchar(i32 {value})").unwrap();
+                writeln!(self.ir, "  call i32 @putchar(i32 {value})").unwrap();
             }
         }
     }
-    match program.entry.terminator {
-        Terminator::Return => ir.push_str("  ret i32 0\n"),
+
+    fn terminator(&mut self, terminator: &Terminator, is_entry: bool) {
+        match *terminator {
+            Terminator::Return if is_entry => self.ir.push_str("  ret i32 0\n"),
+            Terminator::Return => self.ir.push_str("  ret void\n"),
+            Terminator::Fail(ref error) => self.errors.emit_failure(self.ir, error),
+            Terminator::Jump(BlockId(target)) => {
+                writeln!(self.ir, "  br label %bb{target}").unwrap();
+            }
+            Terminator::Branch {
+                condition,
+                if_true: BlockId(if_true),
+                if_false: BlockId(if_false),
+            } => {
+                let condition = self.operand(condition, Type::Bool);
+                writeln!(
+                    self.ir,
+                    "  br i1 {condition}, label %bb{if_true}, label %bb{if_false}"
+                )
+                .unwrap();
+            }
+        }
     }
-    ir.push_str("}\n");
-    ir
 }
 
 #[cfg(test)]
@@ -75,34 +267,37 @@ mod tests {
     fn copies_the_reassigned_integer_local() {
         let local = LocalId(0);
         let program = Program {
-            locals: vec![Type::Int, Type::Int],
-            entry: BasicBlock {
-                operations: vec![
-                    Operation::Assign {
-                        destination: local,
-                        value: Operand::Int(12),
-                    },
-                    Operation::Assign {
-                        destination: local,
-                        value: Operand::Int(34),
-                    },
-                    Operation::Assign {
-                        destination: LocalId(1),
-                        value: Operand::Local(local),
-                    },
-                ],
-                terminator: Terminator::Return,
+            entry: Function {
+                locals: vec![Type::Int, Type::Int],
+                parameter_count: 0,
+                blocks: vec![BasicBlock {
+                    operations: vec![
+                        Operation::Assign {
+                            destination: local,
+                            value: Operand::Int(12),
+                        },
+                        Operation::Assign {
+                            destination: local,
+                            value: Operand::Int(34),
+                        },
+                        Operation::Assign {
+                            destination: LocalId(1),
+                            value: Operand::Local(local),
+                        },
+                    ],
+                    terminator: Terminator::Return,
+                }],
             },
+            functions: vec![],
         };
 
-        let ir = generate(&program);
+        let ir = generate(&program, Path::new("example.rusk"));
         assert!(ir.contains(concat!(
-            "  %slot0 = alloca i64\n",
-            "  %slot1 = alloca i64\n",
+            "bb0:\n",
             "  store i64 12, ptr %slot0\n",
             "  store i64 34, ptr %slot0\n",
-            "  %v2 = load i64, ptr %slot0\n",
-            "  store i64 %v2, ptr %slot1\n",
+            "  %v0 = load i64, ptr %slot0\n",
+            "  store i64 %v0, ptr %slot1\n",
             "  ret i32 0\n",
         )));
     }

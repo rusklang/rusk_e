@@ -9,3 +9,7 @@ wt c;
 let next = 'B';
 c = next;
 wt c;
+x = 0;
+wt x;
+x = 9223372036854775807;
+wt x;

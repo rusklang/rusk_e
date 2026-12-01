@@ -46,3 +46,28 @@ if cargo run --locked --quiet -- transpile --target cpp "${sources[0]}" -o "$wor
 fi
 grep -Fxq "transpile target 'cpp' is not implemented" "$work_dir/error"
 [[ ! -e "$work_dir/program.cpp" ]]
+
+check_arithmetic_error() {
+    local column=$1 message=$2 expression=$3 status=0
+    local source="$work_dir/arithmetic % 例.rusk"
+    printf 'Testing %s in %s\n' "$message" "$expression"
+    printf 'wt 7;\nwt %s;\nwt 9;\n' "$expression" >"$source"
+    printf '7\n' >"$work_dir/before-overflow.out"
+    printf '%s:2:%s: %s\n' "$source" "$column" "$message" >"$work_dir/expected.err"
+    cargo run --locked --quiet -- compile "$source" -o "$work_dir/overflow"
+    "$work_dir/overflow" </dev/null >"$work_dir/actual.out" 2>"$work_dir/actual.err" || status=$?
+    if [[ $status -ne 1 ]]; then
+        printf 'Expected the runtime error to exit with status 1, got %s\n' "$status" >&2
+        exit 1
+    fi
+    diff -u -- "$work_dir/before-overflow.out" "$work_dir/actual.out"
+    diff -u -- "$work_dir/expected.err" "$work_dir/actual.err"
+}
+check_arithmetic_error 24 'integer overflow' '9223372036854775807 + 1 - 1'
+check_arithmetic_error 25 'integer overflow' '-9223372036854775808 - 1'
+check_arithmetic_error 4 'integer overflow' '-(-9223372036854775808)'
+check_arithmetic_error 24 'integer overflow' '9223372036854775807 - (-1)'
+check_arithmetic_error 24 'integer overflow' '9223372036854775807 * 2'
+check_arithmetic_error 25 'integer overflow' '-9223372036854775808 / -1'
+check_arithmetic_error 7 'division by zero' '12 / 0'
+check_arithmetic_error 7 'division by zero' '12 % (1 - 1)'

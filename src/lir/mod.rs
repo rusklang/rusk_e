@@ -1,7 +1,9 @@
+mod integer_output;
 mod ir;
 mod lower;
 
 pub(crate) use ir::{
-    BasicBlock, CharOperand, LocalId, Operand, Operation, Program, Terminator, Type,
+    BasicBlock, BinaryOp, BlockId, CharOperand, CheckedOp, Function, FunctionId, LocalId, Operand,
+    Operation, Program, RuntimeError, Terminator, Type,
 };
 pub(crate) use lower::lower;

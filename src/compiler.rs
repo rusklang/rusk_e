@@ -6,7 +6,7 @@ pub(crate) fn transpile(source: &str, path: &Path) -> Result<String, String> {
     let ast = syntax::ast::lower(&cst);
     let hir = hir::lower(&ast, path)?;
     let lir = lir::lower(&hir);
-    Ok(llvm::generate(&lir))
+    Ok(llvm::generate(&lir, path))
 }
 
 #[cfg(test)]
@@ -25,16 +25,16 @@ mod tests {
             panic!("expected a Int literal output");
         };
         assert_eq!(token.text, "42");
-        assert_eq!((token.line, token.column), (1, 4));
+        assert_eq!((token.position.line, token.position.column), (1, 4));
         let hir = hir::lower(&ast, path).unwrap();
         assert!(matches!(
             hir.statements.as_slice(),
             [hir::Statement::Write(hir::Value::Int(42))]
         ));
         let lir = lir::lower(&hir);
-        assert!(lir.locals.is_empty());
+        assert!(lir.entry.locals.is_empty());
         assert!(matches!(
-            lir.entry.operations.as_slice(),
+            lir.entry.blocks[0].operations.as_slice(),
             [
                 lir::Operation::Write(lir::CharOperand::Constant(b'4')),
                 lir::Operation::Write(lir::CharOperand::Constant(b'2')),
@@ -63,16 +63,16 @@ mod tests {
             panic!("expected a Char literal output");
         };
         assert_eq!(token.text, "'A'");
-        assert_eq!((token.line, token.column), (1, 4));
+        assert_eq!((token.position.line, token.position.column), (1, 4));
         let hir = hir::lower(&ast, path).unwrap();
         assert!(matches!(
             hir.statements.as_slice(),
             [hir::Statement::Write(hir::Value::Char(b'A'))]
         ));
         let lir = lir::lower(&hir);
-        assert!(lir.locals.is_empty());
+        assert!(lir.entry.locals.is_empty());
         assert!(matches!(
-            lir.entry.operations.as_slice(),
+            lir.entry.blocks[0].operations.as_slice(),
             [
                 lir::Operation::Write(lir::CharOperand::Constant(b'A')),
                 lir::Operation::Write(lir::CharOperand::Constant(b'\n')),
@@ -109,6 +109,24 @@ mod tests {
     }
 
     #[test]
+    fn lowers_integer_variable_output_to_a_runtime_call() {
+        let ir = transpile("let x = 12; wt x; x = 0; wt x;", Path::new("example.rusk")).unwrap();
+        assert!(ir.contains(concat!(
+            "  store i64 12, ptr %slot0\n",
+            "  %v0 = load i64, ptr %slot0\n",
+            "  call void @rusk.fn.0(i64 %v0)\n",
+            "  call i32 @putchar(i32 10)\n",
+            "  store i64 0, ptr %slot0\n",
+            "  %v1 = load i64, ptr %slot0\n",
+            "  call void @rusk.fn.0(i64 %v1)\n",
+        )));
+        assert_eq!(ir.matches("define internal void").count(), 2);
+        assert!(ir.contains("br i1 "));
+        assert!(ir.contains("udiv i64 "));
+        assert!(ir.contains("urem i64 "));
+    }
+
+    #[test]
     fn allows_a_program_with_only_a_declaration() {
         let ir = transpile("let x = 1;", Path::new("example.rusk")).unwrap();
         assert!(ir.contains("store i64 1, ptr %slot0"));
@@ -136,6 +154,100 @@ mod tests {
     }
 
     #[test]
+    fn keeps_checked_arithmetic_in_the_lir_for_constant_operands() {
+        let source = "wt 1 + 2 - 3;";
+        let path = Path::new("example.rusk");
+        let cst = syntax::parse_cst(source, path).unwrap();
+        let ast = syntax::ast::lower(&cst);
+        let hir = hir::lower(&ast, path).unwrap();
+        let lir = lir::lower(&hir);
+        let blocks = &lir.entry.blocks;
+        assert!(matches!(
+            blocks[0].operations.as_slice(),
+            [lir::Operation::CheckedBinary {
+                op: lir::CheckedOp::Add,
+                left: lir::Operand::Int(1),
+                right: lir::Operand::Int(2),
+                ..
+            }]
+        ));
+        assert!(matches!(
+            blocks[1].terminator,
+            lir::Terminator::Fail(lir::RuntimeError::IntegerOverflow(position))
+                if (position.line, position.column) == (1, 6)
+        ));
+        assert!(matches!(
+            blocks[2].operations.as_slice(),
+            [lir::Operation::CheckedBinary {
+                op: lir::CheckedOp::Subtract,
+                left: lir::Operand::Local(_),
+                right: lir::Operand::Int(3),
+                ..
+            }]
+        ));
+    }
+
+    #[test]
+    fn diagnoses_bad_arithmetic_operands_and_negative_literals() {
+        let path = Path::new("example.rusk");
+        for (source, expected) in [
+            ("wt 'x' + 1;", "example.rusk:1:8: '+' requires Int operands"),
+            ("wt 'x' * 1;", "example.rusk:1:8: '*' requires Int operands"),
+            ("wt 1 / 'x';", "example.rusk:1:6: '/' requires Int operands"),
+            ("wt 1 % 'x';", "example.rusk:1:6: '%' requires Int operands"),
+            (
+                "wt -'x';",
+                "example.rusk:1:4: unary '-' requires an Int operand",
+            ),
+            (
+                "wt -9223372036854775809;",
+                "example.rusk:1:4: integer literal out of range for Int",
+            ),
+        ] {
+            assert_eq!(transpile(source, path).unwrap_err(), expected);
+        }
+    }
+
+    #[test]
+    fn checks_comparison_types_and_branch_scopes() {
+        let path = Path::new("example.rusk");
+        for (source, expected) in [
+            (
+                "if 1 {}",
+                "example.rusk:1:4: 'if' requires a Bool condition",
+            ),
+            (
+                "if 1 < 'A' {}",
+                "example.rusk:1:6: '<' requires Int operands",
+            ),
+            ("wt true;", "example.rusk:1:4: 'wt' requires an Int or Char"),
+            (
+                "let x = true;\nx = 'A';",
+                "example.rusk:2:1: cannot assign Char to 'x' of type Bool",
+            ),
+            (
+                "let x = 1;\nif true { let x = 2; }",
+                "example.rusk:2:15: duplicate variable 'x'",
+            ),
+            (
+                "if true { let x = 1; }\nwt x;",
+                "example.rusk:2:4: undefined variable 'x'",
+            ),
+            (
+                "if true { let x = 1; }\nelse { wt x; }",
+                "example.rusk:2:11: undefined variable 'x'",
+            ),
+        ] {
+            assert_eq!(transpile(source, path).unwrap_err(), expected);
+        }
+        assert!(
+            transpile("if 1 < 2 < 3 {}", path)
+                .unwrap_err()
+                .starts_with("example.rusk: syntax error:")
+        );
+    }
+
+    #[test]
     fn rejects_invalid_character_literals() {
         let path = Path::new("example.rusk");
         for source in ["wt '';", "wt 'ab';", "wt '\n';", "wt 'a;"] {
@@ -155,7 +267,7 @@ mod tests {
     #[test]
     fn rejects_invalid_syntax_and_out_of_range_integers() {
         let path = Path::new("example.rusk");
-        for source in ["", "wt42;", "wt 42", "wt 4 + 2;"] {
+        for source in ["", "wt42;", "wt 42", "wt 4 +;"] {
             let error = transpile(source, path).unwrap_err();
             assert!(error.starts_with("example.rusk: syntax error:"), "{error}");
         }
