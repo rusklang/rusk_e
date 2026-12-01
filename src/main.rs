@@ -34,10 +34,15 @@ fn link(llvm_ir: &str, output: &Path) -> Result<(), String> {
     write_result.map_err(|error| format!("could not send LLVM IR to {clang:?}: {error}"))
 }
 
+enum TranspileTarget {
+    LlvmIr,
+    Cpp,
+}
+
 fn run() -> Result<(), String> {
     const USAGE: &str = concat!(
         "Usage: rusk compile <source.rusk> [-o <executable>]\n",
-        "       rusk transpile <source.rusk> [-o <output.ll>]",
+        "       rusk transpile <source.rusk> [--target <llvm-ir|cpp>] [-o <output>]",
     );
     let mut args = env::args_os().skip(1);
     let command = args.next();
@@ -50,15 +55,38 @@ fn run() -> Result<(), String> {
         }
         _ => return Err(USAGE.into()),
     };
-    let source = PathBuf::from(args.next().ok_or(USAGE)?);
-    let output = match args.next() {
-        None if compile => Some(PathBuf::from(if cfg!(windows) { "a.exe" } else { "a.out" })),
-        None => None,
-        Some(flag) if flag == "-o" => Some(PathBuf::from(args.next().ok_or(USAGE)?)),
-        _ => return Err(USAGE.into()),
-    };
-    if args.next().is_some() {
-        return Err(USAGE.into());
+    let mut source = None;
+    let mut output = None;
+    let mut target = None;
+    while let Some(arg) = args.next() {
+        match arg.to_str() {
+            Some("-o") if output.is_none() => {
+                output = Some(PathBuf::from(args.next().ok_or(USAGE)?));
+            }
+            Some("--target") if !compile && target.is_none() => {
+                let name = args.next().ok_or(USAGE)?;
+                target = Some(match name.to_str() {
+                    Some("llvm-ir") => TranspileTarget::LlvmIr,
+                    Some("cpp") => TranspileTarget::Cpp,
+                    _ => {
+                        return Err(format!(
+                            "unknown transpile target {name:?}, expected llvm-ir or cpp"
+                        ));
+                    }
+                });
+            }
+            Some(flag) if flag.starts_with('-') => return Err(USAGE.into()),
+            _ if source.is_none() => source = Some(PathBuf::from(arg)),
+            _ => return Err(USAGE.into()),
+        }
+    }
+    let source = source.ok_or(USAGE)?;
+    match target.unwrap_or(TranspileTarget::LlvmIr) {
+        TranspileTarget::LlvmIr => {}
+        TranspileTarget::Cpp => return Err("transpile target 'cpp' is not implemented".into()),
+    }
+    if compile && output.is_none() {
+        output = Some(PathBuf::from(if cfg!(windows) { "a.exe" } else { "a.out" }));
     }
     let input =
         fs::read_to_string(&source).map_err(|error| format!("{}: {error}", source.display()))?;

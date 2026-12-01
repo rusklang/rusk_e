@@ -31,7 +31,7 @@ for source in "${sources[@]}"; do
     "$work_dir/program" </dev/null >"$work_dir/actual.out"
     diff -u -- "$expected" "$work_dir/actual.out"
 
-    cargo run --locked --quiet -- transpile "$source" -o "$work_dir/program.ll"
+    cargo run --locked --quiet -- transpile "$source" --target llvm-ir -o "$work_dir/program.ll"
     cargo run --locked --quiet -- transpile "$source" >"$work_dir/stdout.ll"
     diff -u -- "$work_dir/program.ll" "$work_dir/stdout.ll"
     [[ -s "$work_dir/program.ll" ]]
@@ -39,3 +39,10 @@ for source in "${sources[@]}"; do
     "$work_dir/transpiled" </dev/null >"$work_dir/actual.out"
     diff -u -- "$expected" "$work_dir/actual.out"
 done
+
+if cargo run --locked --quiet -- transpile --target cpp "${sources[0]}" -o "$work_dir/program.cpp" 2>"$work_dir/error"; then
+    printf 'Expected the cpp target to fail\n' >&2
+    exit 1
+fi
+grep -Fxq "transpile target 'cpp' is not implemented" "$work_dir/error"
+[[ ! -e "$work_dir/program.cpp" ]]

@@ -9,10 +9,10 @@ cargo run --locked -- compile examples/hello.rusk -o /tmp/rusk-epsilon
 
 `compile` は Clang を呼び出して実行ファイルを作ります。`-o` を省略した場合は作業ディレクトリに `a.out`（Windows では `a.exe`）を作ります。使用する Clang は環境変数 `CLANG` で指定できます。
 
-LLVM IR を出力するには `transpile` を使います。`-o` を省略すると標準出力に書き出します。`transpile` の実行に Clang は不要です。
+`transpile` の出力形式は `--target` で指定します。`llvm-ir` が既定値です。`cpp` は指定できますが、現在は未実装のエラーを返します。`-o` を省略すると標準出力に書き出します。`transpile` の実行に Clang は不要です。
 
 ```sh
-cargo run --locked -- transpile examples/hello.rusk -o /tmp/rusk-epsilon.ll
+cargo run --locked -- transpile examples/hello.rusk --target llvm-ir -o /tmp/rusk-epsilon.ll
 ```
 
 最初の例の実行ファイルは `42` と改行を出力します。`examples/character.rusk` を使うと `A` と改行を出力します。
