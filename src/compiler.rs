@@ -220,7 +220,6 @@ mod tests {
                 "if 1 < 'A' {}",
                 "example.rusk:1:6: '<' requires Int operands",
             ),
-            ("wt true;", "example.rusk:1:4: 'wt' requires an Int or Char"),
             (
                 "let x = true;\nx = 'A';",
                 "example.rusk:2:1: cannot assign Char to 'x' of type Bool",
@@ -245,6 +244,52 @@ mod tests {
                 .unwrap_err()
                 .starts_with("example.rusk: syntax error:")
         );
+    }
+
+    #[test]
+    fn checks_while_condition_and_scope() {
+        let path = Path::new("example.rusk");
+        for (source, expected) in [
+            (
+                "while 1 {}",
+                "example.rusk:1:7: 'while' requires a Bool condition",
+            ),
+            (
+                "while false { let x = 1; }\nwt x;",
+                "example.rusk:2:4: undefined variable 'x'",
+            ),
+            (
+                "let x = 1;\nwhile false { let x = 2; }",
+                "example.rusk:2:19: duplicate variable 'x'",
+            ),
+        ] {
+            assert_eq!(transpile(source, path).unwrap_err(), expected);
+        }
+    }
+
+    #[test]
+    fn checks_input_types_and_redeclarations() {
+        let path = Path::new("example.rusk");
+        for (source, expected) in [
+            (
+                "in x: Char;",
+                "example.rusk:1:7: 'in' currently requires the Int type",
+            ),
+            (
+                "in x: Int, x: Int;",
+                "example.rusk:1:12: duplicate variable 'x'",
+            ),
+            (
+                "let x = 1;\nin x: Int;",
+                "example.rusk:2:4: duplicate variable 'x'",
+            ),
+            (
+                "if true { in x: Int; }\nwt x;",
+                "example.rusk:2:4: undefined variable 'x'",
+            ),
+        ] {
+            assert_eq!(transpile(source, path).unwrap_err(), expected);
+        }
     }
 
     #[test]

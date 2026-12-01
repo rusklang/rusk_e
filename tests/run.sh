@@ -10,9 +10,9 @@ if (( ${#sources[@]} == 0 )); then
     exit 1
 fi
 
-for expected in tests/cases/*.out; do
-    if [[ ! -f "${expected%.out}.rusk" ]]; then
-        printf 'Missing Rusk source for %s\n' "$expected" >&2
+for fixture in tests/cases/*.in tests/cases/*.out; do
+    if [[ ! -f "${fixture%.*}.rusk" ]]; then
+        printf 'Missing Rusk source for %s\n' "$fixture" >&2
         exit 1
     fi
 done
@@ -26,9 +26,13 @@ for source in "${sources[@]}"; do
         printf 'Missing expected output for %s\n' "$source" >&2
         exit 1
     fi
+    input="${source%.rusk}.in"
+    if [[ ! -f "$input" ]]; then
+        input=/dev/null
+    fi
     printf 'Testing %s\n' "$source"
     cargo run --locked --quiet -- compile "$source" -o "$work_dir/program"
-    "$work_dir/program" </dev/null >"$work_dir/actual.out"
+    "$work_dir/program" <"$input" >"$work_dir/actual.out"
     diff -u -- "$expected" "$work_dir/actual.out"
 
     cargo run --locked --quiet -- transpile "$source" --target llvm-ir -o "$work_dir/program.ll"
@@ -36,7 +40,7 @@ for source in "${sources[@]}"; do
     diff -u -- "$work_dir/program.ll" "$work_dir/stdout.ll"
     [[ -s "$work_dir/program.ll" ]]
     "${CLANG:-clang}" -Wno-override-module "$work_dir/program.ll" -o "$work_dir/transpiled"
-    "$work_dir/transpiled" </dev/null >"$work_dir/actual.out"
+    "$work_dir/transpiled" <"$input" >"$work_dir/actual.out"
     diff -u -- "$expected" "$work_dir/actual.out"
 done
 
@@ -71,3 +75,28 @@ check_arithmetic_error 24 'integer overflow' '9223372036854775807 * 2'
 check_arithmetic_error 25 'integer overflow' '-9223372036854775808 / -1'
 check_arithmetic_error 7 'division by zero' '12 / 0'
 check_arithmetic_error 7 'division by zero' '12 % (1 - 1)'
+
+input_source="$work_dir/input.rusk"
+printf 'wt 7;\nin x: Int, y: Int;\nwt x + y;\n' >"$input_source"
+cargo run --locked --quiet -- compile "$input_source" -o "$work_dir/input"
+printf '7\n' >"$work_dir/before-error.out"
+
+check_input_error() {
+    local column=$1 message=$2 input=$3 status=0
+    printf 'Testing input error: %s\n' "$message"
+    printf '%s' "$input" >"$work_dir/input.in"
+    "$work_dir/input" <"$work_dir/input.in" >"$work_dir/actual.out" 2>"$work_dir/actual.err" || status=$?
+    if [[ $status -ne 1 ]]; then
+        printf 'Expected the input error to exit with status 1, got %s\n' "$status" >&2
+        exit 1
+    fi
+    printf '%s:2:%s: %s\n' "$input_source" "$column" "$message" >"$work_dir/expected.err"
+    diff -u -- "$work_dir/before-error.out" "$work_dir/actual.out"
+    diff -u -- "$work_dir/expected.err" "$work_dir/actual.err"
+}
+check_input_error 4 'unexpected EOF' $' \t\n'
+check_input_error 12 'unexpected EOF' '1'
+check_input_error 4 'invalid integer input' '12abc'
+check_input_error 12 'invalid integer input' '1 -'
+check_input_error 4 'integer input out of range' '9223372036854775808'
+check_input_error 12 'integer input out of range' '1 -9223372036854775809'

@@ -1,6 +1,6 @@
 use super::rusk_grammar_trait::{
-    Additive, Block, Comparison, Expression as CstExpression, Multiplicative, Primary, Product,
-    Rusk, Statement as CstStatement, Sum, Unary,
+    Additive, Block, Comparison, Expression as CstExpression, InputBinding, Multiplicative,
+    Primary, Product, Rusk, Statement as CstStatement, Sum, Unary,
 };
 use crate::source::Position;
 use parol_runtime::Token;
@@ -20,11 +20,21 @@ pub(crate) enum Statement {
         value: Expression,
     },
     Write(Expression),
+    Read(Vec<ReadBinding>),
+    While {
+        condition: Expression,
+        body: Vec<Statement>,
+    },
     If {
         condition: Expression,
         then_block: Vec<Statement>,
         else_block: Vec<Statement>,
     },
+}
+
+pub(crate) struct ReadBinding {
+    pub(crate) name: Lexeme,
+    pub(crate) ty: Lexeme,
 }
 
 pub(crate) enum Expression {
@@ -123,6 +133,26 @@ fn lower_statement(statement: &CstStatement<'_>) -> Statement {
         CstStatement::Output(statement) => {
             Statement::Write(lower_expression(&statement.output.expression))
         }
+        CstStatement::Input(statement) => {
+            let input = &statement.input;
+            let bindings = iter::once(input.input_binding.as_ref())
+                .chain(
+                    input
+                        .input_list
+                        .iter()
+                        .map(|item| item.input_binding.as_ref()),
+                )
+                .map(lower_input_binding)
+                .collect();
+            Statement::Read(bindings)
+        }
+        CstStatement::WhileStatement(statement) => {
+            let statement = &statement.while_statement;
+            Statement::While {
+                condition: lower_expression(&statement.expression),
+                body: lower_block(&statement.block),
+            }
+        }
         CstStatement::IfStatement(statement) => {
             let statement = &statement.if_statement;
             Statement::If {
@@ -134,6 +164,13 @@ fn lower_statement(statement: &CstStatement<'_>) -> Statement {
                     .map_or_else(Vec::new, |branch| lower_block(&branch.else_block.block)),
             }
         }
+    }
+}
+
+fn lower_input_binding(binding: &InputBinding<'_>) -> ReadBinding {
+    ReadBinding {
+        name: Lexeme::from_token(&binding.identifier.identifier),
+        ty: Lexeme::from_token(&binding.identifier0.identifier),
     }
 }
 

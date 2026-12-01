@@ -21,6 +21,14 @@ pub(crate) enum Statement {
         value: Value,
     },
     Write(Value),
+    ReadInt {
+        destination: LocalId,
+        position: Position,
+    },
+    While {
+        condition: Value,
+        body: Vec<Statement>,
+    },
     If {
         condition: Value,
         then_block: Vec<Statement>,

@@ -25,6 +25,15 @@ impl<'a> RuntimeErrors<'a> {
             RuntimeError::DivisionByZero(position) => {
                 position.diagnostic(self.path, "division by zero")
             }
+            RuntimeError::UnexpectedEof(position) => {
+                position.diagnostic(self.path, "unexpected EOF")
+            }
+            RuntimeError::InvalidIntegerInput(position) => {
+                position.diagnostic(self.path, "invalid integer input")
+            }
+            RuntimeError::IntegerInputOutOfRange(position) => {
+                position.diagnostic(self.path, "integer input out of range")
+            }
         };
         let length = message.len() + 1;
         let index = self.messages.len();
@@ -59,7 +68,7 @@ impl<'a> RuntimeErrors<'a> {
             }
             ir.push_str("\\0A\"\n");
         }
-        ir.push_str("declare i32 @fflush(ptr)\ndeclare void @exit(i32) noreturn\n");
+        ir.push_str("declare void @exit(i32) noreturn\n");
         writeln!(
             ir,
             "declare i{WRITE_BITS} @{WRITE}(i32, ptr, i{WRITE_BITS})"

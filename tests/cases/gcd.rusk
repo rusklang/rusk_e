@@ -1,0 +1,7 @@
+in a: Int, b: Int;
+while b != 0 {
+    let r = a % b;
+    a = b;
+    b = r;
+}
+wt a;

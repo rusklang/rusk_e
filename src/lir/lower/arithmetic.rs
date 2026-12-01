@@ -100,13 +100,4 @@ impl EntryLowering {
         self.start_block(done);
         Operand::Local(destination)
     }
-
-    fn fail_if(&mut self, condition: Operand, error: RuntimeError) {
-        let failure = self.new_block();
-        let success = self.new_block();
-        self.branch(condition, failure, success);
-        self.start_block(failure);
-        self.end_block(Terminator::Fail(error));
-        self.start_block(success);
-    }
 }

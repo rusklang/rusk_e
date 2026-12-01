@@ -3,7 +3,12 @@
 %line_comment "//"
 %%
 Rusk: Statement { Statement };
-Statement: Declaration | Assignment | Output | IfStatement;
+Statement: Declaration | Assignment | Output | IfStatement | WhileStatement | Input;
+WhileStatement: WhileKeyword^ Expression Block;
+WhileKeyword: 'while' ?= /[^A-Za-z0-9_]/;
+Input: InputKeyword^ InputBinding { ','^ InputBinding } ';'^;
+InputBinding: Identifier ':'^ Identifier;
+InputKeyword: 'in' ?= /[^A-Za-z0-9_]/;
 IfStatement: IfKeyword^ Expression Block [ ElseBlock ];
 ElseBlock: ElseKeyword^ Block;
 Block: '{'^ { Statement } '}'^;

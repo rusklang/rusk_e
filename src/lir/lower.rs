@@ -1,9 +1,10 @@
 mod arithmetic;
+mod input;
 
 use self::arithmetic::DivisionResult;
 use super::{
     BasicBlock, BinaryOp, BlockId, CharOperand, CheckedOp, Function, LocalId, Operand, Operation,
-    Program, Terminator, Type, integer_output,
+    Program, RuntimeError, Terminator, Type, integer_output,
 };
 use crate::hir;
 
@@ -88,6 +89,15 @@ impl EntryLowering {
         });
     }
 
+    fn fail_if(&mut self, condition: Operand, error: RuntimeError) {
+        let failure = self.new_block();
+        let success = self.new_block();
+        self.branch(condition, failure, success);
+        self.start_block(failure);
+        self.end_block(Terminator::Fail(error));
+        self.start_block(success);
+    }
+
     fn statements(&mut self, statements: &[hir::Statement]) {
         for statement in statements {
             match statement {
@@ -98,9 +108,31 @@ impl EntryLowering {
                         value,
                     });
                 }
+                hir::Statement::ReadInt {
+                    destination,
+                    position,
+                } => {
+                    self.read_integer(LocalId(destination.0), *position);
+                }
                 hir::Statement::Write(value) => {
                     let value = self.value(value);
                     self.write(value);
+                }
+                hir::Statement::While { condition, body } => {
+                    let test = self.new_block();
+                    let body_target = self.new_block();
+                    let done = self.new_block();
+                    self.end_block(Terminator::Jump(test));
+
+                    self.start_block(test);
+                    let condition = self.value(condition);
+                    self.branch(condition, body_target, done);
+
+                    self.start_block(body_target);
+                    self.statements(body);
+                    self.end_block(Terminator::Jump(test));
+
+                    self.start_block(done);
                 }
                 hir::Statement::If {
                     condition,
@@ -192,28 +224,46 @@ impl EntryLowering {
 
     fn write(&mut self, value: Operand) {
         match value {
-            Operand::Int(value) => self.operations.extend(
-                value
-                    .to_string()
-                    .bytes()
-                    .map(|byte| Operation::Write(CharOperand::Constant(byte))),
-            ),
+            Operand::Int(value) => self.write_text(&value.to_string()),
             Operand::Char(value) => self
                 .operations
                 .push(Operation::Write(CharOperand::Constant(value))),
-            Operand::Local(local) if self.locals[local.0] == Type::Int => {
-                self.needs_integer_output = true;
-                self.operations.push(Operation::Call {
-                    function: integer_output::WRITE_INTEGER,
-                    arguments: vec![value],
-                });
-            }
-            Operand::Local(local) if self.locals[local.0] == Type::Char => self
-                .operations
-                .push(Operation::Write(CharOperand::Local(local))),
-            Operand::Local(_) | Operand::Bool(_) => unreachable!("HIR output must be Int or Char"),
+            Operand::Bool(value) => self.write_text(if value { "Yes" } else { "No" }),
+            Operand::Local(local) => match self.locals[local.0] {
+                Type::Int => {
+                    self.needs_integer_output = true;
+                    self.operations.push(Operation::Call {
+                        function: integer_output::WRITE_INTEGER,
+                        arguments: vec![value],
+                    });
+                }
+                Type::Char => self
+                    .operations
+                    .push(Operation::Write(CharOperand::Local(local))),
+                Type::Bool => self.write_bool(value),
+            },
         }
         self.operations
             .push(Operation::Write(CharOperand::Constant(b'\n')));
+    }
+
+    fn write_text(&mut self, text: &str) {
+        self.operations.extend(
+            text.bytes()
+                .map(|byte| Operation::Write(CharOperand::Constant(byte))),
+        );
+    }
+
+    fn write_bool(&mut self, value: Operand) {
+        let yes = self.new_block();
+        let no = self.new_block();
+        let done = self.new_block();
+        self.branch(value, yes, no);
+        for (target, text) in [(yes, "Yes"), (no, "No")] {
+            self.start_block(target);
+            self.write_text(text);
+            self.end_block(Terminator::Jump(done));
+        }
+        self.start_block(done);
     }
 }

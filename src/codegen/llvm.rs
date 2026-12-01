@@ -22,6 +22,7 @@ pub(crate) fn generate(program: &Program, source: &Path) -> String {
     let mut ir = String::from(concat!(
         "; Rusk-provided code: MIT-0\n",
         "declare i32 @putchar(i32)\n",
+        "declare i32 @fflush(ptr)\n",
         "declare { i64, i1 } @llvm.sadd.with.overflow.i64(i64, i64)\n",
         "declare { i64, i1 } @llvm.ssub.with.overflow.i64(i64, i64)\n",
         "declare { i64, i1 } @llvm.smul.with.overflow.i64(i64, i64)\n\n",
@@ -45,6 +46,15 @@ pub(crate) fn generate(program: &Program, source: &Path) -> String {
         );
     }
     errors.emit_runtime(&mut ir);
+    let reads_integer = std::iter::once(&program.entry)
+        .chain(&program.functions)
+        .flat_map(|function| &function.blocks)
+        .flat_map(|block| &block.operations)
+        .any(|operation| matches!(operation, Operation::ReadInt { .. }));
+    if reads_integer {
+        ir.push('\n');
+        ir.push_str(include_str!("llvm/integer_input.ll"));
+    }
     ir
 }
 
@@ -220,6 +230,16 @@ impl FunctionEmitter<'_, '_> {
                     arguments.join(", ")
                 )
                 .unwrap();
+            }
+            Operation::ReadInt {
+                destination,
+                status,
+            } => {
+                let pair = self.temporary("call { i64, i64 } @rusk.read.int()");
+                let value = self.temporary(format_args!("extractvalue {{ i64, i64 }} {pair}, 0"));
+                self.store(destination, Type::Int, &value);
+                let code = self.temporary(format_args!("extractvalue {{ i64, i64 }} {pair}, 1"));
+                self.store(status, Type::Int, &code);
             }
             Operation::Write(character) => {
                 let value = match character {

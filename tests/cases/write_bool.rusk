@@ -1,0 +1,11 @@
+wt true;
+wt false;
+wt 1 < 2;
+wt 1 > 2;
+let answer = 2 == 3;
+wt answer;
+answer = 2 <= 3;
+wt answer;
+if answer {
+    wt answer;
+}

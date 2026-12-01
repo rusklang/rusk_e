@@ -1,0 +1,11 @@
+in x: Int, y: Int;
+wt x + y;
+if false {
+    in ignored: Int;
+}
+in lower: Int;
+in upper: Int;
+wt lower;
+wt upper;
+in zero: Int;
+wt zero;

@@ -94,11 +94,18 @@ pub(crate) enum Operation {
         arguments: Vec<Operand>,
     },
     Write(CharOperand),
+    ReadInt {
+        destination: LocalId,
+        status: LocalId,
+    },
 }
 
 pub(crate) enum RuntimeError {
     IntegerOverflow(Position),
     DivisionByZero(Position),
+    UnexpectedEof(Position),
+    InvalidIntegerInput(Position),
+    IntegerInputOutOfRange(Position),
 }
 
 pub(crate) enum Terminator {

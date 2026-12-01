@@ -19,18 +19,9 @@ fn lower_block<'ast>(
     for statement in block {
         let lowered = match statement {
             ast::Statement::Let { name, value } => {
-                if bindings.contains_key(name.text.as_str()) {
-                    return Err(error(
-                        path,
-                        name,
-                        format!("duplicate variable '{}'", name.text),
-                    ));
-                }
+                check_new_binding(name, bindings, path)?;
                 let value = lower_expression(value, bindings, locals, path)?;
-                let destination = LocalId(locals.len());
-                locals.push(value.ty(locals));
-                bindings.insert(name.text.as_str(), destination);
-                declared.push(name.text.as_str());
+                let destination = declare(name, value.ty(locals), bindings, locals, &mut declared);
                 Statement::Assign { destination, value }
             }
             ast::Statement::Assign { name, value } => {
@@ -50,32 +41,41 @@ fn lower_block<'ast>(
                 }
                 Statement::Assign { destination, value }
             }
-            ast::Statement::Write(expression) => {
-                let value = lower_expression(expression, bindings, locals, path)?;
-                if value.ty(locals) == Type::Bool {
-                    return Err(expression
-                        .position()
-                        .diagnostic(path, "'wt' requires an Int or Char"));
+            ast::Statement::Read(inputs) => {
+                for input in inputs {
+                    check_new_binding(&input.name, bindings, path)?;
+                    if input.ty.text != "Int" {
+                        return Err(error(
+                            path,
+                            &input.ty,
+                            "'in' currently requires the Int type",
+                        ));
+                    }
+                    let destination =
+                        declare(&input.name, Type::Int, bindings, locals, &mut declared);
+                    statements.push(Statement::ReadInt {
+                        destination,
+                        position: input.name.position,
+                    });
                 }
-                Statement::Write(value)
+                continue;
             }
+            ast::Statement::Write(expression) => {
+                Statement::Write(lower_expression(expression, bindings, locals, path)?)
+            }
+            ast::Statement::While { condition, body } => Statement::While {
+                condition: lower_condition("while", condition, bindings, locals, path)?,
+                body: lower_block(body, bindings, locals, path)?,
+            },
             ast::Statement::If {
                 condition,
                 then_block,
                 else_block,
-            } => {
-                let value = lower_expression(condition, bindings, locals, path)?;
-                if value.ty(locals) != Type::Bool {
-                    return Err(condition
-                        .position()
-                        .diagnostic(path, "'if' requires a Bool condition"));
-                }
-                Statement::If {
-                    condition: value,
-                    then_block: lower_block(then_block, bindings, locals, path)?,
-                    else_block: lower_block(else_block, bindings, locals, path)?,
-                }
-            }
+            } => Statement::If {
+                condition: lower_condition("if", condition, bindings, locals, path)?,
+                then_block: lower_block(then_block, bindings, locals, path)?,
+                else_block: lower_block(else_block, bindings, locals, path)?,
+            },
         };
         statements.push(lowered);
     }
@@ -83,6 +83,51 @@ fn lower_block<'ast>(
         bindings.remove(name);
     }
     Ok(statements)
+}
+
+fn check_new_binding(
+    name: &ast::Lexeme,
+    bindings: &HashMap<&str, LocalId>,
+    path: &Path,
+) -> Result<(), String> {
+    if bindings.contains_key(name.text.as_str()) {
+        return Err(error(
+            path,
+            name,
+            format!("duplicate variable '{}'", name.text),
+        ));
+    }
+    Ok(())
+}
+
+fn declare<'ast>(
+    name: &'ast ast::Lexeme,
+    ty: Type,
+    bindings: &mut HashMap<&'ast str, LocalId>,
+    locals: &mut Vec<Type>,
+    declared: &mut Vec<&'ast str>,
+) -> LocalId {
+    let destination = LocalId(locals.len());
+    locals.push(ty);
+    bindings.insert(name.text.as_str(), destination);
+    declared.push(name.text.as_str());
+    destination
+}
+
+fn lower_condition(
+    keyword: &str,
+    condition: &ast::Expression,
+    bindings: &HashMap<&str, LocalId>,
+    locals: &[Type],
+    path: &Path,
+) -> Result<Value, String> {
+    let value = lower_expression(condition, bindings, locals, path)?;
+    if value.ty(locals) != Type::Bool {
+        return Err(condition
+            .position()
+            .diagnostic(path, format!("'{keyword}' requires a Bool condition")));
+    }
+    Ok(value)
 }
 
 fn lower_expression(
