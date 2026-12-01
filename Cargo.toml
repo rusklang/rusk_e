@@ -7,3 +7,10 @@ license = "MIT"
 [[bin]]
 name = "rusk"
 path = "src/main.rs"
+
+[dependencies]
+parol_runtime = "4.5"
+scnr2 = "0.5"
+
+[build-dependencies]
+parol = "4.7"

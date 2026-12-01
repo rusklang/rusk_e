@@ -1,0 +1,8 @@
+%start Rusk
+%title "Rusk epsilon"
+%line_comment "//"
+%%
+Rusk: Output;
+Output: OutputKeyword IntLiteral ';'^;
+OutputKeyword: 'wt' ?= /[ \t\r\n]|\/\//;
+IntLiteral: /[0-9]+/;
