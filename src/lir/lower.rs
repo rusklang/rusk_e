@@ -1,22 +1,35 @@
-use super::{BasicBlock, LocalId, Operand, Operation, Program, Terminator};
+use super::{BasicBlock, CharOperand, LocalId, Operand, Operation, Program, Terminator, Type};
 use crate::hir;
 
 pub(crate) fn lower(hir: &hir::Program) -> Program {
-    let local = LocalId(0);
-    let value = match hir.output {
-        hir::Literal::Int(value) => Operand::Int(value),
-        hir::Literal::Char(value) => Operand::Char(value),
+    let (locals, mut operations) = match hir.output {
+        hir::Literal::Int(value) => {
+            let writes = value
+                .to_string()
+                .bytes()
+                .map(|byte| Operation::Write(CharOperand::Constant(byte)))
+                .collect();
+            (Vec::new(), writes)
+        }
+        hir::Literal::Char(value) => {
+            let local = LocalId(0);
+            (
+                vec![Type::Char],
+                vec![
+                    Operation::Assign {
+                        destination: local,
+                        value: Operand::Char(value),
+                    },
+                    Operation::Write(CharOperand::Local(local)),
+                ],
+            )
+        }
     };
+    operations.push(Operation::Write(CharOperand::Constant(b'\n')));
     Program {
-        locals: vec![value.ty(&[])],
+        locals,
         entry: BasicBlock {
-            operations: vec![
-                Operation::Assign {
-                    destination: local,
-                    value,
-                },
-                Operation::Write(Operand::Local(local)),
-            ],
+            operations,
             terminator: Terminator::Return,
         },
     }

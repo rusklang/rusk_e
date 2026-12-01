@@ -9,6 +9,10 @@ pub(crate) struct LocalId(pub(crate) usize);
 
 #[derive(Clone, Copy)]
 pub(crate) enum Operand {
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "integer expressions are not lowered yet")
+    )]
     Int(i64),
     Char(u8),
     Local(LocalId),
@@ -24,12 +28,18 @@ impl Operand {
     }
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum CharOperand {
+    Constant(u8),
+    Local(LocalId),
+}
+
 pub(crate) enum Operation {
     Assign {
         destination: LocalId,
         value: Operand,
     },
-    Write(Operand),
+    Write(CharOperand),
 }
 
 pub(crate) enum Terminator {

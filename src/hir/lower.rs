@@ -1,5 +1,5 @@
 use super::{Literal, Program};
-use crate::frontend::ast;
+use crate::syntax::ast;
 use std::path::Path;
 
 pub(crate) fn lower(ast: &ast::Program, path: &Path) -> Result<Program, String> {

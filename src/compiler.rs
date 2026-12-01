@@ -1,9 +1,9 @@
-use crate::{backend::llvm, frontend, hir, lir};
+use crate::{codegen::llvm, hir, lir, syntax};
 use std::path::Path;
 
 pub(crate) fn transpile(source: &str, path: &Path) -> Result<String, String> {
-    let cst = frontend::parse_cst(source, path)?;
-    let ast = frontend::ast::lower(&cst);
+    let cst = syntax::parse_cst(source, path)?;
+    let ast = syntax::ast::lower(&cst);
     let hir = hir::lower(&ast, path)?;
     let lir = lir::lower(&hir);
     Ok(llvm::generate(&lir))
@@ -17,35 +17,38 @@ mod tests {
     fn lowers_written_integer_through_each_stage() {
         let source = "wt 42;";
         let path = Path::new("example.rusk");
-        let cst = frontend::parse_cst(source, path).unwrap();
-        let ast = frontend::ast::lower(&cst);
+        let cst = syntax::parse_cst(source, path).unwrap();
+        let ast = syntax::ast::lower(&cst);
         assert_eq!(ast.output.text, "42");
         assert_eq!((ast.output.line, ast.output.column), (1, 4));
         let hir = hir::lower(&ast, path).unwrap();
         assert!(matches!(hir.output, hir::Literal::Int(42)));
         let lir = lir::lower(&hir);
-        assert_eq!(lir.locals, [lir::Type::Int]);
+        assert!(lir.locals.is_empty());
         assert!(matches!(
             lir.entry.operations.as_slice(),
             [
-                lir::Operation::Assign {
-                    destination: lir::LocalId(0),
-                    value: lir::Operand::Int(42),
-                },
-                lir::Operation::Write(lir::Operand::Local(lir::LocalId(0)))
+                lir::Operation::Write(lir::CharOperand::Constant(b'4')),
+                lir::Operation::Write(lir::CharOperand::Constant(b'2')),
+                lir::Operation::Write(lir::CharOperand::Constant(b'\n')),
             ]
         ));
         let ir = transpile(source, path).unwrap();
-        assert!(ir.contains("store i64 42, ptr %slot0"));
-        assert!(ir.contains("call i32 (ptr, ...) @printf(ptr @.int_format, i64 %v1)"));
+        assert!(ir.contains(concat!(
+            "  call i32 @putchar(i32 52)\n",
+            "  call i32 @putchar(i32 50)\n",
+            "  call i32 @putchar(i32 10)\n",
+            "  ret i32 0\n",
+        )));
+        assert!(!ir.contains("printf"));
     }
 
     #[test]
     fn lowers_written_char_through_each_stage() {
         let source = "wt 'A';";
         let path = Path::new("example.rusk");
-        let cst = frontend::parse_cst(source, path).unwrap();
-        let ast = frontend::ast::lower(&cst);
+        let cst = syntax::parse_cst(source, path).unwrap();
+        let ast = syntax::ast::lower(&cst);
         assert_eq!(ast.output.text, "'A'");
         assert_eq!((ast.output.line, ast.output.column), (1, 4));
         let hir = hir::lower(&ast, path).unwrap();
@@ -59,13 +62,17 @@ mod tests {
                     destination: lir::LocalId(0),
                     value: lir::Operand::Char(b'A'),
                 },
-                lir::Operation::Write(lir::Operand::Local(lir::LocalId(0)))
+                lir::Operation::Write(lir::CharOperand::Local(lir::LocalId(0))),
+                lir::Operation::Write(lir::CharOperand::Constant(b'\n')),
             ]
         ));
         let ir = transpile(source, path).unwrap();
         assert!(ir.contains("store i8 65, ptr %slot0"));
         assert!(ir.contains("%char1 = zext i8 %v1 to i32"));
-        assert!(ir.contains("call i32 @putchar(i32 %char1)"));
+        assert!(ir.contains(concat!(
+            "  call i32 @putchar(i32 %char1)\n",
+            "  call i32 @putchar(i32 10)\n",
+        )));
     }
 
     #[test]
@@ -81,8 +88,8 @@ mod tests {
             (r#"'\"'"#, b'"'),
         ] {
             let source = format!("wt{literal};");
-            let cst = frontend::parse_cst(&source, path).unwrap();
-            let ast = frontend::ast::lower(&cst);
+            let cst = syntax::parse_cst(&source, path).unwrap();
+            let ast = syntax::ast::lower(&cst);
             let hir = hir::lower(&ast, path).unwrap();
             assert!(matches!(hir.output, hir::Literal::Char(c) if c == value));
         }
