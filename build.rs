@@ -8,6 +8,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .actions_output_file("rusk_grammar_trait.rs")
         .user_type_name("RuskGrammar")
         .user_trait_module_name("syntax::parser::rusk_grammar")
+        .range()
         .trim_parse_tree()
         .generate_parser()?;
 

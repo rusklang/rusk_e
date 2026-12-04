@@ -1,0 +1,3 @@
+wt 7;
+in word: Str;
+wt word;

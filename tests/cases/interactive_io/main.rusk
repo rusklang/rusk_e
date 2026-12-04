@@ -1,0 +1,13 @@
+// Prompt twice over redirected standard input and output.
+#interactive
+
+fn ask_text() -> Str {
+    wt "text?";
+    in reply: Str;
+    return reply;
+}
+
+wt "number?";
+in n: Int;
+let text = ask_text();
+wt n, text;

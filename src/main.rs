@@ -12,11 +12,28 @@ use std::{
     process::{Command, ExitCode, Stdio},
 };
 
-fn link(llvm_ir: &str, output: &Path) -> Result<(), String> {
+#[derive(Default)]
+enum OptimizationLevel {
+    O0,
+    #[default]
+    O2,
+}
+
+impl OptimizationLevel {
+    fn clang_flag(self) -> &'static str {
+        match self {
+            Self::O0 => "-O0",
+            Self::O2 => "-O2",
+        }
+    }
+}
+
+fn link(llvm_ir: &str, output: &Path, optimization: OptimizationLevel) -> Result<(), String> {
     let clang = env::var_os("CLANG")
         .filter(|value| !value.is_empty())
         .unwrap_or_else(|| "clang".into());
     let mut child = Command::new(&clang)
+        .arg(optimization.clang_flag())
         .args(["-Wno-override-module", "-x", "ir", "-", "-o"])
         .arg(output)
         .stdin(Stdio::piped())
@@ -42,7 +59,7 @@ enum TranspileTarget {
 
 fn run() -> Result<(), String> {
     const USAGE: &str = concat!(
-        "Usage: rusk compile <source.rusk> [-o <executable>]\n",
+        "Usage: rusk compile <source.rusk> [-O0|-O2] [-o <executable>]\n",
         "       rusk transpile <source.rusk> [--target <llvm-ir|cpp>] [-o <output>]",
     );
     let mut args = env::args_os().skip(1);
@@ -59,10 +76,17 @@ fn run() -> Result<(), String> {
     let mut source = None;
     let mut output = None;
     let mut target = None;
+    let mut optimization = None;
     while let Some(arg) = args.next() {
         match arg.to_str() {
             Some("-o") if output.is_none() => {
                 output = Some(PathBuf::from(args.next().ok_or(USAGE)?));
+            }
+            Some("-O0") if compile && optimization.is_none() => {
+                optimization = Some(OptimizationLevel::O0);
+            }
+            Some("-O2") if compile && optimization.is_none() => {
+                optimization = Some(OptimizationLevel::O2);
             }
             Some("--target") if !compile && target.is_none() => {
                 let name = args.next().ok_or(USAGE)?;
@@ -102,7 +126,7 @@ fn run() -> Result<(), String> {
     }
     let llvm_ir = compiler::transpile(&input, &source)?;
     match output {
-        Some(path) if compile => link(&llvm_ir, &path),
+        Some(path) if compile => link(&llvm_ir, &path, optimization.unwrap_or_default()),
         Some(path) => {
             fs::write(&path, llvm_ir).map_err(|error| format!("{}: {error}", path.display()))
         }

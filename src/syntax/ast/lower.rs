@@ -1,284 +1,587 @@
 use super::{
-    ArithmeticOp, ComparisonOp, Expression, Function, Lexeme, Program, Statement, TypedBinding,
+    ArithmeticOp, Call, ComparisonOp, Expression, Function, IfOrigin, InputBinding, Lexeme,
+    Program, Statement, TypeName, TypedBinding,
 };
 use crate::{
     source::Position,
-    syntax::parser::rusk_grammar_trait::{
-        Additive, Bindings, Block, Compared, Comparison, Expression as CstExpression,
-        FunctionDeclaration, Item, Multiplicative, NamedValue, Primary, Product, Rusk,
-        Statement as CstStatement, Sum, Unary,
+    syntax::parser::{
+        Cst,
+        rusk_grammar_trait::{
+            Additive, Arguments, Bindings, Block, CallArguments, CallStatementTail, Compared,
+            Comparison, ElseBranch, ElseValue, Expression as CstExpression, FunctionDeclaration,
+            IfExpression, IfStatement, Item, LogicalAnd, MethodCall, Multiplicative, NamedValue,
+            PostfixPart, Primary, Product, Statement as CstStatement, Sum, TypeName as CstTypeName,
+            Unary, VectorLiteral, VectorTail,
+        },
     },
 };
-use parol_runtime::Token;
-use std::iter;
+use parol_runtime::{ToSpan, Token};
+use std::{iter, path::Path};
 
-pub(crate) fn lower(cst: &Rusk<'_>) -> Program {
-    let mut statements = Vec::new();
-    let mut functions = Vec::new();
-    for item in
-        iter::once(cst.item.as_ref()).chain(cst.rusk_list.iter().map(|item| item.item.as_ref()))
-    {
-        match item {
-            Item::FunctionDeclaration(item) => {
-                functions.push(lower_function(&item.function_declaration))
-            }
-            Item::Statement(item) => statements.push(lower_statement(&item.statement)),
-        }
-    }
-    Program {
-        statements,
-        functions,
-    }
+pub(crate) fn lower(cst: &Cst<'_>, path: &Path) -> Result<Program, String> {
+    Lowering { cst }.program(path)
 }
 
-fn lower_function(function: &FunctionDeclaration<'_>) -> Function {
-    let parameters = function
-        .function_declaration_opt
-        .as_ref()
-        .map_or_else(Vec::new, |part| lower_bindings(&part.bindings));
-    Function {
-        name: lexeme(&function.name.identifier),
-        parameters,
-        result: lexeme(&function.result.identifier),
-        body: lower_block(&function.body),
-    }
+struct Lowering<'tree, 'source> {
+    cst: &'tree Cst<'source>,
 }
 
-fn lower_statement(statement: &CstStatement<'_>) -> Statement {
-    match statement {
-        CstStatement::Declaration(statement) => Statement::Let {
-            name: lexeme(&statement.declaration.identifier.identifier),
-            value: lower_expression(&statement.declaration.expression),
-        },
-        CstStatement::Assignment(statement) => Statement::Assign {
-            name: lexeme(&statement.assignment.identifier.identifier),
-            value: lower_expression(&statement.assignment.expression),
-        },
-        CstStatement::Output(statement) => {
-            Statement::Write(lower_expression(&statement.output.expression))
-        }
-        CstStatement::ReturnStatement(statement) => {
-            let statement = &statement.return_statement;
-            Statement::Return {
-                keyword: lexeme(&statement.return_keyword.return_keyword),
-                value: lower_expression(&statement.expression),
+impl Lowering<'_, '_> {
+    fn program(&self, path: &Path) -> Result<Program, String> {
+        let cst = &self.cst.root;
+        let interactive = self.interactive_directive(path)?;
+        let mut statements = Vec::new();
+        let mut functions = Vec::new();
+        for item in
+            iter::once(cst.item.as_ref()).chain(cst.rusk_list.iter().map(|item| item.item.as_ref()))
+        {
+            match item {
+                Item::FunctionDeclaration(item) => {
+                    functions.push(self.lower_function(&item.function_declaration))
+                }
+                Item::Statement(item) => statements.push(self.lower_statement(&item.statement)),
             }
         }
-        CstStatement::Input(statement) => {
-            Statement::Read(lower_bindings(&statement.input.bindings))
-        }
-        CstStatement::WhileStatement(statement) => {
-            let statement = &statement.while_statement;
-            Statement::While {
-                condition: lower_expression(&statement.condition),
-                body: lower_block(&statement.body),
-            }
-        }
-        CstStatement::IfStatement(statement) => {
-            let statement = &statement.if_statement;
-            Statement::If {
-                condition: lower_expression(&statement.condition),
-                then_block: lower_block(&statement.then_block),
-                else_block: statement
-                    .if_statement_opt
-                    .as_ref()
-                    .map_or_else(Vec::new, |branch| lower_block(&branch.else_block.block)),
-            }
-        }
-    }
-}
-
-fn lower_bindings(bindings: &Bindings<'_>) -> Vec<TypedBinding> {
-    iter::once(bindings.typed_binding.as_ref())
-        .chain(
-            bindings
-                .bindings_list
-                .iter()
-                .map(|item| item.typed_binding.as_ref()),
-        )
-        .map(|binding| TypedBinding {
-            name: lexeme(&binding.name.identifier),
-            ty: lexeme(&binding.ty.identifier),
+        Ok(Program {
+            interactive,
+            statements,
+            functions,
         })
-        .collect()
-}
-
-fn lower_block(block: &Block<'_>) -> Vec<Statement> {
-    block
-        .block_list
-        .iter()
-        .map(|item| lower_statement(&item.statement))
-        .collect()
-}
-
-fn lower_expression(expression: &CstExpression<'_>) -> Expression {
-    let mut left = lower_compared(&expression.compared);
-    for tail in &expression.expression_list {
-        let tail = &tail.conjunction;
-        left = Expression::And {
-            operator: lexeme(&tail.amp_amp),
-            left: Box::new(left),
-            right: Box::new(lower_compared(&tail.compared)),
-        };
     }
-    left
-}
 
-fn lower_compared(expression: &Compared<'_>) -> Expression {
-    let left = lower_sum(&expression.sum);
-    let Some(tail) = &expression.compared_opt else {
-        return left;
-    };
-    let (op, operator, right) = match tail.comparison.as_ref() {
-        Comparison::Equal(tail) => (ComparisonOp::Equal, &tail.equal.equ_equ, &tail.equal.sum),
-        Comparison::NotEqual(tail) => (
-            ComparisonOp::NotEqual,
-            &tail.not_equal.bang_equ,
-            &tail.not_equal.sum,
-        ),
-        Comparison::Less(tail) => (ComparisonOp::Less, &tail.less.l_t, &tail.less.sum),
-        Comparison::LessEqual(tail) => (
-            ComparisonOp::LessEqual,
-            &tail.less_equal.l_t_equ,
-            &tail.less_equal.sum,
-        ),
-        Comparison::Greater(tail) => (ComparisonOp::Greater, &tail.greater.g_t, &tail.greater.sum),
-        Comparison::GreaterEqual(tail) => (
-            ComparisonOp::GreaterEqual,
-            &tail.greater_equal.g_t_equ,
-            &tail.greater_equal.sum,
-        ),
-    };
-    Expression::Compare {
-        op,
-        operator: lexeme(operator),
-        left: Box::new(left),
-        right: Box::new(lower_sum(right)),
-    }
-}
-
-fn lower_sum(sum: &Sum<'_>) -> Expression {
-    let mut left = lower_product(&sum.product);
-    for tail in &sum.sum_list {
-        let (op, operator, right) = match tail.additive.as_ref() {
-            Additive::Add(tail) => (ArithmeticOp::Add, &tail.add.plus, &tail.add.product),
-            Additive::Subtract(tail) => (
-                ArithmeticOp::Subtract,
-                &tail.subtract.minus,
-                &tail.subtract.product,
-            ),
-        };
-        left = binary(op, operator, left, lower_product(right));
-    }
-    left
-}
-
-fn lower_product(product: &Product<'_>) -> Expression {
-    let mut left = lower_unary(&product.unary);
-    for tail in &product.product_list {
-        let (op, operator, right) = match tail.multiplicative.as_ref() {
-            Multiplicative::Multiply(tail) => (
-                ArithmeticOp::Multiply,
-                &tail.multiply.star,
-                &tail.multiply.unary,
-            ),
-            Multiplicative::Divide(tail) => {
-                (ArithmeticOp::Divide, &tail.divide.slash, &tail.divide.unary)
+    fn interactive_directive(&self, path: &Path) -> Result<bool, String> {
+        let root = &self.cst.root;
+        let directives = &root.directives.directives_list;
+        let mut interactive = false;
+        for (index, item) in directives.iter().enumerate() {
+            let directive = &item.directive;
+            let name = self.cst.text(directive.identifier.as_ref());
+            let position = position(&directive.hash);
+            if name != "interactive" {
+                return Err(position.diagnostic(path, format!("unknown directive '#{name}'")));
             }
-            Multiplicative::Remainder(tail) => (
-                ArithmeticOp::Remainder,
-                &tail.remainder.percent,
-                &tail.remainder.unary,
+            if self.cst.text(directive.as_ref()) != "#interactive" {
+                return Err(position.diagnostic(path, "write '#interactive' without spaces"));
+            }
+            if interactive {
+                return Err(position.diagnostic(path, "duplicate '#interactive' directive"));
+            }
+            let next_start = directives
+                .get(index + 1)
+                .map_or_else(|| root.item.span().start, |next| next.span().start);
+            if !self
+                .cst
+                .has_line_break_after(directive.as_ref(), next_start)
+            {
+                return Err(position.diagnostic(path, "put '#interactive' on its own line"));
+            }
+            interactive = true;
+        }
+        Ok(interactive)
+    }
+
+    fn lower_function(&self, function: &FunctionDeclaration<'_>) -> Function {
+        let parameters = function
+            .function_declaration_opt
+            .as_ref()
+            .map_or_else(Vec::new, |part| self.lower_bindings(&part.bindings));
+        Function {
+            name: self.lexeme(&function.name.identifier),
+            parameters,
+            result: function
+                .function_declaration_opt0
+                .as_ref()
+                .map(|part| self.lower_type_name(&part.function_result.type_name)),
+            body: self.lower_block(&function.body),
+        }
+    }
+
+    fn lower_statement(&self, statement: &CstStatement<'_>) -> Statement {
+        match statement {
+            CstStatement::Declaration(statement) => Statement::Let {
+                name: self.lexeme(&statement.declaration.identifier.identifier),
+                value: self.lower_expression(&statement.declaration.expression),
+            },
+            CstStatement::Assignment(statement) => {
+                let statement = &statement.assignment;
+                let name = self.lexeme(&statement.identifier.identifier);
+                let value = self.lower_expression(&statement.expression);
+                if let Some(index) = &statement.assignment_opt {
+                    Statement::SetIndex {
+                        name,
+                        position: position(&index.index.l_bracket),
+                        index: self.lower_expression(&index.index.expression),
+                        value,
+                    }
+                } else {
+                    Statement::Assign { name, value }
+                }
+            }
+            CstStatement::CallStatement(statement) => {
+                let call = &statement.call_statement;
+                let name = self.lexeme(&call.identifier.identifier);
+                Statement::Call(match call.call_statement_tail.as_ref() {
+                    CallStatementTail::CallArguments(tail) => Call {
+                        name,
+                        arguments: self.lower_call_arguments(&tail.call_arguments),
+                    },
+                    CallStatementTail::MethodCall(tail) => {
+                        self.lower_method_call(Expression::Name(name), &tail.method_call)
+                    }
+                })
+            }
+            CstStatement::Output(statement) => Statement::Write(
+                statement
+                    .output
+                    .output_opt
+                    .as_ref()
+                    .map_or_else(Vec::new, |output| self.lower_arguments(&output.arguments)),
+            ),
+            CstStatement::ReturnStatement(statement) => {
+                let statement = &statement.return_statement;
+                Statement::Return {
+                    keyword: self.lexeme(&statement.return_keyword.return_keyword),
+                    value: statement
+                        .return_statement_opt
+                        .as_ref()
+                        .map(|part| self.lower_expression(&part.expression)),
+                }
+            }
+            CstStatement::Input(statement) => {
+                let bindings = &statement.input.input_bindings;
+                let inputs = iter::once(bindings.input_binding.as_ref())
+                    .chain(
+                        bindings
+                            .input_bindings_list
+                            .iter()
+                            .map(|item| item.input_binding.as_ref()),
+                    )
+                    .map(|binding| InputBinding {
+                        name: self.lexeme(&binding.name.identifier),
+                        ty: self.lower_type_name(&binding.ty),
+                        length: binding
+                            .input_binding_opt
+                            .as_ref()
+                            .map(|part| self.lower_expression(&part.input_length.expression)),
+                    })
+                    .collect();
+                Statement::Read(inputs)
+            }
+            CstStatement::WhileStatement(statement) => {
+                let statement = &statement.while_statement;
+                Statement::While {
+                    condition: self.lower_expression(&statement.condition),
+                    body: self.lower_block(&statement.body),
+                    else_block: statement
+                        .while_statement_opt
+                        .as_ref()
+                        .map_or_else(Vec::new, |branch| self.lower_block(&branch.loop_else.block)),
+                }
+            }
+            CstStatement::LoopStatement(statement) => {
+                let statement = &statement.loop_statement;
+                Statement::While {
+                    condition: Expression::Bool {
+                        value: true,
+                        position: position(&statement.loop_keyword.loop_keyword),
+                    },
+                    body: self.lower_block(&statement.block),
+                    else_block: Vec::new(),
+                }
+            }
+            CstStatement::ForStatement(statement) => {
+                let statement = &statement.for_statement;
+                Statement::For {
+                    name: self.lexeme(&statement.name.identifier),
+                    start: self.lower_expression(&statement.start),
+                    end: self.lower_expression(&statement.end),
+                    body: self.lower_block(&statement.body),
+                    else_block: statement
+                        .for_statement_opt
+                        .as_ref()
+                        .map_or_else(Vec::new, |branch| self.lower_block(&branch.loop_else.block)),
+                }
+            }
+            CstStatement::BreakStatement(statement) => Statement::Break(position(
+                &statement.break_statement.break_keyword.break_keyword,
+            )),
+            CstStatement::ContinueStatement(statement) => Statement::Continue(position(
+                &statement
+                    .continue_statement
+                    .continue_keyword
+                    .continue_keyword,
+            )),
+            CstStatement::IfStatement(statement) => {
+                self.lower_if_statement(&statement.if_statement)
+            }
+        }
+    }
+
+    fn lower_if_statement(&self, statement: &IfStatement<'_>) -> Statement {
+        let else_block = statement
+            .if_statement_opt
+            .as_ref()
+            .map_or_else(Vec::new, |branch| {
+                match branch.else_clause.else_branch.as_ref() {
+                    ElseBranch::Block(block) => self.lower_block(&block.block),
+                    ElseBranch::IfStatement(statement) => {
+                        vec![self.lower_if_statement(&statement.if_statement)]
+                    }
+                }
+            });
+        Statement::If {
+            condition: self.lower_expression(&statement.condition),
+            then_block: self.lower_block(&statement.then_block),
+            else_block,
+        }
+    }
+
+    fn lower_bindings(&self, bindings: &Bindings<'_>) -> Vec<TypedBinding> {
+        iter::once(bindings.typed_binding.as_ref())
+            .chain(
+                bindings
+                    .bindings_list
+                    .iter()
+                    .map(|item| item.typed_binding.as_ref()),
+            )
+            .map(|binding| TypedBinding {
+                by_ref: binding.typed_binding_opt.is_some(),
+                name: self.lexeme(&binding.name.identifier),
+                ty: self.lower_type_name(&binding.ty),
+            })
+            .collect()
+    }
+
+    fn lower_type_name(&self, name: &CstTypeName<'_>) -> TypeName {
+        TypeName {
+            name: self.lexeme(&name.identifier.identifier),
+            argument: name
+                .type_name_opt
+                .as_ref()
+                .map(|argument| self.lexeme(&argument.type_argument.identifier.identifier)),
+        }
+    }
+
+    fn lower_block(&self, block: &Block<'_>) -> Vec<Statement> {
+        block
+            .block_list
+            .iter()
+            .map(|item| self.lower_statement(&item.statement))
+            .collect()
+    }
+
+    fn lower_expression(&self, expression: &CstExpression<'_>) -> Expression {
+        let mut left = self.lower_and(&expression.logical_and);
+        for tail in &expression.expression_list {
+            let tail = &tail.disjunction;
+            let position = position(&tail.or_or);
+            left = logical_if(
+                position,
+                left,
+                Expression::Bool {
+                    value: true,
+                    position,
+                },
+                self.lower_and(&tail.logical_and),
+            );
+        }
+        left
+    }
+
+    fn lower_and(&self, expression: &LogicalAnd<'_>) -> Expression {
+        let mut left = self.lower_compared(&expression.compared);
+        for tail in &expression.logical_and_list {
+            let tail = &tail.conjunction;
+            let position = position(&tail.amp_amp);
+            left = logical_if(
+                position,
+                left,
+                self.lower_compared(&tail.compared),
+                Expression::Bool {
+                    value: false,
+                    position,
+                },
+            );
+        }
+        left
+    }
+
+    fn lower_compared(&self, expression: &Compared<'_>) -> Expression {
+        let left = self.lower_sum(&expression.sum);
+        let Some(tail) = &expression.compared_opt else {
+            return left;
+        };
+        let (op, operator, right) = match tail.comparison.as_ref() {
+            Comparison::Equal(tail) => (ComparisonOp::Equal, &tail.equal.equ_equ, &tail.equal.sum),
+            Comparison::NotEqual(tail) => (
+                ComparisonOp::NotEqual,
+                &tail.not_equal.bang_equ,
+                &tail.not_equal.sum,
+            ),
+            Comparison::Less(tail) => (ComparisonOp::Less, &tail.less.l_t, &tail.less.sum),
+            Comparison::LessEqual(tail) => (
+                ComparisonOp::LessEqual,
+                &tail.less_equal.l_t_equ,
+                &tail.less_equal.sum,
+            ),
+            Comparison::Greater(tail) => {
+                (ComparisonOp::Greater, &tail.greater.g_t, &tail.greater.sum)
+            }
+            Comparison::GreaterEqual(tail) => (
+                ComparisonOp::GreaterEqual,
+                &tail.greater_equal.g_t_equ,
+                &tail.greater_equal.sum,
             ),
         };
-        left = binary(op, operator, left, lower_unary(right));
+        Expression::Compare {
+            op,
+            operator: self.lexeme(operator),
+            left: Box::new(left),
+            right: Box::new(self.lower_sum(right)),
+        }
     }
-    left
-}
 
-fn binary(
-    op: ArithmeticOp,
-    operator: &Token<'_>,
-    left: Expression,
-    right: Expression,
-) -> Expression {
-    Expression::Binary {
-        op,
-        operator: lexeme(operator),
-        left: Box::new(left),
-        right: Box::new(right),
+    fn lower_sum(&self, sum: &Sum<'_>) -> Expression {
+        let mut left = self.lower_product(&sum.product);
+        for tail in &sum.sum_list {
+            let (op, operator, right) = match tail.additive.as_ref() {
+                Additive::Add(tail) => (ArithmeticOp::Add, &tail.add.plus, &tail.add.product),
+                Additive::Subtract(tail) => (
+                    ArithmeticOp::Subtract,
+                    &tail.subtract.minus,
+                    &tail.subtract.product,
+                ),
+            };
+            left = self.binary(op, operator, left, self.lower_product(right));
+        }
+        left
     }
-}
 
-fn lower_unary(expression: &Unary<'_>) -> Expression {
-    let primary = match expression {
-        Unary::Negation(expression) => {
-            return Expression::Negate {
-                operator: lexeme(&expression.negation.minus),
-                operand: Box::new(lower_unary(&expression.negation.unary)),
+    fn lower_product(&self, product: &Product<'_>) -> Expression {
+        let mut left = self.lower_unary(&product.unary);
+        for tail in &product.product_list {
+            let (op, operator, right) = match tail.multiplicative.as_ref() {
+                Multiplicative::Multiply(tail) => (
+                    ArithmeticOp::Multiply,
+                    &tail.multiply.star,
+                    &tail.multiply.unary,
+                ),
+                Multiplicative::Divide(tail) => {
+                    (ArithmeticOp::Divide, &tail.divide.slash, &tail.divide.unary)
+                }
+                Multiplicative::Remainder(tail) => (
+                    ArithmeticOp::Remainder,
+                    &tail.remainder.percent,
+                    &tail.remainder.unary,
+                ),
+            };
+            left = self.binary(op, operator, left, self.lower_unary(right));
+        }
+        left
+    }
+
+    fn binary(
+        &self,
+        op: ArithmeticOp,
+        operator: &Token<'_>,
+        left: Expression,
+        right: Expression,
+    ) -> Expression {
+        Expression::Binary {
+            op,
+            operator: self.lexeme(operator),
+            left: Box::new(left),
+            right: Box::new(right),
+        }
+    }
+
+    fn lower_unary(&self, expression: &Unary<'_>) -> Expression {
+        let postfix = match expression {
+            Unary::Negation(expression) => {
+                return Expression::Negate {
+                    operator: self.lexeme(&expression.negation.minus),
+                    operand: Box::new(self.lower_unary(&expression.negation.unary)),
+                };
+            }
+            Unary::LogicalNot(expression) => {
+                let expression = &expression.logical_not;
+                let position = position(&expression.bang);
+                return logical_if(
+                    position,
+                    self.lower_unary(&expression.unary),
+                    Expression::Bool {
+                        value: false,
+                        position,
+                    },
+                    Expression::Bool {
+                        value: true,
+                        position,
+                    },
+                );
+            }
+            Unary::Postfix(expression) => &expression.postfix,
+        };
+        let mut value = self.lower_primary(&postfix.primary);
+        for tail in &postfix.postfix_list {
+            value = match tail.postfix_part.as_ref() {
+                PostfixPart::Index(tail) => Expression::Index {
+                    position: position(&tail.index.l_bracket),
+                    vector: Box::new(value),
+                    index: Box::new(self.lower_expression(&tail.index.expression)),
+                },
+                PostfixPart::MethodCall(tail) => {
+                    Expression::Call(self.lower_method_call(value, &tail.method_call))
+                }
             };
         }
-        Unary::Primary(expression) => &expression.primary,
-    };
-    match primary.as_ref() {
-        Primary::IntLiteral(literal) => Expression::Int(lexeme(&literal.int_literal.int_literal)),
-        Primary::CharLiteral(literal) => {
-            Expression::Char(lexeme(&literal.char_literal.char_literal))
-        }
-        Primary::TrueLiteral(literal) => Expression::Bool {
-            value: true,
-            token: lexeme(&literal.true_literal.true_literal),
-        },
-        Primary::FalseLiteral(literal) => Expression::Bool {
-            value: false,
-            token: lexeme(&literal.false_literal.false_literal),
-        },
-        Primary::NamedValue(value) => lower_named_value(&value.named_value),
-        Primary::IfExpression(expression) => {
-            let expression = &expression.if_expression;
-            Expression::If {
-                keyword: lexeme(&expression.keyword.if_keyword),
-                condition: Box::new(lower_expression(&expression.condition)),
-                then_value: Box::new(lower_expression(&expression.then_value.expression)),
-                else_value: Box::new(lower_expression(&expression.else_value.expression)),
+        value
+    }
+
+    fn lower_primary(&self, primary: &Primary<'_>) -> Expression {
+        match primary {
+            Primary::VectorLiteral(literal) => self.lower_vector(&literal.vector_literal),
+            Primary::IntLiteral(literal) => {
+                Expression::Int(self.lexeme(&literal.int_literal.int_literal))
+            }
+            Primary::CharLiteral(literal) => {
+                Expression::Char(self.lexeme(&literal.char_literal.char_literal))
+            }
+            Primary::StringLiteral(literal) => {
+                Expression::Str(self.lexeme(&literal.string_literal.string_literal))
+            }
+            Primary::TrueLiteral(literal) => Expression::Bool {
+                value: true,
+                position: position(&literal.true_literal.true_literal),
+            },
+            Primary::FalseLiteral(literal) => Expression::Bool {
+                value: false,
+                position: position(&literal.false_literal.false_literal),
+            },
+            Primary::NamedValue(value) => self.lower_named_value(&value.named_value),
+            Primary::IfExpression(expression) => {
+                self.lower_if_expression(&expression.if_expression)
+            }
+            Primary::Parenthesized(expression) => {
+                self.lower_expression(&expression.parenthesized.expression)
             }
         }
-        Primary::Parenthesized(expression) => {
-            lower_expression(&expression.parenthesized.expression)
+    }
+
+    fn lower_vector(&self, literal: &VectorLiteral<'_>) -> Expression {
+        let position = position(&literal.l_bracket);
+        let Some(elements) = &literal.vector_literal_opt else {
+            return Expression::Vector {
+                position,
+                elements: Vec::new(),
+            };
+        };
+        let elements = &elements.vector_elements;
+        let first = self.lower_expression(&elements.expression);
+        match elements
+            .vector_elements_opt
+            .as_ref()
+            .map(|tail| tail.vector_tail.as_ref())
+        {
+            Some(VectorTail::RepeatElements(tail)) => Expression::RepeatVector {
+                position,
+                value: Box::new(first),
+                length: Box::new(self.lower_expression(&tail.repeat_elements.expression)),
+            },
+            tail => {
+                let mut elements = vec![first];
+                if let Some(VectorTail::MoreElements(tail)) = tail {
+                    let more = &tail.more_elements;
+                    elements.push(self.lower_expression(&more.expression));
+                    elements.extend(
+                        more.more_elements_list
+                            .iter()
+                            .map(|item| self.lower_expression(&item.expression)),
+                    );
+                }
+                Expression::Vector { position, elements }
+            }
+        }
+    }
+
+    fn lower_if_expression(&self, expression: &IfExpression<'_>) -> Expression {
+        let else_value = match expression.else_value.as_ref() {
+            ElseValue::ValueBlock(block) => self.lower_expression(&block.value_block.expression),
+            ElseValue::IfExpression(expression) => {
+                self.lower_if_expression(&expression.if_expression)
+            }
+        };
+        Expression::If {
+            origin: IfOrigin::Written(position(&expression.keyword.if_keyword)),
+            condition: Box::new(self.lower_expression(&expression.condition)),
+            then_value: Box::new(self.lower_expression(&expression.then_value.expression)),
+            else_value: Box::new(else_value),
+        }
+    }
+
+    fn lower_named_value(&self, value: &NamedValue<'_>) -> Expression {
+        let name = self.lexeme(&value.identifier.identifier);
+        let Some(call) = &value.named_value_opt else {
+            return Expression::Name(name);
+        };
+        Expression::Call(Call {
+            name,
+            arguments: self.lower_call_arguments(&call.call_arguments),
+        })
+    }
+
+    fn lower_method_call(&self, receiver: Expression, method: &MethodCall<'_>) -> Call {
+        let mut arguments = self.lower_call_arguments(&method.call_arguments);
+        arguments.insert(0, receiver);
+        Call {
+            name: self.lexeme(&method.identifier.identifier),
+            arguments,
+        }
+    }
+
+    fn lower_call_arguments(&self, arguments: &CallArguments<'_>) -> Vec<Expression> {
+        arguments
+            .call_arguments_opt
+            .as_ref()
+            .map_or_else(Vec::new, |part| self.lower_arguments(&part.arguments))
+    }
+
+    fn lower_arguments(&self, arguments: &Arguments<'_>) -> Vec<Expression> {
+        iter::once(arguments.expression.as_ref())
+            .chain(
+                arguments
+                    .arguments_list
+                    .iter()
+                    .map(|item| item.expression.as_ref()),
+            )
+            .map(|argument| self.lower_expression(argument))
+            .collect()
+    }
+
+    fn lexeme(&self, token: &Token<'_>) -> Lexeme {
+        Lexeme {
+            text: self.cst.text(token).to_owned(),
+            position: position(token),
         }
     }
 }
 
-fn lower_named_value(value: &NamedValue<'_>) -> Expression {
-    let name = lexeme(&value.identifier.identifier);
-    let Some(call) = &value.named_value_opt else {
-        return Expression::Name(name);
-    };
-    let arguments = call
-        .call_arguments
-        .call_arguments_opt
-        .as_ref()
-        .map_or_else(Vec::new, |part| {
-            let arguments = &part.arguments;
-            iter::once(arguments.expression.as_ref())
-                .chain(
-                    arguments
-                        .arguments_list
-                        .iter()
-                        .map(|item| item.expression.as_ref()),
-                )
-                .map(lower_expression)
-                .collect()
-        });
-    Expression::Call { name, arguments }
+fn position(token: &Token<'_>) -> Position {
+    Position {
+        line: token.location.start_line,
+        column: token.location.start_column,
+    }
 }
 
-fn lexeme(token: &Token<'_>) -> Lexeme {
-    Lexeme {
-        text: token.text().to_owned(),
-        position: Position {
-            line: token.location.start_line,
-            column: token.location.start_column,
-        },
+fn logical_if(
+    position: Position,
+    condition: Expression,
+    then_value: Expression,
+    else_value: Expression,
+) -> Expression {
+    Expression::If {
+        origin: IfOrigin::Logical(position),
+        condition: Box::new(condition),
+        then_value: Box::new(then_value),
+        else_value: Box::new(else_value),
     }
 }

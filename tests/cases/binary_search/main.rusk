@@ -1,0 +1,27 @@
+// Adapted from rusk_c's ALDS1_4_B solution.
+// Take the sorted array by ref to avoid copying it for each search.
+fn lower_bound(ref sorted: Vec<Int>, target: Int) -> Int {
+    let left = 0;
+    let right = sorted.len();
+    while left < right {
+        let middle = left + (right - left) / 2;
+        if sorted[middle] < target {
+            left = middle + 1;
+        } else {
+            right = middle;
+        }
+    }
+    return left;
+}
+
+in n: Int, sorted(n): Vec<Int>;
+in q: Int, queries(q): Vec<Int>;
+let count = 0;
+for i in 0..q {
+    let target = queries[i];
+    let position = lower_bound(sorted, target);
+    if position < n && sorted[position] == target {
+        count = count + 1;
+    }
+}
+wt count;

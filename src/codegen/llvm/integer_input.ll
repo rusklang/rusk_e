@@ -1,18 +1,6 @@
-declare i32 @getchar()
-
-define internal i1 @rusk.input.space(i32 %byte) {
-entry:
-  %offset = sub i32 %byte, 9
-  %control_space = icmp ule i32 %offset, 4
-  %ordinary_space = icmp eq i32 %byte, 32
-  %space = or i1 %control_space, %ordinary_space
-  ret i1 %space
-}
-
 ; Return the value and a status (0 success, 1 EOF, 2 invalid token, 3 out of range).
 define internal { i64, i64 } @rusk.read.int() {
 entry:
-  call i32 @fflush(ptr null)
   br label %skip_space
 
 skip_space:

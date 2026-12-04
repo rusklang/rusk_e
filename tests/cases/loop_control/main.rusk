@@ -1,0 +1,54 @@
+wt !'\0';
+wt !'x';
+wt 0 && 1 / 0;
+wt 1 || 1 / 0;
+wt 1 || 0 && 1 / 0;
+wt 0 || 2;
+if 0 {
+    wt 1 / 0;
+} else if -1 {
+    wt 'I';
+}
+wt if 0 { 1 / 0 } else if 'y' { 5 } else { 6 };
+
+let limit = 4;
+for i in endpoint(0)..endpoint(limit) {
+    limit = 1;
+    if i == 1 { continue; }
+    if i == 3 { break; }
+    wt i;
+    i = 99;
+} else {
+    wt 1 / 0;
+}
+for i in 5..1 {} else { wt 8; }
+while 0 { wt 1 / 0; } else { wt 9; }
+
+let x = 2;
+while x {
+    x = x - 1;
+    loop {
+        wt x;
+        break;
+    }
+    if x { continue; }
+    wt 7;
+} else {
+    wt 6;
+}
+wt choose(true);
+wt choose(false);
+loop {
+    for i in 1..0 {} else { break; }
+    wt 1 / 0;
+}
+wt 11;
+
+fn endpoint(n: Int) -> Int { wt n; return n; }
+fn choose(flag: Bool) -> Int {
+    loop {
+        if flag { break; }
+        return 5;
+    }
+    return 7;
+}

@@ -1,0 +1,26 @@
+let values = [1, 2, 3];
+let changed = change(values, values);
+wt values;
+wt changed;
+let copied = values;
+copied[-1] = 8;
+wt values;
+wt copied;
+values = values;
+wt values[-3];
+wt len([0; 0]);
+wt [0; 0];
+wt [trace(7); trace(3)];
+wt select(true, values);
+if [0; 0] { wt 1 / 0; }
+wt !!values;
+
+fn change(a: Vec<Int>, b: Vec<Int>) -> Vec<Int> {
+    a[0] = 99;
+    wt b;
+    return a;
+}
+fn trace(x: Int) -> Int { wt x; return x; }
+fn select(flag: Bool, values: Vec<Int>) -> Vec<Int> {
+    return if flag { values } else { [4, 5] };
+}

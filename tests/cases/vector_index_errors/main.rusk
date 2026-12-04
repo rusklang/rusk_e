@@ -1,0 +1,4 @@
+wt 7;
+in k: Int;
+let a = [1, 2];
+wt a[k];

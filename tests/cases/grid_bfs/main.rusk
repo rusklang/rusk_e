@@ -1,0 +1,55 @@
+// Adapted from rusk_c's grid_bfs example. Cells are stored in row-major order.
+// -2 marks a wall, -1 marks an unvisited cell, and other values are distances.
+fn visit(ref distance: Vec<Int>, ref queue: Vec<Int>, cell: Int, next_distance: Int) {
+    if distance[cell] == -1 {
+        distance[cell] = next_distance;
+        queue.push(cell);
+    }
+}
+
+fn shortest_path(ref distance: Vec<Int>, height: Int, width: Int) -> Int {
+    let goal = distance.len() - 1;
+    if distance[0] == -2 || distance[goal] == -2 {
+        return -1;
+    }
+
+    let queue = [0];
+    let head = 0;
+    distance[0] = 0;
+    while head < queue.len() {
+        let cell = queue[head];
+        head = head + 1;
+        if cell == goal {
+            return distance[cell];
+        }
+
+        let row = cell / width;
+        let column = cell % width;
+        let next_distance = distance[cell] + 1;
+        if row > 0 {
+            visit(distance, queue, cell - width, next_distance);
+        }
+        if row + 1 < height {
+            visit(distance, queue, cell + width, next_distance);
+        }
+        if column > 0 {
+            visit(distance, queue, cell - 1, next_distance);
+        }
+        if column + 1 < width {
+            visit(distance, queue, cell + 1, next_distance);
+        }
+    }
+    return -1;
+}
+
+in height: Int, width: Int;
+let distance = [-1; height * width];
+for row in 0..height {
+    in line: Str;
+    for column in 0..width {
+        if line[column] == '#' {
+            distance[row * width + column] = -2;
+        }
+    }
+}
+wt shortest_path(distance, height, width);

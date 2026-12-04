@@ -1,0 +1,26 @@
+fn local_changes(a: Vec<Int>) -> Int {
+    a.push(9);
+    return a.pop() + a.pop();
+}
+
+let a = [10, 20, 2];
+wt a[a.pop()];
+wt a;
+push(a, pop(a));
+wt a;
+let b = a;
+b.push(30);
+wt a;
+wt b;
+wt local_changes(b), b.len();
+let large = [];
+for i in 0..10000 {
+    large.push(i);
+}
+let total = 0;
+while large {
+    total = total + large.pop();
+}
+wt total;
+large.push(-5);
+wt large[-1];

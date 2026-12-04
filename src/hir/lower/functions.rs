@@ -1,6 +1,6 @@
-use super::{Lowering, check_new_binding, error, lower_block};
+use super::{Lowering, ReturnContext, check_new_binding, error, lower_block};
 use crate::{
-    hir::{Function, FunctionId, LocalId, Statement, Type, Value},
+    hir::{Function, FunctionId, LocalId, Type, flow},
     syntax::ast,
 };
 use std::{collections::HashMap, path::Path};
@@ -9,8 +9,8 @@ pub(super) type Signatures<'ast> = HashMap<&'ast str, Signature>;
 
 pub(super) struct Signature {
     pub(super) id: FunctionId,
-    pub(super) parameters: Vec<Type>,
-    pub(super) result: Type,
+    pub(super) parameters: Vec<(Type, bool)>,
+    pub(super) result: Option<Type>,
 }
 
 pub(super) fn collect_signatures<'ast>(
@@ -30,9 +30,13 @@ pub(super) fn collect_signatures<'ast>(
         let parameters = function
             .parameters
             .iter()
-            .map(|parameter| resolve_type(&parameter.ty, path))
-            .collect::<Result<Vec<_>, _>>()?;
-        let result = resolve_type(&function.result, path)?;
+            .map(|parameter| Ok((resolve_type(&parameter.ty, path)?, parameter.by_ref)))
+            .collect::<Result<Vec<_>, String>>()?;
+        let result = function
+            .result
+            .as_ref()
+            .map(|result| resolve_type(result, path))
+            .transpose()?;
         signatures.insert(
             name.text.as_str(),
             Signature {
@@ -53,7 +57,7 @@ pub(super) fn lower_functions(
     let mut lowered = Vec::with_capacity(functions.len());
     for function in functions {
         let signature = &signatures[function.name.text.as_str()];
-        let mut locals = signature.parameters.clone();
+        let mut locals: Vec<_> = signature.parameters.iter().map(|&(ty, _)| ty).collect();
         let mut bindings = HashMap::with_capacity(locals.len());
         for (index, parameter) in function.parameters.iter().enumerate() {
             let name = &parameter.name;
@@ -63,10 +67,11 @@ pub(super) fn lower_functions(
         let context = Lowering {
             path,
             signatures,
-            result: Some(signature.result),
+            result: ReturnContext::Function(signature.result),
+            loop_depth: 0,
         };
         let statements = lower_block(&function.body, &mut bindings, &mut locals, &context)?;
-        if falls_through(&statements) {
+        if signature.result.is_some() && flow(&statements).next {
             return Err(error(
                 path,
                 &function.name,
@@ -78,7 +83,11 @@ pub(super) fn lower_functions(
         }
         lowered.push(Function {
             locals,
-            parameter_count: signature.parameters.len(),
+            ref_parameters: signature
+                .parameters
+                .iter()
+                .map(|&(_, by_ref)| by_ref)
+                .collect(),
             result: signature.result,
             statements,
         });
@@ -86,37 +95,17 @@ pub(super) fn lower_functions(
     Ok(lowered)
 }
 
-fn resolve_type(name: &ast::Lexeme, path: &Path) -> Result<Type, String> {
-    match name.text.as_str() {
-        "Int" => Ok(Type::Int),
-        "Char" => Ok(Type::Char),
-        "Bool" => Ok(Type::Bool),
+pub(super) fn resolve_type(ty: &ast::TypeName, path: &Path) -> Result<Type, String> {
+    let name = &ty.name;
+    match (
+        name.text.as_str(),
+        ty.argument.as_ref().map(|argument| argument.text.as_str()),
+    ) {
+        ("Int", None) => Ok(Type::Int),
+        ("Char", None) => Ok(Type::Char),
+        ("Bool", None) => Ok(Type::Bool),
+        ("Str", None) => Ok(Type::Str),
+        ("Vec", Some("Int")) => Ok(Type::IntVector),
         _ => Err(error(path, name, format!("unknown type '{}'", name.text))),
     }
-}
-
-fn falls_through(statements: &[Statement]) -> bool {
-    statements.iter().all(|statement| match statement {
-        Statement::Return(_)
-        | Statement::While {
-            condition: Value::Bool(true),
-            ..
-        } => false,
-        Statement::If {
-            condition: Value::Bool(true),
-            then_block,
-            ..
-        } => falls_through(then_block),
-        Statement::If {
-            condition: Value::Bool(false),
-            else_block,
-            ..
-        } => falls_through(else_block),
-        Statement::If {
-            then_block,
-            else_block,
-            ..
-        } => falls_through(then_block) || falls_through(else_block),
-        _ => true,
-    })
 }

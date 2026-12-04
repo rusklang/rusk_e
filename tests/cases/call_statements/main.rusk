@@ -1,0 +1,50 @@
+fn swap(ref a: Int, ref b: Int) {
+    let tmp = a;
+    a = b;
+    b = tmp;
+}
+
+fn bump_if(ref a: Int, skip: Bool) {
+    if skip { return; }
+    a = a + 1;
+}
+
+fn show(x: Int) -> Int {
+    wt x;
+    return x;
+}
+
+fn edit(ref values: Vec<Int>) {
+    let next = [values[0] + 1];
+    values = next;
+    return;
+}
+
+fn build(n: Int) -> Vec<Int> {
+    return [n; n];
+}
+
+fn count(n: Int) {
+    if n <= 0 { return; }
+    wt n;
+    count(n - 1);
+}
+
+announce();
+let x = 1;
+let y = 2;
+swap(x, y);
+wt x, y;
+bump_if(x, true);
+x.bump_if(false);
+show(x);
+let values = [5];
+values.edit();
+values.len();
+wt values;
+for i in 0..64 {
+    build(i);
+}
+count(2);
+
+fn announce() { wt 42; }

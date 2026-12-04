@@ -1,0 +1,1 @@
+tests/cases/vector_pop_error/main.rusk:4:10: cannot pop from an empty array

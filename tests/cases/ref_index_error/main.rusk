@@ -1,0 +1,6 @@
+fn shrink(ref values: Vec<Int>) -> Int {
+    values = [0];
+    return 99;
+}
+let values = [1, 2];
+values[-1] = shrink(values);

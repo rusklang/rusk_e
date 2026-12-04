@@ -1,0 +1,20 @@
+fn replace(ref word: Str) -> Str {
+    let previous = word;
+    word = "replaced";
+    return previous;
+}
+
+fn snapshot(ref word: Str) -> Str { return word; }
+fn first(word: Str, ignored: Str) -> Str { return word; }
+
+in n: Int, text: Str, extra: Str, tail: Int;
+wt n, text.len(), len(extra), tail;
+wt text, extra;
+wt text[0], text[-1];
+wt text[0] != extra[0];
+if text && text[0] == '#' { wt 'X'; }
+wt ! "";
+wt "a\t\"b\\";
+let independent = snapshot(text);
+wt first(text, replace(text));
+wt text, independent;

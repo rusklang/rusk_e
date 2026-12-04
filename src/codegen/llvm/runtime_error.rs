@@ -28,11 +28,32 @@ impl<'a> RuntimeErrors<'a> {
             RuntimeError::UnexpectedEof(position) => {
                 position.diagnostic(self.path, "unexpected EOF")
             }
+            RuntimeError::InvalidStringInput(position) => {
+                position.diagnostic(self.path, "string input requires ASCII characters")
+            }
+            RuntimeError::StringAllocation(position) => {
+                position.diagnostic(self.path, "string allocation failed")
+            }
+            RuntimeError::StringIndexOutOfRange(position) => {
+                position.diagnostic(self.path, "string index out of range")
+            }
             RuntimeError::InvalidIntegerInput(position) => {
                 position.diagnostic(self.path, "invalid integer input")
             }
             RuntimeError::IntegerInputOutOfRange(position) => {
                 position.diagnostic(self.path, "integer input out of range")
+            }
+            RuntimeError::NegativeVectorLength(position) => {
+                position.diagnostic(self.path, "negative array length")
+            }
+            RuntimeError::VectorAllocation(position) => {
+                position.diagnostic(self.path, "array allocation failed")
+            }
+            RuntimeError::EmptyVectorPop(position) => {
+                position.diagnostic(self.path, "cannot pop from an empty array")
+            }
+            RuntimeError::IndexOutOfRange(position) => {
+                position.diagnostic(self.path, "array index out of range")
             }
         };
         let length = message.len() + 1;
@@ -68,7 +89,7 @@ impl<'a> RuntimeErrors<'a> {
             }
             ir.push_str("\\0A\"\n");
         }
-        ir.push_str("declare void @exit(i32) noreturn\n");
+
         writeln!(
             ir,
             "declare i{WRITE_BITS} @{WRITE}(i32, ptr, i{WRITE_BITS})"

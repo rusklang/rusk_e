@@ -5,6 +5,7 @@ use crate::source::Position;
 pub(crate) use lower::lower;
 
 pub(crate) struct Program {
+    pub(crate) interactive: bool,
     pub(crate) statements: Vec<Statement>,
     pub(crate) functions: Vec<Function>,
 }
@@ -12,7 +13,7 @@ pub(crate) struct Program {
 pub(crate) struct Function {
     pub(crate) name: Lexeme,
     pub(crate) parameters: Vec<TypedBinding>,
-    pub(crate) result: Lexeme,
+    pub(crate) result: Option<TypeName>,
     pub(crate) body: Vec<Statement>,
 }
 
@@ -25,16 +26,33 @@ pub(crate) enum Statement {
         name: Lexeme,
         value: Expression,
     },
-    Write(Expression),
-    Read(Vec<TypedBinding>),
-    Return {
-        keyword: Lexeme,
+    SetIndex {
+        name: Lexeme,
+        position: Position,
+        index: Expression,
         value: Expression,
     },
+    Write(Vec<Expression>),
+    Read(Vec<InputBinding>),
+    Return {
+        keyword: Lexeme,
+        value: Option<Expression>,
+    },
+    Call(Call),
     While {
         condition: Expression,
         body: Vec<Statement>,
+        else_block: Vec<Statement>,
     },
+    For {
+        name: Lexeme,
+        start: Expression,
+        end: Expression,
+        body: Vec<Statement>,
+        else_block: Vec<Statement>,
+    },
+    Break(Position),
+    Continue(Position),
     If {
         condition: Expression,
         then_block: Vec<Statement>,
@@ -43,32 +61,56 @@ pub(crate) enum Statement {
 }
 
 pub(crate) struct TypedBinding {
+    pub(crate) by_ref: bool,
     pub(crate) name: Lexeme,
-    pub(crate) ty: Lexeme,
+    pub(crate) ty: TypeName,
+}
+
+pub(crate) struct InputBinding {
+    pub(crate) name: Lexeme,
+    pub(crate) ty: TypeName,
+    pub(crate) length: Option<Expression>,
+}
+
+pub(crate) struct TypeName {
+    pub(crate) name: Lexeme,
+    pub(crate) argument: Option<Lexeme>,
+}
+
+pub(crate) struct Call {
+    pub(crate) name: Lexeme,
+    pub(crate) arguments: Vec<Expression>,
 }
 
 pub(crate) enum Expression {
     Int(Lexeme),
     Char(Lexeme),
+    Str(Lexeme),
     Bool {
         value: bool,
-        token: Lexeme,
+        position: Position,
     },
     Name(Lexeme),
-    Call {
-        name: Lexeme,
-        arguments: Vec<Expression>,
+    Vector {
+        position: Position,
+        elements: Vec<Expression>,
     },
+    RepeatVector {
+        position: Position,
+        value: Box<Expression>,
+        length: Box<Expression>,
+    },
+    Index {
+        position: Position,
+        vector: Box<Expression>,
+        index: Box<Expression>,
+    },
+    Call(Call),
     If {
-        keyword: Lexeme,
+        origin: IfOrigin,
         condition: Box<Expression>,
         then_value: Box<Expression>,
         else_value: Box<Expression>,
-    },
-    And {
-        operator: Lexeme,
-        left: Box<Expression>,
-        right: Box<Expression>,
     },
     Negate {
         operator: Lexeme,
@@ -91,17 +133,27 @@ pub(crate) enum Expression {
 impl Expression {
     pub(crate) fn position(&self) -> Position {
         match self {
-            Self::Int(token) | Self::Char(token) | Self::Name(token) | Self::Bool { token, .. } => {
+            Self::Int(token) | Self::Char(token) | Self::Str(token) | Self::Name(token) => {
                 token.position
             }
-            Self::Call { name, .. } => name.position,
-            Self::If { keyword, .. } => keyword.position,
+            Self::Bool { position, .. }
+            | Self::Vector { position, .. }
+            | Self::RepeatVector { position, .. }
+            | Self::Index { position, .. } => *position,
+            Self::Call(call) => call.name.position,
+            Self::If { origin, .. } => match origin {
+                IfOrigin::Written(position) | IfOrigin::Logical(position) => *position,
+            },
             Self::Negate { operator, .. }
-            | Self::And { operator, .. }
             | Self::Binary { operator, .. }
             | Self::Compare { operator, .. } => operator.position,
         }
     }
+}
+
+pub(crate) enum IfOrigin {
+    Written(Position),
+    Logical(Position),
 }
 
 #[derive(Clone, Copy)]

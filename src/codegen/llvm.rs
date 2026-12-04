@@ -1,8 +1,9 @@
 mod runtime_error;
+mod vector;
 
 use crate::lir::{
-    BinaryOp, BlockId, CharOperand, CheckedOp, Function, FunctionId, LocalId, Operand, Operation,
-    Program, Terminator, Type,
+    BinaryOp, BlockId, CallArgument, CharOperand, CheckedOp, Function, FunctionId, LocalId,
+    Operand, Operation, Program, Terminator, Type,
 };
 use runtime_error::RuntimeErrors;
 use std::{
@@ -15,6 +16,15 @@ fn llvm_type(ty: Type) -> &'static str {
         Type::Int => "i64",
         Type::Char => "i8",
         Type::Bool => "i1",
+        Type::IntVector | Type::Str => "ptr",
+    }
+}
+
+fn sequence_width(ty: Type) -> usize {
+    match ty.sequence_element() {
+        Some(Type::Int) => 8,
+        Some(Type::Char) => 1,
+        _ => unreachable!("expected a sequence type"),
     }
 }
 
@@ -23,6 +33,7 @@ pub(crate) fn generate(program: &Program, source: &Path) -> String {
         "; Rusk-provided code: MIT-0\n",
         "declare i32 @putchar(i32)\n",
         "declare i32 @fflush(ptr)\n",
+        "declare void @exit(i32) noreturn\n",
         "declare { i64, i1 } @llvm.sadd.with.overflow.i64(i64, i64)\n",
         "declare { i64, i1 } @llvm.ssub.with.overflow.i64(i64, i64)\n",
         "declare { i64, i1 } @llvm.smul.with.overflow.i64(i64, i64)\n\n",
@@ -46,14 +57,36 @@ pub(crate) fn generate(program: &Program, source: &Path) -> String {
         );
     }
     errors.emit_runtime(&mut ir);
-    let reads_integer = std::iter::once(&program.entry)
+    if std::iter::once(&program.entry)
+        .chain(&program.functions)
+        .any(|function| {
+            function
+                .locals
+                .iter()
+                .any(|ty| ty.sequence_element().is_some())
+        })
+    {
+        vector::emit(&mut ir);
+    }
+    let mut reads_integer = false;
+    let mut reads_string = false;
+    for operation in std::iter::once(&program.entry)
         .chain(&program.functions)
         .flat_map(|function| &function.blocks)
         .flat_map(|block| &block.operations)
-        .any(|operation| matches!(operation, Operation::ReadInt { .. }));
-    if reads_integer {
+    {
+        reads_integer |= matches!(operation, Operation::ReadInt { .. });
+        reads_string |= matches!(operation, Operation::ReadStr { .. });
+    }
+    if reads_integer || reads_string {
         ir.push('\n');
+        ir.push_str(include_str!("llvm/input.ll"));
+    }
+    if reads_integer {
         ir.push_str(include_str!("llvm/integer_input.ll"));
+    }
+    if reads_string {
+        ir.push_str(include_str!("llvm/string_input.ll"));
     }
     ir
 }
@@ -76,26 +109,38 @@ fn emit_function(
         if index != 0 {
             ir.push_str(", ");
         }
-        write!(ir, "{} %arg{index}", llvm_type(ty)).unwrap();
+        if function.is_ref_parameter(index) {
+            write!(ir, "ptr %slot{index}").unwrap();
+        } else {
+            write!(ir, "{} %arg{index}", llvm_type(ty)).unwrap();
+        }
     }
     ir.push_str(") {\nentry:\n");
     for (index, &ty) in function.locals.iter().enumerate() {
+        if function.is_ref_parameter(index) {
+            continue;
+        }
         writeln!(ir, "  %slot{index} = alloca {}", llvm_type(ty)).unwrap();
+        if ty.sequence_element().is_some() {
+            writeln!(ir, "  store ptr null, ptr %slot{index}").unwrap();
+        }
     }
     for (index, &ty) in function.parameter_types().iter().enumerate() {
-        writeln!(
-            ir,
-            "  store {} %arg{index}, ptr %slot{index}",
-            llvm_type(ty)
-        )
-        .unwrap();
+        if !function.is_ref_parameter(index) {
+            writeln!(
+                ir,
+                "  store {} %arg{index}, ptr %slot{index}",
+                llvm_type(ty)
+            )
+            .unwrap();
+        }
     }
     ir.push_str("  br label %bb0\n");
 
     let mut emitter = FunctionEmitter {
         ir,
         locals: &function.locals,
-        return_type: function.return_type,
+        function,
         functions,
         next_temp: 0,
         errors,
@@ -113,7 +158,7 @@ fn emit_function(
 struct FunctionEmitter<'a, 'source> {
     ir: &'a mut String,
     locals: &'a [Type],
-    return_type: Option<Type>,
+    function: &'a Function,
     functions: &'a [Function],
     next_temp: usize,
     errors: &'a mut RuntimeErrors<'source>,
@@ -142,6 +187,9 @@ impl FunctionEmitter<'_, '_> {
 
     fn store(&mut self, LocalId(destination): LocalId, ty: Type, value: &str) {
         assert_eq!(self.locals[destination], ty, "assignment type mismatch");
+        if ty.sequence_element().is_some() {
+            self.release_sequence(destination);
+        }
         writeln!(
             self.ir,
             "  store {} {value}, ptr %slot{destination}",
@@ -150,11 +198,43 @@ impl FunctionEmitter<'_, '_> {
         .unwrap();
     }
 
+    fn release_sequence(&mut self, slot: usize) {
+        let previous = self.temporary(format_args!("load ptr, ptr %slot{slot}"));
+        writeln!(self.ir, "  call void @free(ptr {previous})").unwrap();
+    }
+
+    fn release_sequences(&mut self) {
+        for (index, &ty) in self.locals.iter().enumerate() {
+            if ty.sequence_element().is_some() && !self.function.is_ref_parameter(index) {
+                self.release_sequence(index);
+            }
+        }
+    }
+
+    fn sequence_element(&mut self, vector: Operand, index: Operand) -> (String, Type) {
+        let ty = vector.ty(self.locals);
+        let element = ty.sequence_element().expect("expected a sequence");
+        let vector = self.operand(vector, ty);
+        let index = self.operand(index, Type::Int);
+        let data = self.temporary(format_args!("getelementptr i64, ptr {vector}, i64 2"));
+        let address = self.temporary(format_args!(
+            "getelementptr {}, ptr {data}, i64 {index}",
+            llvm_type(element)
+        ));
+        (address, element)
+    }
+
     fn operation(&mut self, operation: &Operation) {
         match *operation {
             Operation::Assign { destination, value } => {
                 let ty = value.ty(self.locals);
-                let value = self.operand(value, ty);
+                let mut value = self.operand(value, ty);
+                if ty.sequence_element().is_some() {
+                    let width = sequence_width(ty);
+                    value = self.temporary(format_args!(
+                        "call ptr @rusk.vec.clone(ptr {value}, i64 {width})"
+                    ));
+                }
                 self.store(destination, ty, &value);
             }
             Operation::Binary {
@@ -174,8 +254,9 @@ impl FunctionEmitter<'_, '_> {
                     BinaryOp::SignedLessEqual => ("icmp sle", Type::Int, Type::Bool),
                     BinaryOp::SignedGreaterThan => ("icmp sgt", Type::Int, Type::Bool),
                     BinaryOp::SignedGreaterEqual => ("icmp sge", Type::Int, Type::Bool),
-                    BinaryOp::Equal => ("icmp eq", Type::Int, Type::Bool),
-                    BinaryOp::NotEqual => ("icmp ne", Type::Int, Type::Bool),
+                    BinaryOp::UnsignedGreaterEqual => ("icmp uge", Type::Int, Type::Bool),
+                    BinaryOp::Equal => ("icmp eq", left.ty(self.locals), Type::Bool),
+                    BinaryOp::NotEqual => ("icmp ne", left.ty(self.locals), Type::Bool),
                     BinaryOp::BitXor => ("xor", Type::Int, Type::Int),
                     BinaryOp::BoolAnd => ("and", Type::Bool, Type::Bool),
                 };
@@ -225,25 +306,48 @@ impl FunctionEmitter<'_, '_> {
                 let arguments = arguments
                     .iter()
                     .zip(parameters)
-                    .map(|(&argument, &ty)| {
-                        let value = self.operand(argument, ty);
-                        format!("{} {value}", llvm_type(ty))
+                    .zip(&callee.ref_parameters)
+                    .map(|((&argument, &ty), &by_ref)| match (argument, by_ref) {
+                        (CallArgument::Ref(LocalId(slot)), true) => {
+                            assert_eq!(self.locals[slot], ty);
+                            format!("ptr %slot{slot}")
+                        }
+                        (CallArgument::Value(argument), false) => {
+                            let value = self.operand(argument, ty);
+                            if ty.sequence_element().is_some() {
+                                let Operand::Local(LocalId(slot)) = argument else {
+                                    unreachable!("a sequence argument requires an owned local");
+                                };
+                                writeln!(self.ir, "  store ptr null, ptr %slot{slot}").unwrap();
+                            }
+                            format!("{} {value}", llvm_type(ty))
+                        }
+                        _ => unreachable!("LIR call argument mode does not match the parameter"),
                     })
                     .collect::<Vec<_>>();
                 let arguments = arguments.join(", ");
-                match (return_type, destination) {
-                    (None, None) => {
-                        writeln!(self.ir, "  call void @rusk.fn.{function}({arguments})").unwrap();
-                    }
-                    (Some(ty), Some(destination)) => {
-                        let value = self.temporary(format_args!(
-                            "call {} @rusk.fn.{function}({arguments})",
-                            llvm_type(ty)
-                        ));
-                        self.store(destination, ty, &value);
-                    }
-                    _ => unreachable!("LIR call does not match the function's result"),
+                let ty = return_type.map_or("void", llvm_type);
+                let call = format_args!("call {ty} @rusk.fn.{function}({arguments})");
+                if let Some(destination) = destination {
+                    let ty = return_type.expect("a call destination requires a return type");
+                    let value = self.temporary(call);
+                    self.store(destination, ty, &value);
+                } else if return_type.is_some_and(|ty| ty.sequence_element().is_some()) {
+                    let value = self.temporary(call);
+                    writeln!(self.ir, "  call void @free(ptr {value})").unwrap();
+                } else {
+                    writeln!(self.ir, "  {call}").unwrap();
                 }
+            }
+            Operation::ReadStr {
+                destination,
+                status,
+            } => {
+                let pair = self.temporary("call { ptr, i64 } @rusk.read.str()");
+                let value = self.temporary(format_args!("extractvalue {{ ptr, i64 }} {pair}, 0"));
+                self.store(destination, Type::Str, &value);
+                let code = self.temporary(format_args!("extractvalue {{ ptr, i64 }} {pair}, 1"));
+                self.store(status, Type::Int, &code);
             }
             Operation::ReadInt {
                 destination,
@@ -254,6 +358,83 @@ impl FunctionEmitter<'_, '_> {
                 self.store(destination, Type::Int, &value);
                 let code = self.temporary(format_args!("extractvalue {{ i64, i64 }} {pair}, 1"));
                 self.store(status, Type::Int, &code);
+            }
+            Operation::Select {
+                destination: LocalId(local),
+                condition,
+                if_true,
+                if_false,
+            } => {
+                let ty = self.locals[local];
+                let condition = self.operand(condition, Type::Bool);
+                let if_true = self.operand(if_true, ty);
+                let if_false = self.operand(if_false, ty);
+                let llvm_ty = llvm_type(ty);
+                let value = self.temporary(format_args!(
+                    "select i1 {condition}, {llvm_ty} {if_true}, {llvm_ty} {if_false}"
+                ));
+                self.store(LocalId(local), ty, &value);
+            }
+            Operation::VectorAllocate {
+                destination,
+                length,
+                failed,
+            } => {
+                let length = self.operand(length, Type::Int);
+                let ty = self.locals[destination.0];
+                let width = sequence_width(ty);
+                let value = self.temporary(format_args!(
+                    "call ptr @rusk.vec.allocate(i64 {length}, i64 {width})"
+                ));
+                self.store(destination, ty, &value);
+                let failed_value = self.temporary(format_args!("icmp eq ptr {value}, null"));
+                self.store(failed, Type::Bool, &failed_value);
+            }
+            Operation::VectorPush {
+                vector: LocalId(slot),
+                value,
+                failed,
+            } => {
+                assert_eq!(self.locals[slot], Type::IntVector);
+                let value = self.operand(value, Type::Int);
+                let status = self.temporary(format_args!(
+                    "call i1 @rusk.vec.push(ptr %slot{slot}, i64 {value}, i64 8)"
+                ));
+                self.store(failed, Type::Bool, &status);
+            }
+            Operation::VectorSetLength { vector, length } => {
+                let vector = self.operand(vector, Type::IntVector);
+                let length = self.operand(length, Type::Int);
+                writeln!(self.ir, "  store i64 {length}, ptr {vector}").unwrap();
+            }
+            Operation::VectorLength {
+                destination,
+                vector,
+            } => {
+                let vector = self.operand(vector, vector.ty(self.locals));
+                let value = self.temporary(format_args!("load i64, ptr {vector}"));
+                self.store(destination, Type::Int, &value);
+            }
+            Operation::VectorLoad {
+                destination,
+                vector,
+                index,
+            } => {
+                let (ptr, element) = self.sequence_element(vector, index);
+                let value = self.temporary(format_args!("load {}, ptr {ptr}", llvm_type(element)));
+                self.store(destination, element, &value);
+            }
+            Operation::VectorStore {
+                vector,
+                index,
+                value,
+            } => {
+                let (ptr, element) = self.sequence_element(vector, index);
+                let value = self.operand(value, element);
+                writeln!(self.ir, "  store {} {value}, ptr {ptr}", llvm_type(element)).unwrap();
+            }
+            Operation::FlushOutput => {
+                self.ir.push_str("  call i32 @fflush(ptr null)\n");
             }
             Operation::Write(character) => {
                 let value = match character {
@@ -270,17 +451,36 @@ impl FunctionEmitter<'_, '_> {
 
     fn terminator(&mut self, terminator: &Terminator, is_entry: bool) {
         match *terminator {
-            Terminator::Return(None) if is_entry => self.ir.push_str("  ret i32 0\n"),
+            Terminator::Return(None) if is_entry => {
+                self.release_sequences();
+                self.ir.push_str("  ret i32 0\n");
+            }
             Terminator::Return(None) => {
-                assert!(self.return_type.is_none());
+                assert!(self.function.return_type.is_none());
+                self.release_sequences();
                 self.ir.push_str("  ret void\n");
             }
             Terminator::Return(Some(value)) => {
                 let ty = self
+                    .function
                     .return_type
                     .expect("LIR return value requires a result type");
-                let value = self.operand(value, ty);
-                writeln!(self.ir, "  ret {} {value}", llvm_type(ty)).unwrap();
+                let mut result = self.operand(value, ty);
+                if ty.sequence_element().is_some() {
+                    let Operand::Local(LocalId(slot)) = value else {
+                        unreachable!("a sequence result requires a local");
+                    };
+                    if self.function.is_ref_parameter(slot) {
+                        let width = sequence_width(ty);
+                        result = self.temporary(format_args!(
+                            "call ptr @rusk.vec.clone(ptr {result}, i64 {width})"
+                        ));
+                    } else {
+                        writeln!(self.ir, "  store ptr null, ptr %slot{slot}").unwrap();
+                    }
+                }
+                self.release_sequences();
+                writeln!(self.ir, "  ret {} {result}", llvm_type(ty)).unwrap();
             }
             Terminator::Fail(ref error) => self.errors.emit_failure(self.ir, error),
             Terminator::Jump(BlockId(target)) => {
@@ -313,7 +513,7 @@ mod tests {
         let program = Program {
             entry: Function {
                 locals: vec![Type::Int, Type::Int],
-                parameter_count: 0,
+                ref_parameters: vec![],
                 return_type: None,
                 blocks: vec![BasicBlock {
                     operations: vec![

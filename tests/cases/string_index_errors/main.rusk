@@ -1,0 +1,2 @@
+in word: Str, k: Int;
+wt word[k];

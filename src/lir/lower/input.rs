@@ -6,17 +6,49 @@ use crate::{
 
 impl FunctionLowering {
     pub(super) fn read_integer(&mut self, destination: LocalId, position: Position) {
+        self.flush_before_input();
         let status = self.local(Type::Int);
         self.operations.push(Operation::ReadInt {
             destination,
             status,
         });
-        // Status codes returned by the integer input runtime. Zero indicates success.
-        for (code, error) in [
-            (1, RuntimeError::UnexpectedEof(position)),
-            (2, RuntimeError::InvalidIntegerInput(position)),
-            (3, RuntimeError::IntegerInputOutOfRange(position)),
-        ] {
+        self.check_input_status(
+            status,
+            [
+                RuntimeError::UnexpectedEof(position),
+                RuntimeError::InvalidIntegerInput(position),
+                RuntimeError::IntegerInputOutOfRange(position),
+            ],
+        );
+    }
+
+    pub(super) fn read_string(&mut self, destination: LocalId, position: Position) {
+        self.flush_before_input();
+        let status = self.local(Type::Int);
+        self.operations.push(Operation::ReadStr {
+            destination,
+            status,
+        });
+        self.check_input_status(
+            status,
+            [
+                RuntimeError::UnexpectedEof(position),
+                RuntimeError::InvalidStringInput(position),
+                RuntimeError::StringAllocation(position),
+            ],
+        );
+    }
+
+    fn flush_before_input(&mut self) {
+        if self.interactive {
+            self.operations.push(Operation::FlushOutput);
+        }
+    }
+
+    fn check_input_status(&mut self, status: LocalId, errors: [RuntimeError; 3]) {
+        // Status zero indicates success; each positive status selects the corresponding error.
+        for (index, error) in errors.into_iter().enumerate() {
+            let code = index as i64 + 1;
             let failed = self.binary(
                 BinaryOp::Equal,
                 Operand::Local(status),

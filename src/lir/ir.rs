@@ -5,6 +5,18 @@ pub(crate) enum Type {
     Int,
     Char,
     Bool,
+    IntVector,
+    Str,
+}
+
+impl Type {
+    pub(crate) fn sequence_element(self) -> Option<Self> {
+        match self {
+            Self::IntVector => Some(Self::Int),
+            Self::Str => Some(Self::Char),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -54,6 +66,7 @@ pub(crate) enum BinaryOp {
     SignedLessEqual,
     SignedGreaterThan,
     SignedGreaterEqual,
+    UnsignedGreaterEqual,
     Equal,
     NotEqual,
     BitXor,
@@ -65,6 +78,13 @@ pub(crate) enum CheckedOp {
     Add,
     Subtract,
     Multiply,
+}
+
+#[derive(Clone, Copy)]
+pub(crate) enum CallArgument {
+    // A vector value transfers an owned temporary to the callee.
+    Value(Operand),
+    Ref(LocalId),
 }
 
 pub(crate) enum Operation {
@@ -92,9 +112,48 @@ pub(crate) enum Operation {
     Call {
         destination: Option<LocalId>,
         function: FunctionId,
-        arguments: Vec<Operand>,
+        arguments: Vec<CallArgument>,
+    },
+    Select {
+        destination: LocalId,
+        condition: Operand,
+        if_true: Operand,
+        if_false: Operand,
+    },
+    VectorAllocate {
+        destination: LocalId,
+        length: Operand,
+        failed: LocalId,
+    },
+    VectorPush {
+        vector: LocalId,
+        value: Operand,
+        failed: LocalId,
+    },
+    VectorSetLength {
+        vector: Operand,
+        length: Operand,
+    },
+    VectorLength {
+        destination: LocalId,
+        vector: Operand,
+    },
+    VectorLoad {
+        destination: LocalId,
+        vector: Operand,
+        index: Operand,
+    },
+    VectorStore {
+        vector: Operand,
+        index: Operand,
+        value: Operand,
     },
     Write(CharOperand),
+    FlushOutput,
+    ReadStr {
+        destination: LocalId,
+        status: LocalId,
+    },
     ReadInt {
         destination: LocalId,
         status: LocalId,
@@ -106,7 +165,14 @@ pub(crate) enum RuntimeError {
     DivisionByZero(Position),
     UnexpectedEof(Position),
     InvalidIntegerInput(Position),
+    InvalidStringInput(Position),
+    StringAllocation(Position),
+    StringIndexOutOfRange(Position),
     IntegerInputOutOfRange(Position),
+    NegativeVectorLength(Position),
+    VectorAllocation(Position),
+    IndexOutOfRange(Position),
+    EmptyVectorPop(Position),
 }
 
 pub(crate) enum Terminator {
@@ -126,17 +192,21 @@ pub(crate) struct BasicBlock {
 }
 
 pub(crate) struct Function {
-    // The first parameter_count slots are initialized by the caller.
+    // The first ref_parameters.len() slots are initialized by the caller.
     // Every other slot must be assigned before it is read.
     pub(crate) locals: Vec<Type>,
-    pub(crate) parameter_count: usize,
+    pub(crate) ref_parameters: Vec<bool>,
     pub(crate) return_type: Option<Type>,
     pub(crate) blocks: Vec<BasicBlock>,
 }
 
 impl Function {
+    pub(crate) fn is_ref_parameter(&self, index: usize) -> bool {
+        self.ref_parameters.get(index) == Some(&true)
+    }
+
     pub(crate) fn parameter_types(&self) -> &[Type] {
-        &self.locals[..self.parameter_count]
+        &self.locals[..self.ref_parameters.len()]
     }
 }
 

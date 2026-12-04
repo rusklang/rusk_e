@@ -1,6 +1,6 @@
 use super::{
-    BasicBlock, BinaryOp, BlockId, CharOperand, Function, FunctionId, LocalId, Operand, Operation,
-    Terminator, Type,
+    BasicBlock, BinaryOp, BlockId, CallArgument, CharOperand, Function, FunctionId, LocalId,
+    Operand, Operation, Terminator, Type,
 };
 
 pub(super) fn functions(digits_id: FunctionId) -> Vec<Function> {
@@ -13,7 +13,7 @@ fn write_integer(digits_id: FunctionId) -> Function {
     let value_operand = Operand::Local(value);
     Function {
         locals: vec![Type::Int, Type::Bool],
-        parameter_count: 1,
+        ref_parameters: vec![false],
         return_type: None,
         blocks: vec![
             BasicBlock {
@@ -46,7 +46,7 @@ fn write_integer(digits_id: FunctionId) -> Function {
                 operations: vec![Operation::Call {
                     destination: None,
                     function: digits_id,
-                    arguments: vec![value_operand],
+                    arguments: vec![CallArgument::Value(value_operand)],
                 }],
                 terminator: Terminator::Return(None),
             },
@@ -62,7 +62,7 @@ fn write_digits(digits_id: FunctionId) -> Function {
     let character = LocalId(4);
     Function {
         locals: vec![Type::Int, Type::Int, Type::Bool, Type::Int, Type::Char],
-        parameter_count: 1,
+        ref_parameters: vec![false],
         return_type: None,
         blocks: vec![
             BasicBlock {
@@ -90,7 +90,7 @@ fn write_digits(digits_id: FunctionId) -> Function {
                 operations: vec![Operation::Call {
                     destination: None,
                     function: digits_id,
-                    arguments: vec![Operand::Local(quotient)],
+                    arguments: vec![CallArgument::Value(Operand::Local(quotient))],
                 }],
                 terminator: Terminator::Jump(BlockId(2)),
             },

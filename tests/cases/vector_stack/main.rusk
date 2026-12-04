@@ -1,0 +1,12 @@
+fn append(ref stack: Vec<Int>, x: Int) { stack.push(x); }
+
+in n: Int, items(n): Vec<Int>;
+let stack = [];
+for i in 0..n {
+    append(stack, items[i]);
+}
+wt stack.len();
+while stack {
+    wt stack.pop();
+}
+wt stack.len();

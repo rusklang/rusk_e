@@ -3,7 +3,7 @@ use std::path::Path;
 
 pub(crate) fn transpile(source: &str, path: &Path) -> Result<String, String> {
     let cst = syntax::parse_cst(source, path)?;
-    let ast = syntax::ast::lower(&cst);
+    let ast = syntax::ast::lower(&cst, path)?;
     let hir = hir::lower(&ast, path)?;
     let lir = lir::lower(&hir);
     Ok(llvm::generate(&lir, path))
@@ -18,10 +18,11 @@ mod tests {
         let source = "wt 42;";
         let path = Path::new("example.rusk");
         let cst = syntax::parse_cst(source, path).unwrap();
-        let ast = syntax::ast::lower(&cst);
-        let [syntax::ast::Statement::Write(syntax::ast::Expression::Int(token))] =
-            ast.statements.as_slice()
-        else {
+        let ast = syntax::ast::lower(&cst, path).unwrap();
+        let [syntax::ast::Statement::Write(values)] = ast.statements.as_slice() else {
+            panic!("expected an output statement");
+        };
+        let [syntax::ast::Expression::Int(token)] = values.as_slice() else {
             panic!("expected a Int literal output");
         };
         assert_eq!(token.text, "42");
@@ -29,7 +30,7 @@ mod tests {
         let hir = hir::lower(&ast, path).unwrap();
         assert!(matches!(
             hir.statements.as_slice(),
-            [hir::Statement::Write(hir::Value::Int(42))]
+            [hir::Statement::Write(values)] if matches!(values.as_slice(), [hir::Value::Int(42)])
         ));
         let lir = lir::lower(&hir);
         assert!(lir.entry.locals.is_empty());
@@ -56,10 +57,11 @@ mod tests {
         let source = "wt 'A';";
         let path = Path::new("example.rusk");
         let cst = syntax::parse_cst(source, path).unwrap();
-        let ast = syntax::ast::lower(&cst);
-        let [syntax::ast::Statement::Write(syntax::ast::Expression::Char(token))] =
-            ast.statements.as_slice()
-        else {
+        let ast = syntax::ast::lower(&cst, path).unwrap();
+        let [syntax::ast::Statement::Write(values)] = ast.statements.as_slice() else {
+            panic!("expected an output statement");
+        };
+        let [syntax::ast::Expression::Char(token)] = values.as_slice() else {
             panic!("expected a Char literal output");
         };
         assert_eq!(token.text, "'A'");
@@ -67,7 +69,7 @@ mod tests {
         let hir = hir::lower(&ast, path).unwrap();
         assert!(matches!(
             hir.statements.as_slice(),
-            [hir::Statement::Write(hir::Value::Char(b'A'))]
+            [hir::Statement::Write(values)] if matches!(values.as_slice(), [hir::Value::Char(b'A')])
         ));
         let lir = lir::lower(&hir);
         assert!(lir.entry.locals.is_empty());
@@ -99,11 +101,11 @@ mod tests {
         ] {
             let source = format!("wt{literal};");
             let cst = syntax::parse_cst(&source, path).unwrap();
-            let ast = syntax::ast::lower(&cst);
+            let ast = syntax::ast::lower(&cst, path).unwrap();
             let hir = hir::lower(&ast, path).unwrap();
             assert!(matches!(
                 hir.statements.as_slice(),
-                [hir::Statement::Write(hir::Value::Char(c))] if *c == value
+                [hir::Statement::Write(values)] if matches!(values.as_slice(), [hir::Value::Char(c)] if *c == value)
             ));
         }
     }
@@ -158,7 +160,7 @@ mod tests {
         let source = "wt 1 + 2 - 3;";
         let path = Path::new("example.rusk");
         let cst = syntax::parse_cst(source, path).unwrap();
-        let ast = syntax::ast::lower(&cst);
+        let ast = syntax::ast::lower(&cst, path).unwrap();
         let hir = hir::lower(&ast, path).unwrap();
         let lir = lir::lower(&hir);
         let blocks = &lir.entry.blocks;
@@ -213,10 +215,6 @@ mod tests {
         let path = Path::new("example.rusk");
         for (source, expected) in [
             (
-                "if 1 {}",
-                "example.rusk:1:4: 'if' requires a Bool condition",
-            ),
-            (
                 "if 1 < 'A' {}",
                 "example.rusk:1:6: '<' requires Int operands",
             ),
@@ -247,20 +245,39 @@ mod tests {
     }
 
     #[test]
-    fn lowers_short_circuit_and_to_a_hir_if_expression() {
+    fn expands_conjunction_in_the_ast_before_type_checking() {
+        use syntax::ast::{Expression, IfOrigin, Statement};
         let path = Path::new("example.rusk");
-        let cst = syntax::parse_cst("wt true && false;", path).unwrap();
-        let ast = syntax::ast::lower(&cst);
-        let hir = hir::lower(&ast, path).unwrap();
+        let cst = syntax::parse_cst("wt false && true;", path).unwrap();
+        let ast = syntax::ast::lower(&cst, path).unwrap();
+        let [Statement::Write(values)] = ast.statements.as_slice() else {
+            panic!("expected an output statement");
+        };
         assert!(matches!(
-            hir.statements.as_slice(),
-            [hir::Statement::Write(hir::Value::If {
+            values.as_slice(),
+            [Expression::If {
+                origin: IfOrigin::Logical(position),
+                condition,
+                then_value,
+                else_value,
+            }] if (position.line, position.column) == (1, 10)
+                && matches!(condition.as_ref(), Expression::Bool { value: false, .. })
+                && matches!(then_value.as_ref(), Expression::Bool { value: true, .. })
+                && matches!(else_value.as_ref(), Expression::Bool { value: false, .. })
+        ));
+        let hir = hir::lower(&ast, path).unwrap();
+        let [hir::Statement::Write(values)] = hir.statements.as_slice() else {
+            panic!("expected a lowered output statement");
+        };
+        assert!(matches!(
+            values.as_slice(),
+            [hir::Value::If {
                 condition,
                 then_value,
                 else_value,
                 result: hir::Type::Bool,
-            })] if matches!(condition.as_ref(), hir::Value::Bool(true))
-                && matches!(then_value.as_ref(), hir::Value::Bool(false))
+            }] if matches!(condition.as_ref(), hir::Value::Bool(false))
+                && matches!(then_value.as_ref(), hir::Value::Bool(true))
                 && matches!(else_value.as_ref(), hir::Value::Bool(false))
         ));
     }
@@ -268,24 +285,11 @@ mod tests {
     #[test]
     fn checks_if_expression_and_conjunction_types() {
         let path = Path::new("example.rusk");
-        for (source, message) in [
-            (
-                "wt if 1 { 2 } else { 3 };",
-                "'if' requires a Bool condition",
-            ),
-            (
-                "wt if true { 1 } else { 'A' };",
-                "if branches must have the same type, got Int and Char",
-            ),
-            ("wt false && 1;", "'&&' requires Bool operands"),
-            ("wt 1 && false;", "'&&' requires Bool operands"),
-        ] {
-            let diagnostic = transpile(source, path).unwrap_err();
-            assert!(
-                diagnostic.starts_with("example.rusk:") && diagnostic.ends_with(message),
-                "{diagnostic}"
-            );
-        }
+        let diagnostic = transpile("wt if true { 1 } else { 'A' };", path).unwrap_err();
+        assert!(
+            diagnostic.ends_with("if branches must have the same type, got Int and Char"),
+            "{diagnostic}"
+        );
         assert!(
             transpile("wt if true { 1 };", path)
                 .unwrap_err()
@@ -298,8 +302,20 @@ mod tests {
         let path = Path::new("example.rusk");
         for (source, expected) in [
             (
-                "while 1 {}",
-                "example.rusk:1:7: 'while' requires a Bool condition",
+                "break;",
+                "example.rusk:1:1: 'break' is only allowed inside a loop",
+            ),
+            (
+                "continue;",
+                "example.rusk:1:1: 'continue' is only allowed inside a loop",
+            ),
+            (
+                "for i in 'a'..3 {}",
+                "example.rusk:1:10: range start must be Int",
+            ),
+            (
+                "for i in 0..1 {}\nwt i;",
+                "example.rusk:2:4: undefined variable 'i'",
             ),
             (
                 "while false { let x = 1; }\nwt x;",
@@ -335,6 +351,10 @@ mod tests {
                 "fn f() -> Int { return 'A'; }",
                 "return expects Int, got Char",
             ),
+            (
+                "fn f() -> Int { loop { break; } }",
+                "function 'f' may finish without returning a value",
+            ),
             ("wt missing();", "undefined function 'missing'"),
             ("fn f() -> Other { return 1; }", "unknown type 'Other'"),
             (
@@ -367,12 +387,76 @@ mod tests {
     }
 
     #[test]
+    fn checks_returns_and_calls_without_values() {
+        let path = Path::new("example.rusk");
+        for (source, message) in [
+            ("return;", "'return' is only allowed inside a function"),
+            ("fn f() -> Int { return; }", "'return' requires a value"),
+            (
+                "fn f() { return 1; }",
+                "this function does not return a value",
+            ),
+            (
+                "fn f() {} let x = f();",
+                "function 'f' does not return a value",
+            ),
+            ("missing();", "undefined function 'missing'"),
+            (
+                "fn f(ref x: Int) {} f(1);",
+                "argument 1 of 'f' must be a variable for a 'ref' parameter",
+            ),
+        ] {
+            let diagnostic = transpile(source, path).unwrap_err();
+            assert!(diagnostic.ends_with(message), "{diagnostic}");
+        }
+    }
+
+    #[test]
+    fn diagnoses_invalid_reference_arguments() {
+        let path = Path::new("example.rusk");
+        let declaration = "fn f(ref x: Int, ref y: Int, z: Int) -> Int { return x + y + z; }";
+        let invalid_place = "argument 1 of 'f' must be a variable for a 'ref' parameter";
+        for (call, message) in [
+            (
+                "f(a, a, 0)",
+                "variable 'a' is passed by ref more than once in this call",
+            ),
+            (
+                "f(a, (a), 0)",
+                "variable 'a' is passed by ref more than once in this call",
+            ),
+            ("f(a, c, 0)", "argument 2 of 'f' expects Int, got Bool"),
+            ("f(missing, b, 0)", "undefined variable 'missing'"),
+            ("f(1, b, 0)", invalid_place),
+            ("f(a + 1, b, 0)", invalid_place),
+            ("f(v[0], b, 0)", invalid_place),
+        ] {
+            let source = format!(
+                "{declaration} let a = 1; let b = 2; let c = true; let v = [0]; wt {call};"
+            );
+            let diagnostic = transpile(&source, path).unwrap_err();
+            assert!(diagnostic.ends_with(message), "{diagnostic}");
+        }
+        for declaration in [
+            "fn g(ref x: Int) -> Int { return x; }",
+            "fn g(x: Int) -> Int { return x; }",
+        ] {
+            let source = format!("{declaration} let a = 1; wt g(ref a);");
+            let diagnostic = transpile(&source, path).unwrap_err();
+            assert!(
+                diagnostic.starts_with("example.rusk: syntax error:"),
+                "{diagnostic}"
+            );
+        }
+    }
+
+    #[test]
     fn checks_input_types_and_redeclarations() {
         let path = Path::new("example.rusk");
         for (source, expected) in [
             (
                 "in x: Char;",
-                "example.rusk:1:7: 'in' currently requires the Int type",
+                "example.rusk:1:7: 'in' currently requires Int, Vec<Int>, or Str",
             ),
             (
                 "in x: Int, x: Int;",
@@ -388,6 +472,105 @@ mod tests {
             ),
         ] {
             assert_eq!(transpile(source, path).unwrap_err(), expected);
+        }
+    }
+
+    #[test]
+    fn diagnoses_invalid_array_operations() {
+        let path = Path::new("example.rusk");
+        for (source, diagnostic) in [
+            ("in a: Vec<Int>;", "array input requires a length"),
+            ("in a(1): Int;", "scalar input cannot specify a length"),
+            ("in a(false): Vec<Int>;", "expected Int"),
+            ("let a = [false];", "expected Int"),
+            (
+                "let a = 1; a[0] = 2;",
+                "indexed assignment requires Vec<Int>",
+            ),
+            ("wt [1]['a'];", "expected Int"),
+        ] {
+            let error = transpile(source, path).unwrap_err();
+            assert!(error.ends_with(diagnostic), "{error}");
+        }
+    }
+
+    #[test]
+    fn validates_interactive_directive() {
+        let path = Path::new("example.rusk");
+        for (source, expected) in [
+            (
+                "#unknown\nwt 1;",
+                "example.rusk:1:1: unknown directive '#unknown'",
+            ),
+            (
+                "#interactive\n#interactive\nwt 1;",
+                "example.rusk:2:1: duplicate '#interactive' directive",
+            ),
+            (
+                "# interactive\nwt 1;",
+                "example.rusk:1:1: write '#interactive' without spaces",
+            ),
+            (
+                "#interactive wt 1;",
+                "example.rusk:1:1: put '#interactive' on its own line",
+            ),
+        ] {
+            assert_eq!(transpile(source, path).unwrap_err(), expected);
+        }
+        assert!(transpile("wt 1;\n#interactive\nwt 2;", path).is_err());
+    }
+
+    #[test]
+    fn only_interactive_code_flushes_before_reading() {
+        let path = Path::new("example.rusk");
+        let source = r##"fn read() { in word: Str; } in n: Int; read(); wt "#";"##;
+        let batch = transpile(source, path).unwrap();
+        let interactive = transpile(
+            &format!("// mode\r\n\r\n#interactive // prompt\r\n{source}"),
+            path,
+        )
+        .unwrap();
+
+        // Both modes flush output when reporting a runtime error.
+        let flush = "call i32 @fflush(ptr null)";
+        assert_eq!(batch.matches(flush).count(), 1);
+        assert_eq!(interactive.matches(flush).count(), 3);
+    }
+
+    #[test]
+    fn checks_string_literals_and_types() {
+        let path = Path::new("example.rusk");
+        for (source, message) in [
+            (r#"wt "あ";"#, "Str requires ASCII characters"),
+            (r#"wt "\q";"#, "unsupported string escape"),
+            (r#"wt "abc"[true];"#, "expected Int"),
+            (
+                r#"wt "abc"[0] == 1;"#,
+                "'==' requires two Int or two Char operands",
+            ),
+            ("in text(3): Str;", "scalar input cannot specify a length"),
+        ] {
+            let diagnostic = transpile(source, path).unwrap_err();
+            assert!(diagnostic.ends_with(message), "{diagnostic}");
+        }
+    }
+
+    #[test]
+    fn checks_vector_push_and_pop() {
+        let path = Path::new("example.rusk");
+        for (source, message) in [
+            (
+                "let a = []; wt a.push(1);",
+                "'push' does not return a value",
+            ),
+            ("let a = []; a.push(false);", "expected Int"),
+            ("let a = []; a.push();", "'push' expects two arguments"),
+            ("let a = []; wt a.pop(1);", "'pop' expects one argument"),
+            ("wt pop([1]);", "expected a Vec<Int> variable"),
+            ("let a = 1; a.push(2);", "expected a Vec<Int> variable"),
+        ] {
+            let diagnostic = transpile(source, path).unwrap_err();
+            assert!(diagnostic.contains(message), "{diagnostic}");
         }
     }
 

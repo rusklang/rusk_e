@@ -1,0 +1,16 @@
+// Adapted from rusk_c's pow_mod example.
+// For the example's modulus <= 10^9, products of residues fit in Int.
+fn pow_mod(base: Int, exponent: Int, modulus: Int) -> Int {
+    if exponent == 0 {
+        return 1 % modulus;
+    }
+    let half = pow_mod(base, exponent / 2, modulus);
+    let square = (half * half) % modulus;
+    if exponent % 2 {
+        return (square * (base % modulus)) % modulus;
+    }
+    return square;
+}
+
+in base: Int, exponent: Int, modulus: Int;
+wt pow_mod(base, exponent, modulus);

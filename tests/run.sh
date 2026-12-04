@@ -58,10 +58,37 @@ check_output() {
     diff -u -- "$error" "$work_dir/actual.err"
 }
 
+check_interactive() (
+    local executable=$1 expected actual reader writer
+    coproc RUSK_IO { exec "$executable"; }
+    local pid=$RUSK_IO_PID
+    trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+    local read_end=${RUSK_IO[0]} write_end=${RUSK_IO[1]}
+    exec {reader}<&"$read_end" {writer}>&"$write_end"
+    exec {read_end}<&- {write_end}>&-
+
+    for expected in 'number?' 'text?' '7 eagle'; do
+        if ! IFS= read -r -t 5 -u "$reader" actual || [[ $actual != "$expected" ]]; then
+            printf '%s: expected interactive output %q, got %q\n' "$executable" "$expected" "$actual" >&2
+            return 1
+        fi
+        case "$expected" in
+            'number?') printf '7\n' >&"$writer" ;;
+            'text?')
+                printf 'eagle\n' >&"$writer"
+                exec {writer}>&-
+                ;;
+        esac
+    done
+    wait "$pid"
+    trap - EXIT
+)
+
 for group in "${groups[@]}"; do
     source="${group}main.rusk"
     printf 'Testing %s\n' "$source"
     cargo run --locked --quiet -- compile "$source" -o "$work_dir/program"
+    cargo run --locked --quiet -- compile -O0 "$source" -o "$work_dir/unoptimized"
     cargo run --locked --quiet -- transpile "$source" --target llvm-ir -o "$work_dir/program.ll"
     cargo run --locked --quiet -- transpile "$source" >"$work_dir/stdout.ll"
     diff -u -- "$work_dir/program.ll" "$work_dir/stdout.ll"
@@ -71,8 +98,14 @@ for group in "${groups[@]}"; do
     for expected in "$group"*.out; do
         printf '  Case %s\n' "$expected"
         check_output "$work_dir/program" "$expected"
+        check_output "$work_dir/unoptimized" "$expected"
         check_output "$work_dir/transpiled" "$expected"
     done
+    if [[ $group == tests/cases/interactive_io/ ]]; then
+        check_interactive "$work_dir/program"
+        check_interactive "$work_dir/unoptimized"
+        check_interactive "$work_dir/transpiled"
+    fi
 done
 
 if cargo run --locked --quiet -- transpile --target cpp "${groups[0]}main.rusk" -o "$work_dir/program.cpp" 2>"$work_dir/error"; then
@@ -81,3 +114,19 @@ if cargo run --locked --quiet -- transpile --target cpp "${groups[0]}main.rusk" 
 fi
 grep -Fxq "transpile target 'cpp' is not implemented" "$work_dir/error"
 [[ ! -e "$work_dir/program.cpp" ]]
+
+source="tests/cases/arithmetic/main.rusk"
+cargo run --locked --quiet -- compile "$source" -O2 -o "$work_dir/optimized"
+check_output "$work_dir/optimized" tests/cases/arithmetic/default.out
+
+for command in compile transpile; do
+    bad_flag=-O1
+    if [[ $command == transpile ]]; then
+        bad_flag=-O2
+    fi
+    if cargo run --locked --quiet -- "$command" "$source" "$bad_flag" -o "$work_dir/rejected" 2>"$work_dir/error"; then
+        printf 'Expected %s %s to fail\n' "$command" "$bad_flag" >&2
+        exit 1
+    fi
+    [[ ! -e "$work_dir/rejected" ]]
+done

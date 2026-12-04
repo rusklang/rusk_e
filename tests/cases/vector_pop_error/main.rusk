@@ -1,0 +1,4 @@
+let stack = [];
+stack.push(7);
+wt stack.pop();
+wt stack.pop();

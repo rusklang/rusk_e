@@ -5,39 +5,62 @@
 %%
 
 // Program and function declarations.
-Rusk: Item { Item };
+Rusk: Directives Item { Item };
+Directives: { Directive };
+Directive: '#' Identifier;
 Item: FunctionDeclaration | Statement;
 
 FunctionDeclaration
-    : FnKeyword^ Identifier@name '('^ [ Bindings ] ')'^
-      '->'^ Identifier@result Block@body
+    : FnKeyword Identifier@name '(' [ Bindings ] ')'
+      [ FunctionResult ] Block@body
     ;
-Bindings: TypedBinding { ','^ TypedBinding };
-TypedBinding: Identifier@name ':'^ Identifier@ty;
+FunctionResult: '->' TypeName;
+Bindings: TypedBinding { ',' TypedBinding };
+TypedBinding: [ RefKeyword ] Identifier@name ':' TypeName@ty;
+TypeName: Identifier [ TypeArgument ];
+TypeArgument: '<' Identifier '>';
 
 // Statements and their blocks.
 Statement
     : Declaration
     | Assignment
+    | CallStatement
     | Input
     | Output
     | ReturnStatement
     | IfStatement
     | WhileStatement
+    | LoopStatement
+    | ForStatement
+    | BreakStatement
+    | ContinueStatement
     ;
-Declaration: LetKeyword^ Identifier '='^ Expression ';'^;
-Assignment: Identifier '='^ Expression ';'^;
-Input: InputKeyword^ Bindings ';'^;
-Output: OutputKeyword^ Expression ';'^;
-ReturnStatement: ReturnKeyword Expression ';'^;
+Declaration: LetKeyword Identifier '=' Expression ';';
+Assignment: Identifier [ Index ] '=' Expression ';';
+Input: InputKeyword InputBindings ';';
+InputBindings: InputBinding { ',' InputBinding };
+InputBinding: Identifier@name [ InputLength ] ':' TypeName@ty;
+InputLength: '(' Expression ')';
+Output: OutputKeyword [ Arguments ] ';';
+ReturnStatement: ReturnKeyword [ Expression ] ';';
+CallStatement: Identifier CallStatementTail ';';
+CallStatementTail: CallArguments | MethodCall;
 
-IfStatement: IfKeyword^ Expression@condition Block@then_block [ ElseBlock ];
-ElseBlock: ElseKeyword^ Block;
-WhileStatement: WhileKeyword^ Expression@condition Block@body;
-Block: '{'^ { Statement } '}'^;
+IfStatement: IfKeyword Expression@condition Block@then_block [ ElseClause ];
+ElseClause: ElseKeyword ElseBranch;
+ElseBranch: Block | IfStatement;
+WhileStatement: WhileKeyword Expression@condition Block@body [ LoopElse ];
+LoopStatement: LoopKeyword Block;
+ForStatement: ForKeyword Identifier@name InputKeyword Expression@start '..' Expression@end Block@body [ LoopElse ];
+LoopElse: ElseKeyword Block;
+BreakStatement: BreakKeyword ';';
+ContinueStatement: ContinueKeyword ';';
+Block: '{' { Statement } '}';
 
 // Expression precedence, from lowest to highest.
-Expression: Compared { Conjunction };
+Expression: LogicalAnd { Disjunction };
+Disjunction: '||' LogicalAnd;
+LogicalAnd: Compared { Conjunction };
 Conjunction: '&&' Compared;
 
 Compared: Sum [ Comparison ];
@@ -60,29 +83,43 @@ Multiply: '*' Unary;
 Divide: '/' Unary;
 Remainder: '%' Unary;
 
-Unary: Negation | Primary;
+Unary: Negation | LogicalNot | Postfix;
+Postfix: Primary { PostfixPart };
+PostfixPart: Index | MethodCall;
+MethodCall: '.' Identifier CallArguments;
+Index: '[' Expression ']';
+LogicalNot: '!' Unary;
 Negation: '-' Unary;
 Primary
     : IntLiteral
     | CharLiteral
+    | StringLiteral
     | TrueLiteral
     | FalseLiteral
     | NamedValue
     | Parenthesized
     | IfExpression
+    | VectorLiteral
     ;
-Parenthesized: '('^ Expression ')'^;
+VectorLiteral: '[' [ VectorElements ] ']';
+VectorElements: Expression [ VectorTail ];
+VectorTail: RepeatElements | MoreElements;
+RepeatElements: ';' Expression;
+MoreElements: ',' Expression { ',' Expression };
+Parenthesized: '(' Expression ')';
 IfExpression
     : IfKeyword@keyword Expression@condition ValueBlock@then_value
-      ElseKeyword^ ValueBlock@else_value
+      ElseKeyword ElseValue
     ;
-ValueBlock: '{'^ Expression '}'^;
+ValueBlock: '{' Expression '}';
+ElseValue: ValueBlock | IfExpression;
 
 NamedValue: Identifier [ CallArguments ];
-CallArguments: '('^ [ Arguments ] ')'^;
-Arguments: Expression { ','^ Expression };
+CallArguments: '(' [ Arguments ] ')';
+Arguments: Expression { ',' Expression };
 
 // Keywords must end at an identifier boundary.
+RefKeyword: 'ref' ?= /[^A-Za-z0-9_]/;
 FnKeyword: 'fn' ?= /[^A-Za-z0-9_]/;
 LetKeyword: 'let' ?= /[^A-Za-z0-9_]/;
 InputKeyword: 'in' ?= /[^A-Za-z0-9_]/;
@@ -91,9 +128,14 @@ ReturnKeyword: 'return' ?= /[^A-Za-z0-9_]/;
 IfKeyword: 'if' ?= /[^A-Za-z0-9_]/;
 ElseKeyword: 'else' ?= /[^A-Za-z0-9_]/;
 WhileKeyword: 'while' ?= /[^A-Za-z0-9_]/;
+LoopKeyword: 'loop' ?= /[^A-Za-z0-9_]/;
+ForKeyword: 'for' ?= /[^A-Za-z0-9_]/;
+BreakKeyword: 'break' ?= /[^A-Za-z0-9_]/;
+ContinueKeyword: 'continue' ?= /[^A-Za-z0-9_]/;
 TrueLiteral: 'true' ?= /[^A-Za-z0-9_]/;
 FalseLiteral: 'false' ?= /[^A-Za-z0-9_]/;
 
 IntLiteral: /[0-9]+/;
 CharLiteral: /'(\\.|[^'\\\r\n])'/;
+StringLiteral: /"(\\.|[^"\\\r\n])*"/;
 Identifier: /[A-Za-z_][A-Za-z0-9_]*/;

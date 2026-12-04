@@ -1,8 +1,13 @@
 use super::FunctionLowering;
 use crate::{
     hir,
-    lir::{Operand, Operation, Terminator, Type},
+    lir::{BinaryOp, BlockId, LocalId, Operand, Operation, Terminator, Type},
 };
+
+pub(super) struct LoopTargets {
+    pub(super) continue_target: BlockId,
+    pub(super) break_target: Option<BlockId>,
+}
 
 impl FunctionLowering {
     // The result indicates whether there is a block that can accept the next statement.
@@ -10,36 +15,131 @@ impl FunctionLowering {
         &mut self,
         condition: &hir::Value,
         body: &[hir::Statement],
+        else_block: &[hir::Statement],
     ) -> bool {
         if matches!(condition, hir::Value::Bool(false)) {
-            return true;
+            return self.statements(else_block);
         }
+
         let test = self.new_block();
         let body_target = self.new_block();
+        let natural_exit = (!matches!(condition, hir::Value::Bool(true))).then(|| self.new_block());
+        let done = self.loop_join(body, else_block, natural_exit);
         self.end_block(Terminator::Jump(test));
 
         self.start_block(test);
-        let condition = self.value(condition);
-        let done = if matches!(condition, Operand::Bool(true)) {
-            self.end_block(Terminator::Jump(body_target));
-            None
+        if let Some(exit) = natural_exit {
+            let condition = self.value(condition);
+            self.branch(condition, body_target, exit);
         } else {
-            let done = self.new_block();
-            self.branch(condition, body_target, done);
-            Some(done)
-        };
+            self.end_block(Terminator::Jump(body_target));
+        }
 
         self.start_block(body_target);
-        if self.statements(body) {
-            self.end_block(Terminator::Jump(test));
-        }
+        self.loop_body(body, test, done);
+        self.finish_loop(natural_exit, else_block, done)
+    }
 
+    pub(super) fn for_statement(
+        &mut self,
+        variable: LocalId,
+        start: &hir::Value,
+        end: &hir::Value,
+        body: &[hir::Statement],
+        else_block: &[hir::Statement],
+    ) -> bool {
+        let cursor = self.local(Type::Int);
+        let limit = self.local(Type::Int);
+        let start = self.value(start);
+        self.operations.push(Operation::Assign {
+            destination: cursor,
+            value: start,
+        });
+        let end = self.value(end);
+        self.operations.push(Operation::Assign {
+            destination: limit,
+            value: end,
+        });
+
+        let test = self.new_block();
+        let body_target = self.new_block();
+        let step = self.new_block();
+        let natural_exit = self.new_block();
+        let done = self.loop_join(body, else_block, Some(natural_exit));
+        self.end_block(Terminator::Jump(test));
+
+        self.start_block(test);
+        let more = self.binary(
+            BinaryOp::SignedLessThan,
+            Operand::Local(cursor),
+            Operand::Local(limit),
+            Type::Bool,
+        );
+        self.branch(more, body_target, natural_exit);
+
+        self.start_block(body_target);
+        self.operations.push(Operation::Assign {
+            destination: variable,
+            value: Operand::Local(cursor),
+        });
+        self.loop_body(body, step, done);
+
+        self.start_block(step);
+        // The successful test guarantees cursor + 1 fits in Int.
+        self.operations.push(Operation::Binary {
+            destination: cursor,
+            op: BinaryOp::Add,
+            left: Operand::Local(cursor),
+            right: Operand::Int(1),
+        });
+        self.end_block(Terminator::Jump(test));
+        self.finish_loop(Some(natural_exit), else_block, done)
+    }
+
+    fn loop_join(
+        &mut self,
+        body: &[hir::Statement],
+        else_block: &[hir::Statement],
+        natural_exit: Option<BlockId>,
+    ) -> Option<BlockId> {
+        (hir::flow(body).breaks || (natural_exit.is_some() && hir::flow(else_block).next))
+            .then(|| self.new_block())
+    }
+
+    fn loop_body(
+        &mut self,
+        body: &[hir::Statement],
+        continue_target: BlockId,
+        done: Option<BlockId>,
+    ) {
+        self.loops.push(LoopTargets {
+            continue_target,
+            break_target: done,
+        });
+        if self.statements(body) {
+            self.end_block(Terminator::Jump(continue_target));
+        }
+        self.loops.pop();
+    }
+
+    fn finish_loop(
+        &mut self,
+        natural_exit: Option<BlockId>,
+        else_block: &[hir::Statement],
+        done: Option<BlockId>,
+    ) -> bool {
+        if let Some(exit) = natural_exit {
+            self.start_block(exit);
+            if self.statements(else_block) {
+                self.end_block(Terminator::Jump(
+                    done.expect("a falling-through loop requires an exit"),
+                ));
+            }
+        }
         if let Some(done) = done {
             self.start_block(done);
-            true
-        } else {
-            false
         }
+        done.is_some()
     }
 
     pub(super) fn if_expression(

@@ -1,0 +1,64 @@
+fn bump(ref n: Int) -> Int {
+    n = n + 1;
+    return n;
+}
+fn first(x: Int, y: Int) -> Int { return x; }
+fn swap(ref a: Int, ref b: Int) -> Int {
+    let original = a;
+    a = b;
+    b = original;
+    return 0;
+}
+fn toggle(ref flag: Bool, ref ch: Char) -> Bool {
+    flag = !flag;
+    ch = 'Z';
+    return flag;
+}
+fn edit(ref values: Vec<Int>, copied: Vec<Int>) -> Vec<Int> {
+    values[0] = values[0] + 1;
+    wt copied;
+    values = [values[0], 8, 9];
+    return values;
+}
+fn forward(ref values: Vec<Int>) -> Vec<Int> {
+    return edit(values, values);
+}
+fn replace(ref values: Vec<Int>) -> Int {
+    values = [99];
+    return 0;
+}
+fn observe(values: Vec<Int>, ignored: Int) -> Vec<Int> { return values; }
+
+let n = 4;
+wt first(n, bump(n));
+wt n;
+wt n + bump(n);
+wt n < bump(n);
+wt [n; bump(n)];
+let other = 20;
+let swapped = swap(n, other);
+wt n;
+wt other;
+let flag = false;
+let ch = 'A';
+wt toggle(flag, ch);
+wt flag;
+wt ch;
+
+let values = [1, 2];
+let returned = forward(values);
+wt values;
+returned[0] = 7;
+wt values;
+wt returned;
+wt observe(values, replace(values));
+wt values;
+values = [10, 20];
+wt values[replace(values)];
+wt values;
+values = [10, 20];
+values[0] = replace(values);
+wt values;
+wt observe([4, 5], 0);
+wt (n).bump();
+wt n;

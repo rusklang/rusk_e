@@ -1,0 +1,9 @@
+in n: Int, values(n): Vec<Int>;
+let total = 0;
+for i in 0..values.len() {
+    total = total + values[i];
+}
+wt len(values), total;
+wt;
+wt values;
+wt 'Z';

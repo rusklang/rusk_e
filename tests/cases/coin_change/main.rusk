@@ -1,0 +1,17 @@
+// Adapted from rusk_c's DPL_1_A solution.
+in target: Int, m: Int;
+in coins(m): Vec<Int>;
+let counts = [target + 1; target + 1];
+counts[0] = 0;
+for amount in 1..(target + 1) {
+    for i in 0..m {
+        let coin = coins[i];
+        if coin <= amount {
+            let candidate = counts[amount - coin] + 1;
+            if candidate < counts[amount] {
+                counts[amount] = candidate;
+            }
+        }
+    }
+}
+wt counts[target];

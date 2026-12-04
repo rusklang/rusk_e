@@ -1,26 +1,36 @@
 mod arithmetic;
 mod control;
 mod input;
+mod vector;
+
+use self::control::LoopTargets;
 
 use self::arithmetic::DivisionResult;
 use super::{
-    BasicBlock, BinaryOp, BlockId, CharOperand, CheckedOp, Function, FunctionId, LocalId, Operand,
-    Operation, Program, RuntimeError, Terminator, Type, integer_output,
+    BasicBlock, BinaryOp, BlockId, CallArgument, CharOperand, CheckedOp, Function, FunctionId,
+    LocalId, Operand, Operation, Program, RuntimeError, Terminator, Type, integer_output,
 };
 use crate::hir;
 
 pub(crate) fn lower(hir: &hir::Program) -> Program {
     let integer_output = FunctionId(hir.functions.len());
-    let (entry, mut needs_integer_output) =
-        lower_body(&hir.locals, &hir.statements, 0, None, integer_output);
+    let (entry, mut needs_integer_output) = lower_body(
+        &hir.locals,
+        &hir.statements,
+        &[],
+        None,
+        integer_output,
+        hir.interactive,
+    );
     let mut functions = Vec::with_capacity(hir.functions.len());
     for function in &hir.functions {
         let (function, writes_integer) = lower_body(
             &function.locals,
             &function.statements,
-            function.parameter_count,
-            Some(lower_type(function.result)),
+            &function.ref_parameters,
+            function.result.map(lower_type),
             integer_output,
+            hir.interactive,
         );
         needs_integer_output |= writes_integer;
         functions.push(function);
@@ -36,20 +46,26 @@ fn lower_type(ty: hir::Type) -> Type {
         hir::Type::Int => Type::Int,
         hir::Type::Char => Type::Char,
         hir::Type::Bool => Type::Bool,
+        hir::Type::IntVector => Type::IntVector,
+        hir::Type::Str => Type::Str,
     }
 }
 
 fn lower_body(
     locals: &[hir::Type],
     statements: &[hir::Statement],
-    parameter_count: usize,
+    ref_parameters: &[bool],
     return_type: Option<Type>,
     integer_output: FunctionId,
+    interactive: bool,
 ) -> (Function, bool) {
     let mut body = FunctionLowering {
+        interactive,
+        named_locals: locals.len(),
         locals: locals.iter().copied().map(lower_type).collect(),
         blocks: vec![None],
         active_block: BlockId(0),
+        loops: Vec::new(),
         operations: Vec::new(),
         integer_output,
         needs_integer_output: false,
@@ -64,7 +80,7 @@ fn lower_body(
     (
         Function {
             locals: body.locals,
-            parameter_count,
+            ref_parameters: ref_parameters.to_vec(),
             return_type,
             blocks: body
                 .blocks
@@ -77,9 +93,12 @@ fn lower_body(
 }
 
 struct FunctionLowering {
+    interactive: bool,
+    named_locals: usize,
     locals: Vec<Type>,
     blocks: Vec<Option<BasicBlock>>,
     active_block: BlockId,
+    loops: Vec<LoopTargets>,
     operations: Vec<Operation>,
     integer_output: FunctionId,
     needs_integer_output: bool,
@@ -146,19 +165,109 @@ impl FunctionLowering {
                 } => {
                     self.read_integer(LocalId(destination.0), *position);
                 }
-                hir::Statement::Write(value) => {
+                hir::Statement::SetIndex {
+                    vector,
+                    position,
+                    index,
+                    value,
+                } => {
+                    let may_replace_vector = value.may_write(*vector);
+                    let vector = Operand::Local(LocalId(vector.0));
+                    let index = self.value(index);
+                    let index = self.checked_index(vector, index, *position);
                     let value = self.value(value);
-                    self.write(value);
+                    if may_replace_vector {
+                        let length = self.vector_length(vector);
+                        self.check_index_bounds(
+                            index,
+                            length,
+                            RuntimeError::IndexOutOfRange(*position),
+                        );
+                    }
+                    self.operations.push(Operation::VectorStore {
+                        vector,
+                        index,
+                        value,
+                    });
+                }
+                hir::Statement::ReadStr {
+                    destination,
+                    position,
+                } => {
+                    self.read_string(LocalId(destination.0), *position);
+                }
+                hir::Statement::ReadVector {
+                    destination,
+                    length,
+                    position,
+                } => {
+                    let length = self.value(length);
+                    self.read_vector(LocalId(destination.0), length, *position);
+                }
+                hir::Statement::Write(values) => {
+                    for (index, value) in values.iter().enumerate() {
+                        let value = self.value(value);
+                        if index != 0 {
+                            self.write_text(" ");
+                        }
+                        self.write(value);
+                    }
+                    self.write_text("\n");
                 }
                 hir::Statement::Return(value) => {
-                    let value = self.value(value);
-                    self.end_block(Terminator::Return(Some(value)));
+                    let value = value.as_ref().map(|value| self.value(value));
+                    self.end_block(Terminator::Return(value));
                     return false;
                 }
-                hir::Statement::While { condition, body } => {
-                    if !self.while_statement(condition, body) {
+                hir::Statement::Call(call) => self.call(call, None),
+                hir::Statement::Discard(value) => {
+                    self.value(value);
+                }
+                hir::Statement::Push {
+                    vector,
+                    value,
+                    position,
+                } => {
+                    let value = self.value(value);
+                    self.vector_push(LocalId(vector.0), value, *position);
+                }
+                hir::Statement::While {
+                    condition,
+                    body,
+                    else_block,
+                } => {
+                    if !self.while_statement(condition, body, else_block) {
                         return false;
                     }
+                }
+                hir::Statement::For {
+                    destination,
+                    start,
+                    end,
+                    body,
+                    else_block,
+                } => {
+                    if !self.for_statement(LocalId(destination.0), start, end, body, else_block) {
+                        return false;
+                    }
+                }
+                hir::Statement::Break => {
+                    let target = self
+                        .loops
+                        .last()
+                        .and_then(|targets| targets.break_target)
+                        .expect("HIR break must have a reachable loop exit");
+                    self.end_block(Terminator::Jump(target));
+                    return false;
+                }
+                hir::Statement::Continue => {
+                    let target = self
+                        .loops
+                        .last()
+                        .expect("HIR continue must be inside a loop")
+                        .continue_target;
+                    self.end_block(Terminator::Jump(target));
+                    return false;
                 }
                 hir::Statement::If {
                     condition,
@@ -174,10 +283,54 @@ impl FunctionLowering {
         true
     }
 
+    fn snapshot(&mut self, value: Operand) -> Operand {
+        let Operand::Local(LocalId(index)) = value else {
+            return value;
+        };
+        if index >= self.named_locals {
+            return value;
+        }
+        let destination = self.local(value.ty(&self.locals));
+        self.operations
+            .push(Operation::Assign { destination, value });
+        Operand::Local(destination)
+    }
+
+    fn value_before(&mut self, value: &hir::Value, later: &hir::Value) -> Operand {
+        let value = self.value(value);
+        if let Operand::Local(LocalId(index)) = value
+            && index < self.named_locals
+            && later.may_write(hir::LocalId(index))
+        {
+            return self.snapshot(value);
+        }
+        value
+    }
+
+    fn call(&mut self, call: &hir::Call, destination: Option<LocalId>) {
+        let arguments = call
+            .arguments
+            .iter()
+            .map(|argument| match argument {
+                hir::Argument::Value(value) => {
+                    let value = self.value(value);
+                    CallArgument::Value(self.snapshot(value))
+                }
+                hir::Argument::Ref(local) => CallArgument::Ref(LocalId(local.0)),
+            })
+            .collect();
+        self.operations.push(Operation::Call {
+            destination,
+            function: FunctionId(call.function.0),
+            arguments,
+        });
+    }
+
     fn value(&mut self, value: &hir::Value) -> Operand {
         match value {
             hir::Value::Int(value) => Operand::Int(*value),
             hir::Value::Char(value) => Operand::Char(*value),
+            hir::Value::Str { bytes, position } => self.string_literal(bytes, *position),
             hir::Value::Bool(value) => Operand::Bool(*value),
             hir::Value::Local(hir::LocalId(local)) => Operand::Local(LocalId(*local)),
             hir::Value::If {
@@ -186,25 +339,37 @@ impl FunctionLowering {
                 else_value,
                 result,
             } => self.if_expression(condition, then_value, else_value, lower_type(*result)),
-            hir::Value::Call {
-                function,
-                result,
-                arguments,
+            hir::Value::Vector { position, elements } => self.vector_literal(elements, *position),
+            hir::Value::RepeatVector {
+                position,
+                value,
+                length,
+            } => self.repeat_vector(value, length, *position),
+            hir::Value::Index {
+                position,
+                vector,
+                index,
+                ..
             } => {
-                let arguments = arguments
-                    .iter()
-                    .map(|argument| self.value(argument))
-                    .collect();
+                let vector = self.value_before(vector, index);
+                let index = self.value(index);
+                let index = self.checked_index(vector, index, *position);
+                self.vector_load(vector, index)
+            }
+            hir::Value::Length(vector) => {
+                let vector = self.value(vector);
+                self.vector_length(vector)
+            }
+            hir::Value::Pop { vector, position } => {
+                self.vector_pop(Operand::Local(LocalId(vector.0)), *position)
+            }
+            hir::Value::Call { call, result } => {
                 let destination = self.local(lower_type(*result));
-                self.operations.push(Operation::Call {
-                    destination: Some(destination),
-                    function: FunctionId(function.0),
-                    arguments,
-                });
+                self.call(call, Some(destination));
                 Operand::Local(destination)
             }
             hir::Value::Compare { op, left, right } => {
-                let left = self.value(left);
+                let left = self.value_before(left, right);
                 let right = self.value(right);
                 let operator = match op {
                     hir::ComparisonOp::Equal => BinaryOp::Equal,
@@ -222,7 +387,7 @@ impl FunctionLowering {
                 left,
                 right,
             } => {
-                let left = self.value(left);
+                let left = self.value_before(left, right);
                 let right = self.value(right);
                 match op {
                     hir::ArithmeticOp::Add => self.checked(CheckedOp::Add, left, right, *position),
@@ -268,22 +433,24 @@ impl FunctionLowering {
                 .push(Operation::Write(CharOperand::Constant(value))),
             Operand::Bool(value) => self.write_text(if value { "Yes" } else { "No" }),
             Operand::Local(local) => match self.locals[local.0] {
-                Type::Int => {
-                    self.needs_integer_output = true;
-                    self.operations.push(Operation::Call {
-                        destination: None,
-                        function: self.integer_output,
-                        arguments: vec![value],
-                    });
-                }
+                Type::Int => self.write_integer(value),
                 Type::Char => self
                     .operations
                     .push(Operation::Write(CharOperand::Local(local))),
                 Type::Bool => self.write_bool(value),
+                Type::IntVector => self.write_vector(value),
+                Type::Str => self.write_string(value),
             },
         }
-        self.operations
-            .push(Operation::Write(CharOperand::Constant(b'\n')));
+    }
+
+    fn write_integer(&mut self, value: Operand) {
+        self.needs_integer_output = true;
+        self.operations.push(Operation::Call {
+            destination: None,
+            function: self.integer_output,
+            arguments: vec![CallArgument::Value(value)],
+        });
     }
 
     fn write_text(&mut self, text: &str) {
