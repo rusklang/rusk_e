@@ -227,7 +227,7 @@ impl FunctionLowering {
                     destination,
                     position,
                 } => {
-                    self.read_string(LocalId(destination.0), *position);
+                    self.read_string(LocalId(destination.0), *position, false);
                 }
                 hir::Statement::ReadVector {
                     destination,
@@ -371,6 +371,12 @@ impl FunctionLowering {
     fn value(&mut self, value: &hir::Value) -> Operand {
         match value {
             hir::Value::Int(value) => Operand::Int(*value),
+            hir::Value::ReadChar(position) => self.read_char(*position),
+            hir::Value::ReadLine(position) => {
+                let destination = self.local(Type::Str);
+                self.read_string(destination, *position, true);
+                Operand::Local(destination)
+            }
             hir::Value::Char(value) => Operand::Char(*value),
             hir::Value::Str { bytes, position } => self.string_literal(bytes, *position),
             hir::Value::Bool(value) => Operand::Bool(*value),

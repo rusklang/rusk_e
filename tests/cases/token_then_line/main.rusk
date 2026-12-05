@@ -1,0 +1,5 @@
+in word: Str;
+let rest = read_line();
+let next = read_line();
+wt word, rest.len(), next.len();
+wr rest, next;

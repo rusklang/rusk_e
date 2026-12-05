@@ -1,16 +1,17 @@
 
 ; Return an owned string and a status (0 success, 1 EOF, 2 non-ASCII, 3 allocation failure).
-define internal { ptr, i64 } @rusk.read.str() {
+define internal { ptr, i64 } @rusk.read.str(i1 %line) {
 entry:
   %slot = alloca ptr
-  br label %skip_space
-
-skip_space:
-  %first = call i32 @getchar()
-  %space = call i1 @rusk.input.space(i32 %first)
-  br i1 %space, label %skip_space, label %check_eof
-
+  br i1 %line, label %line_start, label %token_start
+line_start:
+  %raw = call i32 @rusk.input.take()
+  br label %check_eof
+token_start:
+  %nonspace = call i32 @rusk.input.first()
+  br label %check_eof
 check_eof:
+  %first = phi i32 [ %raw, %line_start ], [ %nonspace, %token_start ]
   %at_eof = icmp slt i32 %first, 0
   br i1 %at_eof, label %eof, label %allocate
 
@@ -22,6 +23,13 @@ allocate:
 
 check_byte:
   %byte = phi i32 [ %first, %allocate ], [ %next, %read_next ]
+  %eof_after = icmp slt i32 %byte, 0
+  %space = call i1 @rusk.input.space(i32 %byte)
+  %lf = icmp eq i32 %byte, 10
+  %delimiter = select i1 %line, i1 %lf, i1 %space
+  %done = or i1 %eof_after, %delimiter
+  br i1 %done, label %end_text, label %check_ascii
+check_ascii:
   %ascii = icmp ult i32 %byte, 128
   br i1 %ascii, label %append, label %invalid
 
@@ -32,11 +40,27 @@ append:
 
 read_next:
   %next = call i32 @getchar()
-  %next_space = call i1 @rusk.input.space(i32 %next)
-  %next_eof = icmp slt i32 %next, 0
-  %done = or i1 %next_space, %next_eof
-  br i1 %done, label %finish, label %check_byte
+  br label %check_byte
 
+end_text:
+  br i1 %line, label %line_end, label %token_end
+token_end:
+  store i32 %byte, ptr @rusk.input.pending
+  br label %finish
+line_end:
+  %text = load ptr, ptr %slot
+  %length = load i64, ptr %text
+  %empty = icmp eq i64 %length, 0
+  br i1 %empty, label %finish, label %check_cr
+check_cr:
+  %last = sub i64 %length, 1
+  %data = getelementptr i64, ptr %text, i64 2
+  %address = getelementptr i8, ptr %data, i64 %last
+  %tail = load i8, ptr %address
+  %cr = icmp eq i8 %tail, 13
+  %trimmed = select i1 %cr, i64 %last, i64 %length
+  store i64 %trimmed, ptr %text
+  br label %finish
 finish:
   %value = load ptr, ptr %slot
   %result = insertvalue { ptr, i64 } zeroinitializer, ptr %value, 0

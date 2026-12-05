@@ -1,14 +1,7 @@
 ; Return the value and a status (0 success, 1 EOF, 2 invalid token, 3 out of range).
 define internal { i64, i64 } @rusk.read.int() {
 entry:
-  br label %skip_space
-
-skip_space:
-  %byte = call i32 @getchar()
-  %space = call i1 @rusk.input.space(i32 %byte)
-  br i1 %space, label %skip_space, label %check_eof
-
-check_eof:
+  %byte = call i32 @rusk.input.first()
   %end_before_token = icmp slt i32 %byte, 0
   br i1 %end_before_token, label %eof, label %sign
 
@@ -50,6 +43,7 @@ accumulate:
   br i1 %token_finished, label %finish, label %digits
 
 finish:
+  store i32 %next, ptr @rusk.input.pending
   %negative_value = sub i64 0, %new_magnitude
   %value = select i1 %negative, i64 %negative_value, i64 %new_magnitude
   %result = insertvalue { i64, i64 } zeroinitializer, i64 %value, 0

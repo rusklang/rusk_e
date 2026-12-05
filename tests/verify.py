@@ -48,6 +48,30 @@ def fixtures(group):
             stderr.read_bytes() if stderr.exists() else b"",
         )
 
+    # Generated cases reproduce the byte counts from rusk_c tests/buffered_io.rs.
+    if group.name == "io_token_boundary":
+        token = b"x" * 131100
+        ends = b"9223372036854775807 " + token + b" -9223372036854775808"
+        yield "cross-buffer", b" " * 65530 + b"+" + ends, 0, ends + b"\n", b""
+    elif group.name == "io_integer_boundary":
+        zeros = b"0" * 40
+        yield "long-integers", b" " * 65529 + b"+" + zeros + b"42 -" + zeros + b"7", 0, b"42 -7\n", b""
+        for index, (token, message) in enumerate([
+            (b"9223372036854775808", "integer input out of range"),
+            (b"-9223372036854775809", "integer input out of range"),
+            (b"+", "invalid integer input"), (b"--1", "invalid integer input"),
+            (b"12x", "invalid integer input"), (zeros + b"x", "invalid integer input"),
+            (b"", "unexpected EOF"),
+        ]):
+            error = f"{group}/main.rusk:1:4: {message}\n".encode()
+            yield f"invalid-at-edge-{index}", b" " * 65530 + token, 1, b"", error
+    elif group.name == "mixed_input":
+        yield "crlf", b"12 remaining\r\n  X tail\nlast", 0, b"12  remaining X  tail last\n", b""
+        yield "empty-lines", b"0\r\nA\r\n\r\n", 0, b"0  A  \n", b""
+    elif group.name == "token_then_line":
+        yield "embedded-nul", b"abc\t\x00x\r\nend\r", 0, b"abc 3 3\n\t\x00x end", b""
+        yield "internal-cr", b"a\nq\rr\n", 0, b"a 0 3\n q\rr", b""
+
 
 def compare_result(label, result, expected):
     actual = (result.returncode, result.stdout, result.stderr)
@@ -165,6 +189,34 @@ def compare_ports(rusk, work, reference_root):
             for program in (new, unoptimized):
                 compare_result(f"{name}/{index} ({program.name}) input {stdin!r}", execute(program, stdin), (0, original.stdout, b""))
         print(f"{name}: {saved} saved + 40 generated inputs matched rusk_c", flush=True)
+
+
+def compare_regressions(rusk, work, reference_root):
+    old = reference_root / "target/release/rusk"
+    source_cpp = work / "io.cpp"
+    programs = [work / name for name in ("io-old", "io-llvm-o0", "io-llvm-o2", "io-cpp")]
+    total = 0
+    for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "read_existing", "block_control"):
+        group = CASES / name
+        source = group / "main.rusk"
+        original = reference_root / "tests/fixtures/language/control_flow.rusk" if name == "block_control" else source.resolve()
+        command(old, "compile", original, "-o", source_cpp, cwd=reference_root)
+        command(CXX, "-std=c++20", "-O2", source_cpp, "-o", programs[0])
+        for flag, program in zip(("-O0", "-O2"), programs[1:3]):
+            command(rusk, "compile", flag, source, "-o", program)
+        command(rusk, "transpile", source, "--target", "cpp", "-o", source_cpp)
+        command(CXX, "-std=c++20", "-O2", source_cpp, "-o", programs[3])
+        for case, data, status, output, error in fixtures(group):
+            for program in programs:
+                result = execute(program, data)
+                expected_error = error
+                if program == programs[0] and status:
+                    # The old compiler receives an absolute source path; its EOF wording also differs.
+                    expected_error = error.replace(str(source).encode(), str(original).encode(), 1)
+                    expected_error = expected_error.replace(b": unexpected EOF\n", b": unexpected end of input\n")
+                compare_result(f"{name}/{case} ({program.name})", result, (status, output, expected_error))
+            total += 1
+    print(f"legacy input and control-flow regressions: {total} cases checked with rusk_c, LLVM -O0/-O2 and C++20", flush=True)
 
 
 def compare_shared_integer_sources(rusk, work, reference_root):
@@ -290,6 +342,7 @@ def main():
         work = Path(directory)
         if args.mode == "compare":
             compare_ports(rusk, work, reference)
+            compare_regressions(rusk, work, reference)
             compare_shared_integer_sources(rusk, work, reference)
         elif args.mode == "sanitizers":
             validate_programs(rusk, work, args.backend)

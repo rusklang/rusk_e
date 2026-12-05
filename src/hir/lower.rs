@@ -58,6 +58,10 @@ fn lower_block<'ast>(
     let mut statements = Vec::with_capacity(block.len());
     for statement in block {
         let lowered = match statement {
+            ast::Statement::Block(body) => {
+                statements.extend(lower_block(body, bindings, locals, context)?);
+                continue;
+            }
             ast::Statement::Let { name, value } => {
                 check_new_binding(name, bindings, sources)?;
                 let value = lower_expression(value, bindings, locals, context)?;
@@ -141,11 +145,16 @@ fn lower_block<'ast>(
             }
             ast::Statement::Read(inputs) => {
                 for input in inputs {
-                    check_new_binding(&input.name, bindings, sources)?;
-                    let ty = resolve_type(&input.ty, sources)?;
+                    let (ty, existing) = if let Some(annotation) = &input.ty {
+                        check_new_binding(&input.name, bindings, sources)?;
+                        (resolve_type(annotation, sources)?, None)
+                    } else {
+                        let local = resolve(&input.name, bindings, sources)?;
+                        (locals[local.0], Some(local))
+                    };
                     let position = input.name.position;
                     let length = match (ty, &input.length) {
-                        (Type::Int | Type::Str, None) => None,
+                        (Type::Int | Type::Str | Type::Char, None) => None,
                         (Type::IntVector, Some(length)) => {
                             Some(lower_int(length, bindings, locals, context)?)
                         }
@@ -156,7 +165,7 @@ fn lower_block<'ast>(
                                 "array input requires a length",
                             ));
                         }
-                        (Type::Int | Type::Str, Some(length)) => {
+                        (Type::Int | Type::Str | Type::Char, Some(length)) => {
                             return Err(length
                                 .position()
                                 .diagnostic(sources, "scalar input cannot specify a length"));
@@ -164,13 +173,22 @@ fn lower_block<'ast>(
                         _ => {
                             return Err(error(
                                 sources,
-                                &input.ty.name,
-                                "'in' currently requires Int, Vec<Int>, or Str",
+                                input
+                                    .ty
+                                    .as_ref()
+                                    .map_or(&input.name, |annotation| &annotation.name),
+                                "input requires Int, Char, Vec<Int>, or Str",
                             ));
                         }
                     };
-                    let destination = declare(&input.name, ty, bindings, locals, &mut declared);
+                    let destination = existing.unwrap_or_else(|| {
+                        declare(&input.name, ty, bindings, locals, &mut declared)
+                    });
                     statements.push(match (ty, length) {
+                        (Type::Char, None) => Statement::Assign {
+                            destination,
+                            value: Value::ReadChar(position),
+                        },
                         (Type::Str, None) => Statement::ReadStr {
                             destination,
                             position,
@@ -421,6 +439,12 @@ fn lower_call(
     }
     if !context.signatures.contains_key(name.text.as_str()) {
         match (name.text.as_str(), arguments.as_slice()) {
+            ("read_line", []) => {
+                return Ok(ResolvedCall::BuiltinValue(Value::ReadLine(name.position)));
+            }
+            ("read_line", _) => {
+                return Err(error(sources, name, "'read_line' expects no arguments"));
+            }
             ("Int" | "Char" | "Bool" | "Str", [argument]) => {
                 let value = lower_expression(argument, bindings, locals, context)?;
                 let source = value.ty(locals);

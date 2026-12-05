@@ -1,0 +1,2 @@
+in a: Int, b: Int;
+wt a, b;

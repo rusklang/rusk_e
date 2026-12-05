@@ -305,11 +305,18 @@ fn emit_operation(output: &mut String, operation: &Operation, locals: &[Type]) {
             writeln!(output, "    std::putchar({});", operand(value))
         }
         Operation::FlushOutput => writeln!(output, "    std::fflush(stdout);"),
+        Operation::ReadNonspaceByte {
+            destination: LocalId(dst),
+        } => writeln!(output, "    v{dst} = first_byte();"),
         Operation::ReadStr {
+            line,
             destination: LocalId(dst),
             status: LocalId(status),
         } => {
-            writeln!(output, "    std::tie(v{dst}, v{status}) = read_str();")
+            writeln!(
+                output,
+                "    std::tie(v{dst}, v{status}) = read_str({line});"
+            )
         }
         Operation::ReadInt {
             destination: LocalId(dst),

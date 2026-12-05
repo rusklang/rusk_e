@@ -1,0 +1,2 @@
+in a: Int, s: Str, b: Int;
+wt a, s, b;

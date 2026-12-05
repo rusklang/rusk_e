@@ -1,0 +1,7 @@
+fn load(ref a: Vec<Int>, ref n: Int) {
+    rd n, a(n);
+}
+let n = 10;
+let a = [9];
+load(a, n);
+wt n, a;

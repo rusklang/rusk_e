@@ -10,8 +10,8 @@ use crate::{
             Additive, Arguments, AssignmentOperator, Bindings, BitAnd, BitOr, BitXor, Block,
             CallArguments, CallStatementTail, Compared, Comparison, ElseBranch, ElseValue,
             Expression as CstExpression, Extremum, ExtremumOperator, FunctionDeclaration,
-            IfExpression, IfStatement, Item, LogicalAnd, MethodCall, Multiplicative, NamedValue,
-            Postfix, PostfixPart, Primary, Product, Shift, ShiftOperator,
+            IfExpression, IfStatement, InputTarget, Item, LogicalAnd, MethodCall, Multiplicative,
+            NamedValue, Postfix, PostfixPart, Primary, Product, Shift, ShiftOperator,
             Statement as CstStatement, Sum, TypeName as CstTypeName, Unary, VectorLiteral,
             VectorTail,
         },
@@ -182,6 +182,7 @@ impl Lowering<'_, '_> {
                         .map(|part| self.lower_expression(&part.expression)),
                 }
             }
+            CstStatement::Block(statement) => Statement::Block(self.lower_block(&statement.block)),
             CstStatement::Input(statement) => {
                 let bindings = &statement.input.input_bindings;
                 let inputs = iter::once(bindings.input_binding.as_ref())
@@ -191,16 +192,27 @@ impl Lowering<'_, '_> {
                             .iter()
                             .map(|item| item.input_binding.as_ref()),
                     )
-                    .map(|binding| InputBinding {
-                        name: self.lexeme(&binding.name.identifier),
-                        ty: self.lower_type_name(&binding.ty),
-                        length: binding
-                            .input_binding_opt
-                            .as_ref()
-                            .map(|part| self.lower_expression(&part.input_length.expression)),
+                    .map(|binding| {
+                        self.lower_input_target(
+                            &binding.input_target,
+                            Some(self.lower_type_name(&binding.ty)),
+                        )
                     })
                     .collect();
                 Statement::Read(inputs)
+            }
+            CstStatement::ReadInto(statement) => {
+                let read = &statement.read_into;
+                Statement::Read(
+                    iter::once(read.input_target.as_ref())
+                        .chain(
+                            read.read_into_list
+                                .iter()
+                                .map(|part| part.input_target.as_ref()),
+                        )
+                        .map(|target| self.lower_input_target(target, None))
+                        .collect(),
+                )
             }
             CstStatement::WhileStatement(statement) => {
                 let statement = &statement.while_statement;
@@ -305,6 +317,17 @@ impl Lowering<'_, '_> {
             .iter()
             .map(|item| self.lower_statement(&item.statement))
             .collect()
+    }
+
+    fn lower_input_target(&self, target: &InputTarget<'_>, ty: Option<TypeName>) -> InputBinding {
+        InputBinding {
+            name: self.lexeme(&target.name.identifier),
+            ty,
+            length: target
+                .input_target_opt
+                .as_ref()
+                .map(|part| self.lower_expression(&part.input_length.expression)),
+        }
     }
 
     fn lower_expression(&self, expression: &CstExpression<'_>) -> Expression {

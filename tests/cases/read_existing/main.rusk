@@ -1,0 +1,9 @@
+let n = 1;
+let old = n;
+let values = [9];
+let text = "old";
+let ch = 'X';
+rd n, values(n), text, ch;
+wt old, n, values, text, ch;
+rd n, n;
+wt n;

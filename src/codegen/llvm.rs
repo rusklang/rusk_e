@@ -66,6 +66,7 @@ pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
     {
         vector::emit(&mut ir);
     }
+    let mut reads_char = false;
     let mut reads_integer = false;
     let mut reads_string = false;
     for operation in std::iter::once(&program.entry)
@@ -73,10 +74,11 @@ pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
         .flat_map(|function| &function.blocks)
         .flat_map(|block| &block.operations)
     {
+        reads_char |= matches!(operation, Operation::ReadNonspaceByte { .. });
         reads_integer |= matches!(operation, Operation::ReadInt { .. });
         reads_string |= matches!(operation, Operation::ReadStr { .. });
     }
-    if reads_integer || reads_string {
+    if reads_char || reads_integer || reads_string {
         ir.push('\n');
         ir.push_str(include_str!("llvm/input.ll"));
     }
@@ -352,11 +354,19 @@ impl FunctionEmitter<'_, '_> {
                     writeln!(self.ir, "  {call}").unwrap();
                 }
             }
+            Operation::ReadNonspaceByte { destination } => {
+                let byte = self.temporary("call i32 @rusk.input.first()");
+                let value = self.temporary(format_args!("sext i32 {byte} to i64"));
+                self.store(destination, Type::Int, &value);
+            }
             Operation::ReadStr {
+                line,
                 destination,
                 status,
             } => {
-                let pair = self.temporary("call { ptr, i64 } @rusk.read.str()");
+                let pair = self.temporary(format_args!(
+                    "call {{ ptr, i64 }} @rusk.read.str(i1 {line})"
+                ));
                 let value = self.temporary(format_args!("extractvalue {{ ptr, i64 }} {pair}, 0"));
                 self.store(destination, Type::Str, &value);
                 let code = self.temporary(format_args!("extractvalue {{ ptr, i64 }} {pair}, 1"));

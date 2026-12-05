@@ -27,12 +27,14 @@ Statement
     | Assignment
     | CallStatement
     | Input
+    | ReadInto
     | Output
     | ReturnStatement
     | IfStatement
     | WhileStatement
     | LoopStatement
     | ForStatement
+    | Block
     | BreakStatement
     | ContinueStatement
     ;
@@ -42,7 +44,9 @@ AssignmentOperator: '=' | CompoundOperator;
 CompoundOperator: /(?:<<|>>|\*\*|<\?|>\?|[+\-*\/%&|^])=/;
 Input: InputKeyword InputBindings ';';
 InputBindings: InputBinding { ',' InputBinding };
-InputBinding: Identifier@name [ InputLength ] ':' TypeName@ty;
+InputBinding: InputTarget ':' TypeName@ty;
+ReadInto: ReadKeyword InputTarget { ',' InputTarget } ';';
+InputTarget: Identifier@name [ InputLength ];
 InputLength: '(' Expression ')';
 Output: OutputKeyword [ Arguments ] ';';
 ReturnStatement: ReturnKeyword [ Expression ] ';';
@@ -147,6 +151,7 @@ RefKeyword: 'ref' ?= /[^A-Za-z0-9_]/;
 IncludeKeyword: 'include' ?= /[^A-Za-z0-9_]/;
 FnKeyword: 'fn' ?= /[^A-Za-z0-9_]/;
 LetKeyword: 'let' ?= /[^A-Za-z0-9_]/;
+ReadKeyword: 'rd' ?= /[^A-Za-z0-9_]/;
 InputKeyword: 'in' ?= /[^A-Za-z0-9_]/;
 OutputKeyword: /w[trf]/ ?= /[^A-Za-z0-9_]/;
 ReturnKeyword: 'return' ?= /[^A-Za-z0-9_]/;

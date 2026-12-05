@@ -36,6 +36,7 @@ pub(crate) enum OutputMode {
 }
 
 pub(crate) enum Statement {
+    Block(Vec<Statement>),
     Let {
         name: Lexeme,
         value: Expression,
@@ -88,7 +89,7 @@ pub(crate) struct TypedBinding {
 
 pub(crate) struct InputBinding {
     pub(crate) name: Lexeme,
-    pub(crate) ty: TypeName,
+    pub(crate) ty: Option<TypeName>,
     pub(crate) length: Option<Expression>,
 }
 

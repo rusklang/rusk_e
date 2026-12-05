@@ -1,0 +1,6 @@
+in n: Int;
+let rest = read_line();
+in c: Char;
+let tail = read_line();
+let last = read_line();
+wt n, rest, c, tail, last;

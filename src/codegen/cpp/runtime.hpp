@@ -81,10 +81,17 @@ bool append(Sequence& target, typename Sequence::value_type value) {
 
 inline bool space(int ch) { return ch == 32 || (ch >= 9 && ch <= 13); }
 
+// Token reads leave their terminating whitespace for a subsequent line read.
+inline int pending_byte = EOF;
+inline int take_byte() {
+    if (pending_byte != EOF) return std::exchange(pending_byte, EOF);
+    return std::getchar();
+}
+
 inline int first_byte() {
     int ch;
     do {
-        ch = std::getchar();
+        ch = take_byte();
     } while (space(ch));
     return ch;
 }
@@ -111,31 +118,21 @@ inline std::tuple<i64, i64> read_int() {
         value = value * 10 + digit;
         ch = std::getchar();
     } while (ch != EOF && !space(ch));
+    pending_byte = ch;
     return {from_bits(negative ? u64{0} - value : value), 0};
 }
 
-inline std::tuple<str, i64> read_str() {
-    int ch = first_byte();
-    if (ch == EOF) {
-        return {str{}, 1};
-    }
+inline std::tuple<str, i64> read_str(bool line) {
+    int ch = line ? take_byte() : first_byte();
+    if (ch == EOF) return {str{}, 1};
     str value;
-    try {
-        do {
-            if (ch > 127) {
-                return {str{}, 2};
-            }
-            if (value.size() >= static_cast<u64>(max_element_bytes)) {
-                return {str{}, 3};
-            }
-            value.push_back(static_cast<char>(ch));
-            ch = std::getchar();
-        } while (ch != EOF && !space(ch));
-    } catch (const std::bad_alloc&) {
-        return {str{}, 3};
-    } catch (const std::length_error&) {
-        return {str{}, 3};
+    while (ch != EOF && !(line ? ch == '\n' : space(ch))) {
+        if (ch > 127) return {str{}, 2};
+        if (append(value, static_cast<char>(ch))) return {str{}, 3};
+        ch = std::getchar();
     }
+    if (!line) pending_byte = ch;
+    if (line && !value.empty() && value.back() == '\r') value.pop_back();
     return {std::move(value), 0};
 }
 

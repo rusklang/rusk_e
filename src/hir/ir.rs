@@ -102,6 +102,8 @@ pub(crate) enum Argument {
 }
 
 pub(crate) enum Value {
+    ReadChar(Position),
+    ReadLine(Position),
     Int(i64),
     Str {
         bytes: Vec<u8>,
@@ -222,9 +224,13 @@ impl Value {
             Self::Length(value) | Self::Convert { value, .. } => value.may_write(local),
             Self::Pop { vector, .. } => *vector == local,
             Self::Vector { elements, .. } => elements.iter().any(|value| value.may_write(local)),
-            Self::Local(_) | Self::Int(_) | Self::Char(_) | Self::Bool(_) | Self::Str { .. } => {
-                false
-            }
+            Self::ReadChar(_)
+            | Self::ReadLine(_)
+            | Self::Local(_)
+            | Self::Int(_)
+            | Self::Char(_)
+            | Self::Bool(_)
+            | Self::Str { .. } => false,
         }
     }
 
@@ -233,8 +239,8 @@ impl Value {
             Self::Binary { result, .. } | Self::Convert { result, .. } => *result,
             Self::Int(_) | Self::Length(_) | Self::Pop { .. } => Type::Int,
             Self::Vector { .. } | Self::RepeatVector { .. } => Type::IntVector,
-            Self::Char(_) => Type::Char,
-            Self::Str { .. } => Type::Str,
+            Self::ReadChar(_) | Self::Char(_) => Type::Char,
+            Self::ReadLine(_) | Self::Str { .. } => Type::Str,
             Self::Index { element, .. } => *element,
             Self::Bool(_) | Self::Compare { .. } => Type::Bool,
             Self::Local(LocalId(index)) => locals[*index],

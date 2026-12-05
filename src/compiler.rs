@@ -285,6 +285,10 @@ mod tests {
                 "example.rusk:2:15: duplicate variable 'x'",
             ),
             (
+                "{ let x = 1; }\nwt x;",
+                "example.rusk:2:4: undefined variable 'x'",
+            ),
+            (
                 "if true { let x = 1; }\nwt x;",
                 "example.rusk:2:4: undefined variable 'x'",
             ),
@@ -512,8 +516,12 @@ mod tests {
         let path = Path::new("example.rusk");
         for (source, expected) in [
             (
-                "in x: Char;",
-                "example.rusk:1:7: 'in' currently requires Int, Vec<Int>, or Str",
+                "in x: Bool;",
+                "example.rusk:1:7: input requires Int, Char, Vec<Int>, or Str",
+            ),
+            (
+                "rd missing;",
+                "example.rusk:1:4: undefined variable 'missing'",
             ),
             (
                 "in x: Int, x: Int;",

@@ -22,10 +22,32 @@ impl FunctionLowering {
         );
     }
 
-    pub(super) fn read_string(&mut self, destination: LocalId, position: Position) {
+    pub(super) fn read_char(&mut self, position: Position) -> Operand {
+        self.flush_before_input();
+        let byte = self.local(Type::Int);
+        self.operations
+            .push(Operation::ReadNonspaceByte { destination: byte });
+        let value = Operand::Local(byte);
+        let eof = self.binary(BinaryOp::LessThan, value, Operand::Int(0), Type::Bool);
+        self.fail_if(eof, RuntimeError::UnexpectedEof(position));
+        let invalid = self.binary(
+            BinaryOp::UnsignedGreaterEqual,
+            value,
+            Operand::Int(128),
+            Type::Bool,
+        );
+        self.fail_if(invalid, RuntimeError::NonAsciiInput(position));
+        let destination = self.local(Type::Char);
+        self.operations
+            .push(Operation::TruncateToChar { destination, value });
+        Operand::Local(destination)
+    }
+
+    pub(super) fn read_string(&mut self, destination: LocalId, position: Position, line: bool) {
         self.flush_before_input();
         let status = self.local(Type::Int);
         self.operations.push(Operation::ReadStr {
+            line,
             destination,
             status,
         });
@@ -33,7 +55,11 @@ impl FunctionLowering {
             status,
             [
                 RuntimeError::UnexpectedEof(position),
-                RuntimeError::InvalidStringInput(position),
+                if line {
+                    RuntimeError::NonAsciiInput(position)
+                } else {
+                    RuntimeError::InvalidStringInput(position)
+                },
                 RuntimeError::StringAllocation(position),
             ],
         );

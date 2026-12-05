@@ -19,6 +19,9 @@ impl RuntimeError {
                 position.diagnostic(sources, "negative integer exponent")
             }
             RuntimeError::UnexpectedEof(position) => position.diagnostic(sources, "unexpected EOF"),
+            RuntimeError::NonAsciiInput(position) => {
+                position.diagnostic(sources, "non-ASCII input")
+            }
             RuntimeError::InvalidStringInput(position) => {
                 position.diagnostic(sources, "string input requires ASCII characters")
             }

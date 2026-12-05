@@ -1,0 +1,9 @@
+// B - Hina Arare
+// https://atcoder.jp/contests/abc089/tasks/abc089_b
+in n: Int;
+let four = false;
+for i in 0..n {
+    in color: Char;
+    if color == 'Y' { four = true; }
+}
+wt if four { "Four" } else { "Three" };

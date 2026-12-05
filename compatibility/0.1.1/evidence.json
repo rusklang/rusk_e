@@ -310,6 +310,24 @@
         "tests/cases/string_conversion/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "api-stdlib-8e47f99e844cd7f8": {
+      "status": "partial",
+      "note": "現在位置から行末までのASCIIを読み、区切りの空白・空行・CRLF・改行なしの最終行・NULを検証。読み始めがEOFならエラー。EOFの診断文はεの表記。",
+      "tests": [
+        "tests/cases/mixed_input/main.rusk",
+        "tests/cases/token_then_line/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-b03c7d9915544c1a": {
+      "status": "partial",
+      "note": "in・rd で空白の次のASCII 1文字を読む。旧版のフックを名前で直接呼ぶ機能は未対応。",
+      "tests": [
+        "tests/cases/mixed_input/main.rusk",
+        "tests/cases/read_existing/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "verification": {
@@ -1344,6 +1362,41 @@
         "examples/atcoder/abc/abc202/abc202_b.rusk",
         "tests/judge_samples.py"
       ]
+    },
+    "tests/buffered_io.rs": {
+      "status": "partial",
+      "note": "131100文字トークン、65530バイト空白直後の整数エラー位置、40桁の先頭ゼロ、トークン・文字・行の入力位置、rdの順序を検証。extern iostreams、未初期化固定名、構造化入力などが残る。",
+      "tests": [
+        "tests/verify.py",
+        "tests/cases/mixed_input/main.rusk",
+        "tests/cases/read_existing/main.rusk",
+        "tests/cases/io_token_boundary/main.rusk",
+        "tests/cases/io_integer_boundary/main.rusk"
+      ]
+    },
+    "tests/pipeline.rs": {
+      "status": "partial",
+      "note": "jump_edges_release_borrows_and_return_values_keep_their_owners の出力・終了状態を移植。εの文字取得はコピー。その他のpipelineテストは未移植。",
+      "tests": [
+        "tests/cases/block_control/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/fixtures/language/control_flow.rusk": {
+      "status": "migration",
+      "note": "独立ブロック内のreturn・continue・break、ループelseと脱出後の文字列更新を同じ期待出力で検証。旧版の共有宣言を値宣言へ置換し、条件内の更新式をref関数に移行。",
+      "tests": [
+        "tests/cases/block_control/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "examples/atcoder/abc/abc089/abc089_b.rusk": {
+      "status": "partial",
+      "note": "文字を順番に読み判定。公式サンプルで照合。非公開ジャッジは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc089/abc089_b.rusk",
+        "tests/judge_samples.py"
+      ]
     }
   },
   "operators": {
@@ -1744,18 +1797,22 @@
     },
     "docs/reference/grammar.md:121": {
       "status": "partial",
-      "note": "wt・wr・wf の空白・末尾改行・明示フラッシュを検証。旧版の rd と型別の入出力 API は未対応。",
+      "note": "wt・wr・wf の整形とフラッシュ、in・rd のスカラーと整数配列、read_line の混合入力を検証。構造化入力と型別の独自フックは未対応。",
       "tests": [
         "tests/cases/explicit_flush/main.rusk",
-        "tests/run.sh"
+        "tests/run.sh",
+        "tests/cases/mixed_input/main.rusk",
+        "tests/cases/read_existing/main.rusk"
       ]
     },
     "docs/reference/index.md:45": {
       "status": "partial",
-      "note": "wt・wr・wf の空白・末尾改行・明示フラッシュを検証。旧版の rd と型別の入出力 API は未対応。",
+      "note": "wt・wr・wf の整形とフラッシュ、in・rd のスカラーと整数配列、read_line の混合入力を検証。構造化入力と型別の独自フックは未対応。",
       "tests": [
         "tests/cases/explicit_flush/main.rusk",
-        "tests/run.sh"
+        "tests/run.sh",
+        "tests/cases/mixed_input/main.rusk",
+        "tests/cases/read_existing/main.rusk"
       ]
     },
     "docs/reference/expressions.md:61": {

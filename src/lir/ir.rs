@@ -158,7 +158,11 @@ pub(crate) enum Operation {
     },
     Write(CharOperand),
     FlushOutput,
+    ReadNonspaceByte {
+        destination: LocalId,
+    },
     ReadStr {
+        line: bool,
         destination: LocalId,
         status: LocalId,
     },
@@ -178,6 +182,7 @@ pub(crate) enum RuntimeError {
     InvalidIntegerConversion(Position),
     InvalidOrOutOfRangeConversion(Position),
     InvalidStringInput(Position),
+    NonAsciiInput(Position),
     StringAllocation(Position),
     StringIndexOutOfRange(Position),
     IntegerInputOutOfRange(Position),
