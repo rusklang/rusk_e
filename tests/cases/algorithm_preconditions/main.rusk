@@ -1,0 +1,5 @@
+in kind: Int;
+if kind == 0 { pow_mod(2, -1, 5); }
+else if kind == 1 { pow_mod(2, 3, 0); }
+else if kind == 2 { grid_shortest_path([], 0, 0); }
+else { grid_shortest_path(["..", "."], 2, 2); }

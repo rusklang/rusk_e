@@ -1,0 +1,48 @@
+fn grid_visit(ref distance: Vec<Int>, ref queue: Vec<Int>, cell: Int, next_distance: Int) {
+    if distance[cell] == -1 {
+        distance[cell] = next_distance;
+        queue.push(cell);
+    }
+}
+
+fn grid_shortest_path(grid: Vec<Str>, height: Int, width: Int) -> Int {
+    assert(height > 0 && width > 0 && grid.len() == height);
+    for line in grid { assert(line.len() == width); }
+    if grid[0][0] == '#' || grid[height - 1][width - 1] == '#' { return -1; }
+
+    let distance = [-1; height * width];
+    for row in 0 .. height {
+        let line = grid[row];
+        for column in 0 .. width {
+            if line[column] == '#' { distance[row * width + column] = -2; }
+        }
+    }
+    let goal = distance.len() - 1;
+    let queue = [0];
+    let head = 0;
+    distance[0] = 0;
+    while head < queue.len() {
+        let cell = queue[head];
+        head = head + 1;
+        if cell == goal {
+            return distance[cell];
+        }
+
+        let row = cell / width;
+        let column = cell % width;
+        let next_distance = distance[cell] + 1;
+        if row > 0 {
+            grid_visit(distance, queue, cell - width, next_distance);
+        }
+        if row + 1 < height {
+            grid_visit(distance, queue, cell + width, next_distance);
+        }
+        if column > 0 {
+            grid_visit(distance, queue, cell - 1, next_distance);
+        }
+        if column + 1 < width {
+            grid_visit(distance, queue, cell + 1, next_distance);
+        }
+    }
+    return -1;
+}

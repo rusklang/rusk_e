@@ -1,0 +1,29 @@
+// a and b are residues in [0, modulus). Subtract before a sum would wrap.
+fn modular_add(a: Int, b: Int, modulus: Int) -> Int {
+    let gap = modulus - b;
+    return if a >= gap { a - gap } else { a + b };
+}
+
+fn modular_multiply(a: Int, b: Int, modulus: Int) -> Int {
+    if b == 0 { return 0; }
+    if a <= 9223372036854775807 / b { return (a * b) % modulus; }
+    let product = 0;
+    while b > 0 {
+        if b & 1 { product = modular_add(product, a, modulus); }
+        b >>= 1;
+        if b > 0 { a = modular_add(a, a, modulus); }
+    }
+    return product;
+}
+
+fn pow_mod(base: Int, exponent: Int, modulus: Int) -> Int {
+    assert(exponent >= 0 && modulus > 0);
+    let result = 1 % modulus;
+    base %= modulus;
+    while exponent > 0 {
+        if exponent & 1 { result = modular_multiply(result, base, modulus); }
+        exponent >>= 1;
+        if exponent > 0 { base = modular_multiply(base, base, modulus); }
+    }
+    return result;
+}

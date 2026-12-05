@@ -1,0 +1,7 @@
+let text = "aaaaa"; wt z_algorithm(text), text;
+wt z_algorithm("").len(), z_algorithm("abacaba");
+wt longest_common_subsequence("abcbdab", "bdcaba"), longest_common_subsequence("", "a");
+wt pow_mod(-2, 3, 5), pow_mod(0, 0, 1), pow_mod(9223372036854775806, 2, 9223372036854775807);
+let grid = ["...", ".#.", "..."]; wt grid_shortest_path(grid, 3, 3), grid[1];
+wt grid_shortest_path([".#", "#."], 2, 2);
+wt is_prime(-1), is_prime(0), is_prime(1), is_prime(2), is_prime(3), is_prime(9), is_prime(2147483647), is_prime(9223372036854775807);

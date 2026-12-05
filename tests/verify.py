@@ -77,6 +77,14 @@ def fixtures(group):
                 needle = bytes(rng.choices(b"abcx\0", k=rng.randrange(12)))
             expected = b" ".join(b"Yes" if flag else b"No" for flag in (needle in text, b"x" in text))
             yield f"search-{i}", text + b"\n" + needle + b"\n", 0, expected + b" Yes No\nYes Yes No\nNo Yes\nYes No\n", b""
+    elif group.name == "modular_power":
+        limit = 2**63 - 1
+        for base in (-2**63, -2, 0, 3037000500, limit - 1, limit):
+            for exponent in (0, 1, 2, limit):
+                for modulus in (1, 17, 3037000501, limit):
+                    data = f"{base} {exponent} {modulus}\n".encode()
+                    expected = f"{pow(base, exponent, modulus)}\n".encode()
+                    yield f"pow-{base}-{exponent}-{modulus}", data, 0, expected, b""
     elif group.name == "selection":
         rng = random.Random(1019)
         for length in [0, 1, 2, 3, 7, 8, 15, 16, 31, 127, 512]:
@@ -211,7 +219,7 @@ def generated_input(name, rng):
         coins = [1] + sorted(rng.sample(range(2, target + 1), min(n - 1, target - 1)))
         return f"{target} {len(coins)}\n{' '.join(map(str, coins))}\n"
     if name == "modular_power":
-        return f"{rng.randrange(10**9)} {rng.randrange(10**18)} {rng.randint(1, 10**9)}\n"
+        return f"{rng.randrange(-2**63, 2**63)} {rng.randrange(2**63)} {rng.randint(1, 2**63 - 1)}\n"
     if name == "longest_common_subsequence":
         words = ["".join(rng.choices("ABCabc012#", k=rng.randint(1, 90))) for _ in range(2)]
         return f"1\n{' '.join(words)}\n"
@@ -247,11 +255,11 @@ def compare_ports(rusk, work, reference_root):
         command(CXX, "-std=c++20", "-O2", cpp, "-o", old)
         command(rusk, "compile", group / "main.rusk", "-o", new)
         command(rusk, "compile", "-O0", group / "main.rusk", "-o", unoptimized)
-        saved = 0
+        fixed = 0
         for case, stdin, status, stdout, stderr in fixtures(group):
             for program in (old, new, unoptimized):
                 compare_result(f"{name}/{case} ({program.name})", execute(program, stdin), (status, stdout, stderr))
-            saved += 1
+            fixed += 1
         rng = random.Random(20261205)
         for index in range(40):
             stdin = generated_input(name, rng).encode("ascii")
@@ -261,7 +269,7 @@ def compare_ports(rusk, work, reference_root):
                 raise RuntimeError(f"{name}/{index}: reference stderr {original.stderr!r}")
             for program in (new, unoptimized):
                 compare_result(f"{name}/{index} ({program.name}) input {stdin!r}", execute(program, stdin), (0, original.stdout, b""))
-        print(f"{name}: {saved} saved + 40 generated inputs matched rusk_c", flush=True)
+        print(f"{name}: {fixed} fixed + 40 randomized inputs matched rusk_c", flush=True)
 
 
 def compare_regressions(rusk, work, reference_root):
@@ -270,7 +278,7 @@ def compare_regressions(rusk, work, reference_root):
     programs = [work / name for name in ("io-old", "io-llvm-o0", "io-llvm-o2", "io-cpp")]
     total = 0
     for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "read_existing", "block_control",
-                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "standard_functions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "scalar_math"):
+                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "scalar_math"):
         group = CASES / name
         source = group / "main.rusk"
         original = reference_root / "tests/fixtures/language/control_flow.rusk" if name == "block_control" else source.resolve()

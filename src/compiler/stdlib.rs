@@ -31,6 +31,13 @@ const MODULES: &[Module] = &[
         "selection_set"
     ),
     module!("math/numeric.rusk"),
+    module!(
+        "math/modular-arithmetic.rusk",
+        "modular_add",
+        "modular_multiply"
+    ),
+    module!("graph/grid-graph.rusk", "grid_visit"),
+    module!("dp/longest-common-subsequence.rusk"),
     module!("algorithms/int-order.rusk", "int_merge_sort", "int_bisect"),
     module!(
         "algorithms/permutation.rusk",

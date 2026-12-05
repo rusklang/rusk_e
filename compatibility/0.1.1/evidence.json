@@ -771,6 +771,35 @@
         "tests/cases/numeric_sequences/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "api-stdlib-7928355925293496": {
+      "status": "equivalent",
+      "note": "Int 全域の基数、非負の指数、正の法を扱う。中間積が収まらない場合は剰余加算で乗算。Int 上限での平方、負の基数、法1、指数0、不正な指数・法を照合。 事前条件違反では終了コードとエラー種別が一致し、ε は標準関数の検査位置を表示する。",
+      "tests": [
+        "tests/cases/modular_power/main.rusk",
+        "tests/cases/standard_algorithms/main.rusk",
+        "tests/cases/algorithm_preconditions/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-b7f6dea7b6351330": {
+      "status": "equivalent",
+      "note": "Str の LCS 長を1行の DP で計算し、空文字列、公式サンプル、固定シードの生成ケースを旧版と照合。",
+      "tests": [
+        "tests/cases/standard_algorithms/main.rusk",
+        "verification/aoj/alds1_10_c.test.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-62b5e88d366d97b9": {
+      "status": "equivalent",
+      "note": "寸法と全行の幅を検査。壁・到達不能・1マスを含む盤面を旧版と照合し、入力の保持を確認。 事前条件違反では終了コードとエラー種別が一致し、ε は標準関数の検査位置を表示する。",
+      "tests": [
+        "tests/cases/standard_algorithms/main.rusk",
+        "tests/cases/grid_bfs/main.rusk",
+        "tests/cases/algorithm_preconditions/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "verification": {
@@ -928,7 +957,7 @@
     },
     "verification/aoj/alds1_10_c.test.rusk": {
       "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "note": "旧版と同一のソースから longest_common_subsequence を呼び、LLVM と単一 C++20 で公式サンプルを検証。",
       "tests": [
         "verification/aoj/alds1_10_c.test.rusk",
         "tests/judge_samples.py"
@@ -2122,6 +2151,15 @@
         "tests/cases/selection/main.rusk",
         "tests/cases/numeric_sequences/main.rusk",
         "tests/cases/selection_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/data_structures.rs": {
+      "status": "partial",
+      "note": "migrated_algorithms_work_without_includes_and_preserve_inputs の全出力と migrated_algorithm_preconditions_fail_with_source_locations の4入力を移植。他のデータ構造の回帰ケースは未移植。",
+      "tests": [
+        "tests/cases/standard_algorithms/main.rusk",
+        "tests/cases/algorithm_preconditions/main.rusk",
         "tests/verify.py"
       ]
     }

@@ -139,6 +139,12 @@ def read_keys(filename, column):
         return {row[column] for row in csv.DictReader(file, delimiter="\t")}
 
 
+def print_counts(label, keys, evidence):
+    counts = collections.Counter(evidence.get(key, {}).get("status", "pending") for key in keys)
+    output = ", ".join(f"{status}={counts[status]}" for status in (*STATUS, "pending"))
+    print(f"{label}: {len(keys)} ({output})")
+
+
 def report():
     tables = {
         "stdlib": read_keys("stdlib.tsv", "id"),
@@ -160,10 +166,20 @@ def report():
                 raise RuntimeError(f"{section}/{key}: missing test evidence")
     for section, keys in tables.items():
         entries = evidence.get(section, {})
-        counts = collections.Counter(entry["status"] for entry in entries.values())
-        counts["pending"] = len(keys) - len(entries)
-        output = ", ".join(f"{status}={counts[status]}" for status in (*STATUS, "pending"))
-        print(f"{section}: {len(keys)} ({output})")
+        print_counts(section, keys, entries)
+        if section == "stdlib":
+            filename, key, group = "stdlib.tsv", "id", "visibility"
+        elif section == "verification":
+            filename, key, group = "verification.tsv", "source", "group"
+        else:
+            continue
+        groups = collections.defaultdict(list)
+        with (INVENTORY / filename).open(newline="", encoding="utf-8") as file:
+            for row in csv.DictReader(file, delimiter="\t"):
+                groups[row[group]].append(row[key])
+        for name in sorted(groups):
+            print_counts(f"  {section}/{name}", groups[name], entries)
+
 
 
 def main():
