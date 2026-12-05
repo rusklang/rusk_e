@@ -363,6 +363,7 @@ fn truth(value: Value, locals: &[Type]) -> Value {
             Type::IntVector | Type::Str => {
                 return Value::Compare {
                     op: ComparisonOp::NotEqual,
+                    rest: Vec::new(),
                     left: Box::new(Value::Length(Box::new(value))),
                     right: Box::new(Value::Int(0)),
                 };
@@ -371,6 +372,7 @@ fn truth(value: Value, locals: &[Type]) -> Value {
     };
     Value::Compare {
         op: ComparisonOp::NotEqual,
+        rest: Vec::new(),
         left: Box::new(value),
         right: Box::new(zero),
     }
@@ -695,43 +697,29 @@ fn lower_expression(
                 right: Box::new(value),
             })
         }
-        ast::Expression::Compare {
-            op,
-            operator,
-            left,
-            right,
-        } => {
+        ast::Expression::Compare { left, first, rest } => {
             let left = lower_expression(left, bindings, locals, context)?;
-            let right = lower_expression(right, bindings, locals, context)?;
-            let equality = matches!(op, ast::ComparisonOp::Equal | ast::ComparisonOp::NotEqual);
-            let left_type = left.ty(locals);
-            let right_type = right.ty(locals);
-            let operands = if equality {
-                "two Int or two Char operands"
-            } else {
-                "Int operands"
+            let ty = left.ty(locals);
+            let lower_right = |part: &ast::Comparison| {
+                let value = lower_expression(&part.right, bindings, locals, context)?;
+                if value.ty(locals) != ty {
+                    return Err(error(
+                        sources,
+                        &part.operator,
+                        format!(
+                            "'{}' requires operands of the same type",
+                            part.operator.text
+                        ),
+                    ));
+                }
+                Ok((part.op, value))
             };
-            if left_type != right_type
-                || !(left_type == Type::Int || equality && left_type == Type::Char)
-            {
-                return Err(error(
-                    sources,
-                    operator,
-                    format!("'{}' requires {operands}", operator.text),
-                ));
-            }
-            let op = match op {
-                ast::ComparisonOp::Equal => ComparisonOp::Equal,
-                ast::ComparisonOp::NotEqual => ComparisonOp::NotEqual,
-                ast::ComparisonOp::Less => ComparisonOp::Less,
-                ast::ComparisonOp::LessEqual => ComparisonOp::LessEqual,
-                ast::ComparisonOp::Greater => ComparisonOp::Greater,
-                ast::ComparisonOp::GreaterEqual => ComparisonOp::GreaterEqual,
-            };
+            let (op, right) = lower_right(first)?;
             Ok(Value::Compare {
                 op,
                 left: Box::new(left),
                 right: Box::new(right),
+                rest: rest.iter().map(lower_right).collect::<Result<_, _>>()?,
             })
         }
         ast::Expression::Binary {

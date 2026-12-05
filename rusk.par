@@ -73,7 +73,7 @@ BitXorTail: '^' BitAnd;
 BitAnd: Compared { BitAndTail };
 BitAndTail: '&' Compared;
 
-Compared: Extremum [ Comparison ];
+Compared: Extremum { Comparison };
 Comparison: Equal | NotEqual | Less | LessEqual | Greater | GreaterEqual;
 Equal: '==' Extremum;
 NotEqual: '!=' Extremum;

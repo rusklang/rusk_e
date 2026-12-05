@@ -1,5 +1,5 @@
 use crate::source::Position;
-pub(crate) use crate::syntax::ast::OutputMode;
+pub(crate) use crate::syntax::ast::{ComparisonOp, OutputMode};
 
 pub(crate) struct Program {
     pub(crate) interactive: bool,
@@ -150,17 +150,8 @@ pub(crate) enum Value {
         op: ComparisonOp,
         left: Box<Value>,
         right: Box<Value>,
+        rest: Vec<(ComparisonOp, Value)>,
     },
-}
-
-#[derive(Clone, Copy)]
-pub(crate) enum ComparisonOp {
-    Equal,
-    NotEqual,
-    Less,
-    LessEqual,
-    Greater,
-    GreaterEqual,
 }
 
 #[derive(Clone, Copy)]
@@ -187,9 +178,14 @@ impl Value {
                 Argument::Value(value) => value.may_write(local),
                 Argument::Ref(target) => *target == local,
             }),
-            Self::Binary { left, right, .. } | Self::Compare { left, right, .. } => {
-                left.may_write(local) || right.may_write(local)
+            Self::Compare {
+                left, right, rest, ..
+            } => {
+                left.may_write(local)
+                    || right.may_write(local)
+                    || rest.iter().any(|(_, value)| value.may_write(local))
             }
+            Self::Binary { left, right, .. } => left.may_write(local) || right.may_write(local),
             Self::If {
                 condition,
                 then_value,

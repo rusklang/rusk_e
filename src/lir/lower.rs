@@ -1,4 +1,5 @@
 mod arithmetic;
+mod comparison;
 mod control;
 mod input;
 mod vector;
@@ -327,6 +328,10 @@ impl FunctionLowering {
 
     fn value_before(&mut self, value: &hir::Value, later: &hir::Value) -> Operand {
         let value = self.value(value);
+        self.preserve_before(value, later)
+    }
+
+    fn preserve_before(&mut self, value: Operand, later: &hir::Value) -> Operand {
         if let Operand::Local(LocalId(index)) = value
             && index < self.named_locals
             && later.may_write(hir::LocalId(index))
@@ -397,19 +402,12 @@ impl FunctionLowering {
                 self.call(call, Some(destination));
                 Operand::Local(destination)
             }
-            hir::Value::Compare { op, left, right } => {
-                let left = self.value_before(left, right);
-                let right = self.value(right);
-                let operator = match op {
-                    hir::ComparisonOp::Equal => BinaryOp::Equal,
-                    hir::ComparisonOp::NotEqual => BinaryOp::NotEqual,
-                    hir::ComparisonOp::Less => BinaryOp::SignedLessThan,
-                    hir::ComparisonOp::LessEqual => BinaryOp::SignedLessEqual,
-                    hir::ComparisonOp::Greater => BinaryOp::SignedGreaterThan,
-                    hir::ComparisonOp::GreaterEqual => BinaryOp::SignedGreaterEqual,
-                };
-                self.binary(operator, left, right, Type::Bool)
-            }
+            hir::Value::Compare {
+                op,
+                left,
+                right,
+                rest,
+            } => self.comparison_chain(left, *op, right, rest),
             hir::Value::Binary {
                 op,
                 position,
@@ -432,8 +430,8 @@ impl FunctionLowering {
         store: impl FnOnce(&mut Self, Operand),
     ) {
         let comparison = match op {
-            hir::IntegerOp::Minimum => BinaryOp::SignedLessThan,
-            hir::IntegerOp::Maximum => BinaryOp::SignedGreaterThan,
+            hir::IntegerOp::Minimum => BinaryOp::LessThan,
+            hir::IntegerOp::Maximum => BinaryOp::GreaterThan,
             _ => {
                 let value = self.integer_operation(op, left, right, position);
                 store(self, value);
@@ -473,9 +471,9 @@ impl FunctionLowering {
             hir::IntegerOp::Power => self.power(left, right, position),
             hir::IntegerOp::Minimum | hir::IntegerOp::Maximum => {
                 let comparison = if matches!(op, hir::IntegerOp::Minimum) {
-                    BinaryOp::SignedLessThan
+                    BinaryOp::LessThan
                 } else {
-                    BinaryOp::SignedGreaterThan
+                    BinaryOp::GreaterThan
                 };
                 let choose_left = self.binary(comparison, left, right, Type::Bool);
                 self.select_int(choose_left, left, right)

@@ -19,7 +19,7 @@ fn write_integer(digits_id: FunctionId) -> Function {
             BasicBlock {
                 operations: vec![Operation::Binary {
                     destination: negative,
-                    op: BinaryOp::SignedLessThan,
+                    op: BinaryOp::LessThan,
                     left: value_operand,
                     right: Operand::Int(0),
                 }],

@@ -1,0 +1,10 @@
+in x: Int, y: Int;
+wt x == y, x != y, x < y, x <= y, x > y, x >= y;
+wt -1 <= x < y != 0;
+wt (x < 0) <= (y < 0), (x == y) > false;
+wt 'A' < 'B' <= 'B', 'A' != 'A' == 'B';
+wt "" < "A" < "AA", "ab" <= "aa", "a" == "a", "A" != "a";
+let xs = [0, x];
+let ys = [0, y];
+wt xs == ys, xs != ys, xs < ys, xs <= ys, xs > ys, xs >= ys;
+wt [0] < xs, ys >= [0], xs < [1], ys > [1];

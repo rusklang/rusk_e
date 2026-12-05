@@ -271,7 +271,7 @@ mod tests {
         for (source, expected) in [
             (
                 "if 1 < 'A' {}",
-                "example.rusk:1:6: '<' requires Int operands",
+                "example.rusk:1:6: '<' requires operands of the same type",
             ),
             (
                 "let x = true;\nx = 'A';",
@@ -292,10 +292,9 @@ mod tests {
         ] {
             assert_eq!(transpile(source, path).unwrap_err(), expected);
         }
-        assert!(
-            transpile("if 1 < 2 < 3 {}", path)
-                .unwrap_err()
-                .starts_with("example.rusk: syntax error:")
+        assert_eq!(
+            transpile("if 3 < 2 < 'A' {}", path).unwrap_err(),
+            "example.rusk:1:10: '<' requires operands of the same type"
         );
     }
 
@@ -601,7 +600,7 @@ mod tests {
             (r#"wt "abc"[true];"#, "expected Int"),
             (
                 r#"wt "abc"[0] == 1;"#,
-                "'==' requires two Int or two Char operands",
+                "'==' requires operands of the same type",
             ),
             ("in text(3): Str;", "scalar input cannot specify a length"),
         ] {

@@ -151,10 +151,9 @@ pub(crate) enum Expression {
         right: Box<Expression>,
     },
     Compare {
-        op: ComparisonOp,
-        operator: Lexeme,
         left: Box<Expression>,
-        right: Box<Expression>,
+        first: Box<Comparison>,
+        rest: Vec<Comparison>,
     },
 }
 
@@ -175,10 +174,16 @@ impl Expression {
             Self::Positive { operator, .. }
             | Self::BitNot { operator, .. }
             | Self::Negate { operator, .. }
-            | Self::Binary { operator, .. }
-            | Self::Compare { operator, .. } => operator.position,
+            | Self::Binary { operator, .. } => operator.position,
+            Self::Compare { first, .. } => first.operator.position,
         }
     }
+}
+
+pub(crate) struct Comparison {
+    pub(crate) op: ComparisonOp,
+    pub(crate) operator: Lexeme,
+    pub(crate) right: Expression,
 }
 
 pub(crate) enum IfOrigin {

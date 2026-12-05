@@ -387,10 +387,22 @@ impl Lowering<'_, '_> {
 
     fn lower_compared(&self, expression: &Compared<'_>) -> Expression {
         let left = self.lower_extremum(&expression.extremum);
-        let Some(tail) = &expression.compared_opt else {
+        let mut comparisons = expression
+            .compared_list
+            .iter()
+            .map(|tail| self.lower_comparison(&tail.comparison));
+        let Some(first) = comparisons.next() else {
             return left;
         };
-        let (op, operator, right) = match tail.comparison.as_ref() {
+        Expression::Compare {
+            left: Box::new(left),
+            first: Box::new(first),
+            rest: comparisons.collect(),
+        }
+    }
+
+    fn lower_comparison(&self, tail: &Comparison<'_>) -> super::Comparison {
+        let (op, operator, right) = match tail {
             Comparison::Equal(tail) => (
                 ComparisonOp::Equal,
                 &tail.equal.equ_equ,
@@ -418,11 +430,10 @@ impl Lowering<'_, '_> {
                 &tail.greater_equal.extremum,
             ),
         };
-        Expression::Compare {
+        super::Comparison {
             op,
             operator: self.lexeme(operator),
-            left: Box::new(left),
-            right: Box::new(self.lower_extremum(right)),
+            right: self.lower_extremum(right),
         }
     }
 

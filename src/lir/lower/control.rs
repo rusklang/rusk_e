@@ -70,7 +70,7 @@ impl FunctionLowering {
 
         self.start_block(test);
         let more = self.binary(
-            BinaryOp::SignedLessThan,
+            BinaryOp::LessThan,
             Operand::Local(cursor),
             Operand::Local(limit),
             Type::Bool,

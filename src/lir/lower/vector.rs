@@ -7,12 +7,7 @@ use crate::{
 
 impl FunctionLowering {
     fn vector_allocate(&mut self, destination: LocalId, length: Operand, position: Position) {
-        let negative = self.binary(
-            BinaryOp::SignedLessThan,
-            length,
-            Operand::Int(0),
-            Type::Bool,
-        );
+        let negative = self.binary(BinaryOp::LessThan, length, Operand::Int(0), Type::Bool);
         self.fail_if(negative, RuntimeError::NegativeVectorLength(position));
         let failed = self.local(Type::Bool);
         self.operations.push(Operation::VectorAllocate {
@@ -141,7 +136,7 @@ impl FunctionLowering {
         position: Position,
     ) -> Operand {
         let length = self.vector_length(vector);
-        let negative = self.binary(BinaryOp::SignedLessThan, index, Operand::Int(0), Type::Bool);
+        let negative = self.binary(BinaryOp::LessThan, index, Operand::Int(0), Type::Bool);
         let from_end = self.binary(BinaryOp::Add, length, index, Type::Int);
         let normalized = self.local(Type::Int);
         self.operations.push(Operation::Select {
@@ -220,7 +215,7 @@ impl FunctionLowering {
         let done = self.new_block();
         self.end_block(Terminator::Jump(test));
         self.start_block(test);
-        let more = self.binary(BinaryOp::SignedLessThan, index, length, Type::Bool);
+        let more = self.binary(BinaryOp::LessThan, index, length, Type::Bool);
         self.branch(more, next, done);
         self.start_block(next);
         body(self, index);

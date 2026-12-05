@@ -1080,6 +1080,22 @@
         "examples/atcoder/abc/abc241/abc241_b.rusk",
         "tests/judge_samples.py"
       ]
+    },
+    "examples/atcoder/abc/abc084/abc084_b.rusk": {
+      "status": "partial",
+      "note": "文字の順序比較と連鎖を使って移植。公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc084/abc084_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc192/abc192_b.rusk": {
+      "status": "partial",
+      "note": "文字の順序比較と連鎖を使って移植。公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc192/abc192_b.rusk",
+        "tests/judge_samples.py"
+      ]
     }
   },
   "operators": {
@@ -1266,6 +1282,172 @@
         "tests/cases/compound_assignment/main.rusk",
         "tests/cases/compound_assignment_errors/main.rusk"
       ]
+    },
+    "-x": {
+      "status": "partial",
+      "note": "Int 最小値への単項マイナスはオーバーフロー。Float と Int128 は未対応。",
+      "tests": [
+        "tests/cases/arithmetic/main.rusk",
+        "tests/cases/arithmetic_errors/main.rusk"
+      ]
+    },
+    "+": {
+      "status": "partial",
+      "note": "Int の加算と範囲外の診断を確認。Char の移動、配列・文字列の連結、他の数値型は未対応。",
+      "tests": [
+        "tests/cases/arithmetic/main.rusk",
+        "tests/cases/arithmetic_errors/main.rusk"
+      ]
+    },
+    "-": {
+      "status": "partial",
+      "note": "Int の減算と範囲外の診断を確認。Char の移動と差、他の数値型は未対応。",
+      "tests": [
+        "tests/cases/arithmetic/main.rusk",
+        "tests/cases/arithmetic_errors/main.rusk"
+      ]
+    },
+    "*": {
+      "status": "partial",
+      "note": "Int の乗算と範囲外の診断を確認。他の数値型は未対応。",
+      "tests": [
+        "tests/cases/arithmetic/main.rusk",
+        "tests/cases/arithmetic_errors/main.rusk"
+      ]
+    },
+    "/": {
+      "status": "partial",
+      "note": "Int の床除算、ゼロ除算と最小値 / -1 の診断を確認。他の数値型は未対応。",
+      "tests": [
+        "tests/cases/arithmetic/main.rusk",
+        "tests/cases/arithmetic_errors/main.rusk"
+      ]
+    },
+    "%": {
+      "status": "partial",
+      "note": "Int の剰余はゼロまたは除数の符号。最小値 % -1 はゼロ。Int128 は未対応。",
+      "tests": [
+        "tests/cases/arithmetic/main.rusk",
+        "tests/cases/arithmetic_errors/main.rusk"
+      ]
+    },
+    "==": {
+      "status": "partial",
+      "note": "Int・Bool・Char・Str・Vec<Int> の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "tests": [
+        "tests/cases/comparisons/main.rusk",
+        "tests/cases/comparison_effects/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "!=": {
+      "status": "partial",
+      "note": "Int・Bool・Char・Str・Vec<Int> の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "tests": [
+        "tests/cases/comparisons/main.rusk",
+        "tests/cases/comparison_effects/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "<": {
+      "status": "partial",
+      "note": "Int・Bool・Char・Str・Vec<Int> の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "tests": [
+        "tests/cases/comparisons/main.rusk",
+        "tests/cases/comparison_effects/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "<=": {
+      "status": "partial",
+      "note": "Int・Bool・Char・Str・Vec<Int> の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "tests": [
+        "tests/cases/comparisons/main.rusk",
+        "tests/cases/comparison_effects/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    ">": {
+      "status": "partial",
+      "note": "Int・Bool・Char・Str・Vec<Int> の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "tests": [
+        "tests/cases/comparisons/main.rusk",
+        "tests/cases/comparison_effects/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    ">=": {
+      "status": "partial",
+      "note": "Int・Bool・Char・Str・Vec<Int> の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "tests": [
+        "tests/cases/comparisons/main.rusk",
+        "tests/cases/comparison_effects/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "!": {
+      "status": "partial",
+      "note": "現行型の真偽変換に基づく Bool 値。論理積と論理和は右辺を短絡する。追加の型とユーザー定義の真偽変換は未対応。",
+      "tests": [
+        "tests/cases/loop_control/main.rusk",
+        "tests/cases/if_expressions/main.rusk",
+        "tests/cases/vector_copy/main.rusk",
+        "tests/cases/strings/main.rusk"
+      ]
+    },
+    "&&": {
+      "status": "partial",
+      "note": "現行型の真偽変換に基づく Bool 値。論理積と論理和は右辺を短絡する。追加の型とユーザー定義の真偽変換は未対応。",
+      "tests": [
+        "tests/cases/loop_control/main.rusk",
+        "tests/cases/if_expressions/main.rusk",
+        "tests/cases/vector_copy/main.rusk",
+        "tests/cases/strings/main.rusk"
+      ]
+    },
+    "||": {
+      "status": "partial",
+      "note": "現行型の真偽変換に基づく Bool 値。論理積と論理和は右辺を短絡する。追加の型とユーザー定義の真偽変換は未対応。",
+      "tests": [
+        "tests/cases/loop_control/main.rusk",
+        "tests/cases/if_expressions/main.rusk",
+        "tests/cases/vector_copy/main.rusk",
+        "tests/cases/strings/main.rusk"
+      ]
+    },
+    "=": {
+      "status": "partial",
+      "note": "変数・整数配列の要素を更新できる。0.2 では代入は文であり、代入で独立した値を保持する。ref 仮引数から元の変数を更新できる。",
+      "tests": [
+        "tests/cases/variables/main.rusk",
+        "tests/cases/vector_copy/main.rusk",
+        "tests/cases/ref_arguments/main.rusk"
+      ]
+    },
+    "start..end": {
+      "status": "partial",
+      "note": "for の半開区間で端点を左から一度ずつ評価する。単独の Range 値と汎用イテレータは未対応。",
+      "tests": [
+        "tests/cases/loop_control/main.rusk"
+      ]
+    },
+    "a[i]": {
+      "status": "partial",
+      "note": "Vec<Int> と Str の値取得、負の添字、範囲外の診断に対応。他のコンテナや要素の共有は未対応。",
+      "tests": [
+        "tests/cases/vector_copy/main.rusk",
+        "tests/cases/vector_index_errors/main.rusk",
+        "tests/cases/strings/main.rusk",
+        "tests/cases/string_index_errors/main.rusk"
+      ]
+    },
+    "f(...)": {
+      "status": "partial",
+      "note": "通常呼び出しとメソッド形式を検証。0.2 では値渡しが既定で、参照渡しは仮引数に ref を指定する。",
+      "tests": [
+        "tests/cases/functions/main.rusk",
+        "tests/cases/ref_arguments/main.rusk"
+      ]
     }
   },
   "features": {
@@ -1315,6 +1497,24 @@
       "tests": [
         "tests/cases/explicit_flush/main.rusk",
         "tests/run.sh"
+      ]
+    },
+    "docs/reference/expressions.md:61": {
+      "status": "partial",
+      "note": "Int・Bool・Char・Str・Vec<Int> の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "tests": [
+        "tests/cases/comparisons/main.rusk",
+        "tests/cases/comparison_effects/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "docs/reference/operators.md:54": {
+      "status": "partial",
+      "note": "Int・Bool・Char・Str・Vec<Int> の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "tests": [
+        "tests/cases/comparisons/main.rusk",
+        "tests/cases/comparison_effects/main.rusk",
+        "tests/verify.py"
       ]
     }
   }

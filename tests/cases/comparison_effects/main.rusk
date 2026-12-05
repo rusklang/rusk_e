@@ -1,0 +1,19 @@
+fn next(ref count: Int) -> Int {
+    count += 1;
+    return count;
+}
+
+fn replace(ref values: Vec<Int>) -> Vec<Int> {
+    values = [9];
+    return values;
+}
+
+let count = 0;
+wt 0 < next(count) <= next(count) < 4, count;
+wt 3 < next(count) < next(count), count;
+wt 0 < 1 > 3 < (1 / 0);
+wt 0 < count < next(count), count;
+let values = [1];
+wt [] < values < replace(values), values;
+wt [] == [] <= [], "" <= "" < "a";
+wt [1] < [2] != [3] == [3];

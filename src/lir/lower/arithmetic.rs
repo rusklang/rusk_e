@@ -22,7 +22,7 @@ impl FunctionLowering {
         value: Operand,
         count: Operand,
     ) -> Operand {
-        let reverse = self.binary(BinaryOp::SignedLessThan, count, Operand::Int(0), Type::Bool);
+        let reverse = self.binary(BinaryOp::LessThan, count, Operand::Int(0), Type::Bool);
         let reversed_count = self.binary(BinaryOp::Sub, Operand::Int(0), count, Type::Int);
         // The unsigned magnitude includes the wrapping negation of i64::MIN.
         let magnitude = self.select_int(reverse, reversed_count, count);
@@ -94,12 +94,7 @@ impl FunctionLowering {
         exponent: Operand,
         position: Position,
     ) -> Operand {
-        let negative = self.binary(
-            BinaryOp::SignedLessThan,
-            exponent,
-            Operand::Int(0),
-            Type::Bool,
-        );
+        let negative = self.binary(BinaryOp::LessThan, exponent, Operand::Int(0), Type::Bool);
         self.fail_if(negative, RuntimeError::NegativeExponent(position));
 
         let factor = self.local(Type::Int);
@@ -210,8 +205,7 @@ impl FunctionLowering {
         // A nonzero remainder with a different sign from the divisor needs floor correction.
         let inexact = self.binary(BinaryOp::NotEqual, remainder, Operand::Int(0), Type::Bool);
         let signs = self.binary(BinaryOp::BitXor, remainder, divisor, Type::Int);
-        let opposite_signs =
-            self.binary(BinaryOp::SignedLessThan, signs, Operand::Int(0), Type::Bool);
+        let opposite_signs = self.binary(BinaryOp::LessThan, signs, Operand::Int(0), Type::Bool);
         let needs_adjustment = self.binary(BinaryOp::BoolAnd, inexact, opposite_signs, Type::Bool);
         self.branch(needs_adjustment, adjust, done);
 
