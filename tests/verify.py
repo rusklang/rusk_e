@@ -251,16 +251,16 @@ def compare_regressions(rusk, work, reference_root):
     programs = [work / name for name in ("io-old", "io-llvm-o0", "io-llvm-o2", "io-cpp")]
     total = 0
     for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "read_existing", "block_control",
-                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "overloads", "generic_functions", "generic_order", "permutation"):
+                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "overloads", "generic_functions", "generic_order", "permutation", "scalar_math"):
         group = CASES / name
         source = group / "main.rusk"
         original = reference_root / "tests/fixtures/language/control_flow.rusk" if name == "block_control" else source.resolve()
-        if name in ("generic_order", "permutation"):
+        if name in ("generic_order", "permutation", "scalar_math"):
             # rusk_c loads these standard functions implicitly.
             original = work / (name + ".rusk")
             include, body = source.read_text().split("\n", 1)
             assert include.startswith('include "../../../lib/algorithms/')
-            original.write_text(body)
+            original.write_text("\n" + body)
         command(old, "compile", original, "-o", source_cpp, cwd=reference_root)
         command(CXX, "-std=c++20", "-O2", source_cpp, "-o", programs[0])
         for flag, program in zip(("-O0", "-O2"), programs[1:3]):
@@ -269,7 +269,7 @@ def compare_regressions(rusk, work, reference_root):
         command(CXX, "-std=c++20", "-O2", source_cpp, "-o", programs[3])
         # A group can record an intentional language change with 0.1-specific expectations.
         legacy_cases = {
-            case: (status, output, error)
+            case: (status, output, error.replace(b"@SOURCE@", os.fsencode(original)))
             for case, _, status, output, error in fixtures(group / "v0.1")
         }
         for case, data, status, output, error in fixtures(group):

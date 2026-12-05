@@ -1,0 +1,22 @@
+// C - String Compression
+// https://atcoder.jp/contests/awc0209/tasks/awc0209_c
+in s: Str, k: Int;
+let left = 0;
+while left < s.len() {
+    let ch = s[left];
+    let right = left + 1;
+    while right < s.len() && s[right] == ch {
+        right += 1;
+    }
+    let length = right - left;
+    if length >= k {
+        wr ch;
+        wr length;
+    } else {
+        for i in 0 .. length {
+            wr ch;
+        }
+    }
+    left = right;
+}
+wt;

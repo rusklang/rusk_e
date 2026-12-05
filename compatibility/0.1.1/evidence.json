@@ -99,26 +99,26 @@
     },
     "api-stdlib-01640fe2dc3cc720": {
       "status": "partial",
-      "note": "明示 include で int_abs を利用できる。旧版の名前・自動読み込み・メソッド呼び出しは未対応。",
+      "note": "algorithms/scalar.rusk の明示 include で旧名 abs の関数・メソッド呼び出しに対応。 Int 最小値で両版が終了コード1を返す。診断位置は旧版が呼び出し元、ε が減算の位置。",
       "tests": [
-        "examples/atcoder/abc/abc373/abc373_b.rusk",
-        "tests/judge_samples.py"
+        "tests/cases/scalar_math/main.rusk",
+        "tests/verify.py"
       ]
     },
     "api-stdlib-74aae9942a974168": {
       "status": "partial",
-      "note": "明示 include で int_min を利用できる。旧版の名前・自動読み込み・メソッド呼び出しは未対応。",
+      "note": "algorithms/scalar.rusk の明示 include で旧名 min の関数・メソッド呼び出しに対応。",
       "tests": [
-        "lib/math/int-basics.rusk",
-        "tests/judge_samples.py"
+        "tests/cases/scalar_math/main.rusk",
+        "tests/verify.py"
       ]
     },
     "api-stdlib-9d40fb4ad60ef37e": {
       "status": "partial",
-      "note": "明示 include で int_max を利用できる。旧版の名前・自動読み込み・メソッド呼び出しは未対応。",
+      "note": "algorithms/scalar.rusk の明示 include で旧名 max の関数・メソッド呼び出しに対応。",
       "tests": [
-        "lib/math/int-basics.rusk",
-        "tests/judge_samples.py"
+        "tests/cases/scalar_math/main.rusk",
+        "tests/verify.py"
       ]
     },
     "api-stdlib-e7cf3ef161fc0911": {
@@ -1939,6 +1939,22 @@
       "note": "argsort で元の添字を求め、LLVM と単一 C++20 で公式サンプル2件を検証。",
       "tests": [
         "examples/atcoder/abc/abc213/abc213_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/awc/awc0209/awc0209_c.rusk": {
+      "status": "partial",
+      "note": "旧版のアルゴリズムを移植し、LLVM と単一 C++20 で公式サンプル3件を検証。",
+      "tests": [
+        "examples/atcoder/awc/awc0209/awc0209_c.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/awc/awc0210/awc0210_c.rusk": {
+      "status": "partial",
+      "note": "旧版のアルゴリズムを移植し、LLVM と単一 C++20 で公式サンプル5件を検証。",
+      "tests": [
+        "examples/atcoder/awc/awc0210/awc0210_c.rusk",
         "tests/judge_samples.py"
       ]
     }

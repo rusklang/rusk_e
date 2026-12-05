@@ -1,0 +1,25 @@
+// C - Card Concatenation
+// https://atcoder.jp/contests/awc0210/tasks/awc0210_c
+include "../../../../lib/algorithms/scalar.rusk";
+in n, k, x: Int;
+let counts = [0; 10];
+for i in 0 .. n {
+    in digit: Int;
+    counts[digit] += 1;
+}
+let digit = 9;
+let taken = 0;
+let answer = 0;
+while digit >= x && taken < k {
+    let use_count = min(counts[digit], k - taken);
+    for i in 0 .. use_count {
+        answer = answer * 10 + digit;
+    }
+    taken += use_count;
+    digit -= 1;
+}
+wt if taken == k {
+    answer
+} else {
+    -1
+};

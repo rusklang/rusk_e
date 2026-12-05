@@ -1,0 +1,4 @@
+include "../../../lib/algorithms/scalar.rusk";
+in a, b: Int;
+wt min(a, b), max(a, b), a.min(b), a.max(b);
+wt b.abs();
