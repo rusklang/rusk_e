@@ -246,6 +246,7 @@ fn lower_block<'ast>(
             }
             ast::Statement::Call(call) => match lower_call(call, bindings, locals, context)? {
                 ResolvedCall::BuiltinValue(value) => Statement::Discard(value),
+                ResolvedCall::Assert(value) => Statement::Assert(value, call.name.position),
                 ResolvedCall::Push { vector, value } => Statement::Push {
                     vector,
                     value,
@@ -413,6 +414,7 @@ fn truth(value: Value, locals: &[Type]) -> Value {
 
 enum ResolvedCall {
     BuiltinValue(Value),
+    Assert(Value),
     Push { vector: LocalId, value: Value },
     Function { call: Call, result: Option<Type> },
 }
@@ -439,6 +441,19 @@ fn lower_call(
     }
     if !context.signatures.contains_key(name.text.as_str()) {
         match (name.text.as_str(), arguments.as_slice()) {
+            ("assert", [argument]) => {
+                let value = lower_expression(argument, bindings, locals, context)?;
+                let condition = require_type(
+                    value,
+                    Type::Bool,
+                    locals,
+                    argument.position(),
+                    sources,
+                    "'assert' expects Bool",
+                )?;
+                return Ok(ResolvedCall::Assert(condition));
+            }
+            ("assert", _) => return Err(error(sources, name, "'assert' expects one argument")),
             ("read_line", []) => {
                 return Ok(ResolvedCall::BuiltinValue(Value::ReadLine(name.position)));
             }
@@ -740,7 +755,7 @@ fn lower_expression(
         ast::Expression::Call(expression) => {
             match lower_call(expression, bindings, locals, context)? {
                 ResolvedCall::BuiltinValue(value) => Ok(value),
-                ResolvedCall::Push { .. } => Err(error(
+                ResolvedCall::Assert(_) | ResolvedCall::Push { .. } => Err(error(
                     sources,
                     &expression.name,
                     format!("'{}' does not return a value", expression.name.text),

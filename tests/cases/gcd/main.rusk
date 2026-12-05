@@ -1,11 +1,4 @@
-fn gcd(a: Int, b: Int) -> Int {
-    while b != 0 {
-        let r = a % b;
-        a = b;
-        b = r;
-    }
-    return a;
-}
+include "../../../lib/math/number-theory.rusk";
 
 in a: Int, b: Int;
 wt gcd(a, b);

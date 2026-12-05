@@ -258,6 +258,12 @@ impl FunctionLowering {
                     return false;
                 }
                 hir::Statement::Call(call) => self.call(call, None),
+                hir::Statement::Assert(value, position) => {
+                    let condition = self.value(value);
+                    let failed =
+                        self.binary(BinaryOp::Equal, condition, Operand::Bool(false), Type::Bool);
+                    self.fail_if(failed, RuntimeError::AssertionFailed(*position));
+                }
                 hir::Statement::Discard(value) => {
                     self.value(value);
                 }

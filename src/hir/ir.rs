@@ -52,6 +52,7 @@ pub(crate) enum Statement {
     Return(Option<Value>),
     Call(Call),
     Discard(Value),
+    Assert(Value, Position),
     Push {
         vector: LocalId,
         value: Value,

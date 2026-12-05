@@ -6,6 +6,9 @@ use crate::{lir::RuntimeError, source::SourceFiles};
 impl RuntimeError {
     fn diagnostic(&self, sources: &SourceFiles) -> String {
         match *self {
+            RuntimeError::AssertionFailed(position) => {
+                position.diagnostic(sources, "assertion failed")
+            }
             RuntimeError::CharacterOutOfRange(position) => {
                 position.diagnostic(sources, "character out of ASCII range")
             }

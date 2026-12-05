@@ -51,6 +51,14 @@ check_output() {
     fi
     if [[ -f "$stem.err" ]]; then
         error="$stem.err"
+        if grep -qF '@ROOT@/' "$error"; then
+            error="$work_dir/expected.err"
+            python3 - "$stem.err" "$error" <<'PYERR'
+import os, sys
+from pathlib import Path
+Path(sys.argv[2]).write_bytes(Path(sys.argv[1]).read_bytes().replace(b"@ROOT@/", os.getcwdb() + b"/"))
+PYERR
+        fi
         expected_status=1
     fi
 

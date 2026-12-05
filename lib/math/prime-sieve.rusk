@@ -1,0 +1,58 @@
+include "../algorithms/int-order.rusk";
+
+fn smallest_prime_factors(limit: Int) -> Vec<Int> {
+    assert(limit >= 0);
+    let smallest = [0; limit + 1];
+    let primes = [];
+    for n in 2..(limit + 1) {
+        if smallest[n] == 0 {
+            smallest[n] = n;
+            primes.push(n);
+        }
+        for i in 0..primes.len() {
+            let prime = primes[i];
+            if prime > smallest[n] || prime > limit / n { break; }
+            smallest[n * prime] = prime;
+        }
+    }
+    return smallest;
+}
+
+fn sieve_is_prime(ref smallest: Vec<Int>, n: Int) -> Bool {
+    assert(n >= 0 && n < smallest.len());
+    return n >= 2 && smallest[n] == n;
+}
+
+// Each consecutive pair holds a prime and its exponent, in increasing prime order.
+fn prime_factorization(ref smallest: Vec<Int>, n: Int) -> Vec<Int> {
+    assert(n >= 1 && n < smallest.len());
+    let factors = [];
+    while n > 1 {
+        let prime = smallest[n];
+        let exponent = 0;
+        while n % prime == 0 {
+            n /= prime;
+            exponent += 1;
+        }
+        factors.push(prime);
+        factors.push(exponent);
+    }
+    return factors;
+}
+
+fn divisors(ref smallest: Vec<Int>, n: Int) -> Vec<Int> {
+    let factors = prime_factorization(smallest, n);
+    let result = [1];
+    for i in 0..(factors.len() / 2) {
+        let prime = factors[2 * i];
+        let exponent = factors[2 * i + 1];
+        let count = result.len();
+        let power = 1;
+        for e in 0..exponent {
+            power *= prime;
+            for j in 0..count { result.push(result[j] * power); }
+        }
+    }
+    sort(result);
+    return result;
+}

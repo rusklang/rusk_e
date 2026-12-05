@@ -45,7 +45,7 @@ def fixtures(group):
             stdin.read_bytes() if stdin.exists() else b"",
             1 if stderr.exists() else 0,
             output.read_bytes(),
-            stderr.read_bytes() if stderr.exists() else b"",
+            stderr.read_bytes().replace(b"@ROOT@/", os.fsencode(ROOT) + b"/") if stderr.exists() else b"",
         )
 
     # Generated cases reproduce the byte counts from rusk_c tests/buffered_io.rs.
@@ -226,6 +226,10 @@ def compare_shared_integer_sources(rusk, work, reference_root):
     bounds = [-2**63, -65, -64, -63, -1, 0, 1, 63, 64, 65, 2**63 - 1]
     rng = random.Random(20261205)
     inputs = {
+        "number_theory": [(op, x, y) for op in range(3) for x in bounds for y in bounds]
+                         + [(3, n, 0) for n in bounds + [3037000499**2 + d for d in (-1, 0, 1)]]
+                         + [(4, n, 0) for n in bounds + list(range(100)) + [2147483647]],
+        "prime_sieve": [(256, n) for n in range(257)] + [(-1, 1), (0, 0), (10, -1), (10, 11)],
         "string_conversion": [(n, token) for n in bounds for token in
                               ("0", "-0000", "+012", "9223372036854775807", "-9223372036854775808",
                                "9223372036854775808", "-9223372036854775809", "+", "-", "++1", "1x", "empty", "space", "nul")]
@@ -241,12 +245,25 @@ def compare_shared_integer_sources(rusk, work, reference_root):
     }
     for name, cases in inputs.items():
         source = CASES / name / "main.rusk"
-        command(old, "compile", source.resolve(), "-o", cpp, cwd=reference_root)
+        reference_source = source.resolve()
+        if name == "number_theory":
+            # rusk_c loads its standard functions implicitly.
+            reference_source = work / "number-theory.rusk"
+            reference_source.write_text(source.read_text().split("\n", 1)[1])
+        elif name == "prime_sieve":
+            reference_source = work / "sieve.rusk"
+            reference_source.write_text("""in limit: Int, n: Int;
+let sieve := PrimeSieve(limit);
+wt sieve.is_prime(n);
+for (prime, exponent) in sieve.factorize(n) { wt prime, exponent; }
+for d in sieve.divisors(n) { wt d; }
+""")
+        command(old, "compile", reference_source, "-o", cpp, cwd=reference_root)
         command(CXX, "-std=c++20", "-O2", cpp, "-o", expected_program)
         for flag, program in (("-O0", epsilon_o0), ("-O2", epsilon_o2)):
             command(rusk, "compile", flag, source, "-o", program)
-        for left, right in cases:
-            stdin = f"{left} {right}\n".encode()
+        for case in cases:
+            stdin = (" ".join(map(str, case)) + "\n").encode()
             expected = execute(expected_program, stdin)
             for program in (epsilon_o0, epsilon_o2):
                 actual = execute(program, stdin)

@@ -179,7 +179,7 @@ c++ -std=c++20 -O2 /tmp/rusk-epsilon.cpp -o /tmp/rusk-epsilon-cpp
 `bash tests/run.sh` で入出力と実行時エラーをテストします。`tests/cases/<名前>/` に `main.rusk` と、ケースごとの期待標準出力 `<ケース名>.out` を置きます。たとえば GCD は `tests/cases/gcd/main.rusk` と `both_nonzero.out` などを使います。
 
 - 標準入力が必要なら、同じケース名の `.in` を置きます。省略時は空の標準入力を渡します。
-- 実行時エラーを期待するなら、同じケース名の `.err` に期待標準エラーを書きます。終了コード `1` も照合します。`.err` の省略時は、標準エラーが空で終了コードが `0` であることを確認します。
+- 実行時エラーを期待するなら、同じケース名の `.err` に期待標準エラーを書きます。読み込み先の絶対パスにはリポジトリの位置を表す `@ROOT@/` が使えます。終了コード `1` も照合します。`.err` の省略時は、標準エラーが空で終了コードが `0` であることを確認します。
 - `.out` には改行を含む期待標準出力を書きます。標準出力が空なら空ファイルを置きます。
 
 各 `main.rusk` を `compile`、`compile -O0`、`transpile` 経由で実行ファイルにし、それぞれを同じディレクトリ内の全ケースに使います。
@@ -213,6 +213,12 @@ RUSK_LEGACY=/path/to/rusk-0.1.1 target/release/rusk --compat=0.1 compile main.ru
 ```
 
 トップレベルの `include "relative/path.rusk";` は、そのファイルの位置に別の Rusk ファイルの内容を読み込みます。相対パスは記述したファイルの実体のディレクトリを基準に解決します。同じ実体は一度だけ読み込み、循環は経路付きで診断します。`rusk dependencies main.rusk` は入力ファイルと読み込んだファイルの絶対パスを一覧にします。`#interactive` は起点のファイルで指定します。
+
+`assert(condition)` は `Bool` を1個受け取り、偽ならその位置で `assertion failed` と報告して終了します。
+
+`lib/math/number-theory.rusk` は `Int` の `gcd`、`lcm`、`ceil_div`、`isqrt`、`is_prime` を提供します。`gcd` と `lcm` の結果は非負で、`Int` の範囲外ならエラーになります。`isqrt` は非負の整数の平方根を切り捨てます。
+
+`lib/math/prime-sieve.rusk` の `smallest_prime_factors(limit)` は、上限を含む最小素因数の表を `Vec<Int>` で返します。表を作った後は `sieve_is_prime(table, n)` で定数時間の素数判定ができます。`prime_factorization(table, n)` は素数と指数を交互に並べます。たとえば 72 の結果は `[2, 3, 3, 2]` です。`divisors(table, n)` は正の約数を昇順に返します。
 
 `lib/string/z-algorithm.rusk` を `include` すると、各接尾辞と文字列全体の共通接頭辞長を返す `z_algorithm(text)` が使えます。
 

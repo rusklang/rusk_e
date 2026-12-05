@@ -1,0 +1,8 @@
+include "../../../lib/math/prime-sieve.rusk";
+in limit: Int, n: Int;
+let table = smallest_prime_factors(limit);
+wt sieve_is_prime(table, n);
+let factors = prime_factorization(table, n);
+for i in 0..(factors.len() / 2) { wt factors[2 * i], factors[2 * i + 1]; }
+let ds = divisors(table, n);
+for i in 0..ds.len() { wt ds[i]; }

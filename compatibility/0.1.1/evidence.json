@@ -328,6 +328,103 @@
         "tests/cases/read_existing/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "api-stdlib-a871014739215101": {
+      "status": "partial",
+      "note": "Int 版を移植。明示的な include が必要。境界値を含めて旧版の結果・終了状態・エラー種別と照合した。",
+      "tests": [
+        "tests/cases/number_theory/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-9942d74cdf48025b": {
+      "status": "partial",
+      "note": "Int 版を移植。明示的な include が必要。境界値を含めて旧版の結果・終了状態・エラー種別と照合した。",
+      "tests": [
+        "tests/cases/number_theory/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-9ece1358ea1755f6": {
+      "status": "partial",
+      "note": "Int 版を移植。明示的な include が必要。境界値を含めて旧版の結果・終了状態・エラー種別と照合した。",
+      "tests": [
+        "tests/cases/number_theory/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-946dcb4207233722": {
+      "status": "partial",
+      "note": "Int 版を移植。明示的な include が必要。境界値を含めて旧版の結果・終了状態・エラー種別と照合した。",
+      "tests": [
+        "tests/cases/number_theory/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-4d9cad175833aa6d": {
+      "status": "partial",
+      "note": "Int 版を移植。明示的な include が必要。境界値を含めて旧版の結果・終了状態・エラー種別と照合した。",
+      "tests": [
+        "tests/cases/number_theory/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-607883bc77961c4b": {
+      "status": "partial",
+      "note": "構造体は Vec<Int> の最小素因数表で代替。 0〜256の各入力と範囲外を旧版と照合。",
+      "tests": [
+        "tests/cases/prime_sieve/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-3dd2ecd0fd53cfb6": {
+      "status": "partial",
+      "note": "表はフィールド経由でなく Vec<Int> の添字で参照。 0〜256の各入力と範囲外を旧版と照合。",
+      "tests": [
+        "tests/cases/prime_sieve/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-74731034f3bfd65a": {
+      "status": "partial",
+      "note": "smallest_prime_factors(limit) で上限を含む最小素因数表を構築。 0〜256の各入力と範囲外を旧版と照合。",
+      "tests": [
+        "tests/cases/prime_sieve/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-248ddb2128096e42": {
+      "status": "partial",
+      "note": "sieve_is_prime(table, n) へ移行。 0〜256の各入力と範囲外を旧版と照合。",
+      "tests": [
+        "tests/cases/prime_sieve/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-da3cf4b134209c03": {
+      "status": "partial",
+      "note": "prime_factorization は素数と指数を交互に格納した Vec<Int> を返す。 0〜256の各入力と範囲外を旧版と照合。",
+      "tests": [
+        "tests/cases/prime_sieve/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-3122052074c5f054": {
+      "status": "partial",
+      "note": "divisors は最小素因数表を引数に取り昇順の約数を返す。 0〜256の各入力と範囲外を旧版と照合。",
+      "tests": [
+        "tests/cases/prime_sieve/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-1a5d809bdc44bec7": {
+      "status": "equivalent",
+      "note": "Bool 引数を検査し、偽なら呼び出し位置で assertion failed と報告して終了する。",
+      "tests": [
+        "src/compiler.rs",
+        "tests/cases/number_theory/negative_root.err",
+        "tests/cases/prime_sieve/zero.err"
+      ]
     }
   },
   "verification": {
@@ -1395,6 +1492,30 @@
       "note": "文字を順番に読み判定。公式サンプルで照合。非公開ジャッジは未検証。",
       "tests": [
         "examples/atcoder/abc/abc089/abc089_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/alds1_1_c.test.rusk": {
+      "status": "partial",
+      "note": "LLVM と単一 C++20 出力で公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/alds1_1_c.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc174/abc174_e.rusk": {
+      "status": "partial",
+      "note": "LLVM と単一 C++20 出力で公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc174/abc174_e.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc177/abc177_e.rusk": {
+      "status": "partial",
+      "note": "LLVM と単一 C++20 出力で公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc177/abc177_e.rusk",
         "tests/judge_samples.py"
       ]
     }

@@ -627,6 +627,18 @@ mod tests {
     }
 
     #[test]
+    fn checks_assert_signature() {
+        for (source, message) in [
+            ("assert(1);", "'assert' expects Bool"),
+            ("assert();", "'assert' expects one argument"),
+            ("wt assert(true);", "'assert' does not return a value"),
+        ] {
+            let diagnostic = transpile(source, Path::new("example.rusk")).unwrap_err();
+            assert!(diagnostic.ends_with(message), "{diagnostic}");
+        }
+    }
+
+    #[test]
     fn checks_vector_push_and_pop() {
         let path = Path::new("example.rusk");
         for (source, message) in [

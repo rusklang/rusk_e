@@ -1,0 +1,7 @@
+include "../../../lib/math/number-theory.rusk";
+in kind: Int, a: Int, b: Int;
+if kind == 0 { wt gcd(a, b); }
+else if kind == 1 { wt lcm(a, b); }
+else if kind == 2 { wt ceil_div(a, b); }
+else if kind == 3 { wt isqrt(a); }
+else { wt is_prime(a); }

@@ -1,0 +1,41 @@
+fn gcd(a: Int, b: Int) -> Int {
+    while b != 0 {
+        let remainder = a % b;
+        a = b;
+        b = remainder;
+    }
+    return if a < 0 { -a } else { a };
+}
+
+fn lcm(a: Int, b: Int) -> Int {
+    if a == 0 || b == 0 { return 0; }
+    let product = (a / gcd(a, b)) * b;
+    return if product < 0 { -product } else { product };
+}
+
+fn ceil_div(a: Int, b: Int) -> Int {
+    let quotient = a / b;
+    return if a % b == 0 { quotient } else { quotient + 1 };
+}
+
+fn isqrt(n: Int) -> Int {
+    assert(n >= 0);
+    let low = 0;
+    let high = 3037000500;
+    while high - low > 1 {
+        let mid = low + (high - low) / 2;
+        if mid <= n / mid { low = mid; } else { high = mid; }
+    }
+    return low;
+}
+
+fn is_prime(n: Int) -> Bool {
+    if n < 2 { return false; }
+    if n % 2 == 0 { return n == 2; }
+    let divisor = 3;
+    while divisor <= n / divisor {
+        if n % divisor == 0 { return false; }
+        divisor += 2;
+    }
+    return true;
+}

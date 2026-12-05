@@ -173,6 +173,7 @@ pub(crate) enum Operation {
 }
 
 pub(crate) enum RuntimeError {
+    AssertionFailed(Position),
     IntegerOverflow(Position),
     CharacterOutOfRange(Position),
     DivisionByZero(Position),
