@@ -1,0 +1,240 @@
+"""Reproduce the epsilon release checks on Linux."""
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import random
+import re
+from statistics import median
+import subprocess
+from tempfile import TemporaryDirectory
+from time import perf_counter
+
+ROOT = Path(__file__).resolve().parent.parent
+CASES = Path("tests/cases")
+REFERENCE = "053343c923d511be2cb94cc07d18a0c5c71cb151"
+PORTS = {
+    "static_range_sum": "verification/library_checker/static_range_sum.test.rusk",
+    "binary_search": "verification/aoj/alds1_4_b.test.rusk",
+    "coin_change": "verification/aoj/dpl_1_a.test.rusk",
+    "modular_power": "examples/algorithms/pow_mod.rusk",
+    "longest_common_subsequence": "verification/aoj/alds1_10_c.test.rusk",
+    "grid_bfs": "examples/algorithms/grid_bfs.rusk",
+}
+CLANG = os.getenv("CLANG") or "clang"
+CC = os.getenv("CC") or "cc"
+CXX = os.getenv("CXX") or "c++"
+
+
+def command(*args, **kwargs):
+    return subprocess.run(args, check=True, timeout=180, **kwargs)
+
+
+def execute(program, data, **kwargs):
+    return subprocess.run(
+        [program], input=data, capture_output=True, timeout=30, **kwargs
+    )
+
+
+def fixtures(group):
+    for output in sorted(group.glob("*.out")):
+        stdin = output.with_suffix(".in")
+        stderr = output.with_suffix(".err")
+        yield (
+            output.stem,
+            stdin.read_bytes() if stdin.exists() else b"",
+            1 if stderr.exists() else 0,
+            output.read_bytes(),
+            stderr.read_bytes() if stderr.exists() else b"",
+        )
+
+
+def compare_result(label, result, expected):
+    actual = (result.returncode, result.stdout, result.stderr)
+    if actual != expected:
+        raise RuntimeError(f"{label}\nexpected {expected!r}\nreceived {actual!r}")
+
+
+def validate_programs(rusk, work):
+    ir = work / "case.ll"
+    obj = work / "case.o"
+    program = work / "sanitized"
+    env = dict(os.environ, ASAN_OPTIONS="halt_on_error=1:detect_leaks=1")
+    checked = 0
+    for source in sorted(CASES.glob("*/main.rusk")):
+        command(rusk, "transpile", source, "-o", ir)
+        # Clang's frontend applies this attribute when it emits IR for C source.
+        # Here the input is already LLVM IR, so mark definitions before the ASan pass.
+        instrumented = re.sub(
+            r"^(define [^\n]+) \{$", r"\1 sanitize_address {", ir.read_text(), flags=re.M
+        )
+        ir.write_text(instrumented)
+        command(CLANG, "-Wno-override-module", "-O1", "-fsanitize=address", "-c", ir, "-o", obj)
+        command(CC, "-no-pie", "-fsanitize=address", obj, "-o", program)
+        for name, stdin, status, stdout, stderr in fixtures(source.parent):
+            compare_result(
+                f"{source.parent.name}/{name}", execute(program, stdin, env=env),
+                (status, stdout, stderr),
+            )
+            checked += 1
+        if source.parent.name == "string_input_errors":
+            token = b"0x" * 32768
+            compare_result("64 KiB string", execute(program, token, env=env), (0, b"7\n" + token + b"\n", b""))
+            checked += 1
+    print(f"ASan/LSan: {checked} cases", flush=True)
+
+
+def generated_input(name, rng):
+    n = rng.randint(1, 40)
+    q = rng.randint(1, 40)
+    if name == "static_range_sum":
+        values = " ".join(str(rng.randint(0, 10**9)) for _ in range(n))
+        lefts = [rng.randrange(n) for _ in range(q)]
+        ranges = "".join(f"{left} {rng.randint(left + 1, n)}\n" for left in lefts)
+        return f"{n} {q}\n{values}\n{ranges}"
+    if name == "binary_search":
+        values = sorted(rng.sample(range(100), n))
+        queries = rng.sample(range(110), q)
+        return f"{n}\n{' '.join(map(str, values))}\n{q}\n{' '.join(map(str, queries))}\n"
+    if name == "coin_change":
+        target = rng.randint(1, 150)
+        coins = [1] + sorted(rng.sample(range(2, target + 1), min(n - 1, target - 1)))
+        return f"{target} {len(coins)}\n{' '.join(map(str, coins))}\n"
+    if name == "modular_power":
+        return f"{rng.randrange(10**9)} {rng.randrange(10**18)} {rng.randint(1, 10**9)}\n"
+    if name == "longest_common_subsequence":
+        words = ["".join(rng.choices("ABCabc012#", k=rng.randint(1, 90))) for _ in range(2)]
+        return f"1\n{' '.join(words)}\n"
+    height, width = n, q
+    probability = rng.uniform(0, 0.55)
+    rows = [["#" if rng.random() < probability else "." for _ in range(width)]
+            for _ in range(height)]
+    if rng.random() < 0.75:
+        rows[0][0] = rows[-1][-1] = "."
+    return f"{height} {width}\n" + "".join("".join(row) + "\n" for row in rows)
+
+
+def compare_ports(rusk, work, reference_root):
+    revision = command(
+        "git", "-C", reference_root, "rev-parse", "HEAD", capture_output=True, text=True
+    ).stdout.strip()
+    if revision != REFERENCE:
+        raise RuntimeError(f"Expected rusk_c revision {REFERENCE}, found {revision}")
+    original_compiler = reference_root / "target/release/rusk"
+    cpp = work / "reference.cpp"
+    old, new, unoptimized = (work / name for name in ("reference", "epsilon", "epsilon-o0"))
+    for name, original_source in PORTS.items():
+        group = CASES / name
+        command(original_compiler, "compile", reference_root / original_source, "-o", cpp, cwd=reference_root)
+        command(CXX, "-std=c++20", "-O2", cpp, "-o", old)
+        command(rusk, "compile", group / "main.rusk", "-o", new)
+        command(rusk, "compile", "-O0", group / "main.rusk", "-o", unoptimized)
+        saved = 0
+        for case, stdin, status, stdout, stderr in fixtures(group):
+            for program in (old, new, unoptimized):
+                compare_result(f"{name}/{case} ({program.name})", execute(program, stdin), (status, stdout, stderr))
+            saved += 1
+        rng = random.Random(20261205)
+        for index in range(40):
+            stdin = generated_input(name, rng).encode("ascii")
+            original = execute(old, stdin)
+            original.check_returncode()
+            if original.stderr:
+                raise RuntimeError(f"{name}/{index}: reference stderr {original.stderr!r}")
+            for program in (new, unoptimized):
+                compare_result(f"{name}/{index} ({program.name}) input {stdin!r}", execute(program, stdin), (0, original.stdout, b""))
+        print(f"{name}: {saved} saved + 40 generated inputs matched rusk_c", flush=True)
+
+
+def benchmark_input(name, stdin, expected):
+    rng = random.Random(20261205)
+    n = 1_000_000
+    if name == "static_range_sum":
+        q = 500_000
+        stdin.write(f"{n} {q}\n" + (" ".join(map(str, range(1000))) + "\n") * (n // 1000))
+
+        def prefix(index):
+            cycles, remaining = divmod(index, 1000)
+            return cycles * 499500 + remaining * (remaining - 1) // 2
+
+        for _ in range(q):
+            left = rng.randrange(n)
+            right = rng.randrange(left + 1, n + 1)
+            stdin.write(f"{left} {right}\n")
+            expected.write(f"{prefix(right) - prefix(left)}\n")
+        return f"n={n}, q={q}"
+    if name == "binary_search":
+        stdin.write(f"{n}\n" + " ".join(map(str, range(0, 2 * n, 2))) + f"\n{n}\n")
+        count = 0
+        for _ in range(n):
+            value = rng.randrange(2 * n + 2)
+            stdin.write(f"{value}\n")
+            count += value < 2 * n and value % 2 == 0
+        expected.write(f"{count}\n")
+        return f"n={n}, q={n}"
+
+    stdin.write("1200 1200\n" + ("." * 1200 + "\n") * 1200)
+    expected.write("2398\n")
+    return "1200 x 1200, all open"
+
+
+def digest(path):
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").digest()
+
+
+def benchmark(rusk, work):
+    command(CLANG, "--version")
+    for name in ("static_range_sum", "binary_search", "grid_bfs"):
+        stdin, expected, output, memory = (work / name for name in ("input", "expected", "output", "rss"))
+        with stdin.open("w") as data, expected.open("w") as answers:
+            dimensions = benchmark_input(name, data, answers)
+        target = digest(expected)
+        program = {flag: work / flag[1:] for flag in ("-O0", "-O2")}
+        for flag, executable in program.items():
+            command(rusk, "compile", flag, CASES / name / "main.rusk", "-o", executable)
+        measurements = {flag: [] for flag in program}
+        for repeat in range(6):
+            flags = tuple(program) if repeat % 2 == 0 else tuple(reversed(program))
+            for flag in flags:
+                with stdin.open("rb") as data, output.open("wb") as answers:
+                    started = perf_counter()
+                    subprocess.run(
+                        ["/usr/bin/time", "-o", memory, "-f", "%M", program[flag]],
+                        stdin=data, stdout=answers, check=True,
+                    )
+                    elapsed = perf_counter() - started
+                if digest(output) != target:
+                    raise RuntimeError(f"{name} ({flag}) returned incorrect output")
+                if repeat:
+                    measurements[flag].append((elapsed * 1000, int(memory.read_text()) / 1024))
+        print(f"{name} ({dimensions})", flush=True)
+        for flag, times in measurements.items():
+            wall, rss = zip(*times)
+            print(f"  {flag}: {median(wall):.1f} ms, {median(rss):.1f} MiB peak RSS", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rusk", type=Path, default=ROOT / "target/release/rusk")
+    modes = parser.add_subparsers(dest="mode", required=True)
+    modes.add_parser("sanitizers", help="check generated executable memory access and leaks")
+    compare = modes.add_parser("compare", help="compare migrated examples with rusk_c 0.1.1")
+    compare.add_argument("reference", type=Path, help="reference checkout with target/release/rusk built")
+    modes.add_parser("benchmark", help="compare -O0 and -O2 on three large synthetic inputs")
+    args = parser.parse_args()
+    rusk = args.rusk.resolve()
+    reference = args.reference.resolve() if args.mode == "compare" else None
+    os.chdir(ROOT)
+    with TemporaryDirectory(prefix="rusk-epsilon-verify-") as directory:
+        work = Path(directory)
+        if args.mode == "compare":
+            compare_ports(rusk, work, reference)
+        elif args.mode == "sanitizers":
+            validate_programs(rusk, work)
+        else:
+            benchmark(rusk, work)
+
+
+if __name__ == "__main__":
+    main()

@@ -57,16 +57,41 @@ enum TranspileTarget {
     Cpp,
 }
 
+fn output_is_source(source: &Path, output: &Path) -> bool {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        match (fs::metadata(source), fs::metadata(output)) {
+            (Ok(source), Ok(output)) => {
+                source.dev() == output.dev() && source.ino() == output.ino()
+            }
+            _ => false,
+        }
+    }
+    #[cfg(not(unix))]
+    {
+        match (source.canonicalize(), output.canonicalize()) {
+            (Ok(source), Ok(output)) => source == output,
+            _ => false,
+        }
+    }
+}
+
 fn run() -> Result<(), String> {
     const USAGE: &str = concat!(
         "Usage: rusk compile <source.rusk> [-O0|-O2] [-o <executable>]\n",
-        "       rusk transpile <source.rusk> [--target <llvm-ir|cpp>] [-o <output>]",
+        "       rusk transpile <source.rusk> [--target <llvm-ir|cpp>] [-o <output>]\n",
+        "       rusk --version",
     );
     let mut args = env::args_os().skip(1);
     let command = args.next();
     let compile = match command.as_deref().and_then(|arg| arg.to_str()) {
         Some("compile") => true,
         Some("transpile") => false,
+        Some("--version" | "-V") => {
+            println!("rusk-epsilon {}", env!("CARGO_PKG_VERSION"));
+            return Ok(());
+        }
         Some("--help" | "-h") => {
             println!("{USAGE}");
             return Ok(());
@@ -116,8 +141,7 @@ fn run() -> Result<(), String> {
     let input =
         fs::read_to_string(&source).map_err(|error| format!("{}: {error}", source.display()))?;
     if let Some(path) = &output
-        && let (Ok(source_path), Ok(output_path)) = (source.canonicalize(), path.canonicalize())
-        && source_path == output_path
+        && output_is_source(&source, path)
     {
         return Err(format!(
             "output would overwrite source: {}",

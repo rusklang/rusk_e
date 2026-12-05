@@ -4,6 +4,12 @@ set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 shopt -s nullglob
 
+if [[ -n ${RUSK:-} ]]; then
+    rusk=("$RUSK")
+else
+    rusk=(cargo run --locked --quiet --)
+fi
+
 groups=(tests/cases/*/)
 if (( ${#groups[@]} == 0 )); then
     printf 'No Rusk test cases found in tests/cases\n' >&2
@@ -87,10 +93,10 @@ check_interactive() (
 for group in "${groups[@]}"; do
     source="${group}main.rusk"
     printf 'Testing %s\n' "$source"
-    cargo run --locked --quiet -- compile "$source" -o "$work_dir/program"
-    cargo run --locked --quiet -- compile -O0 "$source" -o "$work_dir/unoptimized"
-    cargo run --locked --quiet -- transpile "$source" --target llvm-ir -o "$work_dir/program.ll"
-    cargo run --locked --quiet -- transpile "$source" >"$work_dir/stdout.ll"
+    "${rusk[@]}" compile "$source" -o "$work_dir/program"
+    "${rusk[@]}" compile -O0 "$source" -o "$work_dir/unoptimized"
+    "${rusk[@]}" transpile "$source" --target llvm-ir -o "$work_dir/program.ll"
+    "${rusk[@]}" transpile "$source" >"$work_dir/stdout.ll"
     diff -u -- "$work_dir/program.ll" "$work_dir/stdout.ll"
     [[ -s "$work_dir/program.ll" ]]
     "${CLANG:-clang}" -Wno-override-module "$work_dir/program.ll" -o "$work_dir/transpiled"
@@ -108,7 +114,7 @@ for group in "${groups[@]}"; do
     fi
 done
 
-if cargo run --locked --quiet -- transpile --target cpp "${groups[0]}main.rusk" -o "$work_dir/program.cpp" 2>"$work_dir/error"; then
+if "${rusk[@]}" transpile --target cpp "${groups[0]}main.rusk" -o "$work_dir/program.cpp" 2>"$work_dir/error"; then
     printf 'Expected the cpp target to fail\n' >&2
     exit 1
 fi
@@ -116,7 +122,7 @@ grep -Fxq "transpile target 'cpp' is not implemented" "$work_dir/error"
 [[ ! -e "$work_dir/program.cpp" ]]
 
 source="tests/cases/arithmetic/main.rusk"
-cargo run --locked --quiet -- compile "$source" -O2 -o "$work_dir/optimized"
+"${rusk[@]}" compile "$source" -O2 -o "$work_dir/optimized"
 check_output "$work_dir/optimized" tests/cases/arithmetic/default.out
 
 for command in compile transpile; do
@@ -124,9 +130,34 @@ for command in compile transpile; do
     if [[ $command == transpile ]]; then
         bad_flag=-O2
     fi
-    if cargo run --locked --quiet -- "$command" "$source" "$bad_flag" -o "$work_dir/rejected" 2>"$work_dir/error"; then
+    if "${rusk[@]}" "$command" "$source" "$bad_flag" -o "$work_dir/rejected" 2>"$work_dir/error"; then
         printf 'Expected %s %s to fail\n' "$command" "$bad_flag" >&2
         exit 1
     fi
     [[ ! -e "$work_dir/rejected" ]]
 done
+
+
+"${rusk[@]}" --version | grep -Eq '^rusk-epsilon [0-9]+\.[0-9]+\.[0-9]+$'
+
+expect_cli_error() {
+    local expected=$1
+    shift
+    if "$@" >"$work_dir/cli.out" 2>"$work_dir/cli.err"; then
+        printf 'Expected command to fail: %s\n' "$*" >&2
+        return 1
+    fi
+    [[ ! -s "$work_dir/cli.out" ]]
+    grep -Fq -- "$expected" "$work_dir/cli.err"
+}
+
+tmp_source="$work_dir/source.rusk"
+cp -- "$source" "$tmp_source"
+ln -- "$tmp_source" "$work_dir/source-alias"
+expect_cli_error 'output would overwrite source' "${rusk[@]}" compile "$tmp_source" -o "$tmp_source"
+expect_cli_error 'output would overwrite source' "${rusk[@]}" transpile "$tmp_source" -o "$work_dir/source-alias"
+diff -u -- "$source" "$tmp_source"
+
+expect_cli_error 'could not start' env CLANG="$work_dir/missing-clang" "${rusk[@]}" compile "$source" -o "$work_dir/not-linked"
+[[ ! -e "$work_dir/not-linked" ]]
+expect_cli_error "$work_dir/no-directory/result.ll:" "${rusk[@]}" transpile "$source" -o "$work_dir/no-directory/result.ll"
