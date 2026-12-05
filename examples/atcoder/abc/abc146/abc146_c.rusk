@@ -1,0 +1,11 @@
+// C - Buy an Integer
+// https://atcoder.jp/contests/abc146/tasks/abc146_c
+// 単調述語の境界探索
+in a: Int, b: Int, x: Int;
+let lo = 0;
+let hi = 1000000001;
+while hi - lo > 1 {
+    let mid = lo + (hi - lo) / 2;
+    if a * mid + b * Str(mid).len() <= x { lo = mid; } else { hi = mid; }
+}
+wt lo;

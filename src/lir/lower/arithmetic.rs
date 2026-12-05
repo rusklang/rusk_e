@@ -96,6 +96,16 @@ impl FunctionLowering {
         right: Operand,
         position: Position,
     ) -> Operand {
+        self.checked_with_error(op, left, right, RuntimeError::IntegerOverflow(position))
+    }
+
+    pub(super) fn checked_with_error(
+        &mut self,
+        op: CheckedOp,
+        left: Operand,
+        right: Operand,
+        error: RuntimeError,
+    ) -> Operand {
         let destination = self.local(Type::Int);
         let overflow = self.local(Type::Bool);
         self.operations.push(Operation::CheckedBinary {
@@ -105,10 +115,7 @@ impl FunctionLowering {
             left,
             right,
         });
-        self.fail_if(
-            Operand::Local(overflow),
-            RuntimeError::IntegerOverflow(position),
-        );
+        self.fail_if(Operand::Local(overflow), error);
         Operand::Local(destination)
     }
 

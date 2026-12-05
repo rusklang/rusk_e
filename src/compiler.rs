@@ -630,7 +630,10 @@ mod tests {
             ("let a = []; a.push();", "'push' expects two arguments"),
             ("let a = []; wt a.pop(1);", "'pop' expects one argument"),
             ("wt pop([1]);", "expected a Vec<Int> variable"),
-            ("let a = 1; a.push(2);", "expected a Vec<Int> variable"),
+            (
+                "let a = 1; a.push(2);",
+                "expected a Vec<Int> or Str variable",
+            ),
         ] {
             let diagnostic = transpile(source, path).unwrap_err();
             assert!(diagnostic.contains(message), "{diagnostic}");

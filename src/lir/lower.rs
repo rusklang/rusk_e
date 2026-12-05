@@ -1,6 +1,7 @@
 mod arithmetic;
 mod comparison;
 mod control;
+mod decimal;
 mod input;
 mod vector;
 
@@ -175,6 +176,17 @@ impl FunctionLowering {
                     let left = self.value_before(&hir::Value::Local(*destination), value);
                     let right = self.value(value);
                     let destination = LocalId(destination.0);
+                    if self.locals[destination.0].sequence_element().is_some()
+                        && matches!(left, Operand::Local(id) if id.0 == destination.0)
+                    {
+                        // Bound the loop by the original length even for a += a.
+                        let length = self.vector_length(right);
+                        self.vector_each(length, |this, i| {
+                            let element = this.vector_load(right, i);
+                            this.vector_push(destination, element, *position);
+                        });
+                        continue;
+                    }
                     self.update_integer(*op, left, right, *position, |this, value| {
                         this.operations
                             .push(Operation::Assign { destination, value });
@@ -410,11 +422,16 @@ impl FunctionLowering {
                 position,
             } => {
                 let value = self.value(value);
-                let code = self.extend_to_int(value);
-                if *result == hir::Type::Char {
-                    self.checked_char(code, *position)
-                } else {
-                    code
+                match (value.ty(&self.locals), *result) {
+                    (Type::Str, hir::Type::Int) => self.parse_decimal(value, *position),
+                    (Type::Int, hir::Type::Str) => self.format_decimal(value, *position),
+                    (Type::Char, hir::Type::Str) => self.single_character_string(value, *position),
+                    (_, hir::Type::Char) => {
+                        let code = self.extend_to_int(value);
+                        self.checked_char(code, *position)
+                    }
+                    (_, hir::Type::Int) => self.extend_to_int(value),
+                    _ => unreachable!("invalid conversion"),
                 }
             }
             hir::Value::Binary {
@@ -465,6 +482,9 @@ impl FunctionLowering {
         right: Operand,
         position: crate::source::Position,
     ) -> Operand {
+        if left.ty(&self.locals).sequence_element().is_some() {
+            return self.concatenate(left, right, position);
+        }
         if left.ty(&self.locals) == Type::Char {
             let code = self.extend_to_int(left);
             if right.ty(&self.locals) == Type::Char {

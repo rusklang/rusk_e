@@ -408,10 +408,16 @@ impl FunctionEmitter<'_, '_> {
                 value,
                 failed,
             } => {
-                assert_eq!(self.locals[slot], Type::IntVector);
-                let value = self.operand(value, Type::Int);
+                let width = sequence_width(self.locals[slot]);
+                let element = value.ty(self.locals);
+                let value = self.operand(value, element);
+                let value = if element == Type::Char {
+                    self.temporary(format_args!("zext i8 {value} to i64"))
+                } else {
+                    value
+                };
                 let status = self.temporary(format_args!(
-                    "call i1 @rusk.vec.push(ptr %slot{slot}, i64 {value}, i64 8)"
+                    "call i1 @rusk.vec.push(ptr %slot{slot}, i64 {value}, i64 {width})"
                 ));
                 self.store(failed, Type::Bool, &status);
             }

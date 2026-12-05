@@ -64,8 +64,9 @@ bool allocate(Sequence& target, i64 length) {
     }
 }
 
-inline bool append(vec& target, i64 value) {
-    if (target.size() >= static_cast<u64>(max_element_bytes) / sizeof(i64)) {
+template <typename Sequence>
+bool append(Sequence& target, typename Sequence::value_type value) {
+    if (target.size() >= static_cast<u64>(max_element_bytes) / sizeof(typename Sequence::value_type)) {
         return true;
     }
     try {

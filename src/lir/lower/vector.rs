@@ -6,7 +6,12 @@ use crate::{
 };
 
 impl FunctionLowering {
-    fn vector_allocate(&mut self, destination: LocalId, length: Operand, position: Position) {
+    pub(super) fn vector_allocate(
+        &mut self,
+        destination: LocalId,
+        length: Operand,
+        position: Position,
+    ) {
         let negative = self.binary(BinaryOp::LessThan, length, Operand::Int(0), Type::Bool);
         self.fail_if(negative, RuntimeError::NegativeVectorLength(position));
         let failed = self.local(Type::Bool);
@@ -75,6 +80,54 @@ impl FunctionLowering {
         vector
     }
 
+    pub(super) fn single_character_string(
+        &mut self,
+        value: Operand,
+        position: Position,
+    ) -> Operand {
+        let dest = self.local(Type::Str);
+        self.vector_allocate(dest, Operand::Int(1), position);
+        let string = Operand::Local(dest);
+        self.operations.push(Operation::VectorStore {
+            vector: string,
+            index: Operand::Int(0),
+            value,
+        });
+        string
+    }
+
+    pub(super) fn concatenate(
+        &mut self,
+        left: Operand,
+        right: Operand,
+        position: Position,
+    ) -> Operand {
+        let left_len = self.vector_length(left);
+        let right_len = self.vector_length(right);
+        let length = self.checked(crate::lir::CheckedOp::Add, left_len, right_len, position);
+        let dest = self.local(left.ty(&self.locals));
+        self.vector_allocate(dest, length, position);
+        let result = Operand::Local(dest);
+        self.vector_each(left_len, |this, index| {
+            let value = this.vector_load(left, index);
+            this.operations.push(Operation::VectorStore {
+                vector: result,
+                index,
+                value,
+            });
+        });
+        self.vector_each(right_len, |this, index| {
+            let value = this.vector_load(right, index);
+            let index = this.binary(BinaryOp::Add, left_len, index, Type::Int);
+            this.operations.push(Operation::VectorStore {
+                vector: result,
+                index,
+                value,
+            });
+        });
+        result
+    }
+
     pub(super) fn repeat_vector(
         &mut self,
         value: &hir::Value,
@@ -103,10 +156,12 @@ impl FunctionLowering {
             value,
             failed,
         });
-        self.fail_if(
-            Operand::Local(failed),
-            RuntimeError::VectorAllocation(position),
-        );
+        let error = if self.locals[vector.0] == Type::Str {
+            RuntimeError::StringAllocation(position)
+        } else {
+            RuntimeError::VectorAllocation(position)
+        };
+        self.fail_if(Operand::Local(failed), error);
     }
 
     pub(super) fn vector_pop(&mut self, vector: Operand, position: Position) -> Operand {
@@ -204,7 +259,7 @@ impl FunctionLowering {
         });
     }
 
-    fn vector_each(&mut self, length: Operand, body: impl FnOnce(&mut Self, Operand)) {
+    pub(super) fn vector_each(&mut self, length: Operand, body: impl FnOnce(&mut Self, Operand)) {
         let cursor = self.local(Type::Int);
         let index = Operand::Local(cursor);
         self.operations.push(Operation::Assign {

@@ -180,6 +180,8 @@ pub(crate) enum IntegerOp {
 impl IntegerOp {
     pub(super) fn result(self, left: Type, right: Type) -> Option<Type> {
         match (self, left, right) {
+            (Self::Add, Type::Str, Type::Str) => Some(Type::Str),
+            (Self::Add, Type::IntVector, Type::IntVector) => Some(Type::IntVector),
             (_, Type::Int, Type::Int) => Some(Type::Int),
             (Self::Add | Self::Subtract, Type::Char, Type::Int) => Some(Type::Char),
             (Self::Subtract, Type::Char, Type::Char) => Some(Type::Int),

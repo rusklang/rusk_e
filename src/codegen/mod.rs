@@ -28,6 +28,12 @@ impl RuntimeError {
             RuntimeError::StringIndexOutOfRange(position) => {
                 position.diagnostic(sources, "string index out of range")
             }
+            RuntimeError::InvalidIntegerConversion(position) => {
+                position.diagnostic(sources, "invalid integer conversion")
+            }
+            RuntimeError::InvalidOrOutOfRangeConversion(position) => {
+                position.diagnostic(sources, "invalid or out of range integer conversion")
+            }
             RuntimeError::InvalidIntegerInput(position) => {
                 position.diagnostic(sources, "invalid integer input")
             }

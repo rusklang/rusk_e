@@ -1,0 +1,17 @@
+fn replace(ref s: Str) -> Str { s = "X"; return s; }
+fn replace_vec(ref a: Vec<Int>) -> Vec<Int> { a = [9]; return a; }
+let s = "ab";
+let copy = s + "";
+s += s;
+s.push_back(s[-1]);
+s += replace(s);
+wt copy, s;
+wt s + replace(s), s;
+let a = [1, 2];
+let b = [] + a;
+a += a;
+a.push_back(a[0]);
+a += replace_vec(a);
+wt a;
+wt b;
+wt ("" + "").len(), ([] + []).len(), ("a" + Str(Char(0)) + "b").len();

@@ -1,0 +1,8 @@
+in n: Int, token: Str;
+wt Str(n), Int(Str(n));
+wt Str(true), Str(false), Str('A'), Str(Str(n));
+wt Int(Str(Char(0))[0]);
+if token == "empty" { token = ""; }
+if token == "space" { token = " 1"; }
+if token == "nul" { token = "1" + Str(Char(0)); }
+wt Int(token);

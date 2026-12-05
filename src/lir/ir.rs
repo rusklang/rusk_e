@@ -175,6 +175,8 @@ pub(crate) enum RuntimeError {
     NegativeExponent(Position),
     UnexpectedEof(Position),
     InvalidIntegerInput(Position),
+    InvalidIntegerConversion(Position),
+    InvalidOrOutOfRangeConversion(Position),
     InvalidStringInput(Position),
     StringAllocation(Position),
     StringIndexOutOfRange(Position),

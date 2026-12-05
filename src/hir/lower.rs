@@ -421,57 +421,85 @@ fn lower_call(
     }
     if !context.signatures.contains_key(name.text.as_str()) {
         match (name.text.as_str(), arguments.as_slice()) {
-            ("Int" | "Char" | "Bool", [argument]) => {
+            ("Int" | "Char" | "Bool" | "Str", [argument]) => {
                 let value = lower_expression(argument, bindings, locals, context)?;
                 let source = value.ty(locals);
                 let result = match name.text.as_str() {
-                    "Bool" => truth(value, locals),
-                    _ if !matches!(source, Type::Int | Type::Bool | Type::Char) => {
+                    "Bool" => return Ok(ResolvedCall::BuiltinValue(truth(value, locals))),
+                    "Int" if source != Type::IntVector => Type::Int,
+                    "Str" if source != Type::IntVector => Type::Str,
+                    "Char" if matches!(source, Type::Int | Type::Char | Type::Bool) => Type::Char,
+                    _ => {
                         return Err(error(
                             sources,
                             name,
                             format!("cannot convert {source:?} to {}", name.text),
                         ));
                     }
-                    _ => {
-                        let result = if name.text == "Int" {
-                            Type::Int
-                        } else {
-                            Type::Char
-                        };
-                        if result == source {
-                            value
-                        } else {
-                            Value::Convert {
-                                value: Box::new(value),
-                                result,
-                                position: name.position,
-                            }
-                        }
+                };
+                let converted = if source == result {
+                    value
+                } else if source == Type::Bool && result == Type::Str {
+                    let string = |text: &[u8]| {
+                        Box::new(Value::Str {
+                            bytes: text.to_vec(),
+                            position: name.position,
+                        })
+                    };
+                    Value::If {
+                        condition: Box::new(value),
+                        then_value: string(b"Yes"),
+                        else_value: string(b"No"),
+                        result,
+                    }
+                } else {
+                    Value::Convert {
+                        value: Box::new(value),
+                        result,
+                        position: name.position,
                     }
                 };
-                return Ok(ResolvedCall::BuiltinValue(result));
+                return Ok(ResolvedCall::BuiltinValue(converted));
             }
-            ("Int" | "Char" | "Bool", _) => {
+            ("Int" | "Char" | "Bool" | "Str", _) => {
                 return Err(error(
                     sources,
                     name,
                     format!("'{}' expects one argument", name.text),
                 ));
             }
-            ("push", [target, value]) => {
-                let vector = vector_target(target, bindings, locals, context)?;
-                let value = lower_int(value, bindings, locals, context)?;
+            ("push" | "push_back", [target, value]) => {
+                let vector = sequence_target(target, bindings, locals, context, true)?;
+                let ty = if locals[vector.0] == Type::Str {
+                    Type::Char
+                } else {
+                    Type::Int
+                };
+                let lowered = lower_expression(value, bindings, locals, context)?;
+                let value = require_type(
+                    lowered,
+                    ty,
+                    locals,
+                    value.position(),
+                    sources,
+                    &format!("expected {ty:?}"),
+                )?;
                 return Ok(ResolvedCall::Push { vector, value });
             }
             ("pop", [target]) => {
-                let vector = vector_target(target, bindings, locals, context)?;
+                let vector = sequence_target(target, bindings, locals, context, false)?;
                 return Ok(ResolvedCall::BuiltinValue(Value::Pop {
                     vector,
                     position: name.position,
                 }));
             }
-            ("push", _) => return Err(error(sources, name, "'push' expects two arguments")),
+            ("push" | "push_back", _) => {
+                return Err(error(
+                    sources,
+                    name,
+                    format!("'{}' expects two arguments", name.text),
+                ));
+            }
             ("pop", _) => return Err(error(sources, name, "'pop' expects one argument")),
             _ => {}
         }
@@ -546,27 +574,27 @@ fn lower_call(
     })
 }
 
-fn vector_target(
+fn sequence_target(
     target: &ast::Expression,
     bindings: &HashMap<&str, LocalId>,
     locals: &[Type],
     context: &Lowering<'_, '_>,
+    allow_string: bool,
 ) -> Result<LocalId, String> {
+    let message = if allow_string {
+        "expected a Vec<Int> or Str variable"
+    } else {
+        "expected a Vec<Int> variable"
+    };
     let ast::Expression::Name(name) = target else {
-        return Err(target
-            .position()
-            .diagnostic(context.sources, "expected a Vec<Int> variable"));
+        return Err(target.position().diagnostic(context.sources, message));
     };
     let local = resolve(name, bindings, context.sources)?;
-    require_type(
-        Value::Local(local),
-        Type::IntVector,
-        locals,
-        name.position,
-        context.sources,
-        "expected a Vec<Int> variable",
-    )?;
-    Ok(local)
+    if locals[local.0] == Type::IntVector || (allow_string && locals[local.0] == Type::Str) {
+        Ok(local)
+    } else {
+        Err(error(context.sources, name, message))
+    }
 }
 
 fn lower_integer_op(op: ast::IntegerOp) -> IntegerOp {
@@ -691,7 +719,7 @@ fn lower_expression(
                 ResolvedCall::Push { .. } => Err(error(
                     sources,
                     &expression.name,
-                    "'push' does not return a value",
+                    format!("'{}' does not return a value", expression.name.text),
                 )),
                 ResolvedCall::Function {
                     call,

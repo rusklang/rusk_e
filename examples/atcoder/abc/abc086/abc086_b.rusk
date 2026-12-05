@@ -1,0 +1,12 @@
+// B - 1 21
+// https://atcoder.jp/contests/abc086/tasks/abc086_b
+// 整数平方根
+in a: Str, b: Str;
+let value = Int(a + b);
+let lo = 0;
+let hi = value + 1;
+while hi - lo > 1 {
+    let mid = lo + (hi - lo) / 2;
+    if mid <= value / mid { lo = mid; } else { hi = mid; }
+}
+wt lo * lo == value;

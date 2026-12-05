@@ -254,6 +254,62 @@
         "tests/cases/characters/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "api-stdlib-3fe091b45fd0c343": {
+      "status": "equivalent",
+      "note": "組み込みの Str(x: Bool) -> Str に対応。固定した旧版との出力・終了状態・エラーを照合。",
+      "tests": [
+        "tests/cases/string_conversion/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-6609cdceba3d81c0": {
+      "status": "partial",
+      "note": "変数の末尾に要素の値を追加。0.2 は要素をコピーする。現在の対象は Str と Vec<Int>。",
+      "tests": [
+        "tests/cases/concatenation/main.rusk",
+        "examples/atcoder/abc/abc202/abc202_b.rusk"
+      ]
+    },
+    "api-stdlib-72e303a86109843e": {
+      "status": "equivalent",
+      "note": "組み込みの Str(x: Str) -> Str に対応。固定した旧版との出力・終了状態・エラーを照合。",
+      "tests": [
+        "tests/cases/string_conversion/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-9aff96f320b4757a": {
+      "status": "equivalent",
+      "note": "組み込みの Int(x: Str) -> Int に対応。固定した旧版との出力・終了状態・エラーを照合。",
+      "tests": [
+        "tests/cases/string_conversion/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-d5592e19bc415407": {
+      "status": "equivalent",
+      "note": "組み込みの Str(x: Char) -> Str に対応。固定した旧版との出力・終了状態・エラーを照合。",
+      "tests": [
+        "tests/cases/string_conversion/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-e02aabaaf0c0c4a7": {
+      "status": "partial",
+      "note": "変数の末尾に要素の値を追加。0.2 は要素をコピーする。現在の対象は Str と Vec<Int>。",
+      "tests": [
+        "tests/cases/concatenation/main.rusk",
+        "examples/atcoder/abc/abc202/abc202_b.rusk"
+      ]
+    },
+    "api-stdlib-f01395f0381e8e18": {
+      "status": "equivalent",
+      "note": "組み込みの Str(x: Int) -> Str に対応。固定した旧版との出力・終了状態・エラーを照合。",
+      "tests": [
+        "tests/cases/string_conversion/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "verification": {
@@ -1240,6 +1296,54 @@
         "examples/atcoder/awc/awc0209/awc0209_a.rusk",
         "tests/judge_samples.py"
       ]
+    },
+    "examples/atcoder/abc/abc086/abc086_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc086/abc086_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc090/abc090_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc090/abc090_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc136/abc136_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc136/abc136_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc146/abc146_c.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、公式サンプル 4 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc146/abc146_c.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc196/abc196_c.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc196/abc196_c.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc202/abc202_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc202/abc202_b.rusk",
+        "tests/judge_samples.py"
+      ]
     }
   },
   "operators": {
@@ -1325,12 +1429,13 @@
     },
     "+=": {
       "status": "partial",
-      "note": "Int の更新に加えて Char 変数と文字列の要素を Int で移動できる。代入式と文字列・配列の連結は未対応。",
+      "note": "Int・Char の更新と Str・Vec<Int> の末尾への連結に対応。自己連結と右辺で元の値が変化する場合を確認。代入式や汎用配列は未対応。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
         "tests/cases/compound_assignment_errors/main.rusk",
         "tests/cases/characters/main.rusk",
-        "tests/cases/string_update/main.rusk"
+        "tests/cases/string_update/main.rusk",
+        "tests/cases/concatenation/main.rusk"
       ]
     },
     "-=": {
@@ -1441,12 +1546,13 @@
     },
     "+": {
       "status": "partial",
-      "note": "Int 同士の加算と Char + Int に対応。Char の結果は ASCII 範囲を検査する。配列・文字列の連結と他の数値型は未対応。",
+      "note": "Int 同士の加算、Char + Int、Str 同士・Vec<Int> 同士の連結に対応。連結結果は独立した値。その他の数値型・配列型は未対応。",
       "tests": [
         "tests/cases/arithmetic/main.rusk",
         "tests/cases/arithmetic_errors/main.rusk",
         "tests/cases/characters/main.rusk",
-        "tests/cases/string_update/main.rusk"
+        "tests/cases/string_update/main.rusk",
+        "tests/cases/concatenation/main.rusk"
       ]
     },
     "-": {
