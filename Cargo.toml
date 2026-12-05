@@ -2,6 +2,8 @@
 name = "rusk-epsilon"
 version = "0.1.0"
 edition = "2024"
+description = "Rusk compiler with LLVM IR and standalone C++20 output"
+repository = "https://github.com/rusklang/rusk_e"
 license = "MIT"
 
 [[bin]]
