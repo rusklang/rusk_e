@@ -1,0 +1,18 @@
+fn test(n: Int) -> Bool { wt "test", n; return n < 3; }
+fn answer(n: Int) -> Int {
+    do { if n < 0 { return -1; } continue; } while false else { return n; }
+}
+let n = 0;
+do {
+    n += 1;
+    if n == 2 { continue; }
+    wt "body", n;
+} while test(n) else { wt "done", n; }
+do { break; } while test(99) else { wt "unreachable"; }
+do { wt "once"; } while (0);
+let visits = 0;
+do {
+    visits += 1;
+    while false {} else { continue; }
+} while visits < 2;
+wt visits, answer(-1), answer(4);

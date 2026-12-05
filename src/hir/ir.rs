@@ -60,6 +60,7 @@ pub(crate) enum Statement {
         position: Position,
     },
     While {
+        test_after_body: bool,
         condition: Value,
         body: Vec<Statement>,
         else_block: Vec<Statement>,

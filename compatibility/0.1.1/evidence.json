@@ -1957,6 +1957,15 @@
         "examples/atcoder/awc/awc0210/awc0210_c.rusk",
         "tests/judge_samples.py"
       ]
+    },
+    "tests/blocks_labels.rs": {
+      "status": "partial",
+      "note": "do_while_runs_first_and_checks_after_continue_but_not_after_break と do_while_else_runs_only_after_a_false_condition のラベルなし経路を照合。ラベルとブロック式の経路は未移植。",
+      "tests": [
+        "tests/cases/do_while/main.rusk",
+        "src/compiler.rs",
+        "tests/verify.py"
+      ]
     }
   },
   "operators": {
@@ -2473,6 +2482,14 @@
       "tests": [
         "tests/cases/generic_functions/main.rusk",
         "tests/cases/generic_ref/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "docs/reference/control-flow.md:87": {
+      "status": "partial",
+      "note": "do while の先行実行、末尾条件、continue・break・else と本体のスコープを検証。条件に使える式の種類は ε の式文法に従う。",
+      "tests": [
+        "tests/cases/do_while/main.rusk",
         "src/compiler.rs"
       ]
     }

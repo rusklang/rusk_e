@@ -13,19 +13,26 @@ impl FunctionLowering {
     // The result indicates whether there is a block that can accept the next statement.
     pub(super) fn while_statement(
         &mut self,
+        test_after_body: bool,
         condition: &hir::Value,
         body: &[hir::Statement],
         else_block: &[hir::Statement],
     ) -> bool {
-        if matches!(condition, hir::Value::Bool(false)) {
+        if !test_after_body && matches!(condition, hir::Value::Bool(false)) {
             return self.statements(else_block);
         }
 
         let test = self.new_block();
         let body_target = self.new_block();
-        let natural_exit = (!matches!(condition, hir::Value::Bool(true))).then(|| self.new_block());
+        let can_test = !test_after_body || hir::flow(body).reaches_test();
+        let natural_exit =
+            (can_test && !matches!(condition, hir::Value::Bool(true))).then(|| self.new_block());
         let done = self.loop_join(body, else_block, natural_exit);
-        self.end_block(Terminator::Jump(test));
+        self.end_block(Terminator::Jump(if test_after_body {
+            body_target
+        } else {
+            test
+        }));
 
         self.start_block(test);
         if let Some(exit) = natural_exit {

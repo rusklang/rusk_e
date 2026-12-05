@@ -8,7 +8,7 @@ use crate::{
         Cst,
         rusk_grammar_trait::{
             Additive, Arguments, AssignmentOperator, Bindings, BitAnd, BitOr, BitXor, Block,
-            CallArguments, CallStatementTail, Compared, Comparison, ElseBranch, ElseValue,
+            CallArguments, CallStatementTail, Compared, Comparison, DoEnd, ElseBranch, ElseValue,
             Expression as CstExpression, Extremum, ExtremumOperator, FunctionDeclaration,
             IfExpression, IfStatement, InputTarget, Item, LogicalAnd, MethodCall, Multiplicative,
             NamedValue, Postfix, PostfixPart, Primary, Product, Shift, ShiftOperator,
@@ -252,9 +252,22 @@ impl Lowering<'_, '_> {
                         .collect(),
                 )
             }
+            CstStatement::DoStatement(statement) => {
+                let statement = &statement.do_statement;
+                Statement::While {
+                    test_after_body: true,
+                    condition: self.lower_expression(&statement.condition),
+                    body: self.lower_block(&statement.body),
+                    else_block: match statement.do_end.as_ref() {
+                        DoEnd::LoopElse(end) => self.lower_block(&end.loop_else.block),
+                        DoEnd::Semicolon(_) => Vec::new(),
+                    },
+                }
+            }
             CstStatement::WhileStatement(statement) => {
                 let statement = &statement.while_statement;
                 Statement::While {
+                    test_after_body: false,
                     condition: self.lower_expression(&statement.condition),
                     body: self.lower_block(&statement.body),
                     else_block: statement
@@ -266,6 +279,7 @@ impl Lowering<'_, '_> {
             CstStatement::LoopStatement(statement) => {
                 let statement = &statement.loop_statement;
                 Statement::While {
+                    test_after_body: false,
                     condition: Expression::Bool {
                         value: true,
                         position: self.position(&statement.loop_keyword.loop_keyword),

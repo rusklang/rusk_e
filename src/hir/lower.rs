@@ -281,6 +281,7 @@ fn lower_block<'ast>(
                 *mode,
             ),
             ast::Statement::While {
+                test_after_body,
                 condition,
                 body,
                 else_block,
@@ -290,6 +291,7 @@ fn lower_block<'ast>(
                     ..*context
                 };
                 Statement::While {
+                    test_after_body: *test_after_body,
                     condition: lower_condition(condition, bindings, locals, context)?,
                     body: lower_block(body, bindings, locals, &loop_context)?,
                     else_block: lower_block(else_block, bindings, locals, context)?,

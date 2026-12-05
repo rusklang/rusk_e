@@ -52,6 +52,7 @@ Statement
     | Output
     | ReturnStatement
     | IfStatement
+    | DoStatement
     | WhileStatement
     | LoopStatement
     | ForStatement
@@ -78,6 +79,8 @@ CallStatementTail: CallArguments | MethodCall;
 IfStatement: IfKeyword Expression@condition Block@then_block [ ElseClause ];
 ElseClause: ElseKeyword ElseBranch;
 ElseBranch: Block | IfStatement;
+DoStatement: DoKeyword Block@body WhileKeyword Expression@condition DoEnd;
+DoEnd: LoopElse | ';';
 WhileStatement: WhileKeyword Expression@condition Block@body [ LoopElse ];
 LoopStatement: LoopKeyword Block;
 ForStatement: ForKeyword Identifier@name InputKeyword ForSource Block@body [ LoopElse ];
@@ -181,6 +184,7 @@ OutputKeyword: /w[trf]/ ?= /[^A-Za-z0-9_]/;
 ReturnKeyword: 'return' ?= /[^A-Za-z0-9_]/;
 IfKeyword: 'if' ?= /[^A-Za-z0-9_]/;
 ElseKeyword: 'else' ?= /[^A-Za-z0-9_]/;
+DoKeyword: 'do' ?= /[^A-Za-z0-9_]/;
 WhileKeyword: 'while' ?= /[^A-Za-z0-9_]/;
 LoopKeyword: 'loop' ?= /[^A-Za-z0-9_]/;
 ForKeyword: 'for' ?= /[^A-Za-z0-9_]/;

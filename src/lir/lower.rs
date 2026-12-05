@@ -243,11 +243,12 @@ impl FunctionLowering {
                     self.vector_push(LocalId(vector.0), value, *position);
                 }
                 hir::Statement::While {
+                    test_after_body,
                     condition,
                     body,
                     else_block,
                 } => {
-                    if !self.while_statement(condition, body, else_block) {
+                    if !self.while_statement(*test_after_body, condition, body, else_block) {
                         return false;
                     }
                 }

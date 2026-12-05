@@ -500,6 +500,35 @@ mod tests {
     }
 
     #[test]
+    fn checks_do_while_scope_and_return_paths() {
+        let path = Path::new("example.rusk");
+        for source in [
+            "fn f()->Int { do {return 7;} while false; } wt f();",
+            "fn f()->Int { do {continue;} while true; }",
+            "fn f()->Int { do {} while false else {return 0;} }",
+        ] {
+            transpile(source, path).unwrap();
+        }
+        for (source, message) in [
+            (
+                "do {let inner = 1;} while inner;",
+                "undefined variable 'inner'",
+            ),
+            (
+                "fn f()->Int { do {continue;} while false; }",
+                "may finish without returning a value",
+            ),
+            (
+                "fn f()->Int { do {break;} while true else {return 0;} }",
+                "may finish without returning a value",
+            ),
+        ] {
+            assert!(transpile(source, path).unwrap_err().contains(message));
+        }
+        assert!(transpile("do {} while false", path).is_err());
+    }
+
+    #[test]
     fn checks_generic_specializations() {
         let path = Path::new("example.rusk");
         for (source, message) in [
