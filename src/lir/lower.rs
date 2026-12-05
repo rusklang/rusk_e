@@ -5,7 +5,7 @@ mod vector;
 
 use self::control::LoopTargets;
 
-use self::arithmetic::DivisionResult;
+use self::arithmetic::{DivisionResult, ShiftDirection};
 use super::{
     BasicBlock, BinaryOp, BlockId, CallArgument, CharOperand, CheckedOp, Function, FunctionId,
     LocalId, Operand, Operation, Program, RuntimeError, Terminator, Type, integer_output,
@@ -390,19 +390,24 @@ impl FunctionLowering {
                 let left = self.value_before(left, right);
                 let right = self.value(right);
                 match op {
-                    hir::ArithmeticOp::Add => self.checked(CheckedOp::Add, left, right, *position),
-                    hir::ArithmeticOp::Subtract => {
+                    hir::IntegerOp::Add => self.checked(CheckedOp::Add, left, right, *position),
+                    hir::IntegerOp::Subtract => {
                         self.checked(CheckedOp::Subtract, left, right, *position)
                     }
-                    hir::ArithmeticOp::Multiply => {
+                    hir::IntegerOp::Multiply => {
                         self.checked(CheckedOp::Multiply, left, right, *position)
                     }
-                    hir::ArithmeticOp::Divide => {
+                    hir::IntegerOp::Divide => {
                         self.divide(DivisionResult::Quotient, left, right, *position)
                     }
-                    hir::ArithmeticOp::Remainder => {
+                    hir::IntegerOp::Remainder => {
                         self.divide(DivisionResult::Remainder, left, right, *position)
                     }
+                    hir::IntegerOp::BitAnd => self.binary(BinaryOp::BitAnd, left, right, Type::Int),
+                    hir::IntegerOp::BitOr => self.binary(BinaryOp::BitOr, left, right, Type::Int),
+                    hir::IntegerOp::BitXor => self.binary(BinaryOp::BitXor, left, right, Type::Int),
+                    hir::IntegerOp::ShiftLeft => self.shift(ShiftDirection::Left, left, right),
+                    hir::IntegerOp::ShiftRight => self.shift(ShiftDirection::Right, left, right),
                 }
             }
         }

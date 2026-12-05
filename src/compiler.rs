@@ -211,6 +211,20 @@ mod tests {
     }
 
     #[test]
+    fn checks_integer_operator_types_and_precedence() {
+        let path = Path::new("example.rusk");
+        for (source, message) in [
+            ("wt +false;", "unary '+' requires an Int operand"),
+            ("wt ~'a';", "unary '~' requires an Int operand"),
+            ("wt 1 << false;", "'<<' requires Int operands"),
+            ("wt 1 < 2 & 3;", "'&' requires Int operands"),
+        ] {
+            let error = transpile(source, path).unwrap_err();
+            assert!(error.ends_with(message), "{error}");
+        }
+    }
+
+    #[test]
     fn checks_comparison_types_and_branch_scopes() {
         let path = Path::new("example.rusk");
         for (source, expected) in [

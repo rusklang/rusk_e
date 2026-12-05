@@ -53,7 +53,7 @@ pub(crate) enum CharOperand {
     Local(LocalId),
 }
 
-// Add and subtract wrap. Division and remainder assume valid operands.
+// Add and subtract wrap. Division, remainder and shifts assume valid operands.
 #[derive(Clone, Copy)]
 pub(crate) enum BinaryOp {
     Add,
@@ -69,7 +69,11 @@ pub(crate) enum BinaryOp {
     UnsignedGreaterEqual,
     Equal,
     NotEqual,
+    BitAnd,
+    BitOr,
     BitXor,
+    ShiftLeft,
+    ArithmeticShiftRight,
     BoolAnd,
 }
 

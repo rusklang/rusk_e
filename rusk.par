@@ -60,17 +60,29 @@ Block: '{' { Statement } '}';
 // Expression precedence, from lowest to highest.
 Expression: LogicalAnd { Disjunction };
 Disjunction: '||' LogicalAnd;
-LogicalAnd: Compared { Conjunction };
-Conjunction: '&&' Compared;
+LogicalAnd: BitOr { Conjunction };
+Conjunction: '&&' BitOr;
 
-Compared: Sum [ Comparison ];
+BitOr: BitXor { BitOrTail };
+BitOrTail: '|' BitXor;
+BitXor: BitAnd { BitXorTail };
+BitXorTail: '^' BitAnd;
+BitAnd: Compared { BitAndTail };
+BitAndTail: '&' Compared;
+
+Compared: Shift [ Comparison ];
 Comparison: Equal | NotEqual | Less | LessEqual | Greater | GreaterEqual;
-Equal: '==' Sum;
-NotEqual: '!=' Sum;
-Less: '<' Sum;
-LessEqual: '<=' Sum;
-Greater: '>' Sum;
-GreaterEqual: '>=' Sum;
+Equal: '==' Shift;
+NotEqual: '!=' Shift;
+Less: '<' Shift;
+LessEqual: '<=' Shift;
+Greater: '>' Shift;
+GreaterEqual: '>=' Shift;
+
+Shift: Sum { ShiftOperator };
+ShiftOperator: ShiftLeft | ShiftRight;
+ShiftLeft: '<<' Sum;
+ShiftRight: '>>' Sum;
 
 Sum: Product { Additive };
 Additive: Add | Subtract;
@@ -83,13 +95,15 @@ Multiply: '*' Unary;
 Divide: '/' Unary;
 Remainder: '%' Unary;
 
-Unary: Negation | LogicalNot | Postfix;
+Unary: Negation | UnaryPlus | BitNot | LogicalNot | Postfix;
 Postfix: Primary { PostfixPart };
 PostfixPart: Index | MethodCall;
 MethodCall: '.' Identifier CallArguments;
 Index: '[' Expression ']';
 LogicalNot: '!' Unary;
 Negation: '-' Unary;
+UnaryPlus: '+' Unary;
+BitNot: '~' Unary;
 Primary
     : IntLiteral
     | CharLiteral

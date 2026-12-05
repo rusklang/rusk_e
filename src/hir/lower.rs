@@ -1,7 +1,7 @@
 mod functions;
 
 use self::functions::{Signatures, collect_signatures, lower_functions, resolve_type};
-use super::{Argument, ArithmeticOp, Call, ComparisonOp, LocalId, Program, Statement, Type, Value};
+use super::{Argument, Call, ComparisonOp, IntegerOp, LocalId, Program, Statement, Type, Value};
 use crate::syntax::ast;
 use std::{
     collections::{HashMap, HashSet},
@@ -600,6 +600,26 @@ fn lower_expression(
                 )),
             }
         }
+        ast::Expression::Positive { operator, operand }
+        | ast::Expression::BitNot { operator, operand } => {
+            let value = lower_expression(operand, bindings, locals, context)?;
+            if value.ty(locals) != Type::Int {
+                return Err(error(
+                    path,
+                    operator,
+                    format!("unary '{}' requires an Int operand", operator.text),
+                ));
+            }
+            if matches!(expression, ast::Expression::Positive { .. }) {
+                return Ok(value);
+            }
+            Ok(Value::Binary {
+                op: IntegerOp::BitXor,
+                position: operator.position,
+                left: Box::new(value),
+                right: Box::new(Value::Int(-1)),
+            })
+        }
         ast::Expression::Negate { operator, operand } => {
             if let ast::Expression::Int(token) = operand.as_ref() {
                 // Parse the sign together with the digits so Int::MIN is representable.
@@ -613,7 +633,7 @@ fn lower_expression(
                 return Err(error(path, operator, "unary '-' requires an Int operand"));
             }
             Ok(Value::Binary {
-                op: ArithmeticOp::Subtract,
+                op: IntegerOp::Subtract,
                 position: operator.position,
                 left: Box::new(Value::Int(0)),
                 right: Box::new(value),
@@ -674,11 +694,16 @@ fn lower_expression(
                 ));
             }
             let op = match op {
-                ast::ArithmeticOp::Add => ArithmeticOp::Add,
-                ast::ArithmeticOp::Subtract => ArithmeticOp::Subtract,
-                ast::ArithmeticOp::Multiply => ArithmeticOp::Multiply,
-                ast::ArithmeticOp::Divide => ArithmeticOp::Divide,
-                ast::ArithmeticOp::Remainder => ArithmeticOp::Remainder,
+                ast::IntegerOp::Add => IntegerOp::Add,
+                ast::IntegerOp::Subtract => IntegerOp::Subtract,
+                ast::IntegerOp::Multiply => IntegerOp::Multiply,
+                ast::IntegerOp::Divide => IntegerOp::Divide,
+                ast::IntegerOp::Remainder => IntegerOp::Remainder,
+                ast::IntegerOp::BitAnd => IntegerOp::BitAnd,
+                ast::IntegerOp::BitOr => IntegerOp::BitOr,
+                ast::IntegerOp::BitXor => IntegerOp::BitXor,
+                ast::IntegerOp::ShiftLeft => IntegerOp::ShiftLeft,
+                ast::IntegerOp::ShiftRight => IntegerOp::ShiftRight,
             };
             Ok(Value::Binary {
                 op,

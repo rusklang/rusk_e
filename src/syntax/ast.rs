@@ -112,12 +112,20 @@ pub(crate) enum Expression {
         then_value: Box<Expression>,
         else_value: Box<Expression>,
     },
+    Positive {
+        operator: Lexeme,
+        operand: Box<Expression>,
+    },
+    BitNot {
+        operator: Lexeme,
+        operand: Box<Expression>,
+    },
     Negate {
         operator: Lexeme,
         operand: Box<Expression>,
     },
     Binary {
-        op: ArithmeticOp,
+        op: IntegerOp,
         operator: Lexeme,
         left: Box<Expression>,
         right: Box<Expression>,
@@ -144,7 +152,9 @@ impl Expression {
             Self::If { origin, .. } => match origin {
                 IfOrigin::Written(position) | IfOrigin::Logical(position) => *position,
             },
-            Self::Negate { operator, .. }
+            Self::Positive { operator, .. }
+            | Self::BitNot { operator, .. }
+            | Self::Negate { operator, .. }
             | Self::Binary { operator, .. }
             | Self::Compare { operator, .. } => operator.position,
         }
@@ -167,12 +177,17 @@ pub(crate) enum ComparisonOp {
 }
 
 #[derive(Clone, Copy)]
-pub(crate) enum ArithmeticOp {
+pub(crate) enum IntegerOp {
     Add,
     Subtract,
     Multiply,
     Divide,
     Remainder,
+    BitAnd,
+    BitOr,
+    BitXor,
+    ShiftLeft,
+    ShiftRight,
 }
 
 pub(crate) struct Lexeme {

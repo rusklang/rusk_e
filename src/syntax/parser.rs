@@ -66,7 +66,11 @@ mod tests {
         let Unary::Postfix(expression) = declaration
             .expression
             .logical_and
+            .bit_or
+            .bit_xor
+            .bit_and
             .compared
+            .shift
             .sum
             .product
             .unary

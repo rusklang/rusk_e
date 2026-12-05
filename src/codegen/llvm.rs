@@ -257,6 +257,10 @@ impl FunctionEmitter<'_, '_> {
                     BinaryOp::UnsignedGreaterEqual => ("icmp uge", Type::Int, Type::Bool),
                     BinaryOp::Equal => ("icmp eq", left.ty(self.locals), Type::Bool),
                     BinaryOp::NotEqual => ("icmp ne", left.ty(self.locals), Type::Bool),
+                    BinaryOp::BitAnd => ("and", Type::Int, Type::Int),
+                    BinaryOp::BitOr => ("or", Type::Int, Type::Int),
+                    BinaryOp::ShiftLeft => ("shl", Type::Int, Type::Int),
+                    BinaryOp::ArithmeticShiftRight => ("ashr", Type::Int, Type::Int),
                     BinaryOp::BitXor => ("xor", Type::Int, Type::Int),
                     BinaryOp::BoolAnd => ("and", Type::Bool, Type::Bool),
                 };

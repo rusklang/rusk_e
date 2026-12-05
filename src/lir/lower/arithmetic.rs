@@ -10,7 +10,56 @@ pub(super) enum DivisionResult {
     Remainder,
 }
 
+pub(super) enum ShiftDirection {
+    Left,
+    Right,
+}
+
 impl FunctionLowering {
+    pub(super) fn shift(
+        &mut self,
+        direction: ShiftDirection,
+        value: Operand,
+        count: Operand,
+    ) -> Operand {
+        let reverse = self.binary(BinaryOp::SignedLessThan, count, Operand::Int(0), Type::Bool);
+        let reversed_count = self.binary(BinaryOp::Sub, Operand::Int(0), count, Type::Int);
+        // The unsigned magnitude includes the wrapping negation of i64::MIN.
+        let magnitude = self.select_int(reverse, reversed_count, count);
+        let oversized = self.binary(
+            BinaryOp::UnsignedGreaterEqual,
+            magnitude,
+            Operand::Int(64),
+            Type::Bool,
+        );
+        // LLVM shifts are defined only for counts below the bit width.
+        let in_range = self.binary(BinaryOp::BitAnd, magnitude, Operand::Int(63), Type::Int);
+        let left = self.binary(BinaryOp::ShiftLeft, value, in_range, Type::Int);
+        let left = self.select_int(oversized, Operand::Int(0), left);
+        let right_count = self.select_int(oversized, Operand::Int(63), in_range);
+        let right = self.binary(
+            BinaryOp::ArithmeticShiftRight,
+            value,
+            right_count,
+            Type::Int,
+        );
+        match direction {
+            ShiftDirection::Left => self.select_int(reverse, right, left),
+            ShiftDirection::Right => self.select_int(reverse, left, right),
+        }
+    }
+
+    fn select_int(&mut self, condition: Operand, if_true: Operand, if_false: Operand) -> Operand {
+        let destination = self.local(Type::Int);
+        self.operations.push(Operation::Select {
+            destination,
+            condition,
+            if_true,
+            if_false,
+        });
+        Operand::Local(destination)
+    }
+
     pub(super) fn checked(
         &mut self,
         op: CheckedOp,

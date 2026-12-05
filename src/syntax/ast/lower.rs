@@ -1,17 +1,18 @@
 use super::{
-    ArithmeticOp, Call, ComparisonOp, Expression, Function, IfOrigin, InputBinding, Lexeme,
-    Program, Statement, TypeName, TypedBinding,
+    Call, ComparisonOp, Expression, Function, IfOrigin, InputBinding, IntegerOp, Lexeme, Program,
+    Statement, TypeName, TypedBinding,
 };
 use crate::{
     source::Position,
     syntax::parser::{
         Cst,
         rusk_grammar_trait::{
-            Additive, Arguments, Bindings, Block, CallArguments, CallStatementTail, Compared,
-            Comparison, ElseBranch, ElseValue, Expression as CstExpression, FunctionDeclaration,
-            IfExpression, IfStatement, Item, LogicalAnd, MethodCall, Multiplicative, NamedValue,
-            PostfixPart, Primary, Product, Statement as CstStatement, Sum, TypeName as CstTypeName,
-            Unary, VectorLiteral, VectorTail,
+            Additive, Arguments, Bindings, BitAnd, BitOr, BitXor, Block, CallArguments,
+            CallStatementTail, Compared, Comparison, ElseBranch, ElseValue,
+            Expression as CstExpression, FunctionDeclaration, IfExpression, IfStatement, Item,
+            LogicalAnd, MethodCall, Multiplicative, NamedValue, PostfixPart, Primary, Product,
+            Shift, ShiftOperator, Statement as CstStatement, Sum, TypeName as CstTypeName, Unary,
+            VectorLiteral, VectorTail,
         },
     },
 };
@@ -289,14 +290,14 @@ impl Lowering<'_, '_> {
     }
 
     fn lower_and(&self, expression: &LogicalAnd<'_>) -> Expression {
-        let mut left = self.lower_compared(&expression.compared);
+        let mut left = self.lower_bit_or(&expression.bit_or);
         for tail in &expression.logical_and_list {
             let tail = &tail.conjunction;
             let position = position(&tail.amp_amp);
             left = logical_if(
                 position,
                 left,
-                self.lower_compared(&tail.compared),
+                self.lower_bit_or(&tail.bit_or),
                 Expression::Bool {
                     value: false,
                     position,
@@ -306,48 +307,114 @@ impl Lowering<'_, '_> {
         left
     }
 
+    fn lower_bit_or(&self, expression: &BitOr<'_>) -> Expression {
+        let mut left = self.lower_bit_xor(&expression.bit_xor);
+        for tail in &expression.bit_or_list {
+            let tail = &tail.bit_or_tail;
+            left = self.binary(
+                IntegerOp::BitOr,
+                &tail.or,
+                left,
+                self.lower_bit_xor(&tail.bit_xor),
+            );
+        }
+        left
+    }
+
+    fn lower_bit_xor(&self, expression: &BitXor<'_>) -> Expression {
+        let mut left = self.lower_bit_and(&expression.bit_and);
+        for tail in &expression.bit_xor_list {
+            let tail = &tail.bit_xor_tail;
+            left = self.binary(
+                IntegerOp::BitXor,
+                &tail.circumflex,
+                left,
+                self.lower_bit_and(&tail.bit_and),
+            );
+        }
+        left
+    }
+
+    fn lower_bit_and(&self, expression: &BitAnd<'_>) -> Expression {
+        let mut left = self.lower_compared(&expression.compared);
+        for tail in &expression.bit_and_list {
+            let tail = &tail.bit_and_tail;
+            left = self.binary(
+                IntegerOp::BitAnd,
+                &tail.amp,
+                left,
+                self.lower_compared(&tail.compared),
+            );
+        }
+        left
+    }
+
     fn lower_compared(&self, expression: &Compared<'_>) -> Expression {
-        let left = self.lower_sum(&expression.sum);
+        let left = self.lower_shift(&expression.shift);
         let Some(tail) = &expression.compared_opt else {
             return left;
         };
         let (op, operator, right) = match tail.comparison.as_ref() {
-            Comparison::Equal(tail) => (ComparisonOp::Equal, &tail.equal.equ_equ, &tail.equal.sum),
+            Comparison::Equal(tail) => {
+                (ComparisonOp::Equal, &tail.equal.equ_equ, &tail.equal.shift)
+            }
             Comparison::NotEqual(tail) => (
                 ComparisonOp::NotEqual,
                 &tail.not_equal.bang_equ,
-                &tail.not_equal.sum,
+                &tail.not_equal.shift,
             ),
-            Comparison::Less(tail) => (ComparisonOp::Less, &tail.less.l_t, &tail.less.sum),
+            Comparison::Less(tail) => (ComparisonOp::Less, &tail.less.l_t, &tail.less.shift),
             Comparison::LessEqual(tail) => (
                 ComparisonOp::LessEqual,
                 &tail.less_equal.l_t_equ,
-                &tail.less_equal.sum,
+                &tail.less_equal.shift,
             ),
-            Comparison::Greater(tail) => {
-                (ComparisonOp::Greater, &tail.greater.g_t, &tail.greater.sum)
-            }
+            Comparison::Greater(tail) => (
+                ComparisonOp::Greater,
+                &tail.greater.g_t,
+                &tail.greater.shift,
+            ),
             Comparison::GreaterEqual(tail) => (
                 ComparisonOp::GreaterEqual,
                 &tail.greater_equal.g_t_equ,
-                &tail.greater_equal.sum,
+                &tail.greater_equal.shift,
             ),
         };
         Expression::Compare {
             op,
             operator: self.lexeme(operator),
             left: Box::new(left),
-            right: Box::new(self.lower_sum(right)),
+            right: Box::new(self.lower_shift(right)),
         }
+    }
+
+    fn lower_shift(&self, expression: &Shift<'_>) -> Expression {
+        let mut left = self.lower_sum(&expression.sum);
+        for tail in &expression.shift_list {
+            let (op, operator, right) = match tail.shift_operator.as_ref() {
+                ShiftOperator::ShiftLeft(tail) => (
+                    IntegerOp::ShiftLeft,
+                    &tail.shift_left.l_t_l_t,
+                    &tail.shift_left.sum,
+                ),
+                ShiftOperator::ShiftRight(tail) => (
+                    IntegerOp::ShiftRight,
+                    &tail.shift_right.g_t_g_t,
+                    &tail.shift_right.sum,
+                ),
+            };
+            left = self.binary(op, operator, left, self.lower_sum(right));
+        }
+        left
     }
 
     fn lower_sum(&self, sum: &Sum<'_>) -> Expression {
         let mut left = self.lower_product(&sum.product);
         for tail in &sum.sum_list {
             let (op, operator, right) = match tail.additive.as_ref() {
-                Additive::Add(tail) => (ArithmeticOp::Add, &tail.add.plus, &tail.add.product),
+                Additive::Add(tail) => (IntegerOp::Add, &tail.add.plus, &tail.add.product),
                 Additive::Subtract(tail) => (
-                    ArithmeticOp::Subtract,
+                    IntegerOp::Subtract,
                     &tail.subtract.minus,
                     &tail.subtract.product,
                 ),
@@ -362,15 +429,15 @@ impl Lowering<'_, '_> {
         for tail in &product.product_list {
             let (op, operator, right) = match tail.multiplicative.as_ref() {
                 Multiplicative::Multiply(tail) => (
-                    ArithmeticOp::Multiply,
+                    IntegerOp::Multiply,
                     &tail.multiply.star,
                     &tail.multiply.unary,
                 ),
                 Multiplicative::Divide(tail) => {
-                    (ArithmeticOp::Divide, &tail.divide.slash, &tail.divide.unary)
+                    (IntegerOp::Divide, &tail.divide.slash, &tail.divide.unary)
                 }
                 Multiplicative::Remainder(tail) => (
-                    ArithmeticOp::Remainder,
+                    IntegerOp::Remainder,
                     &tail.remainder.percent,
                     &tail.remainder.unary,
                 ),
@@ -382,7 +449,7 @@ impl Lowering<'_, '_> {
 
     fn binary(
         &self,
-        op: ArithmeticOp,
+        op: IntegerOp,
         operator: &Token<'_>,
         left: Expression,
         right: Expression,
@@ -397,6 +464,20 @@ impl Lowering<'_, '_> {
 
     fn lower_unary(&self, expression: &Unary<'_>) -> Expression {
         let postfix = match expression {
+            Unary::UnaryPlus(expression) => {
+                let expression = &expression.unary_plus;
+                return Expression::Positive {
+                    operator: self.lexeme(&expression.plus),
+                    operand: Box::new(self.lower_unary(&expression.unary)),
+                };
+            }
+            Unary::BitNot(expression) => {
+                let expression = &expression.bit_not;
+                return Expression::BitNot {
+                    operator: self.lexeme(&expression.tilde),
+                    operand: Box::new(self.lower_unary(&expression.unary)),
+                };
+            }
             Unary::Negation(expression) => {
                 return Expression::Negate {
                     operator: self.lexeme(&expression.negation.minus),

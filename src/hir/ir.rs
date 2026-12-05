@@ -133,7 +133,7 @@ pub(crate) enum Value {
         result: Type,
     },
     Binary {
-        op: ArithmeticOp,
+        op: IntegerOp,
         position: Position,
         left: Box<Value>,
         right: Box<Value>,
@@ -156,12 +156,17 @@ pub(crate) enum ComparisonOp {
 }
 
 #[derive(Clone, Copy)]
-pub(crate) enum ArithmeticOp {
+pub(crate) enum IntegerOp {
     Add,
     Subtract,
     Multiply,
     Divide,
     Remainder,
+    BitAnd,
+    BitOr,
+    BitXor,
+    ShiftLeft,
+    ShiftRight,
 }
 
 impl Value {
