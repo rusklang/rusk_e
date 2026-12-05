@@ -1,0 +1,11 @@
+include "../../../lib/algorithms/permutation.rusk";
+in n: Int, keys(n): Vec<Str>;
+let order = argsort(keys); wt order; wt inverse_permutation(order);
+let rows = [[2], [1], [2]]; wt argsort(rows);
+let values = ["a", "a", "b"];
+while values.next_permutation() { wt values; }
+wt values;
+wt values.prev_permutation(); wt values;
+values.reverse_range(0, 2); wt values;
+let empty: Vec<Str> = [];
+wt empty.next_permutation(), empty.prev_permutation(), argsort(empty).len();

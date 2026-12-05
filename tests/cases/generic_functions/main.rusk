@@ -1,0 +1,22 @@
+fn identity<T>(value: T) -> T { return value; }
+fn twice<T>(value: T) -> T { return value + value; }
+fn twice(value: Int) -> Int { return value + 100; }
+fn zero<T>() -> T { return T(); }
+fn size<T>(a: Vec<T>) -> Int { return a.len(); }
+fn repeat_add<T>(value: T, n: Int) -> T {
+    if n == 0 { return value; }
+    return repeat_add(value + value, n - 1);
+}
+fn pick<A, B>(x: A, y: B) -> Int { return 2; }
+fn pick<A>(x: A, y: Int) -> Int { return 1; }
+fn pick(x: Int, y: Int) -> Int { return 0; }
+fn wrap<T>(x: T) -> Vec<T> { let result: Vec<T> = [x]; return result; }
+let x = 3;
+let independent = identity(x);
+independent = 4;
+wt x, twice(2), twice("ab"), twice::<Int>(2), zero::<Int>(), size::<Int>([]);
+wt repeat_add(3, 2), repeat_add("a", 2);
+wt pick(1, 2), pick("x", 2), pick(1, "x"), pick::<Str>("x", 2);
+let n: Int = zero();
+wt n, size::<Vec<Str>>([["abc"]]), wrap::<Vec<Bool>>([true])[0][0];
+wt pick::<Vec<Vec<Int>>, Str>([[0]], "x");

@@ -1,5 +1,5 @@
 use super::functions::Signature;
-use super::{Lowering, error, lower_expression, require_type, resolve, truth};
+use super::{Lowering, error, lower_expected, require_type, resolve, truth};
 use crate::{
     hir::{Argument, Call, ComparisonOp, LocalId, Type, Value},
     source::SourceFiles,
@@ -14,39 +14,135 @@ pub(super) enum ResolvedCall {
     Function { call: Call, result: Option<Type> },
 }
 
+// Use types already apparent at the call site to contextualize nested generic
+// calls without lowering arguments twice or changing their evaluation order.
+fn known_argument_type(
+    argument: &ast::Expression,
+    bindings: &HashMap<&str, LocalId>,
+    locals: &[Type],
+) -> Option<Type> {
+    use ast::Expression::*;
+    match argument {
+        Int(_) => Some(Type::Int),
+        Bool { .. } | Compare { .. } => Some(Type::Bool),
+        Str(_) => Some(Type::Str),
+        Char(_) => Some(Type::Char),
+        Name(name) => bindings.get(name.text.as_str()).map(|id| locals[id.0]),
+        Vector { elements, .. } => elements
+            .iter()
+            .find_map(|e| known_argument_type(e, bindings, locals))
+            .map(Type::vector_of),
+        RepeatVector { value, .. } => {
+            known_argument_type(value, bindings, locals).map(Type::vector_of)
+        }
+        _ => None,
+    }
+}
+
 pub(super) fn lower_call(
     expression: &ast::Call,
     bindings: &HashMap<&str, LocalId>,
     locals: &[Type],
     context: &Lowering<'_, '_>,
+    expected: Option<Type>,
 ) -> Result<ResolvedCall, String> {
-    let ast::Call { name, arguments } = expression;
+    let ast::Call {
+        name, arguments, ..
+    } = expression;
     let sources = context.sources;
-    let values = arguments
+    let explicit = expression
+        .type_arguments
         .iter()
-        .map(|arg| lower_expression(arg, bindings, locals, context))
+        .map(|ty| super::resolve_type(ty, context.types, sources))
         .collect::<Result<Vec<_>, _>>()?;
-    let mut matching = context.signatures.named(&name.text).filter(|candidate| {
-        candidate.parameters.len() == values.len()
-            && candidate
-                .parameters
-                .iter()
-                .zip(&values)
-                .all(|(&(expected, _), value)| {
-                    value.ty(locals) == expected || value.accepts_vector_hint(expected)
-                })
-    });
-    if let Some(signature) = matching.next() {
-        if matching.next().is_some() {
+    let known: Vec<_> = arguments
+        .iter()
+        .map(|arg| known_argument_type(arg, bindings, locals))
+        .collect();
+    let mut candidates = context
+        .signatures
+        .named(&name.text)
+        .filter_map(|d| d.argument_hints(&known, &explicit, expected));
+    let mut hints = candidates
+        .next()
+        .unwrap_or_else(|| vec![None; arguments.len()]);
+    for other in candidates {
+        for (hint, ty) in hints.iter_mut().zip(other) {
+            if *hint != ty {
+                *hint = None;
+            }
+        }
+    }
+    let mut values = arguments
+        .iter()
+        .zip(hints)
+        .map(|(arg, hint)| lower_expected(arg, bindings, locals, context, hint))
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut matches = context
+        .signatures
+        .named(&name.text)
+        .filter_map(|decl| {
+            decl.infer(&values, locals, &explicit, expected)
+                .map(|types| (decl, types))
+        })
+        .collect::<Vec<_>>();
+    if let Some(rank) = matches.iter().map(|(d, _)| d.rank).min() {
+        matches.retain(|(d, _)| d.rank == rank);
+        if matches.len() > 1 {
+            let kind = if matches.iter().all(|(d, _)| !d.concrete()) {
+                "ambiguous generic call"
+            } else {
+                "ambiguous call"
+            };
+            return Err(error(sources, name, format!("{kind} to '{}'", name.text)));
+        }
+        let (decl, types) = matches.pop().unwrap();
+        let signature = context
+            .signatures
+            .instantiate(decl, types, name.position, sources)?;
+        return bind_call(expression, &signature, values, locals, sources);
+    }
+
+    if !explicit.is_empty() {
+        let is_vec_builtin = matches!(
+            name.text.as_str(),
+            "contains" | "len" | "is_empty" | "push" | "push_back" | "pop" | "pop_back"
+        );
+        if let ([element], Some(first), true) =
+            (explicit.as_slice(), values.first_mut(), is_vec_builtin)
+        {
+            let vector = Type::vector_of(*element);
+            first.infer_vector_type(vector);
+            if first.ty(locals) != vector {
+                return Err(error(
+                    sources,
+                    name,
+                    format!("expected {vector:?} for '{}'", name.text),
+                ));
+            }
+        } else {
             return Err(error(
                 sources,
                 name,
-                format!("ambiguous call to '{}'", name.text),
+                format!("no matching specialization of '{}'", name.text),
             ));
         }
-        return bind_call(expression, signature, values, locals, sources);
     }
-
+    let builtin = match context.types.get(name.text.as_str()) {
+        Some(Type::Int) => "Int",
+        Some(Type::Char) => "Char",
+        Some(Type::Bool) => "Bool",
+        Some(Type::Str) => "Str",
+        Some(ty) if arguments.is_empty() => {
+            return Ok(ResolvedCall::BuiltinValue(Value::Vector {
+                ty: *ty,
+                position: name.position,
+                elements: Vec::new(),
+                inferable: false,
+            }));
+        }
+        _ => name.text.as_str(),
+    };
     // A user declaration may extend a built-in with different argument types.
     // Consume each lowered expression only after selecting its implementation.
     let mut lowered = values.into_iter();
@@ -77,7 +173,7 @@ pub(super) fn lower_call(
         };
         return Ok(ResolvedCall::BuiltinValue(result));
     }
-    match (name.text.as_str(), arguments.as_slice()) {
+    match (builtin, arguments.as_slice()) {
         ("contains", [sequence, needle]) => {
             let mut collection = lowered.next().expect("arity checked");
             let mut sought = lowered.next().expect("arity checked");
@@ -140,11 +236,11 @@ pub(super) fn lower_call(
         }
         ("Int" | "Char" | "Bool" | "Str", [_]) => {
             let mut value = lowered.next().expect("arity checked");
-            if name.text == "Str" {
+            if builtin == "Str" {
                 value.infer_vector_type(Type::vector_of(Type::Char));
             }
             let source = value.ty(locals);
-            let result = match name.text.as_str() {
+            let result = match builtin {
                 "Bool" => return Ok(ResolvedCall::BuiltinValue(truth(value, locals))),
                 "Int" if !source.is_vector() => Type::Int,
                 "Str" if !source.is_vector() || source == Type::vector_of(Type::Char) => Type::Str,
@@ -232,9 +328,12 @@ pub(super) fn lower_call(
     let first = declarations
         .next()
         .ok_or_else(|| error(sources, name, format!("undefined function '{}'", name.text)))?;
-    if declarations.next().is_none() {
+    if first.concrete() && declarations.next().is_none() {
         // Preserve precise arity and argument diagnostics for a single declaration.
-        return bind_call(expression, first, lowered.collect(), locals, sources);
+        let signature = context
+            .signatures
+            .instantiate(first, vec![], name.position, sources)?;
+        return bind_call(expression, &signature, lowered.collect(), locals, sources);
     }
     let types = lowered
         .map(|value| format!("{:?}", value.ty(locals)))
@@ -254,7 +353,9 @@ fn bind_call(
     locals: &[Type],
     sources: &SourceFiles,
 ) -> Result<ResolvedCall, String> {
-    let ast::Call { name, arguments } = expression;
+    let ast::Call {
+        name, arguments, ..
+    } = expression;
     if arguments.len() != signature.parameters.len() {
         return Err(error(
             sources,

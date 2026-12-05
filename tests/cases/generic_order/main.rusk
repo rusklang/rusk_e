@@ -1,0 +1,13 @@
+include "../../../lib/algorithms/int-order.rusk";
+let words = ["z", "aa", "z", "a"];
+let ordered = words.sorted();
+wt words, ordered, ordered.bisect_left("z"), ordered.bisect_right("z");
+wt inversion_number(words), ordered.unique();
+ordered.reverse(); wt ordered;
+let empty: Vec<Int> = [];
+let rows = [[2], empty, [1, 2], [1], [2]];
+rows.sort();
+wt rows.bisect_left(empty), rows.bisect_right([2]), rows.unique();
+for row in rows { wt row.len(); if row.len() > 0 { wt row; } }
+let letters = ['z', 'a']; letters.sort(); wt letters;
+let flags = [true, false, true]; flags.sort(); wt flags;

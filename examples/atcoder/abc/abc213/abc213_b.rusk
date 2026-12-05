@@ -1,0 +1,6 @@
+// B - Booby Prize
+// https://atcoder.jp/contests/abc213/tasks/abc213_b
+// argsort による元の添字の取得
+include "../../../../lib/algorithms/permutation.rusk";
+in n: Int, a(n): Vec<Int>;
+wt argsort(a)[n - 2] + 1;

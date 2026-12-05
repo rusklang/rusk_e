@@ -1,31 +1,83 @@
+use super::generics::Declaration;
 use super::{Lowering, ReturnContext, check_new_binding, error, lower_block};
 use crate::{
     hir::{Function, FunctionId, LocalId, Type, flow},
-    source::SourceFiles,
+    source::{Position, SourceFiles},
     syntax::ast,
 };
-use std::collections::HashMap;
-
-#[derive(Default)]
-pub(super) struct Signatures<'ast> {
-    by_name: HashMap<&'ast str, Vec<FunctionId>>,
-    declarations: Vec<Signature>,
-}
-
-impl Signatures<'_> {
-    pub(super) fn named(&self, name: &str) -> impl Iterator<Item = &Signature> {
-        self.by_name
-            .get(name)
-            .into_iter()
-            .flatten()
-            .map(|id| &self.declarations[id.0])
-    }
-}
+use std::{cell::RefCell, collections::HashMap, rc::Rc};
 
 pub(super) struct Signature {
     pub(super) id: FunctionId,
     pub(super) parameters: Vec<(Type, bool)>,
     pub(super) result: Option<Type>,
+    declaration: usize,
+    types: Vec<Type>,
+    site: Position,
+}
+
+#[derive(Default)]
+struct Instances {
+    ids: HashMap<(usize, Vec<Type>), FunctionId>,
+    queue: Vec<Rc<Signature>>,
+    generic_count: usize,
+}
+
+#[derive(Default)]
+pub(super) struct Signatures<'ast> {
+    by_name: HashMap<&'ast str, Vec<usize>>,
+    declarations: Vec<Declaration<'ast>>,
+    instances: RefCell<Instances>,
+}
+
+impl Signatures<'_> {
+    pub(super) fn named(&self, name: &str) -> impl Iterator<Item = &Declaration<'_>> {
+        self.by_name
+            .get(name)
+            .into_iter()
+            .flatten()
+            .map(|&i| &self.declarations[i])
+    }
+
+    pub(super) fn instantiate(
+        &self,
+        decl: &Declaration<'_>,
+        types: Vec<Type>,
+        site: Position,
+        sources: &SourceFiles,
+    ) -> Result<Rc<Signature>, String> {
+        let mut instances = self.instances.borrow_mut();
+        let key = (decl.index, types);
+        if let Some(id) = instances.ids.get(&key) {
+            return Ok(Rc::clone(&instances.queue[id.0]));
+        }
+        if !decl.concrete() {
+            // Same bound as rusk_c. Reusing an existing specialization does not consume it.
+            if instances.generic_count >= 256 {
+                return Err(
+                    site.diagnostic(sources, "generic function specialization limit exceeded")
+                );
+            }
+            instances.generic_count += 1;
+        }
+        let id = FunctionId(instances.queue.len());
+        let bindings: Vec<_> = key.1.iter().copied().map(Some).collect();
+        let signature = Rc::new(Signature {
+            id,
+            declaration: decl.index,
+            site,
+            types: key.1.clone(),
+            parameters: decl
+                .parameters
+                .iter()
+                .map(|(p, r)| (p.substitute(&bindings).unwrap(), *r))
+                .collect(),
+            result: decl.result.map(|p| p.substitute(&bindings).unwrap()),
+        });
+        instances.ids.insert(key, id);
+        instances.queue.push(Rc::clone(&signature));
+        Ok(signature)
+    }
 }
 
 pub(super) fn collect_signatures<'ast>(
@@ -34,87 +86,94 @@ pub(super) fn collect_signatures<'ast>(
 ) -> Result<Signatures<'ast>, String> {
     let mut signatures = Signatures::default();
     for (index, function) in functions.iter().enumerate() {
-        let name = &function.name;
-        let parameters = function
-            .parameters
-            .iter()
-            .map(|parameter| Ok((resolve_type(&parameter.ty, sources)?, parameter.by_ref)))
-            .collect::<Result<Vec<_>, String>>()?;
-        let result = function
-            .result
-            .as_ref()
-            .map(|result| resolve_type(result, sources))
-            .transpose()?;
-        let id = FunctionId(index);
-        signatures.by_name.entry(&name.text).or_default().push(id);
-        signatures.declarations.push(Signature {
-            id,
-            parameters,
-            result,
-        });
+        signatures
+            .by_name
+            .entry(&function.name.text)
+            .or_default()
+            .push(index);
+        signatures
+            .declarations
+            .push(Declaration::parse(function, index, sources)?);
+    }
+    for decl in &signatures.declarations {
+        if decl.concrete() {
+            signatures.instantiate(decl, vec![], decl.function.name.position, sources)?;
+        }
     }
     Ok(signatures)
 }
 
 pub(super) fn lower_functions(
-    functions: &[ast::Function],
     signatures: &Signatures<'_>,
     sources: &SourceFiles,
 ) -> Result<Vec<Function>, String> {
-    let mut lowered = Vec::with_capacity(functions.len());
-    for (function, signature) in functions.iter().zip(&signatures.declarations) {
-        let mut locals: Vec<_> = signature.parameters.iter().map(|&(ty, _)| ty).collect();
-        let mut bindings = HashMap::with_capacity(locals.len());
-        for (index, parameter) in function.parameters.iter().enumerate() {
-            let name = &parameter.name;
-            check_new_binding(name, &bindings, sources)?;
-            bindings.insert(name.text.as_str(), LocalId(index));
-        }
+    let mut lowered = Vec::new();
+    // Lowering a body may register new instances, including forward or mutual calls.
+    loop {
+        let Some(signature) = signatures
+            .instances
+            .borrow()
+            .queue
+            .get(lowered.len())
+            .cloned()
+        else {
+            break;
+        };
+        let function = signatures.declarations[signature.declaration].function;
+        let types = function
+            .type_parameters
+            .iter()
+            .zip(&signature.types)
+            .map(|(p, &t)| (p.text.as_str(), t))
+            .collect();
         let context = Lowering {
             sources,
             signatures,
+            types: &types,
             result: ReturnContext::Function(signature.result),
             loop_depth: 0,
         };
-        let statements = lower_block(&function.body, &mut bindings, &mut locals, &context)?;
-        if signature.result.is_some() && flow(&statements).next {
-            return Err(error(
-                sources,
-                &function.name,
-                format!(
-                    "function '{}' may finish without returning a value",
-                    function.name.text
-                ),
-            ));
+        let mut locals = signature.parameters.iter().map(|&(t, _)| t).collect();
+        let mut bindings = HashMap::new();
+        for (index, param) in function.parameters.iter().enumerate() {
+            check_new_binding(&param.name, &bindings, sources)?;
+            bindings.insert(param.name.text.as_str(), LocalId(index));
         }
+        let body = lower_block(&function.body, &mut bindings, &mut locals, &context).and_then(
+            |statements| {
+                if signature.result.is_some() && flow(&statements).next {
+                    return Err(error(
+                        sources,
+                        &function.name,
+                        format!(
+                            "function '{}' may finish without returning a value",
+                            function.name.text
+                        ),
+                    ));
+                }
+                Ok(statements)
+            },
+        );
+        let statements = body.map_err(|e| {
+            if signature.types.is_empty() {
+                e
+            } else {
+                format!(
+                    "{}\n{}",
+                    e,
+                    signature.site.diagnostic(
+                        sources,
+                        format!("while instantiating '{}'", function.name.text)
+                    )
+                )
+            }
+        })?;
         lowered.push(Function {
             locals,
-            ref_parameters: signature
-                .parameters
-                .iter()
-                .map(|&(_, by_ref)| by_ref)
-                .collect(),
+            ref_parameters: signature.parameters.iter().map(|&(_, r)| r).collect(),
             result: signature.result,
             statements,
         });
     }
     Ok(lowered)
-}
-
-pub(super) fn resolve_type(ty: &ast::TypeName, sources: &SourceFiles) -> Result<Type, String> {
-    let name = &ty.name;
-    if let Some(element) = &ty.argument {
-        return Ok(Type::vector_of(resolve_type(element, sources)?));
-    }
-    match name.text.as_str() {
-        "Int" => Ok(Type::Int),
-        "Char" => Ok(Type::Char),
-        "Bool" => Ok(Type::Bool),
-        "Str" => Ok(Type::Str),
-        _ => Err(error(
-            sources,
-            name,
-            format!("unknown type '{}'", name.text),
-        )),
-    }
 }

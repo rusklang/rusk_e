@@ -1,0 +1,20 @@
+fn swap<T>(ref a: T, ref b: T) { let tmp = a; a = b; b = tmp; }
+fn first<T>(values: Vec<T>) -> T { return values[0]; }
+fn read_one<T>() -> T { in value: T; return value; }
+fn empty<T>() -> T { return T(); }
+fn pass<T>(x: T) -> T { return x; }
+fn flags(values: Vec<Bool>) -> Int { return values.len(); }
+let left = ["left"]; let right = ["right"];
+left.swap::<Vec<Str>>(right);
+let snapshot = left.first::<Str>(); left[0][0] = 'R';
+wt snapshot, left, right;
+let word: Str = read_one();
+let line: Vec<Str> = [empty(); 2];
+line[0] = read_one();
+wt word, line.len(), line[0], flags(empty());
+wt contains::<Char>([], 'x'), pass::<Vec<Vec<Bool>>>([[true]])[0][0];
+fn equal<T>(a: T, b: T) -> Bool { return a == b; }
+fn depth<T>(x: Vec<Vec<T>>) -> Int { return x.len(); }
+let b: Bool = false || pass(1);
+wt b, equal([], [[]]), equal([[]], []), depth([]);
+wt equal("x", empty()), equal(empty(), ["x"]);

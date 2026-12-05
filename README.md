@@ -110,7 +110,9 @@ wt a;
 
 非負整数 `48 18` の最大公約数は `6` です。`48 0` の場合は本体を一度も実行せず `48` を出力します。
 
-関数はトップレベルで定義し、引数の型と、戻り値がある場合はその型にはスカラー型または配列型を明示します。関数の宣言順にかかわらず呼び出せ、再帰も使えます。同名関数は引数の個数と型で選び、メソッド形式では受け手を第1引数に含めます。戻り型や `ref` の有無だけが違う宣言は呼び出すと曖昧になります。複数の配列型に合う `[]` を渡す場合は、型を明示した変数を使います。関数のローカル変数と仮引数は関数内で有効です。
+関数はトップレベルで定義し、引数の型と、戻り値がある場合はその型にはスカラー型・配列型・型パラメータを指定します。関数の宣言順にかかわらず呼び出せ、再帰も使えます。同名関数は引数の個数と型で選び、メソッド形式では受け手を第1引数に含めます。戻り型や `ref` の有無だけが違う宣言は呼び出すと曖昧になります。複数の配列型に合う `[]` を渡す場合は、型を明示した変数を使います。関数のローカル変数と仮引数は関数内で有効です。
+
+`fn identity<T>(x: T) -> T { return x; }` のように型パラメータを宣言できます。`identity("abc")` は引数から `T = Str` を推論し、`identity::<Vec<Int>>([])` は型を明示します。戻り値だけに現れる型も、代入先などの期待型から推論できます。同名の候補が複数あれば、型パラメータを含む仮引数の個数が最少のものを選びます。同数ならコンパイルエラーです。ジェネリック関数でも通常の引数はコピー渡しで、呼び出し元を更新する仮引数には `ref` を付けます。
 
 ```rusk
 fn increment(x: Int) -> Int {
@@ -236,7 +238,9 @@ RUSK_LEGACY=/path/to/rusk-0.1.1 target/release/rusk --compat=0.1 compile main.ru
 
 `lib/string/z-algorithm.rusk` を `include` すると、各接尾辞と文字列全体の共通接頭辞長を返す `z_algorithm(text)` が使えます。
 
-`lib/algorithms/int-order.rusk` は整数配列用です。`a.sort()` と `a.reverse()` は元の配列を更新し、`a.sorted()` は昇順のコピーを返します。`a.unique()` は隣り合う同値要素を一つにまとめて新しい長さを返します。昇順の配列変数に対する `a.bisect_left(x)` と `a.bisect_right(x)` は、それぞれ初めて `x` 以上、または `x` より大きくなる添字を返します。該当要素がなければどちらも配列長を返します。`inversion_number(a)` は元の配列を保持し、転倒数を `Int` で返します。
+`lib/algorithms/int-order.rusk` は `Int`・`Char`・`Bool`・`Str` と、それらの入れ子配列を要素に持つ配列を扱います。`a.sort()` と `a.reverse()` は元の配列を更新し、`a.sorted()` は昇順のコピーを返します。`a.unique()` は隣り合う同値要素を一つにまとめて新しい長さを返します。昇順の配列変数に対する `a.bisect_left(x)` と `a.bisect_right(x)` は、それぞれ初めて `x` 以上、または `x` より大きくなる添字を返します。該当要素がなければどちらも配列長を返します。`inversion_number(a)` は元の配列を保持し、転倒数を `Int` で返します。
+
+`lib/algorithms/permutation.rusk` の `argsort(a)` は、値の昇順に並べた元の添字を返します。同じ値の添字は元の順序を保ちます。`inverse_permutation(p)` は 0 始まりの逆置換を返します。`a.reverse_range(left, right)` は半開区間を反転します。`a.next_permutation()` と `a.prev_permutation()` は配列を辞書順で次・前の順列に更新します。端に達するともう一方の端に戻して `false` を返します。
 
 `lib/dp/longest-increasing-subsequence.rusk` は、整数配列に対して `longest_increasing_subsequence(values, strict)` で全体の最長長、`longest_increasing_subsequence_lengths(values, strict)` で各位置を末尾とする最長長、`longest_increasing_subsequence_restore(values, strict)` で最長部分列の添字を返します。`strict` が `true` なら狭義単調増加、`false` なら非減少です。
 

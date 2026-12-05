@@ -1,8 +1,10 @@
 mod calls;
 use calls::{ResolvedCall, lower_call};
 mod functions;
+mod generics;
 
-use self::functions::{Signatures, collect_signatures, lower_functions, resolve_type};
+use self::functions::{Signatures, collect_signatures, lower_functions};
+use self::generics::{TypeBindings, resolve_type};
 use super::{ComparisonOp, ForSource, IntegerOp, LocalId, Program, Statement, Type, Value};
 use crate::{
     source::SourceFiles,
@@ -15,15 +17,17 @@ use std::{collections::HashMap, fmt::Display};
 
 pub(crate) fn lower(ast: &ast::Program, sources: &SourceFiles) -> Result<Program, String> {
     let signatures = collect_signatures(&ast.functions, sources)?;
-    let functions = lower_functions(&ast.functions, &signatures, sources)?;
+    let types = HashMap::new();
     let context = Lowering {
         sources,
         signatures: &signatures,
+        types: &types,
         result: ReturnContext::TopLevel,
         loop_depth: 0,
     };
     let mut locals = Vec::new();
     let statements = lower_block(&ast.statements, &mut HashMap::new(), &mut locals, &context)?;
+    let functions = lower_functions(&signatures, sources)?;
     Ok(Program {
         interactive: ast.interactive,
         locals,
@@ -36,6 +40,7 @@ pub(crate) fn lower(ast: &ast::Program, sources: &SourceFiles) -> Result<Program
 struct Lowering<'context, 'ast> {
     sources: &'context SourceFiles,
     signatures: &'context Signatures<'ast>,
+    types: &'context TypeBindings<'ast>,
     result: ReturnContext,
     loop_depth: usize,
 }
@@ -63,9 +68,12 @@ fn lower_block<'ast>(
             }
             ast::Statement::Let { name, ty, value } => {
                 check_new_binding(name, bindings, sources)?;
-                let mut value = lower_expression(value, bindings, locals, context)?;
-                if let Some(annotation) = ty {
-                    let expected = resolve_type(annotation, sources)?;
+                let expected = ty
+                    .as_ref()
+                    .map(|ty| resolve_type(ty, context.types, sources))
+                    .transpose()?;
+                let mut value = lower_expected(value, bindings, locals, context, expected)?;
+                if let Some(expected) = expected {
                     value.infer_vector_type(expected);
                     if value.ty(locals) != expected {
                         return Err(error(
@@ -84,8 +92,14 @@ fn lower_block<'ast>(
                 value,
             } => {
                 let destination = resolve(name, bindings, sources)?;
-                let mut value = lower_expression(value, bindings, locals, context)?;
                 let expected = locals[destination.0];
+                let mut value = lower_expected(
+                    value,
+                    bindings,
+                    locals,
+                    context,
+                    compound.is_none().then_some(expected),
+                )?;
                 value.infer_vector_type(expected);
                 let actual = value.ty(locals);
                 if let Some((op, position)) = compound {
@@ -129,7 +143,13 @@ fn lower_block<'ast>(
                     path.push((*position, lower_int(index, bindings, locals, context)?));
                 }
                 let position_of_value = value.position();
-                let mut value = lower_expression(value, bindings, locals, context)?;
+                let mut value = lower_expected(
+                    value,
+                    bindings,
+                    locals,
+                    context,
+                    compound.is_none().then_some(element),
+                )?;
                 value.infer_vector_type(element);
                 let actual = value.ty(locals);
                 if let Some((op, position)) = compound {
@@ -153,7 +173,7 @@ fn lower_block<'ast>(
                 for input in inputs {
                     let (ty, existing) = if let Some(annotation) = &input.ty {
                         check_new_binding(&input.name, bindings, sources)?;
-                        (resolve_type(annotation, sources)?, None)
+                        (resolve_type(annotation, context.types, sources)?, None)
                     } else {
                         let local = resolve(&input.name, bindings, sources)?;
                         (locals[local.0], Some(local))
@@ -226,7 +246,8 @@ fn lower_block<'ast>(
                         return Err(error(sources, keyword, "'return' requires a value"));
                     }
                     (Some(expected), Some(expression)) => {
-                        let mut value = lower_expression(expression, bindings, locals, context)?;
+                        let mut value =
+                            lower_expected(expression, bindings, locals, context, Some(expected))?;
                         value.infer_vector_type(expected);
                         let actual = value.ty(locals);
                         if actual != expected {
@@ -240,16 +261,18 @@ fn lower_block<'ast>(
                 };
                 Statement::Return(value)
             }
-            ast::Statement::Call(call) => match lower_call(call, bindings, locals, context)? {
-                ResolvedCall::BuiltinValue(value) => Statement::Discard(value),
-                ResolvedCall::Assert(value) => Statement::Assert(value, call.name.position),
-                ResolvedCall::Push { vector, value } => Statement::Push {
-                    vector,
-                    value,
-                    position: call.name.position,
-                },
-                ResolvedCall::Function { call, .. } => Statement::Call(call),
-            },
+            ast::Statement::Call(call) => {
+                match lower_call(call, bindings, locals, context, None)? {
+                    ResolvedCall::BuiltinValue(value) => Statement::Discard(value),
+                    ResolvedCall::Assert(value) => Statement::Assert(value, call.name.position),
+                    ResolvedCall::Push { vector, value } => Statement::Push {
+                        vector,
+                        value,
+                        position: call.name.position,
+                    },
+                    ResolvedCall::Function { call, .. } => Statement::Call(call),
+                }
+            }
             ast::Statement::Write(expressions, mode) => Statement::Write(
                 expressions
                     .iter()
@@ -447,6 +470,16 @@ fn lower_expression(
     locals: &[Type],
     context: &Lowering<'_, '_>,
 ) -> Result<Value, String> {
+    lower_expected(expression, bindings, locals, context, None)
+}
+
+fn lower_expected(
+    expression: &ast::Expression,
+    bindings: &HashMap<&str, LocalId>,
+    locals: &[Type],
+    context: &Lowering<'_, '_>,
+    expected: Option<Type>,
+) -> Result<Value, String> {
     let sources = context.sources;
     match expression {
         ast::Expression::Int(token) => token
@@ -470,7 +503,15 @@ fn lower_expression(
         ast::Expression::Vector { position, elements } => {
             let mut values = Vec::with_capacity(elements.len());
             for element in elements {
-                values.push(lower_expression(element, bindings, locals, context)?);
+                values.push(lower_expected(
+                    element,
+                    bindings,
+                    locals,
+                    context,
+                    expected
+                        .filter(|t| t.is_vector())
+                        .and_then(Type::sequence_element),
+                )?);
             }
             let element_type = values
                 .iter()
@@ -487,6 +528,7 @@ fn lower_expression(
             }
             let ty = Type::vector_of(element_type);
             Ok(Value::Vector {
+                inferable: true,
                 position: *position,
                 elements: values,
                 ty,
@@ -497,7 +539,15 @@ fn lower_expression(
             value,
             length,
         } => {
-            let value = lower_expression(value, bindings, locals, context)?;
+            let value = lower_expected(
+                value,
+                bindings,
+                locals,
+                context,
+                expected
+                    .filter(|t| t.is_vector())
+                    .and_then(Type::sequence_element),
+            )?;
             let ty = Type::vector_of(value.ty(locals));
             Ok(Value::RepeatVector {
                 ty,
@@ -532,8 +582,9 @@ fn lower_expression(
             else_value,
         } => {
             let test = lower_condition(condition, bindings, locals, context)?;
-            let mut consequent = lower_expression(then_value, bindings, locals, context)?;
-            let mut alternative = lower_expression(else_value, bindings, locals, context)?;
+            let expected = expected.filter(|_| matches!(origin, ast::IfOrigin::Written(_)));
+            let mut consequent = lower_expected(then_value, bindings, locals, context, expected)?;
+            let mut alternative = lower_expected(else_value, bindings, locals, context, expected)?;
             if matches!(origin, ast::IfOrigin::Logical(_)) {
                 consequent = truth(consequent, locals);
                 alternative = truth(alternative, locals);
@@ -559,7 +610,7 @@ fn lower_expression(
             })
         }
         ast::Expression::Call(expression) => {
-            match lower_call(expression, bindings, locals, context)? {
+            match lower_call(expression, bindings, locals, context, expected)? {
                 ResolvedCall::BuiltinValue(value) => Ok(value),
                 ResolvedCall::Assert(_) | ResolvedCall::Push { .. } => Err(error(
                     sources,

@@ -500,6 +500,59 @@ mod tests {
     }
 
     #[test]
+    fn checks_generic_specializations() {
+        let path = Path::new("example.rusk");
+        for (source, message) in [
+            ("fn f<T,T>() {}", "duplicate type parameter 'T'"),
+            ("fn f<T>(a:T,a:T) {}", "duplicate variable 'a'"),
+            (
+                "fn f<T>(x:T,y:T) {} f(1,true);",
+                "no matching overload of 'f'",
+            ),
+            ("fn f<T>(x:T) {} f::<Missing>(1);", "unknown type 'Missing'"),
+            (
+                "fn f<T>(x:T) {} f::<Int,Str>(1);",
+                "no matching specialization of 'f'",
+            ),
+            (
+                "fn f<T>(x:T) {} f::<Bool>(1);",
+                "no matching specialization of 'f'",
+            ),
+            (
+                "fn zero<T>()->T {return T();} zero();",
+                "no matching overload of 'zero'",
+            ),
+            (
+                "fn grow<T>(x:T) {grow([x]);} grow(0);",
+                "generic function specialization limit exceeded",
+            ),
+        ] {
+            let diagnostic = transpile(source, path).unwrap_err();
+            assert!(
+                diagnostic.starts_with("example.rusk:") && diagnostic.contains(message),
+                "{diagnostic}"
+            );
+        }
+        let declarations =
+            "fn f<A,B>(x:A,y:B)->Int {return 1;} fn f<T>(x:T,y:Int)->Int {return missing;}";
+        transpile(declarations, path).unwrap();
+        let diagnostic = transpile(&format!("{declarations}\nwt f(1,2);"), path).unwrap_err();
+        assert!(
+            diagnostic.contains("undefined variable 'missing'"),
+            "{diagnostic}"
+        );
+        assert!(
+            diagnostic.contains("example.rusk:2:4: while instantiating 'f'"),
+            "{diagnostic}"
+        );
+
+        let source = "fn a<T>(x:T){b(x);} fn b<T>(x:T){a(x);} a(1); a(2); a(true);";
+        let compilation = load(source, path).unwrap();
+        let program = hir::lower(&compilation.0.ast, &compilation.0.sources).unwrap();
+        assert_eq!(program.functions.len(), 4);
+    }
+
+    #[test]
     fn checks_returns_and_calls_without_values() {
         let path = Path::new("example.rusk");
         for (source, message) in [

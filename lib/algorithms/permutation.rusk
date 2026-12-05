@@ -1,0 +1,87 @@
+// Break ties by the original index so argsort is stable.
+fn permutation_before<T>(ref values: Vec<T>, i: Int, j: Int) -> Bool {
+    if values[i] == values[j] { return i < j; }
+    return values[i] < values[j];
+}
+
+fn permutation_sift<T>(ref values: Vec<T>, ref order: Vec<Int>, root: Int, end: Int) {
+    let index = order[root];
+    while root < end / 2 {
+        let child = 2 * root + 1;
+        if child + 1 < end && permutation_before(values, order[child], order[child + 1]) {
+            child += 1;
+        }
+        if !permutation_before(values, index, order[child]) { break; }
+        order[root] = order[child];
+        root = child;
+    }
+    order[root] = index;
+}
+
+fn argsort<T>(values: Vec<T>) -> Vec<Int> {
+    let n = values.len();
+    let order = [0; n];
+    for i in 0 .. n { order[i] = i; }
+    let parent = n / 2;
+    while parent > 0 {
+        parent -= 1;
+        permutation_sift(values, order, parent, n);
+    }
+    let end = n;
+    while end > 1 {
+        end -= 1;
+        let largest = order[0];
+        order[0] = order[end];
+        order[end] = largest;
+        permutation_sift(values, order, 0, end);
+    }
+    return order;
+}
+
+fn inverse_permutation(p: Vec<Int>) -> Vec<Int> {
+    let inverse = [-1; p.len()];
+    for i in 0 .. p.len() {
+        let target = p[i];
+        assert(0 <= target && target < p.len());
+        assert(inverse[target] == -1);
+        inverse[target] = i;
+    }
+    return inverse;
+}
+
+fn reverse_range<T>(ref values: Vec<T>, left: Int, right: Int) {
+    assert(0 <= left && left <= right && right <= values.len());
+    while right - left > 1 {
+        right -= 1;
+        let held = values[left];
+        values[left] = values[right];
+        values[right] = held;
+        left += 1;
+    }
+}
+
+fn advance_permutation<T>(ref values: Vec<T>, backward: Bool) -> Bool {
+    let pivot = values.len() - 2;
+    while pivot >= 0 {
+        if (if backward { values[pivot] > values[pivot + 1] } else { values[pivot] < values[pivot + 1] }) {
+            break;
+        }
+        pivot -= 1;
+    }
+    if pivot < 0 {
+        reverse_range(values, 0, values.len());
+        return false;
+    }
+    let last = values.len() - 1;
+    while (if backward { values[last] >= values[pivot] } else { values[last] <= values[pivot] }) {
+        last -= 1;
+    }
+    let held = values[pivot];
+    values[pivot] = values[last];
+    values[last] = held;
+    reverse_range(values, pivot + 1, values.len());
+    return true;
+}
+
+fn next_permutation<T>(ref values: Vec<T>) -> Bool { return advance_permutation(values, false); }
+fn prev_permutation<T>(ref values: Vec<T>) -> Bool { return advance_permutation(values, true); }

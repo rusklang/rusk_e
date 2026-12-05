@@ -105,6 +105,7 @@ pub(crate) enum Value {
     Bool(bool),
     Local(LocalId),
     Vector {
+        inferable: bool,
         ty: Type,
         position: Position,
         elements: Vec<Value>,
@@ -194,7 +195,11 @@ impl Value {
     // carry that default until a surrounding declaration or operand supplies a type.
     pub(super) fn needs_vector_type(&self) -> bool {
         match self {
-            Self::Vector { elements, .. } => elements.iter().all(Self::needs_vector_type),
+            Self::Vector {
+                elements,
+                inferable,
+                ..
+            } => *inferable && elements.iter().all(Self::needs_vector_type),
             Self::RepeatVector { value, .. } => value.needs_vector_type(),
             Self::If {
                 then_value,

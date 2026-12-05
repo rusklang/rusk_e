@@ -76,6 +76,16 @@ def fixtures(group):
                 needle = bytes(rng.choices(b"abcx\0", k=rng.randrange(12)))
             expected = b" ".join(b"Yes" if flag else b"No" for flag in (needle in text, b"x" in text))
             yield f"search-{i}", text + b"\n" + needle + b"\n", 0, expected + b" Yes No\nYes Yes No\nNo Yes\nYes No\n", b""
+    elif group.name == "permutation":
+        rng = random.Random(213)
+        fixed_lines = (group / "mixed.out").read_bytes().splitlines(keepends=True)[2:]
+        for length in [0, 1, 2, 3, 7, 8, 15, 16, 31, 32, 127, 128]:
+            keys = rng.choices(["z", "a", "aaa", "b"], k=length)
+            order = sorted(range(length), key=keys.__getitem__)
+            inverse = sorted(range(length), key=order.__getitem__)
+            lines = [" ".join(map(str, row)).encode() + b"\n" for row in (order, inverse)]
+            stdin = " ".join([str(length), *keys]).encode()
+            yield f"stable-{length}", stdin, 0, b"".join(lines + fixed_lines), b""
     elif group.name == "nested_order":
         # Use Python's lexicographic ordering as an independent oracle.
         pairs = [
@@ -241,10 +251,16 @@ def compare_regressions(rusk, work, reference_root):
     programs = [work / name for name in ("io-old", "io-llvm-o0", "io-llvm-o2", "io-cpp")]
     total = 0
     for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "read_existing", "block_control",
-                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "overloads"):
+                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "overloads", "generic_functions", "generic_order", "permutation"):
         group = CASES / name
         source = group / "main.rusk"
         original = reference_root / "tests/fixtures/language/control_flow.rusk" if name == "block_control" else source.resolve()
+        if name in ("generic_order", "permutation"):
+            # rusk_c loads these standard functions implicitly.
+            original = work / (name + ".rusk")
+            include, body = source.read_text().split("\n", 1)
+            assert include.startswith('include "../../../lib/algorithms/')
+            original.write_text(body)
         command(old, "compile", original, "-o", source_cpp, cwd=reference_root)
         command(CXX, "-std=c++20", "-O2", source_cpp, "-o", programs[0])
         for flag, program in zip(("-O0", "-O2"), programs[1:3]):
@@ -276,15 +292,19 @@ def compare_ambiguous_calls(rusk, work, reference_root):
     old = reference_root / "target/release/rusk"
     source = work / "ambiguous.rusk"
     cases = [
-        ("fn f(a: Int) {} fn f(a: Int) {}", "f(1);"),
-        ('fn f(a: Int) -> Int {return 1;} fn f(a: Int) -> Str {return "a";}', "let n: Int = f(1);"),
+        ("fn f(a: Int) {} fn f(a: Int) {}", "f(1);", "ambiguous call"),
+        ('fn f(a: Int) -> Int {return 1;} fn f(a: Int) -> Str {return "a";}', "let n: Int = f(1);", "ambiguous call"),
+        ("fn f<T>(a:T) {} fn f<U>(b:U) {}", "f(1);", "ambiguous generic call"),
+        ("fn f<T>(a:T) {} fn f<T>(b:Vec<T>) {}", "f([1]);", "ambiguous generic call"),
+        ("fn f<T>(a:T,b:T) {} fn f<T,U>(a:T,b:U) {}", "f(1,2);", "ambiguous generic call"),
+        ("fn f()->Int{return 1;} fn f<T>()->T{return T();}", "let n: Int = f();", "ambiguous call"),
     ]
-    for declarations, call in cases:
+    for declarations, call, diagnostic in cases:
         source.write_text(f"{declarations}\n{call}\n")
         for compiler, mode, ext in [(old, "compile", "cpp"), (rusk, "transpile", "ll")]:
             out = subprocess.run([compiler, mode, source, "-o", work / f"ambiguous.{ext}"],
                                  capture_output=True, text=True, timeout=30)
-            if out.returncode == 0 or "ambiguous call" not in out.stderr or f"{source}:2:" not in out.stderr:
+            if out.returncode == 0 or diagnostic not in out.stderr or f"{source}:2:" not in out.stderr:
                 raise RuntimeError(f"{compiler}: expected ambiguity at the call, got {out.stderr!r}")
     print(f"overload diagnostics: {len(cases)} ambiguous calls checked against rusk_c", flush=True)
 

@@ -2,6 +2,12 @@
 %title "Rusk epsilon"
 %line_comment "//"
 %on TypeColon, TypeArrow %push TYPE
+%on TypeScope %push TYPE_LIST
+%scanner TYPE_LIST {
+    %line_comment "//"
+    %on TypeOpen, ListComma %push TYPE
+    %on TypeClose %pop
+}
 %scanner TYPE {
     %line_comment "//"
     %on TypeOpen %push TYPE
@@ -18,9 +24,13 @@ Item: FunctionDeclaration | Include | Statement;
 Include: IncludeKeyword StringLiteral ';';
 
 FunctionDeclaration
-    : FnKeyword Identifier@name '(' [ Bindings ] ')'
+    : FnKeyword Identifier@name [ TypeParameters ] '(' [ Bindings ] ')'
       [ FunctionResult ] Block@body
     ;
+TypeParameters: '<' Identifier { ',' Identifier } '>';
+TypeArguments: TypeScope TypeOpen TypeName { ListComma TypeName } TypeClose;
+TypeScope: '::';
+ListComma: <TYPE_LIST>',';
 FunctionResult: TypeArrow TypeName;
 Bindings: TypedBinding { ',' TypedBinding };
 TypedBinding: [ RefKeyword ] Identifier@name TypeColon TypeName@ty;
@@ -29,8 +39,8 @@ TypeArrow: '->';
 TypeName: VectorType | Identifier;
 VectorType: VectorName TypeOpen TypeName TypeClose;
 VectorName: <TYPE>'Vec' ?= /[^A-Za-z0-9_]/;
-TypeOpen: <TYPE>'<';
-TypeClose: <TYPE>'>';
+TypeOpen: <TYPE, TYPE_LIST>'<';
+TypeClose: <TYPE, TYPE_LIST>'>';
 
 // Statements and their blocks.
 Statement
@@ -157,7 +167,7 @@ ValueBlock: '{' Expression '}';
 ElseValue: ValueBlock | IfExpression;
 
 NamedValue: Identifier [ CallArguments ];
-CallArguments: '(' [ Arguments ] ')';
+CallArguments: [ TypeArguments ] '(' [ Arguments ] ')';
 Arguments: Expression { ',' Expression };
 
 // Keywords must end at an identifier boundary.

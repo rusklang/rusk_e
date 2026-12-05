@@ -131,51 +131,58 @@
     },
     "api-stdlib-0906c3ad72ce6362": {
       "status": "partial",
-      "note": "明示的に include して Vec<Int> に使用できる。",
+      "note": "int-order.rusk を明示的に include すると reverse をスカラーまたは入れ子配列の要素型で利用できる。0.2 のコピー/ref 規則を適用。",
       "tests": [
-        "tests/cases/int_order/main.rusk"
+        "tests/cases/int_order/main.rusk",
+        "tests/cases/generic_order/main.rusk"
       ]
     },
     "api-stdlib-0c0a710a68cf96d1": {
       "status": "partial",
-      "note": "明示的に include して Vec<Int> に使用できる。探索対象は ref 引数なので配列変数を渡す。",
+      "note": "int-order.rusk を明示的に include すると bisect_left をスカラーまたは入れ子配列の要素型で利用できる。配列引数は ref で変数名が必要。",
       "tests": [
-        "tests/cases/int_order/main.rusk"
+        "tests/cases/int_order/main.rusk",
+        "tests/cases/generic_order/main.rusk"
       ]
     },
     "api-stdlib-44f16d7c78a943d4": {
       "status": "partial",
-      "note": "明示的に include して Vec<Int> に使用できる。戻り値は Int。旧版の Int128 への拡張は未対応。",
+      "note": "int-order.rusk を明示的に include すると inversion_number をスカラーまたは入れ子配列の要素型で利用できる。結果は Int。旧版は Int128。",
       "tests": [
-        "tests/cases/int_order/main.rusk"
+        "tests/cases/int_order/main.rusk",
+        "tests/cases/generic_order/main.rusk"
       ]
     },
     "api-stdlib-526d25ce509eaea6": {
       "status": "partial",
-      "note": "明示的に include して Vec<Int> に使用できる。探索対象は ref 引数なので配列変数を渡す。",
+      "note": "int-order.rusk を明示的に include すると bisect_right をスカラーまたは入れ子配列の要素型で利用できる。配列引数は ref で変数名が必要。",
       "tests": [
-        "tests/cases/int_order/main.rusk"
+        "tests/cases/int_order/main.rusk",
+        "tests/cases/generic_order/main.rusk"
       ]
     },
     "api-stdlib-7ecc4f9951afd5ee": {
       "status": "partial",
-      "note": "明示的に include して Vec<Int> に使用できる。",
+      "note": "int-order.rusk を明示的に include すると sort をスカラーまたは入れ子配列の要素型で利用できる。0.2 のコピー/ref 規則を適用。",
       "tests": [
-        "tests/cases/int_order/main.rusk"
+        "tests/cases/int_order/main.rusk",
+        "tests/cases/generic_order/main.rusk"
       ]
     },
     "api-stdlib-94227da654cf54c7": {
       "status": "partial",
-      "note": "明示的に include して Vec<Int> に使用できる。",
+      "note": "int-order.rusk を明示 include して隣接する等値要素を取り除き、新しい長さを返す。整数、文字列、入れ子配列で検証。",
       "tests": [
-        "tests/cases/int_order/main.rusk"
+        "tests/cases/int_order/main.rusk",
+        "tests/cases/generic_order/main.rusk"
       ]
     },
     "api-stdlib-9fa3e3376cd6d8b3": {
       "status": "partial",
-      "note": "明示的に include して Vec<Int> に使用できる。",
+      "note": "int-order.rusk を明示的に include すると sorted をスカラーまたは入れ子配列の要素型で利用できる。0.2 のコピー/ref 規則を適用。",
       "tests": [
-        "tests/cases/int_order/main.rusk"
+        "tests/cases/int_order/main.rusk",
+        "tests/cases/generic_order/main.rusk"
       ]
     },
     "api-stdlib-06bd8339e13c0aec": {
@@ -574,6 +581,46 @@
       "tests": [
         "tests/cases/contains/main.rusk",
         "tests/cases/contains_effects/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-16e480bd31a567bc": {
+      "status": "partial",
+      "note": "permutation.rusk の明示 include で prev_permutation を提供。旧版と出力を照合。",
+      "tests": [
+        "tests/cases/permutation/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-6902b268b3c7f37f": {
+      "status": "partial",
+      "note": "permutation.rusk の明示 include で argsort を提供。旧版と出力を照合。",
+      "tests": [
+        "tests/cases/permutation/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-8854860381bccd8b": {
+      "status": "partial",
+      "note": "permutation.rusk の明示 include で inverse_permutation を提供。旧版と出力を照合。",
+      "tests": [
+        "tests/cases/permutation/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-e01e1c1be289025d": {
+      "status": "partial",
+      "note": "permutation.rusk の明示 include で reverse_range を提供。旧版と出力を照合。",
+      "tests": [
+        "tests/cases/permutation/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-f3bae0173e4de7b4": {
+      "status": "partial",
+      "note": "permutation.rusk の明示 include で next_permutation を提供。旧版と出力を照合。",
+      "tests": [
+        "tests/cases/permutation/main.rusk",
         "tests/verify.py"
       ]
     }
@@ -1861,11 +1908,38 @@
     },
     "tests/overloads.rs": {
       "status": "partial",
-      "note": "duplicate_declarations_only_fail_when_an_ambiguous_call_is_used の具体関数を対象に、未使用の重複宣言・同一型の呼び出し・期待戻り型がある呼び出しを旧版と照合する。ジェネリックの優先順位は未対応。",
+      "note": "具体関数と型引数付き関数の優先順位、同順位の曖昧性、型引数を明示する呼び出しを旧版と比較。タプルを含む引数とローカル宣言は未移植。",
       "tests": [
         "tests/cases/overloads/main.rusk",
         "tests/verify.py",
-        "src/compiler.rs"
+        "src/compiler.rs",
+        "tests/cases/generic_functions/main.rusk"
+      ]
+    },
+    "tests/generics.rs": {
+      "status": "partial",
+      "note": "型引数の推論・明示、再帰、型ごとの本体検査、宣言位置と呼び出し位置の診断を検証。構造体・タプルのケースは未移植。",
+      "tests": [
+        "tests/cases/generic_functions/main.rusk",
+        "tests/cases/generic_ref/main.rusk",
+        "src/compiler.rs",
+        "tests/verify.py"
+      ]
+    },
+    "examples/atcoder/abc/abc226/abc226_b.rusk": {
+      "status": "partial",
+      "note": "LLVM と単一 C++20 で入れ子配列のソート・重複除去を使い、公式サンプル3件を検証。",
+      "tests": [
+        "examples/atcoder/abc/abc226/abc226_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc213/abc213_b.rusk": {
+      "status": "partial",
+      "note": "argsort で元の添字を求め、LLVM と単一 C++20 で公式サンプル2件を検証。",
+      "tests": [
+        "examples/atcoder/abc/abc213/abc213_b.rusk",
+        "tests/judge_samples.py"
       ]
     }
   },
@@ -2374,6 +2448,15 @@
       "tests": [
         "tests/cases/overloads/main.rusk",
         "tests/cases/overload_ref/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "docs/reference/functions.md:65": {
+      "status": "partial",
+      "note": "トップレベルで型パラメータ、引数・期待型からの推論、明示型引数とメソッド形式を扱う。ローカル関数の捕捉と関数値のフィールドは未対応。",
+      "tests": [
+        "tests/cases/generic_functions/main.rusk",
+        "tests/cases/generic_ref/main.rusk",
         "src/compiler.rs"
       ]
     }

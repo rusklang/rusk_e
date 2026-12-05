@@ -83,14 +83,29 @@ impl Lowering<'_, '_> {
 
     fn lower_function(&self, function: &FunctionDeclaration<'_>) -> Function {
         let parameters = function
-            .function_declaration_opt
+            .function_declaration_opt0
             .as_ref()
             .map_or_else(Vec::new, |part| self.lower_bindings(&part.bindings));
         Function {
             name: self.lexeme(&function.name.identifier),
             parameters,
+            type_parameters: function.function_declaration_opt.as_ref().map_or_else(
+                Vec::new,
+                |part| {
+                    let params = &part.type_parameters;
+                    iter::once(params.identifier.as_ref())
+                        .chain(
+                            params
+                                .type_parameters_list
+                                .iter()
+                                .map(|item| item.identifier.as_ref()),
+                        )
+                        .map(|ident| self.lexeme(&ident.identifier))
+                        .collect()
+                },
+            ),
             result: function
-                .function_declaration_opt0
+                .function_declaration_opt1
                 .as_ref()
                 .map(|part| self.lower_type_name(&part.function_result.type_name)),
             body: self.lower_block(&function.body),
@@ -165,6 +180,7 @@ impl Lowering<'_, '_> {
                 Statement::Call(match call.call_statement_tail.as_ref() {
                     CallStatementTail::CallArguments(tail) => Call {
                         name,
+                        type_arguments: self.lower_type_arguments(&tail.call_arguments),
                         arguments: self.lower_call_arguments(&tail.call_arguments),
                     },
                     CallStatementTail::MethodCall(tail) => {
@@ -749,6 +765,7 @@ impl Lowering<'_, '_> {
         };
         Expression::Call(Call {
             name,
+            type_arguments: self.lower_type_arguments(&call.call_arguments),
             arguments: self.lower_call_arguments(&call.call_arguments),
         })
     }
@@ -758,13 +775,31 @@ impl Lowering<'_, '_> {
         arguments.insert(0, receiver);
         Call {
             name: self.lexeme(&method.identifier.identifier),
+            type_arguments: self.lower_type_arguments(&method.call_arguments),
             arguments,
         }
     }
 
+    fn lower_type_arguments(&self, args: &CallArguments<'_>) -> Vec<TypeName> {
+        args.call_arguments_opt
+            .as_ref()
+            .map_or_else(Vec::new, |part| {
+                let types = &part.type_arguments;
+                iter::once(types.type_name.as_ref())
+                    .chain(
+                        types
+                            .type_arguments_list
+                            .iter()
+                            .map(|item| item.type_name.as_ref()),
+                    )
+                    .map(|ty| self.lower_type_name(ty))
+                    .collect()
+            })
+    }
+
     fn lower_call_arguments(&self, arguments: &CallArguments<'_>) -> Vec<Expression> {
         arguments
-            .call_arguments_opt
+            .call_arguments_opt0
             .as_ref()
             .map_or_else(Vec::new, |part| self.lower_arguments(&part.arguments))
     }

@@ -362,6 +362,7 @@ impl FunctionLowering {
                 ty,
                 position,
                 elements,
+                ..
             } => self.vector_literal(*ty, elements, *position),
             hir::Value::RepeatVector {
                 ty,

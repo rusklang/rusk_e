@@ -23,6 +23,7 @@ pub(crate) struct Program {
 
 pub(crate) struct Function {
     pub(crate) name: Lexeme,
+    pub(crate) type_parameters: Vec<Lexeme>,
     pub(crate) parameters: Vec<TypedBinding>,
     pub(crate) result: Option<TypeName>,
     pub(crate) body: Vec<Statement>,
@@ -100,6 +101,7 @@ pub(crate) struct TypeName {
 
 pub(crate) struct Call {
     pub(crate) name: Lexeme,
+    pub(crate) type_arguments: Vec<TypeName>,
     pub(crate) arguments: Vec<Expression>,
 }
 
