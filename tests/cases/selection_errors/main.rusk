@@ -1,0 +1,5 @@
+in op, k: Int;
+let values = [4, 1];
+if op == 0 { values.nth_element(k); }
+else if op == 1 { values.partial_sort(k); }
+else { values.rotate(k); }

@@ -1,0 +1,21 @@
+fn partial_sum<T>(values: Vec<T>) -> Vec<T> {
+    for i in 1 .. values.len() { values[i] = values[i - 1] + values[i]; }
+    return values;
+}
+
+fn adjacent_difference<T>(values: Vec<T>) -> Vec<T> {
+    if values.is_empty() { return values; }
+    let previous = values[0];
+    for i in 1 .. values.len() {
+        let current = values[i];
+        values[i] = current - previous;
+        previous = current;
+    }
+    return values;
+}
+
+fn inner_product<T>(left: Vec<T>, right: Vec<T>, initial: T) -> T {
+    assert(left.len() == right.len());
+    for i in 0 .. left.len() { initial = initial + left[i] * right[i]; }
+    return initial;
+}

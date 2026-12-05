@@ -675,6 +675,102 @@
         "tests/cases/standard_sum/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "api-stdlib-04405b76442e5358": {
+      "status": "partial",
+      "note": "partial_sort は組み込みの比較可能な要素型で利用できる。0.2 では ref で配列変数を更新。位置が範囲外なら両版とも実行時エラーで、ε の診断は標準関数の assert 位置。",
+      "tests": [
+        "tests/cases/selection/main.rusk",
+        "tests/cases/selection_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-31508a43acdae3dd": {
+      "status": "partial",
+      "note": "set_union は組み込みの比較可能な要素型で利用できる。整列済み入力の重複個数を旧版と照合。0.2 は出力要素をコピーする。",
+      "tests": [
+        "tests/cases/selection/main.rusk",
+        "tests/cases/numeric_sequences/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-32494b1f2c173c1f": {
+      "status": "partial",
+      "note": "adjacent_difference を標準関数として提供。Int の演算を旧版と照合。ユーザー定義の演算子は未対応。",
+      "tests": [
+        "tests/cases/numeric_sequences/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-5b87523eeac7e36d": {
+      "status": "partial",
+      "note": "merge_sorted は組み込みの比較可能な要素型で利用できる。整列済み入力の重複個数を旧版と照合。0.2 は出力要素をコピーする。",
+      "tests": [
+        "tests/cases/selection/main.rusk",
+        "tests/cases/numeric_sequences/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-64db0be7467c2dde": {
+      "status": "partial",
+      "note": "inner_product を標準関数として提供。Int の演算を旧版と照合。ユーザー定義の演算子は未対応。",
+      "tests": [
+        "tests/cases/numeric_sequences/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-7c6534e5bc6fd8de": {
+      "status": "partial",
+      "note": "partial_sum を標準関数として提供。Int の演算を旧版と照合。ユーザー定義の演算子は未対応。",
+      "tests": [
+        "tests/cases/numeric_sequences/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-a0d4da1181c6f6b5": {
+      "status": "partial",
+      "note": "nth_element は組み込みの比較可能な要素型で利用できる。0.2 では ref で配列変数を更新。位置が範囲外なら両版とも実行時エラーで、ε の診断は標準関数の assert 位置。",
+      "tests": [
+        "tests/cases/selection/main.rusk",
+        "tests/cases/selection_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-a5d3b0d2ff18f8d1": {
+      "status": "partial",
+      "note": "set_intersection は組み込みの比較可能な要素型で利用できる。整列済み入力の重複個数を旧版と照合。0.2 は出力要素をコピーする。",
+      "tests": [
+        "tests/cases/selection/main.rusk",
+        "tests/cases/numeric_sequences/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-aa0aac5fcb05231e": {
+      "status": "partial",
+      "note": "rotate は組み込みの比較可能な要素型で利用できる。0.2 では ref で配列変数を更新。位置が範囲外なら両版とも実行時エラーで、ε の診断は標準関数の assert 位置。",
+      "tests": [
+        "tests/cases/selection/main.rusk",
+        "tests/cases/selection_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-c089e7a48fe434a7": {
+      "status": "partial",
+      "note": "set_difference は組み込みの比較可能な要素型で利用できる。整列済み入力の重複個数を旧版と照合。0.2 は出力要素をコピーする。",
+      "tests": [
+        "tests/cases/selection/main.rusk",
+        "tests/cases/numeric_sequences/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-d1390588aed7023f": {
+      "status": "partial",
+      "note": "set_symmetric_difference は組み込みの比較可能な要素型で利用できる。整列済み入力の重複個数を旧版と照合。0.2 は出力要素をコピーする。",
+      "tests": [
+        "tests/cases/selection/main.rusk",
+        "tests/cases/numeric_sequences/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "verification": {
@@ -2018,6 +2114,16 @@
         "src/compiler.rs",
         "tests/verify.py"
       ]
+    },
+    "tests/standard_expansion.rs": {
+      "status": "partial",
+      "note": "selection_sorted_sets_and_numeric_algorithms_match_expected_results の選択・集合演算と数値列操作を移植し、重複・空入力・境界位置のケースを追加。述語付き partition など他の回帰項目は残る。",
+      "tests": [
+        "tests/cases/selection/main.rusk",
+        "tests/cases/numeric_sequences/main.rusk",
+        "tests/cases/selection_errors/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "operators": {
@@ -2543,6 +2649,15 @@
       "tests": [
         "tests/cases/do_while/main.rusk",
         "src/compiler.rs"
+      ]
+    },
+    "docs/library/extended.md:86": {
+      "status": "partial",
+      "note": "選択・回転・多重集合の併合と積集合などの操作、数値列操作を移植。述語を取る partition と BigInt は未対応。",
+      "tests": [
+        "tests/cases/selection/main.rusk",
+        "tests/cases/numeric_sequences/main.rusk",
+        "tests/cases/selection_errors/main.rusk"
       ]
     }
   }

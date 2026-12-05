@@ -1,0 +1,19 @@
+in n, m, k: Int, a(n), b(m): Vec<Int>;
+let selected = a; selected.nth_element(k);
+if k < n {
+    let pivot = selected[k];
+    for i in 0 .. k { assert(selected[i] <= pivot); }
+    for i in k .. n { assert(pivot <= selected[i]); }
+    wt pivot;
+}
+let partial = a; partial.partial_sort(k);
+let prefix: Vec<Int> = [];
+for i in 0 .. k { prefix.push_back(partial[i]); }
+wt prefix;
+assert(selected.sorted() == a.sorted());
+assert(partial.sorted() == a.sorted());
+a.rotate(k); wt a;
+a.sort(); b.sort();
+wt merge_sorted(a, b); wt set_union(a, b); wt set_intersection(a, b);
+wt set_difference(a, b);
+let symmetric = set_symmetric_difference(a, b); wt symmetric; wt symmetric.len();

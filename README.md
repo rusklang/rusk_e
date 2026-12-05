@@ -248,6 +248,12 @@ RUSK_LEGACY=/path/to/rusk-0.1.1 target/release/rusk --compat=0.1 compile main.ru
 
 `lib/algorithms/int-order.rusk` は `Int`・`Char`・`Bool`・`Str` と、それらの入れ子配列を要素に持つ配列を扱います。`a.sort()` と `a.reverse()` は元の配列を更新し、`a.sorted()` は昇順のコピーを返します。`a.unique()` は隣り合う同値要素を一つにまとめて新しい長さを返します。昇順の配列変数に対する `a.bisect_left(x)` と `a.bisect_right(x)` は、それぞれ初めて `x` 以上、または `x` より大きくなる添字を返します。該当要素がなければどちらも配列長を返します。`inversion_number(a)` は元の配列を保持し、転倒数を `Int` で返します。
 
+配列変数の `a.rotate(k)` は位置 `k` を先頭に移します。`a.nth_element(k)` は昇順で位置 `k` に来る要素を確定し、その前後を分割します。`a.partial_sort(k)` は小さい方から `k` 個を先頭に昇順で並べます。いずれも `0 <= k <= a.len()` が必要です。`nth_element` は `k == a.len()` で元の配列を保ちます。
+
+昇順の2配列は `merge_sorted` で併合できます。`set_union`、`set_intersection`、`set_difference`、`set_symmetric_difference` は重複の個数を考慮します。各値の左右の個数が3個と2個なら、結果に残る個数はそれぞれ3、2、1、1個です。結果の要素はコピーされます。
+
+`partial_sum(a)` は各位置までの累積和、`adjacent_difference(a)` は先頭の値と各隣接差を返します。`inner_product(a, b, seed)` は同じ長さの配列の対応する要素を掛け、初期値に左から順に加えます。
+
 `lib/algorithms/permutation.rusk` の `argsort(a)` は、値の昇順に並べた元の添字を返します。同じ値の添字は元の順序を保ちます。`inverse_permutation(p)` は 0 始まりの逆置換を返します。`a.reverse_range(left, right)` は半開区間を反転します。`a.next_permutation()` と `a.prev_permutation()` は配列を辞書順で次・前の順列に更新します。端に達するともう一方の端に戻して `false` を返します。
 
 `lib/dp/longest-increasing-subsequence.rusk` は、比較できる要素の配列に対して `longest_increasing_subsequence(values, strict)` で全体の最長長、`longest_increasing_subsequence_lengths(values, strict)` で各位置を末尾とする最長長、`longest_increasing_subsequence_restore(values, strict)` で最長部分列の添字を返します。第2引数を省くか `true` を渡すと狭義単調増加、`false` を渡すと非減少です。

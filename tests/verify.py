@@ -1,5 +1,6 @@
 """Reproduce the epsilon release checks on Linux."""
 import argparse
+from collections import Counter
 import hashlib
 import os
 from pathlib import Path
@@ -76,6 +77,24 @@ def fixtures(group):
                 needle = bytes(rng.choices(b"abcx\0", k=rng.randrange(12)))
             expected = b" ".join(b"Yes" if flag else b"No" for flag in (needle in text, b"x" in text))
             yield f"search-{i}", text + b"\n" + needle + b"\n", 0, expected + b" Yes No\nYes Yes No\nNo Yes\nYes No\n", b""
+    elif group.name == "selection":
+        rng = random.Random(1019)
+        for length in [0, 1, 2, 3, 7, 8, 15, 16, 31, 127, 512]:
+            values = [rng.randrange(-5, 6) for _ in range(length)]
+            others = [rng.randrange(-7, 8) for _ in range((length + 3) // 2)]
+            for label, a in [("mixed", values), ("descending", sorted(values, reverse=True))]:
+                ordered = sorted(a)
+                left, right = Counter(a), Counter(others)
+                for k in sorted({0, length // 2, max(0, length - 1), length}):
+                    rows = [[ordered[k]]] if k < length else []
+                    rows.extend([ordered[:k], a[k:] + a[:k], sorted(a + others)])
+                    for counts in (left | right, left & right, left - right,
+                                   (left - right) + (right - left)):
+                        rows.append(sorted(counts.elements()))
+                    rows.append([len(rows[-1])])
+                    stdin = " ".join(map(str, [length, len(others), k, *a, *others])).encode()
+                    output = "".join(" ".join(map(str, row)) + "\n" for row in rows).encode()
+                    yield f"{label}-{length}-{k}", stdin, 0, output, b""
     elif group.name == "permutation":
         rng = random.Random(213)
         fixed_lines = (group / "mixed.out").read_bytes().splitlines(keepends=True)[2:]
@@ -251,7 +270,7 @@ def compare_regressions(rusk, work, reference_root):
     programs = [work / name for name in ("io-old", "io-llvm-o0", "io-llvm-o2", "io-cpp")]
     total = 0
     for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "read_existing", "block_control",
-                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "standard_functions", "standard_sum", "overloads", "generic_functions", "generic_order", "permutation", "scalar_math"):
+                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "standard_functions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "scalar_math"):
         group = CASES / name
         source = group / "main.rusk"
         original = reference_root / "tests/fixtures/language/control_flow.rusk" if name == "block_control" else source.resolve()

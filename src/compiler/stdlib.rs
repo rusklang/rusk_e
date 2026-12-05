@@ -23,6 +23,14 @@ macro_rules! module {
 const MODULES: &[Module] = &[
     module!("algorithms/aggregate.rusk", "sum_values"),
     module!("algorithms/scalar.rusk"),
+    module!(
+        "algorithms/selection.rusk",
+        "selection_swap",
+        "selection_sift",
+        "selection_heap",
+        "selection_set"
+    ),
+    module!("math/numeric.rusk"),
     module!("algorithms/int-order.rusk", "int_merge_sort", "int_bisect"),
     module!(
         "algorithms/permutation.rusk",

@@ -1,0 +1,9 @@
+in n, seed: Int, a(n), b(n): Vec<Int>;
+wt partial_sum(a); wt adjacent_difference(a); wt inner_product(a, b, seed);
+wt a, b;
+let words = ["c", "a", "b"]; wt partial_sum(words);
+let left = [["a"], ["b"], ["b"]]; let right = [["b"], ["c"]];
+let result = set_union(left, right); result[0][0] = "changed";
+wt left[0][0], result[0][0], result.len();
+let keys = ["z", "a", "c", "a"]; keys.partial_sort(2); wt keys[0], keys[1];
+let rows = [[2], [1, 9], [1]]; rows.nth_element(1); wt rows[1];
