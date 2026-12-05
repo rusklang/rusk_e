@@ -1,0 +1,8 @@
+let text = read_line();
+let needle = read_line();
+wt contains(text, needle), text.contains('x'), "".contains(""), "".contains('x');
+wt [4, 7].contains(7), [true, false].contains(false), ['y'].contains('x');
+wt ["abc", "xyz"].contains("bc"), ["abc", "xyz"].contains("xyz");
+let empty: Vec<Int> = [];
+let rows: Vec<Vec<Int>> = [[1, 2], empty, [4]];
+wt rows.contains(empty), [[1, 2], [4]].contains([1]);

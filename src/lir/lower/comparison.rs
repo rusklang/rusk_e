@@ -58,6 +58,66 @@ impl FunctionLowering {
         self.binary(op, left, right, Type::Bool)
     }
 
+    pub(super) fn contains(&mut self, sequence: Operand, needle: Operand) -> Operand {
+        let length = self.vector_length(sequence);
+        let needle_type = needle.ty(&self.locals);
+        if sequence.ty(&self.locals) == Type::Str && needle_type == Type::Str {
+            let width = self.vector_length(needle);
+            // A negative or zero candidate count skips the loop. The sequence
+            // allocation header leaves headroom for the final +1.
+            let last = self.binary(BinaryOp::Sub, length, width, Type::Int);
+            let candidates = self.binary(BinaryOp::Add, last, Operand::Int(1), Type::Int);
+            return self.any_index(candidates, |this, start| {
+                let mismatch = this.any_index(width, |this, offset| {
+                    let i = this.binary(BinaryOp::Add, start, offset, Type::Int);
+                    let a = this.vector_load(sequence, i);
+                    let b = this.vector_load(needle, offset);
+                    this.binary(BinaryOp::NotEqual, a, b, Type::Bool)
+                });
+                this.binary(BinaryOp::Equal, mismatch, Operand::Bool(false), Type::Bool)
+            });
+        }
+        self.any_index(length, |this, index| {
+            if needle_type.sequence_element().is_some() {
+                let row = SequencePath {
+                    root: sequence,
+                    indices: vec![index],
+                };
+                let order = this.sequence_order(row, needle.into());
+                this.binary(BinaryOp::Equal, order, Operand::Int(0), Type::Bool)
+            } else {
+                let value = this.vector_load(sequence, index);
+                this.binary(BinaryOp::Equal, value, needle, Type::Bool)
+            }
+        })
+    }
+
+    fn any_index(
+        &mut self,
+        length: Operand,
+        predicate: impl FnOnce(&mut Self, Operand) -> Operand,
+    ) -> Operand {
+        let found = self.local(Type::Bool);
+        self.operations.push(Operation::Assign {
+            destination: found,
+            value: Operand::Bool(false),
+        });
+        let done = self.new_block();
+        self.vector_each(length, |this, index| {
+            let matched = predicate(this, index);
+            this.operations.push(Operation::Assign {
+                destination: found,
+                value: matched,
+            });
+            let next = this.new_block();
+            this.branch(matched, done, next);
+            this.start_block(next);
+        });
+        self.end_block(Terminator::Jump(done));
+        self.start_block(done);
+        Operand::Local(found)
+    }
+
     fn scalar_order(&mut self, left: Operand, right: Operand) -> Operand {
         let less = self.binary(BinaryOp::LessThan, left, right, Type::Bool);
         let greater = self.binary(BinaryOp::GreaterThan, left, right, Type::Bool);

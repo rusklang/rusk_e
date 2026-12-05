@@ -65,6 +65,17 @@ def fixtures(group):
         ]):
             error = f"{group}/main.rusk:1:4: {message}\n".encode()
             yield f"invalid-at-edge-{index}", b" " * 65530 + token, 1, b"", error
+    elif group.name == "contains":
+        rng = random.Random(211)
+        for i in range(32):
+            text = bytes(rng.choices(b"abcx\0", k=rng.randrange(64)))
+            if i % 2 and text:
+                start = rng.randrange(len(text))
+                needle = text[start:rng.randrange(start, len(text) + 1)]
+            else:
+                needle = bytes(rng.choices(b"abcx\0", k=rng.randrange(12)))
+            expected = b" ".join(b"Yes" if flag else b"No" for flag in (needle in text, b"x" in text))
+            yield f"search-{i}", text + b"\n" + needle + b"\n", 0, expected + b" Yes No\nYes Yes No\nNo Yes\nYes No\n", b""
     elif group.name == "nested_order":
         # Use Python's lexicographic ordering as an independent oracle.
         pairs = [
@@ -230,7 +241,7 @@ def compare_regressions(rusk, work, reference_root):
     programs = [work / name for name in ("io-old", "io-llvm-o0", "io-llvm-o2", "io-cpp")]
     total = 0
     for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "read_existing", "block_control",
-                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input"):
+                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains"):
         group = CASES / name
         source = group / "main.rusk"
         original = reference_root / "tests/fixtures/language/control_flow.rusk" if name == "block_control" else source.resolve()

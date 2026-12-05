@@ -3,9 +3,7 @@
 // 配列の検索
 in given(3): Vec<Str>;
 for contest in ["ABC", "ARC", "AGC", "AHC"] {
-    let found = false;
-    for entry in given { if entry == contest { found = true; } }
-    if !found {
+    if !given.contains(contest) {
         wt contest;
     }
 }

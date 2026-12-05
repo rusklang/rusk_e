@@ -122,6 +122,10 @@ pub(crate) enum Value {
         element: Type,
     },
     Length(Box<Value>),
+    Contains {
+        sequence: Box<Value>,
+        needle: Box<Value>,
+    },
     Convert {
         value: Box<Value>,
         result: Type,
@@ -286,7 +290,11 @@ impl Value {
                     || right.may_write(local)
                     || rest.iter().any(|(_, value)| value.may_write(local))
             }
-            Self::Binary { left, right, .. } => left.may_write(local) || right.may_write(local),
+            Self::Contains {
+                sequence: left,
+                needle: right,
+            }
+            | Self::Binary { left, right, .. } => left.may_write(local) || right.may_write(local),
             Self::If {
                 condition,
                 then_value,
@@ -324,7 +332,7 @@ impl Value {
             Self::Char(_) => Type::Char,
             Self::ReadLine(_) | Self::Str { .. } => Type::Str,
             Self::Index { element, .. } => *element,
-            Self::Bool(_) | Self::Compare { .. } => Type::Bool,
+            Self::Bool(_) | Self::Compare { .. } | Self::Contains { .. } => Type::Bool,
             Self::Local(LocalId(index)) => locals[*index],
             Self::Call { result, .. } | Self::If { result, .. } => *result,
         }

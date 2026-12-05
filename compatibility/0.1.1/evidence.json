@@ -549,6 +549,33 @@
         "tests/cases/scalar_constructors/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "api-stdlib-8b03984fab214759": {
+      "status": "partial",
+      "note": "Int・Bool・Char・Str・入れ子配列の要素を等値で検索。0.2 の値引数の評価順・コピーを維持する。利用者定義型の等値フックと明示型引数は対象外。",
+      "tests": [
+        "tests/cases/contains/main.rusk",
+        "tests/cases/contains_effects/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-d5dcf422e64381d6": {
+      "status": "equivalent",
+      "note": "Str 内の Char を検索する。ASCII と NUL を含む入力で旧版と照合。",
+      "tests": [
+        "tests/cases/contains/main.rusk",
+        "tests/cases/contains_effects/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-e08693871e6ce0f9": {
+      "status": "equivalent",
+      "note": "Str 内の部分文字列を長さ付きで検索する。空、重なり、末尾、NUL を含むバイト列で旧版と照合。",
+      "tests": [
+        "tests/cases/contains/main.rusk",
+        "tests/cases/contains_effects/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "verification": {
@@ -1821,6 +1848,14 @@
       "note": "LLVM と単一 C++20 出力で公式サンプル 4 件を検証。ジャッジの非公開ケースは未検証。",
       "tests": [
         "examples/atcoder/abc/abc250/abc250_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc211/abc211_b.rusk": {
+      "status": "partial",
+      "note": "旧版と同一のソースを LLVM と単一 C++20 でコンパイルし、公式サンプル2件を検証。",
+      "tests": [
+        "examples/atcoder/abc/abc211/abc211_b.rusk",
         "tests/judge_samples.py"
       ]
     }

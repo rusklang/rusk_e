@@ -1,0 +1,7 @@
+fn take(ref rows: Vec<Vec<Int>>) -> Vec<Int> { return rows.pop(); }
+fn swapped(ref text: Str) -> Str { text = "new"; return "old"; }
+let rows = [[1], [2, 3]];
+wt rows.contains(take(rows)), rows;
+let text = "old value";
+wt text.contains(swapped(text)), text;
+wt [].contains("z"), [[[]]].contains([]), [[], [true]].contains([]);

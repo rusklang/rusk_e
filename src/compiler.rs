@@ -576,6 +576,13 @@ mod tests {
                 "expected Vec<Bool>, got Vec<Int>",
             ),
             ("let a = [false]; a[0] = 1;", "expected Bool"),
+            ("wt contains(1, 2);", "'contains' expects a vector or Str"),
+            ("wt [1].contains(false);", "expected Int, got Bool"),
+            (
+                r#"wt "abc".contains(0);"#,
+                "string search expects Char or Str",
+            ),
+            ("wt contains([]);", "'contains' expects two arguments"),
             ("wt [true] == [1];", "requires operands of the same type"),
             (
                 "let a = 1; a[0] = 2;",

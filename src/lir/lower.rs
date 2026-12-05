@@ -370,6 +370,11 @@ impl FunctionLowering {
                 length,
             } => self.repeat_vector(*ty, value, length, *position),
             hir::Value::Index { .. } => self.indexed_value(value),
+            hir::Value::Contains { sequence, needle } => {
+                let sequence = self.value_before(sequence, needle);
+                let needle = self.value(needle);
+                self.contains(sequence, needle)
+            }
             hir::Value::Length(vector) => {
                 let path = self.index_path(vector);
                 self.path_length(&path)

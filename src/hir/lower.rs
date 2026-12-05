@@ -472,6 +472,38 @@ fn lower_call(
     }
     if !context.signatures.contains_key(name.text.as_str()) {
         match (name.text.as_str(), arguments.as_slice()) {
+            ("contains", [sequence, needle]) => {
+                let mut collection = lower_expression(sequence, bindings, locals, context)?;
+                let mut sought = lower_expression(needle, bindings, locals, context)?;
+                collection.infer_vector_type(Type::vector_of(sought.ty(locals)));
+                let ty = collection.ty(locals);
+                let element = ty.sequence_element().ok_or_else(|| {
+                    sequence
+                        .position()
+                        .diagnostic(sources, "'contains' expects a vector or Str")
+                })?;
+                sought.infer_vector_type(element);
+                let needle_type = sought.ty(locals);
+                if ty == Type::Str {
+                    if !matches!(needle_type, Type::Char | Type::Str) {
+                        return Err(needle
+                            .position()
+                            .diagnostic(sources, "string search expects Char or Str"));
+                    }
+                } else if needle_type != element {
+                    return Err(needle.position().diagnostic(
+                        sources,
+                        format!("expected {element:?}, got {needle_type:?}"),
+                    ));
+                }
+                return Ok(ResolvedCall::BuiltinValue(Value::Contains {
+                    sequence: Box::new(collection),
+                    needle: Box::new(sought),
+                }));
+            }
+            ("contains", _) => {
+                return Err(error(sources, name, "'contains' expects two arguments"));
+            }
             ("assert", [argument]) => {
                 let value = lower_expression(argument, bindings, locals, context)?;
                 let condition = require_type(
