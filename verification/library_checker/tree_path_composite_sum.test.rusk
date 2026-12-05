@@ -1,0 +1,51 @@
+// verification-helper: PROBLEM https://judge.yosupo.jp/problem/tree_path_composite_sum
+include "../../lib/graph/tree-queries.rusk";
+
+in n: Int;
+in values(n): Vec<Int>;
+let heads = [-1; n];
+let next = [0; 2 * (n - 1)];
+let destinations = [0; next.len()];
+let slopes = [0; n - 1];
+let intercepts = [0; n - 1];
+for edge in 0..(n - 1) {
+    in u: Int, v: Int, b: Int, c: Int;
+    graph_add_arc(heads, next, destinations, 2 * edge, u, v);
+    graph_add_arc(heads, next, destinations, 2 * edge + 1, v, u);
+    slopes[edge] = b;
+    intercepts[edge] = c;
+}
+
+let parents = [0; n];
+let depth = [0; n];
+let weights = [];
+let order = tree_traverse(heads, next, destinations, weights, 0, parents, depth);
+
+let counts = [1; n];
+let subtree = values;
+let incoming = [0; n];
+for i in 1..n {
+    let vertex = order[n - i];
+    let parent = parents[vertex];
+    let arc = heads[vertex];
+    while destinations[arc] != parent { arc = next[arc]; }
+    let edge = arc / 2;
+    incoming[vertex] = edge;
+    counts[parent] += counts[vertex];
+    subtree[parent] = (subtree[parent] + slopes[edge] * subtree[vertex] + intercepts[edge] * counts[vertex]) % 998244353;
+}
+
+let answers = subtree;
+for i in 1..n {
+    let vertex = order[i];
+    let parent = parents[vertex];
+    let edge = incoming[vertex];
+    let b = slopes[edge];
+    let c = intercepts[edge];
+    let count = counts[vertex];
+    let from_vertex = (b * subtree[vertex] + c * count) % 998244353;
+    // Remove the child's contribution at the parent, then move the rest across the edge.
+    let outside = (answers[parent] - from_vertex) % 998244353;
+    answers[vertex] = (subtree[vertex] + b * outside + c * (n - count)) % 998244353;
+}
+wt answers;

@@ -1,0 +1,22 @@
+// verification-helper: PROBLEM https://judge.yosupo.jp/problem/jump_on_tree
+include "../../lib/graph/tree-queries.rusk";
+
+in n: Int, q: Int;
+let heads = [-1; n];
+let next = [0; 2 * (n - 1)];
+let destinations = [0; next.len()];
+for i in 0..(n - 1) {
+    in u: Int, v: Int;
+    graph_add_arc(heads, next, destinations, 2 * i, u, v);
+    graph_add_arc(heads, next, destinations, 2 * i + 1, v, u);
+}
+
+let parents = [0; n];
+let depth = [0; n];
+let weights = [];
+tree_traverse(heads, next, destinations, weights, 0, parents, depth);
+let table = tree_ancestor_table(parents);
+for i in 0..q {
+    in source: Int, target: Int, steps: Int;
+    wt tree_jump(table, depth, source, target, steps);
+}

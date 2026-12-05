@@ -45,6 +45,30 @@
         "tests/cases/longest_increasing_subsequence/main.rusk",
         "verification/library_checker/longest_increasing_subsequence.test.rusk"
       ]
+    },
+    "api-stdlib-71cf3669a78d3e45": {
+      "status": "partial",
+      "note": "整数配列の倍増表を取る tree_ancestor を用意。根を越える場合は -1 を返す。Lca と Option<Int> は未対応。",
+      "tests": [
+        "tests/cases/tree_queries/main.rusk",
+        "verification/library_checker/jump_on_tree.test.rusk"
+      ]
+    },
+    "api-stdlib-daf98cbd45995f77": {
+      "status": "partial",
+      "note": "配列として構築した倍増表と深さを tree_lca に渡すことで最小共通祖先を計算できる。Lca 型とメソッド形式は未対応。",
+      "tests": [
+        "tests/cases/tree_queries/main.rusk",
+        "verification/library_checker/lca.test.rusk"
+      ]
+    },
+    "api-stdlib-80fea79671af4a6d": {
+      "status": "partial",
+      "note": "dijkstra_int が非負重みの隣接リストから距離と直前頂点を計算する。ユーザー側で参照引数の配列を用意する。旧 API の Graph、ShortestPaths、Int128 距離は未対応。",
+      "tests": [
+        "tests/cases/dijkstra/main.rusk",
+        "verification/library_checker/shortest_path.test.rusk"
+      ]
     }
   },
   "verification": {
@@ -133,6 +157,46 @@
       "note": "ε 版で公式チェッカーの全 16 ケースが通過。アフィン写像を適用順に合成するセグメント木を解答内で定義。",
       "tests": [
         "verification/library_checker/point_set_range_composite.test.rusk",
+        "tests/library_checker.py"
+      ]
+    },
+    "verification/library_checker/jump_on_tree.test.rusk": {
+      "status": "equivalent",
+      "note": "ε 版で公式チェッカーの全 21 ケースが通過。共有の倍増表を使用。",
+      "tests": [
+        "verification/library_checker/jump_on_tree.test.rusk",
+        "tests/library_checker.py"
+      ]
+    },
+    "verification/library_checker/lca.test.rusk": {
+      "status": "equivalent",
+      "note": "ε 版で公式チェッカーの全 25 ケースが通過。共有の倍増表を使用。",
+      "tests": [
+        "verification/library_checker/lca.test.rusk",
+        "tests/library_checker.py"
+      ]
+    },
+    "verification/library_checker/shortest_path.test.rusk": {
+      "status": "equivalent",
+      "note": "ε 版で公式チェッカーの全 29 ケースが通過。共有の整数ヒープと Dijkstra 法を使用。",
+      "tests": [
+        "verification/library_checker/shortest_path.test.rusk",
+        "tests/library_checker.py"
+      ]
+    },
+    "verification/library_checker/tree_diameter.test.rusk": {
+      "status": "equivalent",
+      "note": "ε 版で公式チェッカーの全 16 ケースが通過。共通の木探索を2回実行し、経路を復元。",
+      "tests": [
+        "verification/library_checker/tree_diameter.test.rusk",
+        "tests/library_checker.py"
+      ]
+    },
+    "verification/library_checker/tree_path_composite_sum.test.rusk": {
+      "status": "equivalent",
+      "note": "ε 版で公式チェッカーの全 16 ケースが通過。共通の木探索順を使用する全方位 DP。",
+      "tests": [
+        "verification/library_checker/tree_path_composite_sum.test.rusk",
         "tests/library_checker.py"
       ]
     }

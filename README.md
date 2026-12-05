@@ -206,6 +206,8 @@ RUSK_LEGACY=/path/to/rusk-0.1.1 target/release/rusk --compat=0.1 compile main.ru
 
 `lib/dp/longest-increasing-subsequence.rusk` は、整数配列に対して `longest_increasing_subsequence(values, strict)` で全体の最長長、`longest_increasing_subsequence_lengths(values, strict)` で各位置を末尾とする最長長、`longest_increasing_subsequence_restore(values, strict)` で最長部分列の添字を返します。`strict` が `true` なら狭義単調増加、`false` なら非減少です。
 
+`lib/graph/tree-queries.rusk` は整数配列の隣接リストで、根付き木の探索、最小共通祖先、祖先や経路上の頂点への移動を提供します。経路の範囲を外れる移動は `-1` を返します。`lib/graph/dijkstra.rusk` の `dijkstra_int` は、同じ隣接リストで非負の辺重みを扱い、距離と直前の頂点を参照引数に書き込みます。到達不能な頂点は `-1` です。距離の加算が `Int` の範囲を超えると実行時エラーになります。
+
 [Library Checker の解答](verification/library_checker/) は ε の実行ファイルを公式チェッカーで検証します。CI と同じジェネレーターのリビジョンは `5994acc0f088a2fe84e8cc854a671053a9bfbaf6` です。生成済みの入力・正解・チェッカーを含むチェックアウトを `--problems` に渡します。
 
 ```sh

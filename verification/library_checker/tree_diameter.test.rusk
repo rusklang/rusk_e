@@ -1,0 +1,31 @@
+// verification-helper: PROBLEM https://judge.yosupo.jp/problem/tree_diameter
+include "../../lib/graph/tree-queries.rusk";
+
+in n: Int;
+let heads = [-1; n];
+let next = [0; 2 * (n - 1)];
+let destinations = [0; next.len()];
+let weights = [0; next.len()];
+for i in 0..(n - 1) {
+    in u: Int, v: Int, weight: Int;
+    let arc = 2 * i;
+    graph_add_arc(heads, next, destinations, arc, u, v);
+    graph_add_arc(heads, next, destinations, arc + 1, v, u);
+    weights[arc] = weight;
+    weights[arc + 1] = weight;
+}
+
+let parents = [0; n];
+let distances = [0; n];
+tree_traverse(heads, next, destinations, weights, 0, parents, distances);
+let start = tree_farthest(distances);
+tree_traverse(heads, next, destinations, weights, start, parents, distances);
+let end = tree_farthest(distances);
+let path = [end];
+let vertex = end;
+while vertex != start {
+    vertex = parents[vertex];
+    path.push(vertex);
+}
+wt distances[end], path.len();
+wt path;

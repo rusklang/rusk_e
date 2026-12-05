@@ -1,0 +1,6 @@
+// Each vertex heads a linked list of arcs, with -1 marking the end.
+fn graph_add_arc(ref heads: Vec<Int>, ref next: Vec<Int>, ref destinations: Vec<Int>, arc: Int, source: Int, target: Int) {
+    next[arc] = heads[source];
+    destinations[arc] = target;
+    heads[source] = arc;
+}

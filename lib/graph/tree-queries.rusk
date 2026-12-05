@@ -1,0 +1,98 @@
+include "adjacency.rusk";
+
+// For a connected tree, fill the parents and distances from root, and return
+// the vertices in parent-before-child order. Empty weights give unit edges.
+fn tree_traverse(ref heads: Vec<Int>, ref next: Vec<Int>, ref destinations: Vec<Int>, ref weights: Vec<Int>, root: Int, ref parents: Vec<Int>, ref distances: Vec<Int>) -> Vec<Int> {
+    let order = [root];
+    parents[root] = root;
+    distances[root] = 0;
+    let index = 0;
+    while index < order.len() {
+        let vertex = order[index];
+        index += 1;
+        let arc = heads[vertex];
+        while arc >= 0 {
+            let child = destinations[arc];
+            if child != parents[vertex] {
+                let weight = if weights { weights[arc] } else { 1 };
+                parents[child] = vertex;
+                distances[child] = distances[vertex] + weight;
+                order.push(child);
+            }
+            arc = next[arc];
+        }
+    }
+    return order;
+}
+
+// Returns the index of a largest distance in a nonempty array.
+fn tree_farthest(ref distances: Vec<Int>) -> Int {
+    let farthest = 0;
+    for vertex in 1..distances.len() {
+        if distances[vertex] > distances[farthest] { farthest = vertex; }
+    }
+    return farthest;
+}
+
+// The row at offset n*k contains each vertex's 2**k-th ancestor.
+fn tree_ancestor_table(ref parents: Vec<Int>) -> Vec<Int> {
+    let n = parents.len();
+    let span = 2;
+    let levels = 1;
+    while span < n {
+        span *= 2;
+        levels += 1;
+    }
+    let table = [0; levels * n];
+    for vertex in 0..n { table[vertex] = parents[vertex]; }
+    for level in 1..levels {
+        let previous = (level - 1) * n;
+        let row = level * n;
+        for vertex in 0..n {
+            table[row + vertex] = table[previous + table[previous + vertex]];
+        }
+    }
+    return table;
+}
+
+// The parent of the root is itself. An ancestor beyond the root returns -1.
+fn tree_ancestor(ref table: Vec<Int>, ref depth: Vec<Int>, vertex: Int, steps: Int) -> Int {
+    if steps < 0 || steps > depth[vertex] { return -1; }
+    let node = vertex;
+    let count = steps;
+    let row = 0;
+    while count > 0 {
+        if count & 1 { node = table[row + node]; }
+        count >>= 1;
+        row += depth.len();
+    }
+    return node;
+}
+
+fn tree_lca(ref table: Vec<Int>, ref depth: Vec<Int>, u: Int, v: Int) -> Int {
+    let a = tree_ancestor(table, depth, u, (depth[u] - depth[v]) >? 0);
+    let b = tree_ancestor(table, depth, v, (depth[v] - depth[u]) >? 0);
+    if a == b { return a; }
+
+    let n = depth.len();
+    let row = table.len() - n;
+    while row >= 0 {
+        let parent_a = table[row + a];
+        let parent_b = table[row + b];
+        if parent_a != parent_b {
+            a = parent_a;
+            b = parent_b;
+        }
+        row -= n;
+    }
+    return table[a];
+}
+
+fn tree_jump(ref table: Vec<Int>, ref depth: Vec<Int>, source: Int, target: Int, steps: Int) -> Int {
+    let common = tree_lca(table, depth, source, target);
+    let up = depth[source] - depth[common];
+    let length = up + depth[target] - depth[common];
+    if steps < 0 || steps > length { return -1; }
+    if steps <= up { return tree_ancestor(table, depth, source, steps); }
+    return tree_ancestor(table, depth, target, length - steps);
+}

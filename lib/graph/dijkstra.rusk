@@ -1,0 +1,29 @@
+include "../collections/int-min-heap.rusk";
+
+// Edges have nonnegative weights and distances are Int. Initialize both
+// output arrays with -1; unreachable vertices keep that marker.
+fn dijkstra_int(ref heads: Vec<Int>, ref next: Vec<Int>, ref destinations: Vec<Int>, ref weights: Vec<Int>, source: Int, ref distances: Vec<Int>, ref parents: Vec<Int>) {
+    let keys = [];
+    let vertices = [];
+    distances[source] = 0;
+    parents[source] = source;
+    int_heap_push(keys, vertices, 0, source);
+    while keys {
+        let distance = keys[0];
+        let vertex = vertices[0];
+        int_heap_remove_min(keys, vertices);
+        if distance != distances[vertex] { continue; }
+
+        let arc = heads[vertex];
+        while arc >= 0 {
+            let target = destinations[arc];
+            let candidate = distance + weights[arc];
+            if distances[target] < 0 || candidate < distances[target] {
+                distances[target] = candidate;
+                parents[target] = vertex;
+                int_heap_push(keys, vertices, candidate, target);
+            }
+            arc = next[arc];
+        }
+    }
+}

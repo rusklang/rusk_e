@@ -1,0 +1,36 @@
+// Parallel arrays hold the keys and associated values of a binary min-heap.
+fn int_heap_push(ref keys: Vec<Int>, ref values: Vec<Int>, key: Int, value: Int) {
+    let index = keys.len();
+    keys.push(key);
+    values.push(value);
+    while index > 0 {
+        let parent = (index - 1) / 2;
+        if keys[parent] <= key { break; }
+        keys[index] = keys[parent];
+        values[index] = values[parent];
+        index = parent;
+    }
+    keys[index] = key;
+    values[index] = value;
+}
+
+// Remove the front entry after the caller reads keys[0] and values[0].
+fn int_heap_remove_min(ref keys: Vec<Int>, ref values: Vec<Int>) {
+    let last_key = keys.pop();
+    let last_value = values.pop();
+    let length = keys.len();
+    if length == 0 { return; }
+
+    let index = 0;
+    let child = 1;
+    while child < length {
+        if child + 1 < length && keys[child + 1] < keys[child] { child += 1; }
+        if last_key <= keys[child] { break; }
+        keys[index] = keys[child];
+        values[index] = values[child];
+        index = child;
+        child = 2 * index + 1;
+    }
+    keys[index] = last_key;
+    values[index] = last_value;
+}

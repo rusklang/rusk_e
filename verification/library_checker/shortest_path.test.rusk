@@ -1,0 +1,33 @@
+// verification-helper: PROBLEM https://judge.yosupo.jp/problem/shortest_path
+include "../../lib/graph/adjacency.rusk";
+include "../../lib/graph/dijkstra.rusk";
+
+in n: Int, m: Int, source: Int, target: Int;
+let heads = [-1; n];
+let next = [0; m];
+let destinations = [0; m];
+let weights = [0; m];
+for arc in 0..m {
+    in u: Int, v: Int, weight: Int;
+    graph_add_arc(heads, next, destinations, arc, u, v);
+    weights[arc] = weight;
+}
+
+let distances = [-1; n];
+let parents = [-1; n];
+dijkstra_int(heads, next, destinations, weights, source, distances, parents);
+if distances[target] < 0 {
+    wt -1;
+} else {
+    let path = [target];
+    let vertex = target;
+    while vertex != source {
+        vertex = parents[vertex];
+        path.push(vertex);
+    }
+    let edges = path.len() - 1;
+    wt distances[target], edges;
+    for i in 0..edges {
+        wt path[edges - i], path[edges - i - 1];
+    }
+}
