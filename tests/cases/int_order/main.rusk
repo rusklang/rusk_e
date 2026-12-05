@@ -1,0 +1,14 @@
+include "../../../lib/algorithms/int-order.rusk";
+in n: Int, values(n): Vec<Int>, target: Int;
+let ordered = values.sorted();
+wt ordered;
+wt ordered.bisect_left(target), ordered.bisect_right(target);
+wt inversion_number(values);
+wt values;
+let size = values.unique();
+wt values;
+values.reverse();
+wt values;
+values.sort();
+wt values;
+wt size;

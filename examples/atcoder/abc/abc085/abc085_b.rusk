@@ -1,0 +1,8 @@
+// B - Kagami Mochi
+// https://atcoder.jp/contests/abc085/tasks/abc085_b
+// ソートと重複除去
+include "../../../../lib/algorithms/int-order.rusk";
+
+in n: Int, d(n): Vec<Int>;
+d.sort();
+wt d.unique();

@@ -1,0 +1,10 @@
+// B - Bitter Alchemy
+// https://atcoder.jp/contests/abc095/tasks/abc095_b
+// 貪欲法
+include "../../../../lib/algorithms/int-order.rusk";
+include "../../../../lib/math/int-basics.rusk";
+
+in n: Int, x: Int;
+in costs(n): Vec<Int>;
+costs.sort();
+wt n + (x - int_sum(costs)) / costs[0];

@@ -125,6 +125,55 @@
         "lib/math/int-basics.rusk",
         "tests/judge_samples.py"
       ]
+    },
+    "api-stdlib-0906c3ad72ce6362": {
+      "status": "partial",
+      "note": "明示的に include して Vec<Int> に使用できる。",
+      "tests": [
+        "tests/cases/int_order/main.rusk"
+      ]
+    },
+    "api-stdlib-0c0a710a68cf96d1": {
+      "status": "partial",
+      "note": "明示的に include して Vec<Int> に使用できる。探索対象は ref 引数なので配列変数を渡す。",
+      "tests": [
+        "tests/cases/int_order/main.rusk"
+      ]
+    },
+    "api-stdlib-44f16d7c78a943d4": {
+      "status": "partial",
+      "note": "明示的に include して Vec<Int> に使用できる。戻り値は Int。旧版の Int128 への拡張は未対応。",
+      "tests": [
+        "tests/cases/int_order/main.rusk"
+      ]
+    },
+    "api-stdlib-526d25ce509eaea6": {
+      "status": "partial",
+      "note": "明示的に include して Vec<Int> に使用できる。探索対象は ref 引数なので配列変数を渡す。",
+      "tests": [
+        "tests/cases/int_order/main.rusk"
+      ]
+    },
+    "api-stdlib-7ecc4f9951afd5ee": {
+      "status": "partial",
+      "note": "明示的に include して Vec<Int> に使用できる。",
+      "tests": [
+        "tests/cases/int_order/main.rusk"
+      ]
+    },
+    "api-stdlib-94227da654cf54c7": {
+      "status": "partial",
+      "note": "明示的に include して Vec<Int> に使用できる。",
+      "tests": [
+        "tests/cases/int_order/main.rusk"
+      ]
+    },
+    "api-stdlib-9fa3e3376cd6d8b3": {
+      "status": "partial",
+      "note": "明示的に include して Vec<Int> に使用できる。",
+      "tests": [
+        "tests/cases/int_order/main.rusk"
+      ]
     }
   },
   "verification": {
@@ -925,6 +974,110 @@
       "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
       "tests": [
         "examples/atcoder/abc/abc373/abc373_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/alds1_5_d.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/alds1_5_d.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc085/abc085_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc085/abc085_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc088/abc088_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc088/abc088_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc094/abc094_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc094/abc094_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc095/abc095_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc095/abc095_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc134/abc134_c.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc134/abc134_c.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc143/abc143_d.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc143/abc143_d.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc175/abc175_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 4 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc175/abc175_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc180/abc180_c.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc180/abc180_c.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc205/abc205_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 4 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc205/abc205_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc206/abc206_c.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc206/abc206_c.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc238/abc238_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc238/abc238_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc241/abc241_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc241/abc241_b.rusk",
         "tests/judge_samples.py"
       ]
     }

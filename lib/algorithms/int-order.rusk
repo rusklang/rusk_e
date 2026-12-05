@@ -1,0 +1,86 @@
+// Merge adjacent sorted runs. Taking from the right counts one inversion
+// for each remaining value on the left only when it is strictly smaller.
+fn int_merge_sort(ref values: Vec<Int>, ref scratch: Vec<Int>, lo: Int, hi: Int, count: Bool) -> Int {
+    if hi - lo < 2 { return 0; }
+    let mid = lo + (hi - lo) / 2;
+    let inversions = int_merge_sort(values, scratch, lo, mid, count);
+    inversions += int_merge_sort(values, scratch, mid, hi, count);
+    if values[mid - 1] <= values[mid] { return inversions; }
+
+    let left = lo;
+    let right = mid;
+    for index in lo..hi {
+        if right == hi || (left < mid && values[left] <= values[right]) {
+            scratch[index] = values[left];
+            left += 1;
+        } else {
+            scratch[index] = values[right];
+            right += 1;
+            if count { inversions += mid - left; }
+        }
+    }
+    for index in lo..hi { values[index] = scratch[index]; }
+    return inversions;
+}
+
+fn sort(ref values: Vec<Int>) {
+    let n = values.len();
+    let scratch = [0; n];
+    int_merge_sort(values, scratch, 0, n, false);
+}
+
+fn sorted(values: Vec<Int>) -> Vec<Int> {
+    sort(values);
+    return values;
+}
+
+fn inversion_number(values: Vec<Int>) -> Int {
+    let n = values.len();
+    let scratch = [0; n];
+    return int_merge_sort(values, scratch, 0, n, true);
+}
+
+fn int_bisect(ref values: Vec<Int>, target: Int, after_equal: Bool) -> Int {
+    let lo = 0;
+    let hi = values.len();
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2;
+        let value = values[mid];
+        if value < target || (after_equal && value == target) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    return lo;
+}
+
+fn bisect_left(ref values: Vec<Int>, target: Int) -> Int {
+    return int_bisect(values, target, false);
+}
+
+fn bisect_right(ref values: Vec<Int>, target: Int) -> Int {
+    return int_bisect(values, target, true);
+}
+
+fn unique(ref values: Vec<Int>) -> Int {
+    let size = 0;
+    for i in 0..values.len() {
+        if size == 0 || values[size - 1] != values[i] {
+            values[size] = values[i];
+            size += 1;
+        }
+    }
+    while values.len() > size { values.pop(); }
+    return size;
+}
+
+fn reverse(ref values: Vec<Int>) {
+    let n = values.len();
+    for i in 0..(n / 2) {
+        let j = n - 1 - i;
+        let tmp = values[i];
+        values[i] = values[j];
+        values[j] = tmp;
+    }
+}
