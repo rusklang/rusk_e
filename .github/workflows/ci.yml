@@ -60,6 +60,10 @@ jobs:
           target/library-checker-venv/bin/python -m pip install -r target/library-checker-problems/requirements.txt
           problems=$(python3 tests/library_checker.py --list-problems)
           mapfile -t problem_ids <<< "$problems"
-          target/library-checker-venv/bin/python target/library-checker-problems/generate.py -p "${problem_ids[@]}"
+          # The upstream tree generators recurse along long paths.
+          (
+            ulimit -S -s 262144
+            target/library-checker-venv/bin/python target/library-checker-problems/generate.py -p "${problem_ids[@]}"
+          )
           python3 tests/library_checker.py --problems target/library-checker-problems
           python3 tests/library_checker.py --problems target/library-checker-problems --backend cpp
