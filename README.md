@@ -37,7 +37,7 @@ if x != 0 {
 }
 ```
 
-ブロック内で宣言した変数のスコープはそのブロック内です。外側の変数には再代入でき、同名の変数を内側で宣言するとエラーになります。`wt` は値を左から順に評価・出力し、項目間に空白を入れます。`wt;` は改行だけを出力します。`Bool` の場合、`true` は `Yes`、`false` は `No` になります。
+ブロック内で宣言した変数のスコープはそのブロック内です。外側の変数には再代入でき、同名の変数を内側で宣言するとエラーになります。`wt` は値を左から順に評価・出力し、項目間に空白を入れます。`wt;` は改行だけを出力します。`wr` は項目間の空白を入れて末尾の改行を省きます。`wf` は改行の直後に標準出力をフラッシュします。`Bool` の場合、`true` は `Yes`、`false` は `No` になります。
 
 `in` は新しい `Int` 変数を宣言し、標準入力から空白区切りの10進整数を読みます。先頭に `+` または `-` を付けられます。入力が足りない場合、不正な整数、範囲外の整数では、宣言された名前の位置を診断して終了コード `1` で終了します。
 
@@ -217,4 +217,11 @@ cargo build --release --locked
 python3 tests/library_checker.py --list-problems
 python3 tests/library_checker.py --problems /path/to/generated-library-checker-problems
 python3 tests/library_checker.py --problems /path/to/generated-library-checker-problems --backend cpp
+```
+
+[AOJ の解答](verification/aoj/) と [AtCoder の解答](examples/atcoder/) の移植状況は互換性台帳で追跡しています。AOJ のサンプルはローカルの `~/procon-statements/aoj/problems` にある JSON を使います。AtCoder は旧版の固定リビジョンからサンプルを読みます。`--allow-missing` を付けると移植途中の一覧を検証でき、台帳に検証結果を記録済みの解答は必須です。
+
+```sh
+python3 tests/judge_samples.py aoj --allow-missing
+python3 tests/judge_samples.py atcoder --reference /path/to/rusk-c-0.1.1 --allow-missing
 ```

@@ -1,0 +1,17 @@
+// B - Intersection
+// https://atcoder.jp/contests/abc199/tasks/abc199_b
+// 区間の共通部分
+include "../../../../lib/math/int-basics.rusk";
+in n: Int;
+in a(n): Vec<Int>, b(n): Vec<Int>;
+let low = 0;
+let high = 1000;
+for value_index in 0..a.len() {
+    let value = a[value_index];
+    low = int_max(low, value);
+}
+for value_index in 0..b.len() {
+    let value = b[value_index];
+    high = int_min(high, value);
+}
+wt int_max(0, high - low + 1);

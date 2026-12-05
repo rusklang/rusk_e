@@ -1,0 +1,7 @@
+// verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/ITP1_1_D
+in seconds: Int;
+wr seconds / 3600;
+wr ':';
+wr seconds / 60 % 60;
+wr ':';
+wt seconds % 60;

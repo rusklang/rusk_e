@@ -1,0 +1,7 @@
+wr "num";
+wf "ber?";
+in n: Int;
+wf "text?";
+in text: Str;
+wr n, text;
+wt;

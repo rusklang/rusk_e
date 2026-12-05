@@ -1,0 +1,15 @@
+// verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/DPL_1_E
+in s: Str, t: Str;
+let row = [0; t.len() + 1];
+for j in 0..row.len() { row[j] = j; }
+for i in 0..s.len() {
+    let diagonal = row[0];
+    row[0] = i + 1;
+    for j in 0..t.len() {
+        let above = row[j + 1];
+        let cost = if s[i] == t[j] { 0 } else { 1 };
+        row[j + 1] = (diagonal + cost) <? (above + 1) <? (row[j] + 1);
+        diagonal = above;
+    }
+}
+wt row[-1];

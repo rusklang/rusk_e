@@ -1,0 +1,14 @@
+// C - management
+// https://atcoder.jp/contests/abc163/tasks/abc163_c
+// 頻度配列
+in n: Int;
+in managers(n - 1): Vec<Int>;
+let reports = [0; n];
+for manager_index in 0..managers.len() {
+    let manager = managers[manager_index];
+    reports[manager - 1] += 1;
+}
+for count_index in 0..reports.len() {
+    let count = reports[count_index];
+    wt count;
+}

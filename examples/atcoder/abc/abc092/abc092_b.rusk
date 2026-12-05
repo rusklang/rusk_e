@@ -1,0 +1,11 @@
+// B - Chocolate
+// https://atcoder.jp/contests/abc092/tasks/abc092_b
+// 整数の切り上げ
+in n: Int, d: Int, x: Int;
+in intervals(n): Vec<Int>;
+let answer = x;
+for interval_index in 0..intervals.len() {
+    let interval = intervals[interval_index];
+    answer += (d - 1) / interval + 1;
+}
+wt answer;

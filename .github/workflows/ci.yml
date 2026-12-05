@@ -67,3 +67,24 @@ jobs:
           )
           python3 tests/library_checker.py --problems target/library-checker-problems
           python3 tests/library_checker.py --problems target/library-checker-problems --backend cpp
+
+  atcoder-samples:
+    runs-on: ubuntu-24.04
+    env:
+      CLANG: clang-18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release --locked
+      - uses: actions/checkout@v6
+        with:
+          repository: rusklang/rusk
+          ref: 053343c923d511be2cb94cc07d18a0c5c71cb151
+          path: target/rusk-c-reference
+          sparse-checkout: examples/atcoder
+          persist-credentials: false
+      - run: |
+          python3 tests/judge_samples.py atcoder --reference target/rusk-c-reference --allow-missing
+          python3 tests/judge_samples.py atcoder --reference target/rusk-c-reference --allow-missing --backend cpp

@@ -28,6 +28,13 @@ pub(crate) struct Function {
     pub(crate) body: Vec<Statement>,
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum OutputMode {
+    Line,
+    Raw,
+    FlushLine,
+}
+
 pub(crate) enum Statement {
     Let {
         name: Lexeme,
@@ -45,7 +52,7 @@ pub(crate) enum Statement {
         compound: Option<(IntegerOp, Position)>,
         value: Expression,
     },
-    Write(Vec<Expression>),
+    Write(Vec<Expression>, OutputMode),
     Read(Vec<InputBinding>),
     Return {
         keyword: Lexeme,

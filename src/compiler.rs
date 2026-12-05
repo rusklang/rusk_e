@@ -50,7 +50,7 @@ mod tests {
         let path = Path::new("example.rusk");
         let compilation = load(source, path).unwrap();
         let ast = &compilation.0.ast;
-        let [syntax::ast::Statement::Write(values)] = ast.statements.as_slice() else {
+        let [syntax::ast::Statement::Write(values, _)] = ast.statements.as_slice() else {
             panic!("expected an output statement");
         };
         let [syntax::ast::Expression::Int(token)] = values.as_slice() else {
@@ -61,7 +61,7 @@ mod tests {
         let hir = hir::lower(ast, &compilation.0.sources).unwrap();
         assert!(matches!(
             hir.statements.as_slice(),
-            [hir::Statement::Write(values)] if matches!(values.as_slice(), [hir::Value::Int(42)])
+            [hir::Statement::Write(values, _)] if matches!(values.as_slice(), [hir::Value::Int(42)])
         ));
         let lir = lir::lower(&hir);
         assert!(lir.entry.locals.is_empty());
@@ -89,7 +89,7 @@ mod tests {
         let path = Path::new("example.rusk");
         let compilation = load(source, path).unwrap();
         let ast = &compilation.0.ast;
-        let [syntax::ast::Statement::Write(values)] = ast.statements.as_slice() else {
+        let [syntax::ast::Statement::Write(values, _)] = ast.statements.as_slice() else {
             panic!("expected an output statement");
         };
         let [syntax::ast::Expression::Char(token)] = values.as_slice() else {
@@ -100,7 +100,7 @@ mod tests {
         let hir = hir::lower(ast, &compilation.0.sources).unwrap();
         assert!(matches!(
             hir.statements.as_slice(),
-            [hir::Statement::Write(values)] if matches!(values.as_slice(), [hir::Value::Char(b'A')])
+            [hir::Statement::Write(values, _)] if matches!(values.as_slice(), [hir::Value::Char(b'A')])
         ));
         let lir = lir::lower(&hir);
         assert!(lir.entry.locals.is_empty());
@@ -136,7 +136,7 @@ mod tests {
             let hir = hir::lower(ast, &compilation.0.sources).unwrap();
             assert!(matches!(
                 hir.statements.as_slice(),
-                [hir::Statement::Write(values)] if matches!(values.as_slice(), [hir::Value::Char(c)] if *c == value)
+                [hir::Statement::Write(values, _)] if matches!(values.as_slice(), [hir::Value::Char(c)] if *c == value)
             ));
         }
     }
@@ -305,7 +305,7 @@ mod tests {
         let path = Path::new("example.rusk");
         let compilation = load("wt false && true;", path).unwrap();
         let ast = &compilation.0.ast;
-        let [Statement::Write(values)] = ast.statements.as_slice() else {
+        let [Statement::Write(values, _)] = ast.statements.as_slice() else {
             panic!("expected an output statement");
         };
         assert!(matches!(
@@ -321,7 +321,7 @@ mod tests {
                 && matches!(else_value.as_ref(), Expression::Bool { value: false, .. })
         ));
         let hir = hir::lower(ast, &compilation.0.sources).unwrap();
-        let [hir::Statement::Write(values)] = hir.statements.as_slice() else {
+        let [hir::Statement::Write(values, _)] = hir.statements.as_slice() else {
             panic!("expected a lowered output statement");
         };
         assert!(matches!(

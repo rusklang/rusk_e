@@ -1,4 +1,5 @@
 use crate::source::Position;
+pub(crate) use crate::syntax::ast::OutputMode;
 
 pub(crate) struct Program {
     pub(crate) interactive: bool,
@@ -47,7 +48,7 @@ pub(crate) enum Statement {
         compound: Option<(IntegerOp, Position)>,
         value: Value,
     },
-    Write(Vec<Value>),
+    Write(Vec<Value>, OutputMode),
     Return(Option<Value>),
     Call(Call),
     Discard(Value),

@@ -1,0 +1,11 @@
+// B - Contest with Drinks Easy
+// https://atcoder.jp/contests/abc050/tasks/abc050_b
+include "../../../../lib/math/int-basics.rusk";
+in n: Int;
+in t(n): Vec<Int>;
+let total = int_sum(t);
+in m: Int;
+for i in 0 .. m {
+    in p: Int, x: Int;
+    wt total - t[p - 1] + x;
+}

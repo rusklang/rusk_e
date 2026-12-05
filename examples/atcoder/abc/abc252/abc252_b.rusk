@@ -1,0 +1,19 @@
+// B - Takahashi's Failure
+// https://atcoder.jp/contests/abc252/tasks/abc252_b
+// 最大値と検索
+include "../../../../lib/math/int-basics.rusk";
+in n: Int, k: Int;
+in a(n): Vec<Int>, disliked(k): Vec<Int>;
+let best = 0;
+for value_index in 0..a.len() {
+    let value = a[value_index];
+    best = int_max(best, value);
+}
+let possible = false;
+for index_index in 0..disliked.len() {
+    let index = disliked[index_index];
+    if a[index - 1] == best {
+        possible = true;
+    }
+}
+wt possible;

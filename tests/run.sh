@@ -111,7 +111,7 @@ for group in "${groups[@]}"; do
         check_output "$work_dir/transpiled" "$expected"
         check_output "$work_dir/generated-cpp" "$expected"
     done
-    if [[ $group == tests/cases/interactive_io/ ]]; then
+    if [[ $group == tests/cases/interactive_io/ || $group == tests/cases/explicit_flush/ ]]; then
         check_interactive "$work_dir/program"
         check_interactive "$work_dir/unoptimized"
         check_interactive "$work_dir/transpiled"

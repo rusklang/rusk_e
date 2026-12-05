@@ -93,6 +93,38 @@
         "tests/cases/int_dictionary/main.rusk",
         "verification/library_checker/associative_array.test.rusk"
       ]
+    },
+    "api-stdlib-01640fe2dc3cc720": {
+      "status": "partial",
+      "note": "明示 include で int_abs を利用できる。旧版の名前・自動読み込み・メソッド呼び出しは未対応。",
+      "tests": [
+        "examples/atcoder/abc/abc373/abc373_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "api-stdlib-74aae9942a974168": {
+      "status": "partial",
+      "note": "明示 include で int_min を利用できる。旧版の名前・自動読み込み・メソッド呼び出しは未対応。",
+      "tests": [
+        "lib/math/int-basics.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "api-stdlib-9d40fb4ad60ef37e": {
+      "status": "partial",
+      "note": "明示 include で int_max を利用できる。旧版の名前・自動読み込み・メソッド呼び出しは未対応。",
+      "tests": [
+        "lib/math/int-basics.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "api-stdlib-e7cf3ef161fc0911": {
+      "status": "partial",
+      "note": "明示 include で int_sum を利用できる。旧版の名前・自動読み込み・メソッド呼び出しは未対応。",
+      "tests": [
+        "lib/math/int-basics.rusk",
+        "tests/judge_samples.py"
+      ]
     }
   },
   "verification": {
@@ -238,6 +270,662 @@
       "tests": [
         "verification/library_checker/unionfind_with_potential_non_commutative_group.test.rusk",
         "tests/library_checker.py"
+      ]
+    },
+    "verification/aoj/alds1_10_a.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/alds1_10_a.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/alds1_10_c.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/alds1_10_c.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/alds1_1_b.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/alds1_1_b.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/alds1_1_d.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/alds1_1_d.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/alds1_2_a.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/alds1_2_a.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/alds1_2_b.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/alds1_2_b.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/alds1_4_b.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/alds1_4_b.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/dpl_1_a.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/dpl_1_a.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/dpl_1_b.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/dpl_1_b.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/dpl_1_d.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/dpl_1_d.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/dpl_1_e.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/dpl_1_e.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/grl_1_a_standard.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/grl_1_a_standard.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/grl_5_a.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/grl_5_a.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_1_a.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/itp1_1_a.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_1_b.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/itp1_1_b.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_1_c.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/itp1_1_c.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_1_d.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/itp1_1_d.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_2_a.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/itp1_2_a.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_2_b.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/itp1_2_b.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_2_c.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/itp1_2_c.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_2_d.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/itp1_2_d.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_3_b.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/itp1_3_b.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_3_c.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/itp1_3_c.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_3_d.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/itp1_3_d.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_4_d.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/itp1_4_d.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_6_a.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/itp1_6_a.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_6_d.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/itp1_6_d.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_6_d_bulk.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/itp1_6_d_bulk.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_7_a.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/itp1_7_a.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_7_b.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/itp1_7_b.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_7_c.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/itp1_7_c.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_8_b.test.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/itp1_8_b.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc050/abc050_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc050/abc050_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc079/abc079_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc079/abc079_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc080/abc080_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc080/abc080_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc081/abc081_a.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc081/abc081_a.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc083/abc083_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc083/abc083_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc086/abc086_a.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc086/abc086_a.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc087/abc087_a.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 4 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc087/abc087_a.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc087/abc087_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc087/abc087_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc088/abc088_a.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc088/abc088_a.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc092/abc092_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc092/abc092_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc095/abc095_a.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc095/abc095_a.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc096/abc096_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc096/abc096_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc097/abc097_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc097/abc097_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc099/abc099_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc099/abc099_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc100/abc100_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc100/abc100_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc111/abc111_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc111/abc111_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc125/abc125_a.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc125/abc125_a.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc163/abc163_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 4 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc163/abc163_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc163/abc163_c.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc163/abc163_c.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc178/abc178_e.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc178/abc178_e.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc179/abc179_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc179/abc179_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc179/abc179_c.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc179/abc179_c.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc184/abc184_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc184/abc184_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc186/abc186_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc186/abc186_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc186/abc186_c.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc186/abc186_c.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc188/abc188_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc188/abc188_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc190/abc190_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc190/abc190_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc193/abc193_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc193/abc193_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc194/abc194_c.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc194/abc194_c.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc199/abc199_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc199/abc199_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc200/abc200_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc200/abc200_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc206/abc206_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc206/abc206_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc214/abc214_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 4 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc214/abc214_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc215/abc215_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc215/abc215_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc229/abc229_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc229/abc229_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc235/abc235_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc235/abc235_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc236/abc236_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc236/abc236_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc237/abc237_c.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc237/abc237_c.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc239/abc239_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 5 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc239/abc239_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc244/abc244_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc244/abc244_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc248/abc248_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc248/abc248_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc252/abc252_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc252/abc252_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc256/abc256_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc256/abc256_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc257/abc257_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc257/abc257_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc263/abc263_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc263/abc263_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc265/abc265_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc265/abc265_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc320/abc320_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc320/abc320_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc332/abc332_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc332/abc332_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc373/abc373_c.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc373/abc373_c.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc373/abc373_b.rusk": {
+      "status": "partial",
+      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc373/abc373_b.rusk",
+        "tests/judge_samples.py"
       ]
     }
   },
@@ -458,6 +1146,22 @@
       "tests": [
         "tests/run.sh",
         "tests/cases/includes/main.rusk"
+      ]
+    },
+    "docs/reference/grammar.md:121": {
+      "status": "partial",
+      "note": "wt・wr・wf の空白・末尾改行・明示フラッシュを検証。旧版の rd と型別の入出力 API は未対応。",
+      "tests": [
+        "tests/cases/explicit_flush/main.rusk",
+        "tests/run.sh"
+      ]
+    },
+    "docs/reference/index.md:45": {
+      "status": "partial",
+      "note": "wt・wr・wf の空白・末尾改行・明示フラッシュを検証。旧版の rd と型別の入出力 API は未対応。",
+      "tests": [
+        "tests/cases/explicit_flush/main.rusk",
+        "tests/run.sh"
       ]
     }
   }

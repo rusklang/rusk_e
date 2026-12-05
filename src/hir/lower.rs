@@ -220,11 +220,12 @@ fn lower_block<'ast>(
                 },
                 ResolvedCall::Function { call, .. } => Statement::Call(call),
             },
-            ast::Statement::Write(expressions) => Statement::Write(
+            ast::Statement::Write(expressions, mode) => Statement::Write(
                 expressions
                     .iter()
                     .map(|expression| lower_expression(expression, bindings, locals, context))
                     .collect::<Result<_, _>>()?,
+                *mode,
             ),
             ast::Statement::While {
                 condition,

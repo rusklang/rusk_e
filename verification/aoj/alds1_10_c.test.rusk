@@ -1,0 +1,25 @@
+// verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/ALDS1_10_C
+// Adapted from rusk_c's ALDS1_10_C solution.
+fn lcs(x: Str, y: Str) -> Int {
+    let width = y.len();
+    let row = [0; width + 1];
+    for i in 0..x.len() {
+        let diagonal = 0;
+        for j in 0..width {
+            let above = row[j + 1];
+            if x[i] == y[j] {
+                row[j + 1] = diagonal + 1;
+            } else if row[j] > above {
+                row[j + 1] = row[j];
+            }
+            diagonal = above;
+        }
+    }
+    return row[width];
+}
+
+in q: Int;
+for i in 0..q {
+    in x: Str, y: Str;
+    wt lcs(x, y);
+}

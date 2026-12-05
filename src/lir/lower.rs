@@ -228,7 +228,7 @@ impl FunctionLowering {
                     let length = self.value(length);
                     self.read_vector(LocalId(destination.0), length, *position);
                 }
-                hir::Statement::Write(values) => {
+                hir::Statement::Write(values, mode) => {
                     for (index, value) in values.iter().enumerate() {
                         let value = self.value(value);
                         if index != 0 {
@@ -236,7 +236,12 @@ impl FunctionLowering {
                         }
                         self.write(value);
                     }
-                    self.write_text("\n");
+                    if !matches!(mode, hir::OutputMode::Raw) {
+                        self.write_text("\n");
+                    }
+                    if matches!(mode, hir::OutputMode::FlushLine) {
+                        self.operations.push(Operation::FlushOutput);
+                    }
                 }
                 hir::Statement::Return(value) => {
                     let value = value.as_ref().map(|value| self.value(value));

@@ -1,0 +1,15 @@
+// B - Blocks on Grid
+// https://atcoder.jp/contests/abc186/tasks/abc186_b
+include "../../../../lib/math/int-basics.rusk";
+in h: Int, w: Int;
+let total = 0;
+let lowest = 100;
+for r in 0 .. h {
+    in row(w): Vec<Int>;
+    for x_index in 0..row.len() {
+        let x = row[x_index];
+        total += x;
+        lowest = int_min(lowest, x);
+    }
+}
+wt total - lowest * h * w;

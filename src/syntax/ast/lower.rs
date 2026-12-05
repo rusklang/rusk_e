@@ -165,6 +165,12 @@ impl Lowering<'_, '_> {
                     .output_opt
                     .as_ref()
                     .map_or_else(Vec::new, |output| self.lower_arguments(&output.arguments)),
+                match statement.output.output_keyword.output_keyword.text() {
+                    "wt" => super::OutputMode::Line,
+                    "wr" => super::OutputMode::Raw,
+                    "wf" => super::OutputMode::FlushLine,
+                    _ => unreachable!("the grammar restricts output keywords"),
+                },
             ),
             CstStatement::ReturnStatement(statement) => {
                 let statement = &statement.return_statement;

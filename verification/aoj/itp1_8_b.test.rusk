@@ -1,0 +1,13 @@
+// verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/ITP1_8_B
+let digits = "0123456789";
+loop {
+    in word: Str;
+    if word.len() == 1 && word[0] == '0' { break; }
+    let total = 0;
+    for i in 0..word.len() {
+        let digit = 0;
+        while digits[digit] != word[i] { digit += 1; }
+        total += digit;
+    }
+    wt total;
+}

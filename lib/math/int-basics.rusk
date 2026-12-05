@@ -1,0 +1,17 @@
+fn int_min(a: Int, b: Int) -> Int {
+    return a <? b;
+}
+
+fn int_max(a: Int, b: Int) -> Int {
+    return a >? b;
+}
+
+fn int_abs(value: Int) -> Int {
+    return if value < 0 { -value } else { value };
+}
+
+fn int_sum(ref values: Vec<Int>) -> Int {
+    let sum = 0;
+    for index in 0..values.len() { sum += values[index]; }
+    return sum;
+}

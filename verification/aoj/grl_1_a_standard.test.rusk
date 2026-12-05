@@ -1,0 +1,20 @@
+// verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/GRL_1_A
+include "../../lib/graph/adjacency.rusk";
+include "../../lib/graph/dijkstra.rusk";
+
+in n: Int, m: Int, source: Int;
+let heads = [-1; n];
+let next = [0; m];
+let destinations = [0; m];
+let weights = [0; m];
+for arc in 0..m {
+    in u: Int, v: Int, weight: Int;
+    graph_add_arc(heads, next, destinations, arc, u, v);
+    weights[arc] = weight;
+}
+let distances = [-1; n];
+let parents = [-1; n];
+dijkstra_int(heads, next, destinations, weights, source, distances, parents);
+for vertex in 0..n {
+    if distances[vertex] < 0 { wt "INF"; } else { wt distances[vertex]; }
+}
