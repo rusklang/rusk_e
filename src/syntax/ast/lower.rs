@@ -10,10 +10,10 @@ use crate::{
             Additive, Arguments, AssignmentOperator, Bindings, BitAnd, BitOr, BitXor, Block,
             CallArguments, CallStatementTail, Compared, Comparison, DoEnd, ElseBranch, ElseValue,
             Expression as CstExpression, Extremum, ExtremumOperator, FunctionDeclaration,
-            IfExpression, IfStatement, IndexedRep, InputTarget, Item, LogicalAnd, MethodCall,
-            Multiplicative, NamedValue, Postfix, PostfixPart, Primary, Product, RepBounds, RepHead,
-            Shift, ShiftOperator, Statement as CstStatement, Sum, TypeName as CstTypeName, Unary,
-            VectorLiteral, VectorTail,
+            IfExpression, IfStatement, IndexedRep, InputTarget, Item, LogicalAnd, LoopForm,
+            MethodCall, Multiplicative, NamedValue, Postfix, PostfixPart, Primary, Product,
+            RepBounds, RepHead, Shift, ShiftOperator, Statement as CstStatement, Sum,
+            TypeName as CstTypeName, Unary, VectorLiteral, VectorTail,
         },
     },
 };
@@ -285,9 +285,47 @@ impl Lowering<'_, '_> {
                         .collect(),
                 )
             }
-            CstStatement::DoStatement(statement) => {
+            CstStatement::Iteration(part) => {
+                let iteration = &part.iteration;
+                let label = iteration
+                    .iteration_opt
+                    .as_ref()
+                    .map(|part| self.lexeme(&part.loop_label.identifier.identifier));
+                self.lower_loop(label, &iteration.loop_form)
+            }
+            CstStatement::BreakStatement(statement) => Statement::Break(
+                self.position(&statement.break_statement.break_keyword.break_keyword),
+                statement
+                    .break_statement
+                    .break_statement_opt
+                    .as_ref()
+                    .map(|part| self.lexeme(&part.identifier.identifier)),
+            ),
+            CstStatement::ContinueStatement(statement) => Statement::Continue(
+                self.position(
+                    &statement
+                        .continue_statement
+                        .continue_keyword
+                        .continue_keyword,
+                ),
+                statement
+                    .continue_statement
+                    .continue_statement_opt
+                    .as_ref()
+                    .map(|part| self.lexeme(&part.identifier.identifier)),
+            ),
+            CstStatement::IfStatement(statement) => {
+                self.lower_if_statement(&statement.if_statement)
+            }
+        }
+    }
+
+    fn lower_loop(&self, label: Option<Lexeme>, form: &LoopForm<'_>) -> Statement {
+        match form {
+            LoopForm::DoStatement(statement) => {
                 let statement = &statement.do_statement;
                 Statement::While {
+                    label,
                     test_after_body: true,
                     condition: self.lower_expression(&statement.condition),
                     body: self.lower_block(&statement.body),
@@ -297,9 +335,10 @@ impl Lowering<'_, '_> {
                     },
                 }
             }
-            CstStatement::WhileStatement(statement) => {
+            LoopForm::WhileStatement(statement) => {
                 let statement = &statement.while_statement;
                 Statement::While {
+                    label,
                     test_after_body: false,
                     condition: self.lower_expression(&statement.condition),
                     body: self.lower_block(&statement.body),
@@ -309,9 +348,10 @@ impl Lowering<'_, '_> {
                         .map_or_else(Vec::new, |branch| self.lower_block(&branch.loop_else.block)),
                 }
             }
-            CstStatement::LoopStatement(statement) => {
+            LoopForm::LoopStatement(statement) => {
                 let statement = &statement.loop_statement;
                 Statement::While {
+                    label,
                     test_after_body: false,
                     condition: Expression::Bool {
                         value: true,
@@ -321,7 +361,7 @@ impl Lowering<'_, '_> {
                     else_block: Vec::new(),
                 }
             }
-            CstStatement::RepStatement(statement) => {
+            LoopForm::RepStatement(statement) => {
                 let statement = &statement.rep_statement;
                 let (name, source) = match statement.rep_head.as_ref() {
                     RepHead::ForwardRep(part) => match part.forward_rep.rep_bounds.as_ref() {
@@ -338,8 +378,9 @@ impl Lowering<'_, '_> {
                     }
                 };
                 Statement::For {
+                    label,
                     name,
-                    source,
+                    source: Box::new(source),
                     body: self.lower_block(&statement.body),
                     else_block: statement
                         .rep_statement_opt
@@ -347,11 +388,12 @@ impl Lowering<'_, '_> {
                         .map_or_else(Vec::new, |part| self.lower_block(&part.loop_else.block)),
                 }
             }
-            CstStatement::ForStatement(statement) => {
+            LoopForm::ForStatement(statement) => {
                 let statement = &statement.for_statement;
                 Statement::For {
+                    label,
                     name: Some(self.lexeme(&statement.name.identifier)),
-                    source: {
+                    source: Box::new({
                         let first = self.lower_expression(&statement.for_source.first);
                         match &statement.for_source.for_source_opt {
                             Some(tail) => ForSource::Range {
@@ -362,27 +404,13 @@ impl Lowering<'_, '_> {
                             },
                             None => ForSource::Sequence(first),
                         }
-                    },
+                    }),
                     body: self.lower_block(&statement.body),
                     else_block: statement
                         .for_statement_opt
                         .as_ref()
                         .map_or_else(Vec::new, |branch| self.lower_block(&branch.loop_else.block)),
                 }
-            }
-            CstStatement::BreakStatement(statement) => Statement::Break(
-                self.position(&statement.break_statement.break_keyword.break_keyword),
-            ),
-            CstStatement::ContinueStatement(statement) => Statement::Continue(
-                self.position(
-                    &statement
-                        .continue_statement
-                        .continue_keyword
-                        .continue_keyword,
-                ),
-            ),
-            CstStatement::IfStatement(statement) => {
-                self.lower_if_statement(&statement.if_statement)
             }
         }
     }

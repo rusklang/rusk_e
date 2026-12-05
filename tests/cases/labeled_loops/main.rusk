@@ -1,0 +1,58 @@
+let trace: Vec<Int> = [];
+outer: for i in 0..3 {
+    inner: for j in 0..3 {
+        trace.push_back(i * 10 + j);
+        if j == 1 { continue outer; }
+    } else { trace.push_back(-1); }
+} else { trace.push_back(999); }
+wt trace;
+trace = [];
+outer: for i in 0..3 {
+    for j in 0..3 {
+        trace.push_back(i * 10 + j);
+        if i == 1 && j == 1 { break outer; }
+    } else { trace.push_back(100); }
+} else { trace.push_back(-1); }
+wt trace;
+let outer = 7;
+outer // label and colon may span lines
+: // the loop can follow a comment
+loop { wt outer; break outer; }
+outer: while true { break outer; }
+outer: rep i, 4 {
+    rep 2 {
+        if i == 0 { continue outer; }
+        if i == 2 { break outer; }
+        wt i;
+    } else { wt 8; }
+} else { wt 9; }
+outer: rrep i, 2, 6 {
+    rep j, 5, 7 {
+        if i == 5 { continue outer; }
+        if i == 3 { break outer; }
+        wt i, j;
+    } else { wt 8; }
+} else { wt 9; }
+let pass = 0;
+outer: do {
+    pass += 1;
+    loop { while true { continue outer; } }
+} while pass < 2 else { wt pass; }
+rows: rep i, 3 {
+    once: do {} while false else {
+        if i == 0 { continue rows; }
+        if i == 2 { break rows; }
+        wt i;
+    }
+    wt 8;
+} else { wt 99; }
+fn choose(flag: Bool) -> Int {
+    search: loop {
+        do {
+            if flag { break search; }
+            return 11;
+        } while false else { return 99; }
+    }
+    return 12;
+}
+wt choose(false), choose(true);

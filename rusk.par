@@ -11,7 +11,8 @@
 %scanner TYPE {
     %line_comment "//"
     %on TypeOpen %push TYPE
-    %on Identifier, TypeClose %pop
+    // A colon also introduces a loop label. Its loop keyword resumes ordinary scanning.
+    %on Identifier, TypeClose, DoKeyword, WhileKeyword, LoopKeyword, ForKeyword, RepKeyword, RrepKeyword %pop
 }
 
 %%
@@ -52,11 +53,7 @@ Statement
     | Output
     | ReturnStatement
     | IfStatement
-    | DoStatement
-    | WhileStatement
-    | LoopStatement
-    | RepStatement
-    | ForStatement
+    | Iteration
     | Block
     | BreakStatement
     | ContinueStatement
@@ -80,6 +77,9 @@ CallStatementTail: CallArguments | MethodCall;
 IfStatement: IfKeyword Expression@condition Block@then_block [ ElseClause ];
 ElseClause: ElseKeyword ElseBranch;
 ElseBranch: Block | IfStatement;
+Iteration: [ LoopLabel ] LoopForm;
+LoopLabel: Identifier TypeColon;
+LoopForm: DoStatement | WhileStatement | LoopStatement | RepStatement | ForStatement;
 DoStatement: DoKeyword Block@body WhileKeyword Expression@condition DoEnd;
 DoEnd: LoopElse | ';';
 WhileStatement: WhileKeyword Expression@condition Block@body [ LoopElse ];
@@ -96,8 +96,8 @@ RepStep: ',' Expression;
 ForSource: Expression@first [ RangeEnd ];
 RangeEnd: '..' Expression@end;
 LoopElse: ElseKeyword Block;
-BreakStatement: BreakKeyword ';';
-ContinueStatement: ContinueKeyword ';';
+BreakStatement: BreakKeyword [ Identifier ] ';';
+ContinueStatement: ContinueKeyword [ Identifier ] ';';
 Block: '{' { Statement } '}';
 
 // Expression precedence, from lowest to highest.
@@ -193,12 +193,12 @@ OutputKeyword: /w[trf]/ ?= /[^A-Za-z0-9_]/;
 ReturnKeyword: 'return' ?= /[^A-Za-z0-9_]/;
 IfKeyword: 'if' ?= /[^A-Za-z0-9_]/;
 ElseKeyword: 'else' ?= /[^A-Za-z0-9_]/;
-DoKeyword: 'do' ?= /[^A-Za-z0-9_]/;
-WhileKeyword: 'while' ?= /[^A-Za-z0-9_]/;
-LoopKeyword: 'loop' ?= /[^A-Za-z0-9_]/;
-RepKeyword: 'rep' ?= /[^A-Za-z0-9_]/;
-RrepKeyword: 'rrep' ?= /[^A-Za-z0-9_]/;
-ForKeyword: 'for' ?= /[^A-Za-z0-9_]/;
+DoKeyword: <INITIAL, TYPE>'do' ?= /[^A-Za-z0-9_]/;
+WhileKeyword: <INITIAL, TYPE>'while' ?= /[^A-Za-z0-9_]/;
+LoopKeyword: <INITIAL, TYPE>'loop' ?= /[^A-Za-z0-9_]/;
+RepKeyword: <INITIAL, TYPE>'rep' ?= /[^A-Za-z0-9_]/;
+RrepKeyword: <INITIAL, TYPE>'rrep' ?= /[^A-Za-z0-9_]/;
+ForKeyword: <INITIAL, TYPE>'for' ?= /[^A-Za-z0-9_]/;
 BreakKeyword: 'break' ?= /[^A-Za-z0-9_]/;
 ContinueKeyword: 'continue' ?= /[^A-Za-z0-9_]/;
 TrueLiteral: 'true' ?= /[^A-Za-z0-9_]/;

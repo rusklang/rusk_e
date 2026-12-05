@@ -2175,14 +2175,15 @@
     },
     "tests/blocks_labels.rs": {
       "status": "partial",
-      "note": "do_while_runs_first_and_checks_after_continue_but_not_after_break と do_while_else_runs_only_after_a_false_condition のラベルなし経路を照合。ラベルとブロック式の経路は未移植。 rep・rrep の回数・区間・刻み、端点の評価順、自然終了、最小値・最大値の反復を追加。",
+      "note": "do_while_runs_first_and_checks_after_continue_but_not_after_break と do_while_else_runs_only_after_a_false_condition のラベルなし経路を照合。ブロック式の経路は未移植。 rep・rrep の回数・区間・刻み、端点の評価順、自然終了、最小値・最大値の反復を追加。 ラベルを使う多重ループと do・rep・rrep の例を追加し、関数境界・重複・未定義ラベルも検証。",
       "tests": [
         "tests/cases/do_while/main.rusk",
         "src/compiler.rs",
         "tests/verify.py",
         "tests/cases/rep_bounds/main.rusk",
         "tests/cases/rep_control/main.rusk",
-        "tests/cases/rep_step_error/main.rusk"
+        "tests/cases/rep_step_error/main.rusk",
+        "tests/cases/labeled_loops/main.rusk"
       ]
     },
     "tests/standard_expansion.rs": {
@@ -2760,13 +2761,28 @@
     },
     "docs/reference/control-flow.md:44": {
       "status": "partial",
-      "note": "回数指定、添字の省略、開始値、刻み幅、逆順を実装。端点・刻みの評価順、スコープ、診断位置、break、continue、else を検証。ラベルと任意のブロック式は未移植。",
+      "note": "回数指定、添字の省略、開始値、刻み幅、逆順を実装。端点・刻みの評価順、スコープ、診断位置、break、continue、else を検証。 全ループ形式でラベルのスコープ、外側への break・continue、else の実行条件を検証。条件や式の中のブロックからの脱出は未移植。",
       "tests": [
         "tests/cases/rep_bounds/main.rusk",
         "tests/cases/rep_control/main.rusk",
         "tests/cases/rep_step_error/main.rusk",
         "src/compiler.rs",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/labeled_loops/main.rusk"
+      ]
+    },
+    "docs/reference/blocks-labels.md:73": {
+      "status": "partial",
+      "note": "全ループ形式でラベルのスコープ、外側への break・continue、else の実行条件を検証。条件や式の中のブロックからの脱出は未移植。",
+      "tests": [
+        "tests/cases/labeled_loops/main.rusk"
+      ]
+    },
+    "docs/reference/control-flow.md:111": {
+      "status": "partial",
+      "note": "全ループ形式でラベルのスコープ、外側への break・continue、else の実行条件を検証。条件や式の中のブロックからの脱出は未移植。",
+      "tests": [
+        "tests/cases/labeled_loops/main.rusk"
       ]
     }
   }

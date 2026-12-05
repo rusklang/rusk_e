@@ -138,7 +138,7 @@ pub(super) fn lower_functions(
             signatures,
             types: &types,
             result: ReturnContext::Function(signature.result),
-            loop_depth: 0,
+            loop_labels: &[],
         };
         let mut locals = signature.parameters.iter().map(|&(t, _)| t).collect();
         let mut bindings = HashMap::new();

@@ -71,8 +71,9 @@ pub(crate) enum Statement {
         body: Vec<Statement>,
         else_block: Vec<Statement>,
     },
-    Break,
-    Continue,
+    // Number of intervening loop bodies between the jump and its destination.
+    Break(usize),
+    Continue(usize),
     If {
         condition: Value,
         then_block: Vec<Statement>,

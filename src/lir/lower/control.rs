@@ -149,7 +149,8 @@ impl FunctionLowering {
         else_block: &[hir::Statement],
         natural_exit: Option<BlockId>,
     ) -> Option<BlockId> {
-        (hir::flow(body).breaks || (natural_exit.is_some() && hir::flow(else_block).next))
+        (hir::flow(body).breaks_current_loop()
+            || (natural_exit.is_some() && hir::flow(else_block).next))
             .then(|| self.new_block())
     }
 

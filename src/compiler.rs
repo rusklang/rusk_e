@@ -401,6 +401,42 @@ mod tests {
     }
 
     #[test]
+    fn checks_loop_label_scope_and_reachability() {
+        let path = Path::new("example.rusk");
+        for (source, message) in [
+            (
+                "a: loop { a: rep 0 {} }",
+                "example.rusk:1:11: duplicate active loop label",
+            ),
+            (
+                "a: loop { break b; }",
+                "example.rusk:1:17: unknown loop label 'b'",
+            ),
+            (
+                "a: do {} while false else { continue a; }",
+                "unknown loop label 'a'",
+            ),
+            ("a: loop { break; } break a;", "unknown loop label 'a'"),
+            (
+                "fn f() { break a; } a: loop { f(); break; }",
+                "unknown loop label 'a'",
+            ),
+            (
+                "fn f() -> Int { a: loop { loop { break a; } } }",
+                "may finish without returning a value",
+            ),
+        ] {
+            let diagnostic = transpile(source, path).unwrap_err();
+            assert!(diagnostic.contains(message), "{source}: {diagnostic}");
+        }
+        transpile(
+            "fn f() -> Int { a: loop { do { continue a; } while false; } }",
+            path,
+        )
+        .unwrap();
+    }
+
+    #[test]
     fn checks_repetition_bounds_and_index_scope() {
         let path = Path::new("example.rusk");
         for (source, message) in [

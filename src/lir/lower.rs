@@ -262,19 +262,23 @@ impl FunctionLowering {
                         return false;
                     }
                 }
-                hir::Statement::Break => {
+                hir::Statement::Break(depth) => {
                     let target = self
                         .loops
-                        .last()
+                        .iter()
+                        .rev()
+                        .nth(*depth)
                         .and_then(|targets| targets.break_target)
                         .expect("HIR break must have a reachable loop exit");
                     self.end_block(Terminator::Jump(target));
                     return false;
                 }
-                hir::Statement::Continue => {
+                hir::Statement::Continue(depth) => {
                     let target = self
                         .loops
-                        .last()
+                        .iter()
+                        .rev()
+                        .nth(*depth)
                         .expect("HIR continue must be inside a loop")
                         .continue_target;
                     self.end_block(Terminator::Jump(target));

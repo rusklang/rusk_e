@@ -23,7 +23,7 @@ pub(crate) fn lower(ast: &ast::Program, sources: &SourceFiles) -> Result<Program
         signatures: &signatures,
         types: &types,
         result: ReturnContext::TopLevel,
-        loop_depth: 0,
+        loop_labels: &[],
     };
     let mut locals = Vec::new();
     let statements = lower_block(&ast.statements, &mut HashMap::new(), &mut locals, &context)?;
@@ -42,13 +42,68 @@ struct Lowering<'context, 'ast> {
     signatures: &'context Signatures<'ast>,
     types: &'context TypeBindings<'ast>,
     result: ReturnContext,
-    loop_depth: usize,
+    loop_labels: &'context [Option<&'context str>],
 }
 
 #[derive(Clone, Copy)]
 enum ReturnContext {
     TopLevel,
     Function(Option<Type>),
+}
+
+fn lower_loop_body<'ast>(
+    label: Option<&ast::Lexeme>,
+    body: &'ast [ast::Statement],
+    bindings: &mut HashMap<&'ast str, LocalId>,
+    locals: &mut Vec<Type>,
+    context: &Lowering<'_, '_>,
+) -> Result<Vec<Statement>, String> {
+    let mut labels = context.loop_labels.to_vec();
+    if let Some(label) = label
+        && labels.contains(&Some(label.text.as_str()))
+    {
+        return Err(label
+            .position
+            .diagnostic(context.sources, "duplicate active loop label"));
+    }
+    labels.push(label.map(|name| name.text.as_str()));
+    lower_block(
+        body,
+        bindings,
+        locals,
+        &Lowering {
+            loop_labels: &labels,
+            ..*context
+        },
+    )
+}
+
+fn jump_depth(
+    context: &Lowering<'_, '_>,
+    position: crate::source::Position,
+    label: Option<&ast::Lexeme>,
+    keyword: &str,
+) -> Result<usize, String> {
+    if let Some(label) = label {
+        return context
+            .loop_labels
+            .iter()
+            .rev()
+            .position(|name| *name == Some(label.text.as_str()))
+            .ok_or_else(|| {
+                label.position.diagnostic(
+                    context.sources,
+                    format!("unknown loop label '{}'", label.text),
+                )
+            });
+    }
+    if context.loop_labels.is_empty() {
+        return Err(position.diagnostic(
+            context.sources,
+            format!("'{keyword}' is only allowed inside a loop"),
+        ));
+    }
+    Ok(0)
 }
 
 fn lower_block<'ast>(
@@ -281,29 +336,25 @@ fn lower_block<'ast>(
                 *mode,
             ),
             ast::Statement::While {
+                label,
                 test_after_body,
                 condition,
                 body,
                 else_block,
-            } => {
-                let loop_context = Lowering {
-                    loop_depth: context.loop_depth + 1,
-                    ..*context
-                };
-                Statement::While {
-                    test_after_body: *test_after_body,
-                    condition: lower_condition(condition, bindings, locals, context)?,
-                    body: lower_block(body, bindings, locals, &loop_context)?,
-                    else_block: lower_block(else_block, bindings, locals, context)?,
-                }
-            }
+            } => Statement::While {
+                test_after_body: *test_after_body,
+                condition: lower_condition(condition, bindings, locals, context)?,
+                body: lower_loop_body(label.as_ref(), body, bindings, locals, context)?,
+                else_block: lower_block(else_block, bindings, locals, context)?,
+            },
             ast::Statement::For {
+                label,
                 name,
                 source,
                 body,
                 else_block,
             } => {
-                let (source, element) = match source {
+                let (source, element) = match source.as_ref() {
                     ast::ForSource::Range {
                         start,
                         end,
@@ -351,11 +402,7 @@ fn lower_block<'ast>(
                     check_new_binding(name, bindings, sources)?;
                     bindings.insert(name.text.as_str(), destination);
                 }
-                let loop_context = Lowering {
-                    loop_depth: context.loop_depth + 1,
-                    ..*context
-                };
-                let body = lower_block(body, bindings, locals, &loop_context)?;
+                let body = lower_loop_body(label.as_ref(), body, bindings, locals, context)?;
                 if let Some(name) = name {
                     bindings.remove(name.text.as_str());
                 }
@@ -366,21 +413,11 @@ fn lower_block<'ast>(
                     else_block: lower_block(else_block, bindings, locals, context)?,
                 }
             }
-            ast::Statement::Break(position) => {
-                if context.loop_depth == 0 {
-                    return Err(
-                        position.diagnostic(sources, "'break' is only allowed inside a loop")
-                    );
-                }
-                Statement::Break
+            ast::Statement::Break(position, label) => {
+                Statement::Break(jump_depth(context, *position, label.as_ref(), "break")?)
             }
-            ast::Statement::Continue(position) => {
-                if context.loop_depth == 0 {
-                    return Err(
-                        position.diagnostic(sources, "'continue' is only allowed inside a loop")
-                    );
-                }
-                Statement::Continue
+            ast::Statement::Continue(position, label) => {
+                Statement::Continue(jump_depth(context, *position, label.as_ref(), "continue")?)
             }
             ast::Statement::If {
                 condition,
