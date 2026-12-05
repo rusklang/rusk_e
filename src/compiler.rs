@@ -1,7 +1,17 @@
 mod source_loader;
 
-use crate::{codegen::llvm, hir, lir};
+use crate::{
+    codegen::{cpp, llvm},
+    hir, lir,
+};
 use std::path::{Path, PathBuf};
+
+#[derive(Default)]
+pub(crate) enum TranspileTarget {
+    #[default]
+    LlvmIr,
+    Cpp,
+}
 
 pub(crate) struct Compilation(source_loader::Loaded);
 
@@ -14,16 +24,19 @@ impl Compilation {
         &self.0.dependencies
     }
 
-    pub(crate) fn transpile(&self) -> Result<String, String> {
+    pub(crate) fn transpile(&self, target: TranspileTarget) -> Result<String, String> {
         let hir = hir::lower(&self.0.ast, &self.0.sources)?;
         let lir = lir::lower(&hir);
-        Ok(llvm::generate(&lir, &self.0.sources))
+        Ok(match target {
+            TranspileTarget::LlvmIr => llvm::generate(&lir, &self.0.sources),
+            TranspileTarget::Cpp => cpp::generate(&lir, &self.0.sources),
+        })
     }
 }
 
 #[cfg(test)]
 fn transpile(source: &str, path: &Path) -> Result<String, String> {
-    load(source, path)?.transpile()
+    load(source, path)?.transpile(TranspileTarget::LlvmIr)
 }
 
 #[cfg(test)]

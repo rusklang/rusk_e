@@ -1,0 +1,146 @@
+// Rusk-provided code: MIT-0
+#include <bit>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <limits>
+#include <new>
+#include <stdexcept>
+#include <string>
+#include <tuple>
+#include <utility>
+#include <vector>
+
+namespace rusk_detail {
+using i64 = std::int64_t;
+using u64 = std::uint64_t;
+using byte = std::uint8_t;
+using vec = std::vector<i64>;
+using str = std::string;
+
+constexpr auto min_int = std::numeric_limits<i64>::min();
+constexpr auto max_int = std::numeric_limits<i64>::max();
+
+constexpr i64 from_bits(u64 bits) { return std::bit_cast<i64>(bits); }
+constexpr u64 bits(i64 n) { return static_cast<u64>(n); }
+constexpr i64 add(i64 a, i64 b) { return from_bits(bits(a) + bits(b)); }
+constexpr i64 sub(i64 a, i64 b) { return from_bits(bits(a) - bits(b)); }
+// The LIR checks the divisor and shift count before reaching these operations.
+inline i64 signed_div(i64 a, i64 b) { return a / b; }
+inline i64 signed_rem(i64 a, i64 b) { return a % b; }
+inline i64 shift_left(i64 a, i64 count) { return from_bits(bits(a) << count); }
+inline i64 shift_right(i64 a, i64 count) { return a >> count; }
+
+constexpr u64 magnitude(i64 n) { return n < 0 ? u64{0} - bits(n) : bits(n); }
+
+inline std::tuple<i64, bool> checked_add(i64 a, i64 b) {
+    return {add(a, b), (b > 0 && a > max_int - b) || (b < 0 && a < min_int - b)};
+}
+inline std::tuple<i64, bool> checked_sub(i64 a, i64 b) {
+    return {sub(a, b), (b > 0 && a < min_int + b) || (b < 0 && a > max_int + b)};
+}
+inline std::tuple<i64, bool> checked_mul(i64 a, i64 b) {
+    const u64 limit = bits(max_int) + ((a < 0) != (b < 0));
+    const u64 divisor = magnitude(b);
+    return {from_bits(bits(a) * bits(b)), divisor != 0 && magnitude(a) > limit / divisor};
+}
+
+constexpr auto max_element_bytes = std::numeric_limits<std::ptrdiff_t>::max() - 16;
+
+template <typename Sequence>
+bool allocate(Sequence& target, i64 length) {
+    using Element = typename Sequence::value_type;
+    if (length < 0 || bits(length) > static_cast<u64>(max_element_bytes) / sizeof(Element)) {
+        return true;
+    }
+    try {
+        target.assign(static_cast<std::size_t>(length), Element{});
+        return false;
+    } catch (const std::bad_alloc&) {
+        return true;
+    } catch (const std::length_error&) {
+        return true;
+    }
+}
+
+inline bool append(vec& target, i64 value) {
+    if (target.size() >= static_cast<u64>(max_element_bytes) / sizeof(i64)) {
+        return true;
+    }
+    try {
+        target.push_back(value);
+        return false;
+    } catch (const std::bad_alloc&) {
+        return true;
+    } catch (const std::length_error&) {
+        return true;
+    }
+}
+
+inline bool space(int ch) { return ch == 32 || (ch >= 9 && ch <= 13); }
+
+inline int first_byte() {
+    int ch;
+    do {
+        ch = std::getchar();
+    } while (space(ch));
+    return ch;
+}
+
+inline std::tuple<i64, i64> read_int() {
+    int ch = first_byte();
+    if (ch == EOF) {
+        return {0, 1};
+    }
+    const bool negative = ch == '-';
+    if (negative || ch == '+') {
+        ch = std::getchar();
+    }
+    const u64 limit = bits(max_int) + negative;
+    u64 value = 0;
+    do {
+        if (ch < '0' || ch > '9') {
+            return {0, 2};
+        }
+        const auto digit = static_cast<u64>(ch - '0');
+        if (value > (limit - digit) / 10) {
+            return {0, 3};
+        }
+        value = value * 10 + digit;
+        ch = std::getchar();
+    } while (ch != EOF && !space(ch));
+    return {from_bits(negative ? u64{0} - value : value), 0};
+}
+
+inline std::tuple<str, i64> read_str() {
+    int ch = first_byte();
+    if (ch == EOF) {
+        return {str{}, 1};
+    }
+    str value;
+    try {
+        do {
+            if (ch > 127) {
+                return {str{}, 2};
+            }
+            if (value.size() >= static_cast<u64>(max_element_bytes)) {
+                return {str{}, 3};
+            }
+            value.push_back(static_cast<char>(ch));
+            ch = std::getchar();
+        } while (ch != EOF && !space(ch));
+    } catch (const std::bad_alloc&) {
+        return {str{}, 3};
+    } catch (const std::length_error&) {
+        return {str{}, 3};
+    }
+    return {std::move(value), 0};
+}
+
+[[noreturn]] inline void fail(const char* message) {
+    std::fflush(nullptr);
+    std::fputs(message, stderr);
+    std::fputc('\n', stderr);
+    std::exit(1);
+}

@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 import subprocess
@@ -50,7 +51,18 @@ def problem_for(source):
         raise RuntimeError(f"{source}: invalid Library Checker problem directive")
     return problem
 
-def verify(rusk, problem_root, solutions, timeout):
+
+def build(rusk, source, program, backend):
+    if backend == "llvm":
+        subprocess.run([rusk, "compile", source, "-o", program], check=True)
+    else:
+        cpp = program.with_suffix(".cpp")
+        subprocess.run([rusk, "transpile", source, "--target", "cpp", "-o", cpp], check=True)
+        cxx = os.environ.get("CXX") or "c++"
+        subprocess.run([cxx, "-std=c++20", "-pedantic-errors", "-O2", cpp, "-o", program], check=True)
+
+
+def verify(rusk, problem_root, solutions, timeout, backend):
     verified = 0
     with TemporaryDirectory(prefix="rusk-library-checker-") as temp:
         work = Path(temp)
@@ -58,7 +70,7 @@ def verify(rusk, problem_root, solutions, timeout):
             problem = problem_for(source)
             checker, cases = official_cases(problem_root, problem)
             program, output = work / "solution", work / "answer.out"
-            subprocess.run([rusk, "compile", source, "-o", program], check=True)
+            build(rusk, source, program, backend)
             for stdin, expected in cases:
                 try:
                     with stdin.open("rb") as input_file, output.open("wb") as output_file:
@@ -77,7 +89,7 @@ def verify(rusk, problem_root, solutions, timeout):
                     raise RuntimeError(f"{source.name}/{stdin.name}: timed out") from error
             verified += len(cases)
             print(f"{source.name}: {len(cases)} official cases passed", flush=True)
-    print(f"Library Checker: {len(solutions)} solutions, {verified} cases passed", flush=True)
+    print(f"Library Checker ({backend}): {len(solutions)} solutions, {verified} cases passed", flush=True)
 
 
 def main():
@@ -85,6 +97,7 @@ def main():
     parser.add_argument("--problems", type=Path, help="checkout with generated cases")
     parser.add_argument("--list-problems", action="store_true", help="list the problem IDs to generate")
     parser.add_argument("--rusk", type=Path, default=ROOT / "target/release/rusk")
+    parser.add_argument("--backend", choices=("llvm", "cpp"), default="llvm")
     parser.add_argument("--timeout", type=float, default=60)
     parser.add_argument("solutions", type=Path, nargs="*")
     args = parser.parse_args()
@@ -99,7 +112,7 @@ def main():
         if args.list_problems:
             print("\n".join(sorted({problem_for(source) for source in solutions})))
         else:
-            verify(args.rusk.resolve(), args.problems.resolve(), solutions, args.timeout)
+            verify(args.rusk.resolve(), args.problems.resolve(), solutions, args.timeout, args.backend)
     except (OSError, RuntimeError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
 

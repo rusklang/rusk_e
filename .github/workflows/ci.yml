@@ -32,8 +32,10 @@ jobs:
         env:
           RUSK: target/release/rusk
         run: bash tests/run.sh
-      - name: Test with ASan and LSan
-        run: python3 tests/verify.py sanitizers
+      - name: Test with sanitizers
+        run: |
+          python3 tests/verify.py sanitizers
+          python3 tests/verify.py sanitizers --backend cpp
 
   public-library-checker:
     runs-on: ubuntu-24.04
@@ -60,3 +62,4 @@ jobs:
           mapfile -t problem_ids <<< "$problems"
           target/library-checker-venv/bin/python target/library-checker-problems/generate.py -p "${problem_ids[@]}"
           python3 tests/library_checker.py --problems target/library-checker-problems
+          python3 tests/library_checker.py --problems target/library-checker-problems --backend cpp

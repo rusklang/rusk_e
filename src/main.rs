@@ -6,6 +6,7 @@ mod lir;
 mod source;
 mod syntax;
 
+use compiler::TranspileTarget;
 use std::{
     env,
     ffi::{OsStr, OsString},
@@ -53,11 +54,6 @@ fn link(llvm_ir: &str, output: &Path, optimization: OptimizationLevel) -> Result
         ));
     }
     write_result.map_err(|error| format!("could not send LLVM IR to {clang:?}: {error}"))
-}
-
-enum TranspileTarget {
-    LlvmIr,
-    Cpp,
 }
 
 fn output_is_source(source: &Path, output: &Path) -> bool {
@@ -150,10 +146,6 @@ fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String> {
         }
     }
     let source = source.ok_or(USAGE)?;
-    match target.unwrap_or(TranspileTarget::LlvmIr) {
-        TranspileTarget::LlvmIr => {}
-        TranspileTarget::Cpp => return Err("transpile target 'cpp' is not implemented".into()),
-    }
     if compile && output.is_none() {
         output = Some(PathBuf::from(if cfg!(windows) { "a.exe" } else { "a.out" }));
     }
@@ -176,15 +168,15 @@ fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String> {
             }
         }
     }
-    let llvm_ir = program.transpile()?;
+    let generated = program.transpile(target.unwrap_or_default())?;
     match output {
-        Some(path) if compile => link(&llvm_ir, &path, optimization.unwrap_or_default()),
+        Some(path) if compile => link(&generated, &path, optimization.unwrap_or_default()),
         Some(path) => {
-            fs::write(&path, llvm_ir).map_err(|error| format!("{}: {error}", path.display()))
+            fs::write(&path, generated).map_err(|error| format!("{}: {error}", path.display()))
         }
         None => io::stdout()
             .lock()
-            .write_all(llvm_ir.as_bytes())
+            .write_all(generated.as_bytes())
             .map_err(|error| error.to_string()),
     }
 }

@@ -144,10 +144,12 @@ target/release/rusk compile examples/hello.rusk -o /tmp/rusk-epsilon
 
 `compile` は Clang を呼び出して実行ファイルを作ります。`-o` を省略した場合は作業ディレクトリに `a.out`（Windows では `a.exe`）を作ります。使用する Clang は環境変数 `CLANG` で指定できます。最適化レベルは `-O0` と `-O2` から選べます。省略時は `-O2` です。
 
-`transpile` の出力形式は `--target` で指定します。`llvm-ir` が既定値です。`cpp` は指定できますが、現在は未実装のエラーを返します。`-o` を省略すると標準出力に書き出します。`transpile` の実行に Clang は不要です。
+`transpile` の出力形式は `--target` で指定します。`llvm-ir` が既定値です。`cpp` は標準ライブラリだけでビルドできる単一の C++20 ソースを生成します。`-o` を省略すると標準出力に書き出します。`transpile` の実行に Clang は不要です。
 
 ```sh
 cargo run --locked -- transpile examples/hello.rusk --target llvm-ir -o /tmp/rusk-epsilon.ll
+cargo run --locked -- transpile examples/hello.rusk --target cpp -o /tmp/rusk-epsilon.cpp
+c++ -std=c++20 -O2 /tmp/rusk-epsilon.cpp -o /tmp/rusk-epsilon-cpp
 ```
 
 最初の例の実行ファイルは `42` と改行を出力します。`examples/character.rusk` を使うと `A` と改行を出力します。
@@ -158,7 +160,7 @@ cargo run --locked -- transpile examples/hello.rusk --target llvm-ir -o /tmp/rus
 
 整数リテラルを直接出力する場合は HIR から LIR への変換で10進の各桁に展開します。整数変数の場合は LIR の内部関数を呼び出し、実行時に符号なしの除算と剰余で桁を取り出して、上位桁から出力します。`wt` の末尾の改行は呼び出し元の `Write` で出力します。
 
-処理系は [MIT](LICENSE) で配布します。生成した LLVM IRに含まれるRusk提供コードには [MIT-0](LICENSE-MIT-0) も適用できます。
+処理系は [MIT](LICENSE) で配布します。生成した LLVM IR や C++20 ソースに含まれる Rusk 提供コードには [MIT-0](LICENSE-MIT-0) も適用できます。
 
 ## テスト
 
@@ -208,4 +210,5 @@ RUSK_LEGACY=/path/to/rusk-0.1.1 target/release/rusk --compat=0.1 compile main.ru
 cargo build --release --locked
 python3 tests/library_checker.py --list-problems
 python3 tests/library_checker.py --problems /path/to/generated-library-checker-problems
+python3 tests/library_checker.py --problems /path/to/generated-library-checker-problems --backend cpp
 ```

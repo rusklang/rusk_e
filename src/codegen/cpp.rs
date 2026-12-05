@@ -1,0 +1,314 @@
+use crate::{lir::*, source::SourceFiles};
+use std::fmt::Write;
+
+pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
+    let mut output = include_str!("cpp/runtime.hpp").to_owned();
+    for (index, function) in program.functions.iter().enumerate() {
+        signature(&mut output, &format!("fn{index}"), function);
+        output.push_str(";\n");
+    }
+    for (index, function) in program.functions.iter().enumerate() {
+        emit_function(&mut output, &format!("fn{index}"), function, sources);
+    }
+    emit_function(&mut output, "run", &program.entry, sources);
+    output.push_str(
+        "\n} // namespace rusk_detail\n\nint main() {\n    try {\n        rusk_detail::run();\n    } catch (const std::bad_alloc&) {\n        return 1;\n    } catch (const std::length_error&) {\n        return 1;\n    }\n    return 0;\n}\n",
+    );
+    output
+}
+
+fn type_name(ty: Type) -> &'static str {
+    match ty {
+        Type::Int => "i64",
+        Type::Char => "byte",
+        Type::Bool => "bool",
+        Type::IntVector => "vec",
+        Type::Str => "str",
+    }
+}
+
+fn signature(output: &mut String, name: &str, function: &Function) {
+    let result = function.return_type.map_or("void", type_name);
+    write!(output, "{result} {name}(").unwrap();
+    for (index, ty) in function.parameter_types().iter().enumerate() {
+        if index > 0 {
+            output.push_str(", ");
+        }
+        let reference = if function.is_ref_parameter(index) {
+            "&"
+        } else {
+            ""
+        };
+        write!(output, "{}{reference} v{index}", type_name(*ty)).unwrap();
+    }
+    output.push(')');
+}
+
+fn emit_function(output: &mut String, name: &str, function: &Function, sources: &SourceFiles) {
+    output.push('\n');
+    signature(output, name, function);
+    output.push_str(" {\n");
+    for (index, ty) in function
+        .locals
+        .iter()
+        .enumerate()
+        .skip(function.parameter_types().len())
+    {
+        writeln!(
+            output,
+            "    [[maybe_unused]] {} v{index}{{}};",
+            type_name(*ty)
+        )
+        .unwrap();
+    }
+    output.push_str("    goto bb0;\n");
+    for (index, block) in function.blocks.iter().enumerate() {
+        writeln!(output, "bb{index}:").unwrap();
+        for operation in &block.operations {
+            emit_operation(output, operation, &function.locals);
+        }
+        match &block.terminator {
+            Terminator::Return(Some(value)) => writeln!(output, "    return {};", operand(*value)),
+            Terminator::Return(None) => writeln!(output, "    return;"),
+            Terminator::Fail(error) => {
+                let message = string_literal(&error.diagnostic(sources));
+                writeln!(output, "    fail({message});")
+            }
+            Terminator::Jump(BlockId(target)) => writeln!(output, "    goto bb{target};"),
+            Terminator::Branch {
+                condition,
+                if_true: BlockId(yes),
+                if_false: BlockId(no),
+            } => {
+                writeln!(
+                    output,
+                    "    if ({}) goto bb{yes}; else goto bb{no};",
+                    operand(*condition)
+                )
+            }
+        }
+        .unwrap();
+    }
+    output.push_str("}\n");
+}
+
+fn operand(value: Operand) -> String {
+    match value {
+        Operand::Int(i64::MIN) => "min_int".into(),
+        Operand::Int(value) => format!("i64{{{value}LL}}"),
+        Operand::Char(value) => format!("byte{{{value}}}"),
+        Operand::Bool(value) => value.to_string(),
+        Operand::Local(LocalId(index)) => format!("v{index}"),
+    }
+}
+
+fn string_literal(value: &str) -> String {
+    let mut literal = String::from("\"");
+    for byte in value.bytes() {
+        match byte {
+            b' '..=b'~' if byte != b'\\' && byte != b'"' => literal.push(char::from(byte)),
+            _ => write!(literal, "\\{byte:03o}").unwrap(),
+        }
+    }
+    literal.push('"');
+    literal
+}
+
+fn binary(op: BinaryOp, left: Operand, right: Operand) -> String {
+    let left = operand(left);
+    let right = operand(right);
+    let operator = match op {
+        BinaryOp::Add => return format!("add({left}, {right})"),
+        BinaryOp::Sub => return format!("sub({left}, {right})"),
+        BinaryOp::UnsignedDiv => return format!("from_bits(bits({left}) / bits({right}))"),
+        BinaryOp::UnsignedRem => return format!("from_bits(bits({left}) % bits({right}))"),
+        BinaryOp::UnsignedGreaterEqual => return format!("bits({left}) >= bits({right})"),
+        BinaryOp::ShiftLeft => return format!("shift_left({left}, {right})"),
+        BinaryOp::SignedDiv => return format!("signed_div({left}, {right})"),
+        BinaryOp::SignedRem => return format!("signed_rem({left}, {right})"),
+        BinaryOp::SignedLessThan => "<",
+        BinaryOp::SignedLessEqual => "<=",
+        BinaryOp::SignedGreaterThan => ">",
+        BinaryOp::SignedGreaterEqual => ">=",
+        BinaryOp::Equal => "==",
+        BinaryOp::NotEqual => "!=",
+        BinaryOp::BitAnd => "&",
+        BinaryOp::BitOr => "|",
+        BinaryOp::BitXor => "^",
+        BinaryOp::ArithmeticShiftRight => return format!("shift_right({left}, {right})"),
+        BinaryOp::BoolAnd => "&&",
+    };
+    format!("{left} {operator} {right}")
+}
+
+fn emit_operation(output: &mut String, operation: &Operation, locals: &[Type]) {
+    match operation {
+        Operation::Assign {
+            destination: LocalId(dst),
+            value,
+        } => {
+            writeln!(output, "    v{dst} = {};", operand(*value))
+        }
+        Operation::Binary {
+            destination: LocalId(dst),
+            op,
+            left,
+            right,
+        } => {
+            writeln!(output, "    v{dst} = {};", binary(*op, *left, *right))
+        }
+        Operation::CheckedBinary {
+            destination: LocalId(dst),
+            overflow: LocalId(flag),
+            op,
+            left,
+            right,
+        } => {
+            let helper = match op {
+                CheckedOp::Add => "checked_add",
+                CheckedOp::Subtract => "checked_sub",
+                CheckedOp::Multiply => "checked_mul",
+            };
+            writeln!(
+                output,
+                "    std::tie(v{dst}, v{flag}) = {helper}({}, {});",
+                operand(*left),
+                operand(*right)
+            )
+        }
+        Operation::TruncateToChar {
+            destination: LocalId(dst),
+            value,
+        } => {
+            writeln!(
+                output,
+                "    v{dst} = static_cast<byte>({});",
+                operand(*value)
+            )
+        }
+        Operation::Call {
+            destination,
+            function: FunctionId(id),
+            arguments,
+        } => {
+            output.push_str("    ");
+            if let Some(LocalId(dst)) = destination {
+                write!(output, "v{dst} = ").unwrap();
+            }
+            write!(output, "fn{id}(").unwrap();
+            for (index, argument) in arguments.iter().enumerate() {
+                if index > 0 {
+                    output.push_str(", ");
+                }
+                match *argument {
+                    CallArgument::Value(value) if value.ty(locals).sequence_element().is_some() => {
+                        write!(output, "std::move({})", operand(value)).unwrap();
+                    }
+                    CallArgument::Value(value) => output.push_str(&operand(value)),
+                    CallArgument::Ref(LocalId(local)) => write!(output, "v{local}").unwrap(),
+                }
+            }
+            writeln!(output, ");")
+        }
+        Operation::Select {
+            destination: LocalId(dst),
+            condition,
+            if_true,
+            if_false,
+        } => {
+            writeln!(
+                output,
+                "    v{dst} = {} ? {} : {};",
+                operand(*condition),
+                operand(*if_true),
+                operand(*if_false)
+            )
+        }
+        Operation::VectorAllocate {
+            destination: LocalId(dst),
+            length,
+            failed: LocalId(flag),
+        } => {
+            writeln!(
+                output,
+                "    v{flag} = allocate(v{dst}, {});",
+                operand(*length)
+            )
+        }
+        Operation::VectorPush {
+            vector: LocalId(vector),
+            value,
+            failed: LocalId(flag),
+        } => {
+            writeln!(
+                output,
+                "    v{flag} = append(v{vector}, {});",
+                operand(*value)
+            )
+        }
+        Operation::VectorSetLength { vector, length } => {
+            writeln!(
+                output,
+                "    {}.resize(static_cast<std::size_t>({}));",
+                operand(*vector),
+                operand(*length)
+            )
+        }
+        Operation::VectorLength {
+            destination: LocalId(dst),
+            vector,
+        } => {
+            writeln!(
+                output,
+                "    v{dst} = static_cast<i64>({}.size());",
+                operand(*vector)
+            )
+        }
+        Operation::VectorLoad {
+            destination: LocalId(dst),
+            vector,
+            index,
+        } => {
+            writeln!(
+                output,
+                "    v{dst} = {}[static_cast<std::size_t>({})];",
+                operand(*vector),
+                operand(*index)
+            )
+        }
+        Operation::VectorStore {
+            vector,
+            index,
+            value,
+        } => {
+            writeln!(
+                output,
+                "    {}[static_cast<std::size_t>({})] = {};",
+                operand(*vector),
+                operand(*index),
+                operand(*value)
+            )
+        }
+        Operation::Write(value) => {
+            let value = match *value {
+                CharOperand::Constant(value) => Operand::Char(value),
+                CharOperand::Local(local) => Operand::Local(local),
+            };
+            writeln!(output, "    std::putchar({});", operand(value))
+        }
+        Operation::FlushOutput => writeln!(output, "    std::fflush(stdout);"),
+        Operation::ReadStr {
+            destination: LocalId(dst),
+            status: LocalId(status),
+        } => {
+            writeln!(output, "    std::tie(v{dst}, v{status}) = read_str();")
+        }
+        Operation::ReadInt {
+            destination: LocalId(dst),
+            status: LocalId(status),
+        } => {
+            writeln!(output, "    std::tie(v{dst}, v{status}) = read_int();")
+        }
+    }
+    .unwrap();
+}

@@ -55,22 +55,34 @@ def compare_result(label, result, expected):
         raise RuntimeError(f"{label}\nexpected {expected!r}\nreceived {actual!r}")
 
 
-def validate_programs(rusk, work):
-    ir = work / "case.ll"
-    obj = work / "case.o"
+def build_sanitized(rusk, source, program, backend):
+    if backend == "cpp":
+        cpp = program.with_suffix(".cpp")
+        command(rusk, "transpile", source, "--target", "cpp", "-o", cpp)
+        command(
+            CXX, "-std=c++20", "-O1", "-no-pie", "-fsanitize=address,undefined",
+            "-fno-sanitize-recover=undefined", cpp, "-o", program,
+        )
+        return
+
+    ir = program.with_suffix(".ll")
+    obj = program.with_suffix(".o")
+    command(rusk, "transpile", source, "-o", ir)
+    # Mark definitions for the ASan pass when Clang starts from LLVM IR.
+    instrumented = re.sub(
+        r"^(define [^\n]+) \{$", r"\1 sanitize_address {", ir.read_text(), flags=re.M
+    )
+    ir.write_text(instrumented)
+    command(CLANG, "-Wno-override-module", "-O1", "-fsanitize=address", "-c", ir, "-o", obj)
+    command(CC, "-no-pie", "-fsanitize=address", obj, "-o", program)
+
+
+def validate_programs(rusk, work, backend):
     program = work / "sanitized"
     env = dict(os.environ, ASAN_OPTIONS="halt_on_error=1:detect_leaks=1")
     checked = 0
     for source in sorted(CASES.glob("*/main.rusk")):
-        command(rusk, "transpile", source, "-o", ir)
-        # Clang's frontend applies this attribute when it emits IR for C source.
-        # Here the input is already LLVM IR, so mark definitions before the ASan pass.
-        instrumented = re.sub(
-            r"^(define [^\n]+) \{$", r"\1 sanitize_address {", ir.read_text(), flags=re.M
-        )
-        ir.write_text(instrumented)
-        command(CLANG, "-Wno-override-module", "-O1", "-fsanitize=address", "-c", ir, "-o", obj)
-        command(CC, "-no-pie", "-fsanitize=address", obj, "-o", program)
+        build_sanitized(rusk, source, program, backend)
         for name, stdin, status, stdout, stderr in fixtures(source.parent):
             compare_result(
                 f"{source.parent.name}/{name}", execute(program, stdin, env=env),
@@ -81,7 +93,8 @@ def validate_programs(rusk, work):
             token = b"0x" * 32768
             compare_result("64 KiB string", execute(program, token, env=env), (0, b"7\n" + token + b"\n", b""))
             checked += 1
-    print(f"ASan/LSan: {checked} cases", flush=True)
+    sanitizers = "ASan/LSan/UBSan" if backend == "cpp" else "ASan/LSan"
+    print(f"{sanitizers} ({backend}): {checked} cases", flush=True)
 
 
 def generated_input(name, rng):
@@ -257,7 +270,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rusk", type=Path, default=ROOT / "target/release/rusk")
     modes = parser.add_subparsers(dest="mode", required=True)
-    modes.add_parser("sanitizers", help="check generated executable memory access and leaks")
+    sanitizers = modes.add_parser("sanitizers", help="check generated executable memory access and leaks")
+    sanitizers.add_argument("--backend", choices=("llvm", "cpp"), default="llvm")
     compare = modes.add_parser("compare", help="compare migrated examples with rusk_c 0.1.1")
     compare.add_argument("reference", type=Path, help="reference checkout with target/release/rusk built")
     modes.add_parser("benchmark", help="compare -O0 and -O2 on three large synthetic inputs")
@@ -271,7 +285,7 @@ def main():
             compare_ports(rusk, work, reference)
             compare_shared_integer_sources(rusk, work, reference)
         elif args.mode == "sanitizers":
-            validate_programs(rusk, work)
+            validate_programs(rusk, work, args.backend)
         else:
             benchmark(rusk, work)
 

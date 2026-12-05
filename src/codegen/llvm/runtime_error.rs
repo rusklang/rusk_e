@@ -18,47 +18,7 @@ impl<'a> RuntimeErrors<'a> {
     }
 
     pub(super) fn emit_failure(&mut self, ir: &mut String, error: &RuntimeError) {
-        let message = match *error {
-            RuntimeError::IntegerOverflow(position) => {
-                position.diagnostic(self.sources, "integer overflow")
-            }
-            RuntimeError::DivisionByZero(position) => {
-                position.diagnostic(self.sources, "division by zero")
-            }
-            RuntimeError::NegativeExponent(position) => {
-                position.diagnostic(self.sources, "negative integer exponent")
-            }
-            RuntimeError::UnexpectedEof(position) => {
-                position.diagnostic(self.sources, "unexpected EOF")
-            }
-            RuntimeError::InvalidStringInput(position) => {
-                position.diagnostic(self.sources, "string input requires ASCII characters")
-            }
-            RuntimeError::StringAllocation(position) => {
-                position.diagnostic(self.sources, "string allocation failed")
-            }
-            RuntimeError::StringIndexOutOfRange(position) => {
-                position.diagnostic(self.sources, "string index out of range")
-            }
-            RuntimeError::InvalidIntegerInput(position) => {
-                position.diagnostic(self.sources, "invalid integer input")
-            }
-            RuntimeError::IntegerInputOutOfRange(position) => {
-                position.diagnostic(self.sources, "integer input out of range")
-            }
-            RuntimeError::NegativeVectorLength(position) => {
-                position.diagnostic(self.sources, "negative array length")
-            }
-            RuntimeError::VectorAllocation(position) => {
-                position.diagnostic(self.sources, "array allocation failed")
-            }
-            RuntimeError::EmptyVectorPop(position) => {
-                position.diagnostic(self.sources, "cannot pop from an empty array")
-            }
-            RuntimeError::IndexOutOfRange(position) => {
-                position.diagnostic(self.sources, "array index out of range")
-            }
-        };
+        let message = error.diagnostic(self.sources);
         let length = message.len() + 1;
         let index = self.messages.len();
         self.messages.push(message);

@@ -270,10 +270,11 @@
   "features": {
     "docs/getting-started/cli.md:20": {
       "status": "migration",
-      "note": "旧ソースのC++20出力は --compat=0.1 の compile で再現。ε の C++ 出力は未対応。",
+      "note": "旧ソースの C++20 出力は --compat=0.1 の compile で再現。ε ソースは transpile --target cpp で単一の C++20 ソースを生成し、統合テストと公式 Library Checker の事例で検証する。",
       "tests": [
         "tests/run.sh",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/library_checker.py"
       ]
     },
     "docs/getting-started/cli.md:37": {

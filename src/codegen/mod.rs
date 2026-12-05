@@ -1,1 +1,48 @@
+pub(crate) mod cpp;
 pub(crate) mod llvm;
+
+use crate::{lir::RuntimeError, source::SourceFiles};
+
+impl RuntimeError {
+    fn diagnostic(&self, sources: &SourceFiles) -> String {
+        match *self {
+            RuntimeError::IntegerOverflow(position) => {
+                position.diagnostic(sources, "integer overflow")
+            }
+            RuntimeError::DivisionByZero(position) => {
+                position.diagnostic(sources, "division by zero")
+            }
+            RuntimeError::NegativeExponent(position) => {
+                position.diagnostic(sources, "negative integer exponent")
+            }
+            RuntimeError::UnexpectedEof(position) => position.diagnostic(sources, "unexpected EOF"),
+            RuntimeError::InvalidStringInput(position) => {
+                position.diagnostic(sources, "string input requires ASCII characters")
+            }
+            RuntimeError::StringAllocation(position) => {
+                position.diagnostic(sources, "string allocation failed")
+            }
+            RuntimeError::StringIndexOutOfRange(position) => {
+                position.diagnostic(sources, "string index out of range")
+            }
+            RuntimeError::InvalidIntegerInput(position) => {
+                position.diagnostic(sources, "invalid integer input")
+            }
+            RuntimeError::IntegerInputOutOfRange(position) => {
+                position.diagnostic(sources, "integer input out of range")
+            }
+            RuntimeError::NegativeVectorLength(position) => {
+                position.diagnostic(sources, "negative array length")
+            }
+            RuntimeError::VectorAllocation(position) => {
+                position.diagnostic(sources, "array allocation failed")
+            }
+            RuntimeError::EmptyVectorPop(position) => {
+                position.diagnostic(sources, "cannot pop from an empty array")
+            }
+            RuntimeError::IndexOutOfRange(position) => {
+                position.diagnostic(sources, "array index out of range")
+            }
+        }
+    }
+}

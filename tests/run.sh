@@ -73,6 +73,7 @@ check_interactive() (
     exec {reader}<&"$read_end" {writer}>&"$write_end"
     exec {read_end}<&- {write_end}>&-
 
+
     for expected in 'number?' 'text?' '7 eagle'; do
         if ! IFS= read -r -t 5 -u "$reader" actual || [[ $actual != "$expected" ]]; then
             printf '%s: expected interactive output %q, got %q\n' "$executable" "$expected" "$actual" >&2
@@ -100,26 +101,26 @@ for group in "${groups[@]}"; do
     diff -u -- "$work_dir/program.ll" "$work_dir/stdout.ll"
     [[ -s "$work_dir/program.ll" ]]
     "${CLANG:-clang}" -Wno-override-module "$work_dir/program.ll" -o "$work_dir/transpiled"
+    "${rusk[@]}" transpile "$source" --target cpp -o "$work_dir/program.cpp"
+    "${CXX:-c++}" -std=c++20 -pedantic-errors -O2 "$work_dir/program.cpp" -o "$work_dir/generated-cpp"
 
     for expected in "$group"*.out; do
         printf '  Case %s\n' "$expected"
         check_output "$work_dir/program" "$expected"
         check_output "$work_dir/unoptimized" "$expected"
         check_output "$work_dir/transpiled" "$expected"
+        check_output "$work_dir/generated-cpp" "$expected"
     done
     if [[ $group == tests/cases/interactive_io/ ]]; then
         check_interactive "$work_dir/program"
         check_interactive "$work_dir/unoptimized"
         check_interactive "$work_dir/transpiled"
+        check_interactive "$work_dir/generated-cpp"
     fi
 done
 
-if "${rusk[@]}" transpile --target cpp "${groups[0]}main.rusk" -o "$work_dir/program.cpp" 2>"$work_dir/error"; then
-    printf 'Expected the cpp target to fail\n' >&2
-    exit 1
-fi
-grep -Fxq "transpile target 'cpp' is not implemented" "$work_dir/error"
-[[ ! -e "$work_dir/program.cpp" ]]
+CLANG=/nonexistent/rusk-clang "${rusk[@]}" transpile --target cpp "$source" >"$work_dir/stdout.cpp"
+diff -u -- "$work_dir/program.cpp" "$work_dir/stdout.cpp"
 
 source="tests/cases/arithmetic/main.rusk"
 "${rusk[@]}" compile "$source" -O2 -o "$work_dir/optimized"
