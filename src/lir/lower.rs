@@ -194,11 +194,7 @@ impl FunctionLowering {
                     let store = |this: &mut Self, value| {
                         if may_replace_vector {
                             let length = this.vector_length(vector);
-                            this.check_index_bounds(
-                                index,
-                                length,
-                                RuntimeError::IndexOutOfRange(*position),
-                            );
+                            this.check_index_bounds(vector, index, length, *position);
                         }
                         this.operations.push(Operation::VectorStore {
                             vector,
@@ -408,11 +404,25 @@ impl FunctionLowering {
                 right,
                 rest,
             } => self.comparison_chain(left, *op, right, rest),
+            hir::Value::Convert {
+                value,
+                result,
+                position,
+            } => {
+                let value = self.value(value);
+                let code = self.extend_to_int(value);
+                if *result == hir::Type::Char {
+                    self.checked_char(code, *position)
+                } else {
+                    code
+                }
+            }
             hir::Value::Binary {
                 op,
                 position,
                 left,
                 right,
+                ..
             } => {
                 let left = self.value_before(left, right);
                 let right = self.value(right);
@@ -455,6 +465,21 @@ impl FunctionLowering {
         right: Operand,
         position: crate::source::Position,
     ) -> Operand {
+        if left.ty(&self.locals) == Type::Char {
+            let code = self.extend_to_int(left);
+            if right.ty(&self.locals) == Type::Char {
+                let other = self.extend_to_int(right);
+                return self.binary(BinaryOp::Sub, code, other, Type::Int);
+            }
+            let op = match op {
+                hir::IntegerOp::Add => BinaryOp::Add,
+                hir::IntegerOp::Subtract => BinaryOp::Sub,
+                _ => unreachable!("invalid character offset operation"),
+            };
+            // An overflowing i64 offset from ASCII wraps outside 0..128.
+            let shifted = self.binary(op, code, right, Type::Int);
+            return self.checked_char(shifted, position);
+        }
         match op {
             hir::IntegerOp::Add => self.checked(CheckedOp::Add, left, right, position),
             hir::IntegerOp::Subtract => self.checked(CheckedOp::Subtract, left, right, position),

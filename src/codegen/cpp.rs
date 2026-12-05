@@ -176,6 +176,14 @@ fn emit_operation(output: &mut String, operation: &Operation, locals: &[Type]) {
                 operand(*right)
             )
         }
+        Operation::ZeroExtendToInt {
+            destination: LocalId(dst),
+            value,
+        } => writeln!(
+            output,
+            "    v{dst} = static_cast<i64>({});",
+            operand(*value)
+        ),
         Operation::TruncateToChar {
             destination: LocalId(dst),
             value,

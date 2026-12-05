@@ -174,6 +174,8 @@ def compare_shared_integer_sources(rusk, work, reference_root):
     bounds = [-2**63, -65, -64, -63, -1, 0, 1, 63, 64, 65, 2**63 - 1]
     rng = random.Random(20261205)
     inputs = {
+        "characters": [(kind, n) for kind in range(4)
+                       for n in (-2**63, -128, -66, -65, -62, -1, 0, 1, 62, 65, 127, 128, 2**63 - 1)],
         "comparisons": [(x, y) for x in bounds for y in bounds],
         "bitwise": [(x, y) for x in bounds for y in bounds] + [
             (rng.randrange(-2**63, 2**63), rng.randrange(-70, 71)) for _ in range(100)

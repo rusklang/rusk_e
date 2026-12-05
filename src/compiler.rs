@@ -224,7 +224,10 @@ mod tests {
     fn diagnoses_bad_arithmetic_operands_and_negative_literals() {
         let path = Path::new("example.rusk");
         for (source, expected) in [
-            ("wt 'x' + 1;", "example.rusk:1:8: '+' requires Int operands"),
+            (
+                "wt 1 + 'x';",
+                "example.rusk:1:6: unsupported operand types for '+': Int and Char",
+            ),
             ("wt 'x' * 1;", "example.rusk:1:8: '*' requires Int operands"),
             ("wt 1 / 'x';", "example.rusk:1:6: '/' requires Int operands"),
             ("wt 1 % 'x';", "example.rusk:1:6: '%' requires Int operands"),
@@ -249,11 +252,11 @@ mod tests {
             ("wt ~'a';", "unary '~' requires an Int operand"),
             (
                 "let a = false; a += 1;",
-                "compound assignment requires Int operands",
+                "invalid operand types for compound assignment",
             ),
             (
                 "let a = 1; a <?= false;",
-                "compound assignment requires Int operands",
+                "invalid operand types for compound assignment",
             ),
             ("wt 1 ** false;", "'**' requires Int operands"),
             ("wt 1 <? false;", "'<?' requires Int operands"),
@@ -539,9 +542,15 @@ mod tests {
             ("let a = [false];", "expected Int"),
             (
                 "let a = 1; a[0] = 2;",
-                "indexed assignment requires Vec<Int>",
+                "indexed assignment requires Vec<Int> or Str",
             ),
             ("wt [1]['a'];", "expected Int"),
+            (r#"let s = "x"; s[0] = 1;"#, "expected Char"),
+            (
+                r#"let s = "x"; s[0] -= 'x';"#,
+                "invalid operand types for compound assignment",
+            ),
+            ("wt Char([]);", "cannot convert IntVector to Char"),
         ] {
             let error = transpile(source, path).unwrap_err();
             assert!(error.ends_with(diagnostic), "{error}");

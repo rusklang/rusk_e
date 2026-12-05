@@ -74,9 +74,9 @@ fn lower_block<'ast>(
                 let expected = locals[destination.0];
                 let actual = value.ty(locals);
                 if let Some((op, position)) = compound {
-                    if expected != Type::Int || actual != Type::Int {
+                    if lower_integer_op(*op).result(expected, actual) != Some(expected) {
                         return Err(position
-                            .diagnostic(sources, "compound assignment requires Int operands"));
+                            .diagnostic(sources, "invalid operand types for compound assignment"));
                     }
                     Statement::Update {
                         destination,
@@ -106,16 +106,31 @@ fn lower_block<'ast>(
                 value,
             } => {
                 let vector = resolve(name, bindings, sources)?;
-                require_type(
-                    Value::Local(vector),
-                    Type::IntVector,
-                    locals,
-                    name.position,
-                    sources,
-                    "indexed assignment requires Vec<Int>",
-                )?;
+                let element = match locals[vector.0] {
+                    Type::IntVector => Type::Int,
+                    Type::Str => Type::Char,
+                    _ => {
+                        return Err(error(
+                            sources,
+                            name,
+                            "indexed assignment requires Vec<Int> or Str",
+                        ));
+                    }
+                };
                 let index = lower_int(index, bindings, locals, context)?;
-                let value = lower_int(value, bindings, locals, context)?;
+                let position_of_value = value.position();
+                let value = lower_expression(value, bindings, locals, context)?;
+                let actual = value.ty(locals);
+                if let Some((op, position)) = compound {
+                    if lower_integer_op(*op).result(element, actual) != Some(element) {
+                        return Err(position
+                            .diagnostic(sources, "invalid operand types for compound assignment"));
+                    }
+                } else if actual != element {
+                    return Err(
+                        position_of_value.diagnostic(sources, format!("expected {element:?}"))
+                    );
+                }
                 Statement::SetIndex {
                     vector,
                     position: *position,
@@ -406,6 +421,44 @@ fn lower_call(
     }
     if !context.signatures.contains_key(name.text.as_str()) {
         match (name.text.as_str(), arguments.as_slice()) {
+            ("Int" | "Char" | "Bool", [argument]) => {
+                let value = lower_expression(argument, bindings, locals, context)?;
+                let source = value.ty(locals);
+                let result = match name.text.as_str() {
+                    "Bool" => truth(value, locals),
+                    _ if !matches!(source, Type::Int | Type::Bool | Type::Char) => {
+                        return Err(error(
+                            sources,
+                            name,
+                            format!("cannot convert {source:?} to {}", name.text),
+                        ));
+                    }
+                    _ => {
+                        let result = if name.text == "Int" {
+                            Type::Int
+                        } else {
+                            Type::Char
+                        };
+                        if result == source {
+                            value
+                        } else {
+                            Value::Convert {
+                                value: Box::new(value),
+                                result,
+                                position: name.position,
+                            }
+                        }
+                    }
+                };
+                return Ok(ResolvedCall::BuiltinValue(result));
+            }
+            ("Int" | "Char" | "Bool", _) => {
+                return Err(error(
+                    sources,
+                    name,
+                    format!("'{}' expects one argument", name.text),
+                ));
+            }
             ("push", [target, value]) => {
                 let vector = vector_target(target, bindings, locals, context)?;
                 let value = lower_int(value, bindings, locals, context)?;
@@ -668,6 +721,7 @@ fn lower_expression(
                 return Ok(value);
             }
             Ok(Value::Binary {
+                result: Type::Int,
                 op: IntegerOp::BitXor,
                 position: operator.position,
                 left: Box::new(value),
@@ -691,6 +745,7 @@ fn lower_expression(
                 ));
             }
             Ok(Value::Binary {
+                result: Type::Int,
                 op: IntegerOp::Subtract,
                 position: operator.position,
                 left: Box::new(Value::Int(0)),
@@ -730,15 +785,25 @@ fn lower_expression(
         } => {
             let left = lower_expression(left, bindings, locals, context)?;
             let right = lower_expression(right, bindings, locals, context)?;
-            if left.ty(locals) != Type::Int || right.ty(locals) != Type::Int {
+            let op = lower_integer_op(*op);
+            let Some(result) = op.result(left.ty(locals), right.ty(locals)) else {
                 return Err(error(
                     sources,
                     operator,
-                    format!("'{}' requires Int operands", operator.text),
+                    match op {
+                        IntegerOp::Add | IntegerOp::Subtract => format!(
+                            "unsupported operand types for '{}': {:?} and {:?}",
+                            operator.text,
+                            left.ty(locals),
+                            right.ty(locals)
+                        ),
+                        _ => format!("'{}' requires Int operands", operator.text),
+                    },
                 ));
-            }
+            };
             Ok(Value::Binary {
-                op: lower_integer_op(*op),
+                result,
+                op,
                 position: operator.position,
                 left: Box::new(left),
                 right: Box::new(right),

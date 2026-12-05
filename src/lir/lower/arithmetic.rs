@@ -16,6 +16,30 @@ pub(super) enum ShiftDirection {
 }
 
 impl FunctionLowering {
+    pub(super) fn extend_to_int(&mut self, value: Operand) -> Operand {
+        if value.ty(&self.locals) == Type::Int {
+            return value;
+        }
+        let destination = self.local(Type::Int);
+        self.operations
+            .push(Operation::ZeroExtendToInt { destination, value });
+        Operand::Local(destination)
+    }
+
+    pub(super) fn checked_char(&mut self, value: Operand, position: Position) -> Operand {
+        let invalid = self.binary(
+            BinaryOp::UnsignedGreaterEqual,
+            value,
+            Operand::Int(128),
+            Type::Bool,
+        );
+        self.fail_if(invalid, RuntimeError::CharacterOutOfRange(position));
+        let destination = self.local(Type::Char);
+        self.operations
+            .push(Operation::TruncateToChar { destination, value });
+        Operand::Local(destination)
+    }
+
     pub(super) fn shift(
         &mut self,
         direction: ShiftDirection,

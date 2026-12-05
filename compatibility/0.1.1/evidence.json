@@ -174,6 +174,86 @@
       "tests": [
         "tests/cases/int_order/main.rusk"
       ]
+    },
+    "api-stdlib-06bd8339e13c0aec": {
+      "status": "equivalent",
+      "note": "同じ入力型の変換を組み込み関数として実装。旧版との境界値比較で値とエラーを検証。",
+      "tests": [
+        "tests/cases/characters/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-0e3281e5ce49f41b": {
+      "status": "equivalent",
+      "note": "同じ入力型の変換を組み込み関数として実装。旧版との境界値比較で値とエラーを検証。",
+      "tests": [
+        "tests/cases/characters/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-1d35e29170a1f48f": {
+      "status": "equivalent",
+      "note": "同じ入力型の変換を組み込み関数として実装。旧版との境界値比較で値とエラーを検証。",
+      "tests": [
+        "tests/cases/characters/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-3b22ede84b59b18f": {
+      "status": "equivalent",
+      "note": "同じ入力型の変換を組み込み関数として実装。旧版との境界値比較で値とエラーを検証。",
+      "tests": [
+        "tests/cases/characters/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-64fd18c170bd750c": {
+      "status": "equivalent",
+      "note": "同じ入力型の変換を組み込み関数として実装。旧版との境界値比較で値とエラーを検証。",
+      "tests": [
+        "tests/cases/characters/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-6cadb9a45a0b2003": {
+      "status": "equivalent",
+      "note": "同じ入力型の変換を組み込み関数として実装。旧版との境界値比較で値とエラーを検証。",
+      "tests": [
+        "tests/cases/characters/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-9e4618d687dabbfe": {
+      "status": "equivalent",
+      "note": "同じ入力型の変換を組み込み関数として実装。旧版との境界値比較で値とエラーを検証。",
+      "tests": [
+        "tests/cases/characters/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-e5384f7061dd023b": {
+      "status": "equivalent",
+      "note": "同じ入力型の変換を組み込み関数として実装。旧版との境界値比較で値とエラーを検証。",
+      "tests": [
+        "tests/cases/characters/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-f24f17d6ae116ecc": {
+      "status": "equivalent",
+      "note": "同じ入力型の変換を組み込み関数として実装。旧版との境界値比較で値とエラーを検証。",
+      "tests": [
+        "tests/cases/characters/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-f81c8220346cf5a3": {
+      "status": "equivalent",
+      "note": "同じ入力型の変換を組み込み関数として実装。旧版との境界値比較で値とエラーを検証。",
+      "tests": [
+        "tests/cases/characters/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "verification": {
@@ -1096,6 +1176,70 @@
         "examples/atcoder/abc/abc192/abc192_b.rusk",
         "tests/judge_samples.py"
       ]
+    },
+    "examples/atcoder/abc/abc085/abc085_a.rusk": {
+      "status": "partial",
+      "note": "文字列の添字更新または文字演算を使って移植。公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc085/abc085_a.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc098/abc098_b.rusk": {
+      "status": "partial",
+      "note": "文字列の添字更新または文字演算を使って移植。公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc098/abc098_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc176/abc176_b.rusk": {
+      "status": "partial",
+      "note": "文字列の添字更新または文字演算を使って移植。公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc176/abc176_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc221/abc221_b.rusk": {
+      "status": "partial",
+      "note": "文字列の添字更新または文字演算を使って移植。公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc221/abc221_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc232/abc232_b.rusk": {
+      "status": "partial",
+      "note": "文字列の添字更新または文字演算を使って移植。公式サンプル 4 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc232/abc232_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc233/abc233_b.rusk": {
+      "status": "partial",
+      "note": "文字列の添字更新または文字演算を使って移植。公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc233/abc233_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc249/abc249_b.rusk": {
+      "status": "partial",
+      "note": "文字列の添字更新または文字演算を使って移植。公式サンプル 4 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc249/abc249_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/awc/awc0209/awc0209_a.rusk": {
+      "status": "partial",
+      "note": "文字列の添字更新または文字演算を使って移植。公式サンプル 5 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/awc/awc0209/awc0209_a.rusk",
+        "tests/judge_samples.py"
+      ]
     }
   },
   "operators": {
@@ -1181,18 +1325,22 @@
     },
     "+=": {
       "status": "partial",
-      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "note": "Int の更新に加えて Char 変数と文字列の要素を Int で移動できる。代入式と文字列・配列の連結は未対応。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
-        "tests/cases/compound_assignment_errors/main.rusk"
+        "tests/cases/compound_assignment_errors/main.rusk",
+        "tests/cases/characters/main.rusk",
+        "tests/cases/string_update/main.rusk"
       ]
     },
     "-=": {
       "status": "partial",
-      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "note": "Int の更新に加えて Char 変数と文字列の要素を Int で移動できる。代入式と他の数値型は未対応。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
-        "tests/cases/compound_assignment_errors/main.rusk"
+        "tests/cases/compound_assignment_errors/main.rusk",
+        "tests/cases/characters/main.rusk",
+        "tests/cases/string_update/main.rusk"
       ]
     },
     "*=": {
@@ -1293,18 +1441,22 @@
     },
     "+": {
       "status": "partial",
-      "note": "Int の加算と範囲外の診断を確認。Char の移動、配列・文字列の連結、他の数値型は未対応。",
+      "note": "Int 同士の加算と Char + Int に対応。Char の結果は ASCII 範囲を検査する。配列・文字列の連結と他の数値型は未対応。",
       "tests": [
         "tests/cases/arithmetic/main.rusk",
-        "tests/cases/arithmetic_errors/main.rusk"
+        "tests/cases/arithmetic_errors/main.rusk",
+        "tests/cases/characters/main.rusk",
+        "tests/cases/string_update/main.rusk"
       ]
     },
     "-": {
       "status": "partial",
-      "note": "Int の減算と範囲外の診断を確認。Char の移動と差、他の数値型は未対応。",
+      "note": "Int 同士の減算、Char - Int の ASCII 範囲検査、Char - Char のコード差を検証。Int128・Float は未対応。",
       "tests": [
         "tests/cases/arithmetic/main.rusk",
-        "tests/cases/arithmetic_errors/main.rusk"
+        "tests/cases/arithmetic_errors/main.rusk",
+        "tests/cases/characters/main.rusk",
+        "tests/cases/string_update/main.rusk"
       ]
     },
     "*": {
@@ -1433,12 +1585,13 @@
     },
     "a[i]": {
       "status": "partial",
-      "note": "Vec<Int> と Str の値取得、負の添字、範囲外の診断に対応。他のコンテナや要素の共有は未対応。",
+      "note": "Vec<Int>・Str の取得と更新に対応し、負の添字と右辺で長さが変化した場合の境界を検査。要素はコピーとして取得する。他のコンテナと共有取得は未対応。",
       "tests": [
         "tests/cases/vector_copy/main.rusk",
         "tests/cases/vector_index_errors/main.rusk",
         "tests/cases/strings/main.rusk",
-        "tests/cases/string_index_errors/main.rusk"
+        "tests/cases/string_index_errors/main.rusk",
+        "tests/cases/string_update/main.rusk"
       ]
     },
     "f(...)": {

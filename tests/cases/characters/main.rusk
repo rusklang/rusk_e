@@ -1,0 +1,12 @@
+in kind: Int, n: Int;
+if kind == 0 {
+    wt Int(Char(n));
+} else if kind == 1 {
+    wt Int('A' + n);
+} else if kind == 2 {
+    wt Int('A' - n);
+} else {
+    wt Char('A') - Char(n);
+}
+wt Int(true), Int(false), Int(n), Int(Char(false)), Int(Char(true));
+wt Bool(0), Bool(-1), Bool(false), Bool(true), Bool(Char(0)), Bool('A'), Bool(""), Bool("x");

@@ -126,6 +126,11 @@ pub(crate) enum Value {
         element: Type,
     },
     Length(Box<Value>),
+    Convert {
+        value: Box<Value>,
+        result: Type,
+        position: Position,
+    },
     Pop {
         vector: LocalId,
         position: Position,
@@ -141,6 +146,7 @@ pub(crate) enum Value {
         result: Type,
     },
     Binary {
+        result: Type,
         op: IntegerOp,
         position: Position,
         left: Box<Value>,
@@ -169,6 +175,17 @@ pub(crate) enum IntegerOp {
     Power,
     Minimum,
     Maximum,
+}
+
+impl IntegerOp {
+    pub(super) fn result(self, left: Type, right: Type) -> Option<Type> {
+        match (self, left, right) {
+            (_, Type::Int, Type::Int) => Some(Type::Int),
+            (Self::Add | Self::Subtract, Type::Char, Type::Int) => Some(Type::Char),
+            (Self::Subtract, Type::Char, Type::Char) => Some(Type::Int),
+            _ => None,
+        }
+    }
 }
 
 impl Value {
@@ -200,7 +217,7 @@ impl Value {
             Self::RepeatVector { value, length, .. } => {
                 value.may_write(local) || length.may_write(local)
             }
-            Self::Length(vector) => vector.may_write(local),
+            Self::Length(value) | Self::Convert { value, .. } => value.may_write(local),
             Self::Pop { vector, .. } => *vector == local,
             Self::Vector { elements, .. } => elements.iter().any(|value| value.may_write(local)),
             Self::Local(_) | Self::Int(_) | Self::Char(_) | Self::Bool(_) | Self::Str { .. } => {
@@ -211,7 +228,8 @@ impl Value {
 
     pub(super) fn ty(&self, locals: &[Type]) -> Type {
         match self {
-            Self::Int(_) | Self::Binary { .. } | Self::Length(_) | Self::Pop { .. } => Type::Int,
+            Self::Binary { result, .. } | Self::Convert { result, .. } => *result,
+            Self::Int(_) | Self::Length(_) | Self::Pop { .. } => Type::Int,
             Self::Vector { .. } | Self::RepeatVector { .. } => Type::IntVector,
             Self::Char(_) => Type::Char,
             Self::Str { .. } => Type::Str,

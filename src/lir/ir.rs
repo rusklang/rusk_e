@@ -109,6 +109,10 @@ pub(crate) enum Operation {
         left: Operand,
         right: Operand,
     },
+    ZeroExtendToInt {
+        destination: LocalId,
+        value: Operand,
+    },
     TruncateToChar {
         destination: LocalId,
         value: Operand,
@@ -166,6 +170,7 @@ pub(crate) enum Operation {
 
 pub(crate) enum RuntimeError {
     IntegerOverflow(Position),
+    CharacterOutOfRange(Position),
     DivisionByZero(Position),
     NegativeExponent(Position),
     UnexpectedEof(Position),

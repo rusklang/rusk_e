@@ -1,0 +1,25 @@
+fn change(ref text: Str) -> Char {
+    text = "Z";
+    return 'X';
+}
+fn edited(text: Str) -> Str {
+    text[-1] -= 1;
+    return text;
+}
+in mode: Int;
+let word = "abc";
+if mode == 0 {
+    let copy = word;
+    word[-1] = 'A';
+    word[1] += 2;
+    let c = 'A';
+    c += 3;
+    c -= 4;
+    wt copy, word, edited(word), c;
+    word[0] = change(word);
+    wt word;
+} else if mode == 1 {
+    word[-1] = change(word);
+} else {
+    word[3] = 'a';
+}

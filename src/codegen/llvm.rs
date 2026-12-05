@@ -296,6 +296,12 @@ impl FunctionEmitter<'_, '_> {
                 let flag = self.temporary(format_args!("extractvalue {{ i64, i1 }} {pair}, 1"));
                 self.store(overflow, Type::Bool, &flag);
             }
+            Operation::ZeroExtendToInt { destination, value } => {
+                let ty = value.ty(self.locals);
+                let value = self.operand(value, ty);
+                let result = self.temporary(format_args!("zext {} {value} to i64", llvm_type(ty)));
+                self.store(destination, Type::Int, &result);
+            }
             Operation::TruncateToChar { destination, value } => {
                 let value = self.operand(value, Type::Int);
                 let result = self.temporary(format_args!("trunc i64 {value} to i8"));

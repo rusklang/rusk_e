@@ -146,21 +146,22 @@ impl FunctionLowering {
             if_false: index,
         });
         let index = Operand::Local(normalized);
-        let error = if vector.ty(&self.locals) == Type::Str {
-            RuntimeError::StringIndexOutOfRange(position)
-        } else {
-            RuntimeError::IndexOutOfRange(position)
-        };
-        self.check_index_bounds(index, length, error);
+        self.check_index_bounds(vector, index, length, position);
         index
     }
 
     pub(super) fn check_index_bounds(
         &mut self,
+        vector: Operand,
         index: Operand,
         length: Operand,
-        error: RuntimeError,
+        position: Position,
     ) {
+        let error = if vector.ty(&self.locals) == Type::Str {
+            RuntimeError::StringIndexOutOfRange(position)
+        } else {
+            RuntimeError::IndexOutOfRange(position)
+        };
         let outside = self.binary(BinaryOp::UnsignedGreaterEqual, index, length, Type::Bool);
         self.fail_if(outside, error);
     }
