@@ -63,13 +63,14 @@ mod tests {
             panic!("expected a declaration");
         };
         let declaration = declaration.declaration.as_ref();
-        let Unary::Postfix(expression) = declaration
+        let Unary::Power(expression) = declaration
             .expression
             .logical_and
             .bit_or
             .bit_xor
             .bit_and
             .compared
+            .extremum
             .shift
             .sum
             .product
@@ -78,7 +79,7 @@ mod tests {
         else {
             panic!("expected a primary expression");
         };
-        let Primary::Parenthesized(expression) = expression.postfix.primary.as_ref() else {
+        let Primary::Parenthesized(expression) = expression.power.postfix.primary.as_ref() else {
             panic!("expected a parenthesized expression");
         };
         let expression = expression.parenthesized.as_ref();

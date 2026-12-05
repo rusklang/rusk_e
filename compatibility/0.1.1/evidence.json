@@ -97,6 +97,30 @@
         "src/compiler.rs",
         "tests/cases/bitwise/main.rusk"
       ]
+    },
+    "**": {
+      "status": "partial",
+      "note": "Int に対応。旧版の他の型の対応、演算フックは未実装。",
+      "tests": [
+        "tests/cases/integer_power/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "<?": {
+      "status": "partial",
+      "note": "Int に対応。旧版の他の型の対応、演算フックは未実装。",
+      "tests": [
+        "tests/cases/integer_power/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    ">?": {
+      "status": "partial",
+      "note": "Int に対応。旧版の他の型の対応、演算フックは未実装。",
+      "tests": [
+        "tests/cases/integer_power/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "features": {

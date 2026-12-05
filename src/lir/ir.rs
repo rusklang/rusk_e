@@ -167,6 +167,7 @@ pub(crate) enum Operation {
 pub(crate) enum RuntimeError {
     IntegerOverflow(Position),
     DivisionByZero(Position),
+    NegativeExponent(Position),
     UnexpectedEof(Position),
     InvalidIntegerInput(Position),
     InvalidStringInput(Position),

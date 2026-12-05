@@ -188,6 +188,9 @@ pub(crate) enum IntegerOp {
     BitXor,
     ShiftLeft,
     ShiftRight,
+    Power,
+    Minimum,
+    Maximum,
 }
 
 pub(crate) struct Lexeme {

@@ -9,10 +9,11 @@ use crate::{
         rusk_grammar_trait::{
             Additive, Arguments, Bindings, BitAnd, BitOr, BitXor, Block, CallArguments,
             CallStatementTail, Compared, Comparison, ElseBranch, ElseValue,
-            Expression as CstExpression, FunctionDeclaration, IfExpression, IfStatement, Item,
-            LogicalAnd, MethodCall, Multiplicative, NamedValue, PostfixPart, Primary, Product,
-            Shift, ShiftOperator, Statement as CstStatement, Sum, TypeName as CstTypeName, Unary,
-            VectorLiteral, VectorTail,
+            Expression as CstExpression, Extremum, ExtremumOperator, FunctionDeclaration,
+            IfExpression, IfStatement, Item, LogicalAnd, MethodCall, Multiplicative, NamedValue,
+            Postfix, PostfixPart, Primary, Product, Shift, ShiftOperator,
+            Statement as CstStatement, Sum, TypeName as CstTypeName, Unary, VectorLiteral,
+            VectorTail,
         },
     },
 };
@@ -350,42 +351,64 @@ impl Lowering<'_, '_> {
     }
 
     fn lower_compared(&self, expression: &Compared<'_>) -> Expression {
-        let left = self.lower_shift(&expression.shift);
+        let left = self.lower_extremum(&expression.extremum);
         let Some(tail) = &expression.compared_opt else {
             return left;
         };
         let (op, operator, right) = match tail.comparison.as_ref() {
-            Comparison::Equal(tail) => {
-                (ComparisonOp::Equal, &tail.equal.equ_equ, &tail.equal.shift)
-            }
+            Comparison::Equal(tail) => (
+                ComparisonOp::Equal,
+                &tail.equal.equ_equ,
+                &tail.equal.extremum,
+            ),
             Comparison::NotEqual(tail) => (
                 ComparisonOp::NotEqual,
                 &tail.not_equal.bang_equ,
-                &tail.not_equal.shift,
+                &tail.not_equal.extremum,
             ),
-            Comparison::Less(tail) => (ComparisonOp::Less, &tail.less.l_t, &tail.less.shift),
+            Comparison::Less(tail) => (ComparisonOp::Less, &tail.less.l_t, &tail.less.extremum),
             Comparison::LessEqual(tail) => (
                 ComparisonOp::LessEqual,
                 &tail.less_equal.l_t_equ,
-                &tail.less_equal.shift,
+                &tail.less_equal.extremum,
             ),
             Comparison::Greater(tail) => (
                 ComparisonOp::Greater,
                 &tail.greater.g_t,
-                &tail.greater.shift,
+                &tail.greater.extremum,
             ),
             Comparison::GreaterEqual(tail) => (
                 ComparisonOp::GreaterEqual,
                 &tail.greater_equal.g_t_equ,
-                &tail.greater_equal.shift,
+                &tail.greater_equal.extremum,
             ),
         };
         Expression::Compare {
             op,
             operator: self.lexeme(operator),
             left: Box::new(left),
-            right: Box::new(self.lower_shift(right)),
+            right: Box::new(self.lower_extremum(right)),
         }
+    }
+
+    fn lower_extremum(&self, expression: &Extremum<'_>) -> Expression {
+        let mut left = self.lower_shift(&expression.shift);
+        for tail in &expression.extremum_list {
+            let (op, operator, right) = match tail.extremum_operator.as_ref() {
+                ExtremumOperator::Minimum(tail) => (
+                    IntegerOp::Minimum,
+                    &tail.minimum.l_t_quest,
+                    &tail.minimum.shift,
+                ),
+                ExtremumOperator::Maximum(tail) => (
+                    IntegerOp::Maximum,
+                    &tail.maximum.g_t_quest,
+                    &tail.maximum.shift,
+                ),
+            };
+            left = self.binary(op, operator, left, self.lower_shift(right));
+        }
+        left
     }
 
     fn lower_shift(&self, expression: &Shift<'_>) -> Expression {
@@ -463,31 +486,29 @@ impl Lowering<'_, '_> {
     }
 
     fn lower_unary(&self, expression: &Unary<'_>) -> Expression {
-        let postfix = match expression {
+        match expression {
             Unary::UnaryPlus(expression) => {
                 let expression = &expression.unary_plus;
-                return Expression::Positive {
+                Expression::Positive {
                     operator: self.lexeme(&expression.plus),
                     operand: Box::new(self.lower_unary(&expression.unary)),
-                };
+                }
             }
             Unary::BitNot(expression) => {
                 let expression = &expression.bit_not;
-                return Expression::BitNot {
+                Expression::BitNot {
                     operator: self.lexeme(&expression.tilde),
                     operand: Box::new(self.lower_unary(&expression.unary)),
-                };
+                }
             }
-            Unary::Negation(expression) => {
-                return Expression::Negate {
-                    operator: self.lexeme(&expression.negation.minus),
-                    operand: Box::new(self.lower_unary(&expression.negation.unary)),
-                };
-            }
+            Unary::Negation(expression) => Expression::Negate {
+                operator: self.lexeme(&expression.negation.minus),
+                operand: Box::new(self.lower_unary(&expression.negation.unary)),
+            },
             Unary::LogicalNot(expression) => {
                 let expression = &expression.logical_not;
                 let position = position(&expression.bang);
-                return logical_if(
+                logical_if(
                     position,
                     self.lower_unary(&expression.unary),
                     Expression::Bool {
@@ -498,10 +519,26 @@ impl Lowering<'_, '_> {
                         value: true,
                         position,
                     },
-                );
+                )
             }
-            Unary::Postfix(expression) => &expression.postfix,
-        };
+            Unary::Power(expression) => {
+                let expression = &expression.power;
+                let base = self.lower_postfix(&expression.postfix);
+                let Some(exponent) = &expression.power_opt else {
+                    return base;
+                };
+                let exponent = &exponent.exponent;
+                self.binary(
+                    IntegerOp::Power,
+                    &exponent.star_star,
+                    base,
+                    self.lower_unary(&exponent.unary),
+                )
+            }
+        }
+    }
+
+    fn lower_postfix(&self, postfix: &Postfix<'_>) -> Expression {
         let mut value = self.lower_primary(&postfix.primary);
         for tail in &postfix.postfix_list {
             value = match tail.postfix_part.as_ref() {

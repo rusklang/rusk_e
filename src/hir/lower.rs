@@ -704,6 +704,9 @@ fn lower_expression(
                 ast::IntegerOp::BitXor => IntegerOp::BitXor,
                 ast::IntegerOp::ShiftLeft => IntegerOp::ShiftLeft,
                 ast::IntegerOp::ShiftRight => IntegerOp::ShiftRight,
+                ast::IntegerOp::Power => IntegerOp::Power,
+                ast::IntegerOp::Minimum => IntegerOp::Minimum,
+                ast::IntegerOp::Maximum => IntegerOp::Maximum,
             };
             Ok(Value::Binary {
                 op,

@@ -49,7 +49,12 @@ impl FunctionLowering {
         }
     }
 
-    fn select_int(&mut self, condition: Operand, if_true: Operand, if_false: Operand) -> Operand {
+    pub(super) fn select_int(
+        &mut self,
+        condition: Operand,
+        if_true: Operand,
+        if_false: Operand,
+    ) -> Operand {
         let destination = self.local(Type::Int);
         self.operations.push(Operation::Select {
             destination,
@@ -81,6 +86,83 @@ impl FunctionLowering {
             RuntimeError::IntegerOverflow(position),
         );
         Operand::Local(destination)
+    }
+
+    pub(super) fn power(
+        &mut self,
+        base: Operand,
+        exponent: Operand,
+        position: Position,
+    ) -> Operand {
+        let negative = self.binary(
+            BinaryOp::SignedLessThan,
+            exponent,
+            Operand::Int(0),
+            Type::Bool,
+        );
+        self.fail_if(negative, RuntimeError::NegativeExponent(position));
+
+        let factor = self.local(Type::Int);
+        let remaining = self.local(Type::Int);
+        let result = self.local(Type::Int);
+        for (destination, value) in [
+            (factor, base),
+            (remaining, exponent),
+            (result, Operand::Int(1)),
+        ] {
+            self.operations
+                .push(Operation::Assign { destination, value });
+        }
+
+        let parity = self.new_block();
+        let multiply = self.new_block();
+        let halve = self.new_block();
+        let square = self.new_block();
+        let done = self.new_block();
+        let initially_zero = self.binary(BinaryOp::Equal, exponent, Operand::Int(0), Type::Bool);
+        self.branch(initially_zero, done, parity);
+
+        self.start_block(parity);
+        let exponent = Operand::Local(remaining);
+        let factor_value = Operand::Local(factor);
+        let result_value = Operand::Local(result);
+        let low_bit = self.binary(BinaryOp::BitAnd, exponent, Operand::Int(1), Type::Int);
+        let odd = self.binary(BinaryOp::NotEqual, low_bit, Operand::Int(0), Type::Bool);
+        self.branch(odd, multiply, halve);
+
+        self.start_block(multiply);
+        let product = self.checked(CheckedOp::Multiply, result_value, factor_value, position);
+        self.operations.push(Operation::Assign {
+            destination: result,
+            value: product,
+        });
+        self.end_block(Terminator::Jump(halve));
+
+        self.start_block(halve);
+        let next = self.binary(
+            BinaryOp::ArithmeticShiftRight,
+            exponent,
+            Operand::Int(1),
+            Type::Int,
+        );
+        self.operations.push(Operation::Assign {
+            destination: remaining,
+            value: next,
+        });
+        let finished = self.binary(BinaryOp::Equal, next, Operand::Int(0), Type::Bool);
+        self.branch(finished, done, square);
+
+        self.start_block(square);
+        // An unused square must not cause overflow when the exponent is already exhausted.
+        let next_factor = self.checked(CheckedOp::Multiply, factor_value, factor_value, position);
+        self.operations.push(Operation::Assign {
+            destination: factor,
+            value: next_factor,
+        });
+        self.end_block(Terminator::Jump(parity));
+
+        self.start_block(done);
+        result_value
     }
 
     pub(super) fn divide(

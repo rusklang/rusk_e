@@ -70,14 +70,19 @@ BitXorTail: '^' BitAnd;
 BitAnd: Compared { BitAndTail };
 BitAndTail: '&' Compared;
 
-Compared: Shift [ Comparison ];
+Compared: Extremum [ Comparison ];
 Comparison: Equal | NotEqual | Less | LessEqual | Greater | GreaterEqual;
-Equal: '==' Shift;
-NotEqual: '!=' Shift;
-Less: '<' Shift;
-LessEqual: '<=' Shift;
-Greater: '>' Shift;
-GreaterEqual: '>=' Shift;
+Equal: '==' Extremum;
+NotEqual: '!=' Extremum;
+Less: '<' Extremum;
+LessEqual: '<=' Extremum;
+Greater: '>' Extremum;
+GreaterEqual: '>=' Extremum;
+
+Extremum: Shift { ExtremumOperator };
+ExtremumOperator: Minimum | Maximum;
+Minimum: '<?' Shift;
+Maximum: '>?' Shift;
 
 Shift: Sum { ShiftOperator };
 ShiftOperator: ShiftLeft | ShiftRight;
@@ -95,7 +100,9 @@ Multiply: '*' Unary;
 Divide: '/' Unary;
 Remainder: '%' Unary;
 
-Unary: Negation | UnaryPlus | BitNot | LogicalNot | Postfix;
+Unary: Negation | UnaryPlus | BitNot | LogicalNot | Power;
+Power: Postfix [ Exponent ];
+Exponent: '**' Unary;
 Postfix: Primary { PostfixPart };
 PostfixPart: Index | MethodCall;
 MethodCall: '.' Identifier CallArguments;

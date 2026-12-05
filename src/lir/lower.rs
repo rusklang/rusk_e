@@ -408,6 +408,16 @@ impl FunctionLowering {
                     hir::IntegerOp::BitXor => self.binary(BinaryOp::BitXor, left, right, Type::Int),
                     hir::IntegerOp::ShiftLeft => self.shift(ShiftDirection::Left, left, right),
                     hir::IntegerOp::ShiftRight => self.shift(ShiftDirection::Right, left, right),
+                    hir::IntegerOp::Power => self.power(left, right, *position),
+                    hir::IntegerOp::Minimum | hir::IntegerOp::Maximum => {
+                        let comparison = if matches!(op, hir::IntegerOp::Minimum) {
+                            BinaryOp::SignedLessThan
+                        } else {
+                            BinaryOp::SignedGreaterThan
+                        };
+                        let choose_left = self.binary(comparison, left, right, Type::Bool);
+                        self.select_int(choose_left, left, right)
+                    }
                 }
             }
         }

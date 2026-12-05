@@ -154,6 +154,37 @@ def compare_ports(rusk, work, reference_root):
         print(f"{name}: {saved} saved + 40 generated inputs matched rusk_c", flush=True)
 
 
+def compare_shared_integer_sources(rusk, work, reference_root):
+    old = reference_root / "target/release/rusk"
+    cpp = work / "integers.cpp"
+    expected_program, epsilon_o0, epsilon_o2 = (work / name for name in ("old-int", "new-int-o0", "new-int-o2"))
+    bounds = [-2**63, -65, -64, -63, -1, 0, 1, 63, 64, 65, 2**63 - 1]
+    rng = random.Random(20261205)
+    inputs = {
+        "bitwise": [(x, y) for x in bounds for y in bounds] + [
+            (rng.randrange(-2**63, 2**63), rng.randrange(-70, 71)) for _ in range(100)
+        ],
+        "integer_power": [(x, y) for x in (-2**63, -10, -2, -1, 0, 1, 2, 10, 2**63 - 1)
+                          for y in (-1, 0, 1, 2, 3, 31, 32, 62, 63, 64, 2**63 - 1)],
+    }
+    for name, cases in inputs.items():
+        source = CASES / name / "main.rusk"
+        command(old, "compile", source.resolve(), "-o", cpp, cwd=reference_root)
+        command(CXX, "-std=c++20", "-O2", cpp, "-o", expected_program)
+        for flag, program in (("-O0", epsilon_o0), ("-O2", epsilon_o2)):
+            command(rusk, "compile", flag, source, "-o", program)
+        for left, right in cases:
+            stdin = f"{left} {right}\n".encode()
+            expected = execute(expected_program, stdin)
+            for program in (epsilon_o0, epsilon_o2):
+                actual = execute(program, stdin)
+                if (actual.returncode, actual.stdout) != (expected.returncode, expected.stdout):
+                    raise RuntimeError(f"{name} {stdin!r}: {expected!r} != {actual!r}")
+                if expected.returncode and expected.stderr.split(b": ")[-1] != actual.stderr.split(b": ")[-1]:
+                    raise RuntimeError(f"{name} {stdin!r}: error differs: {expected.stderr!r} != {actual.stderr!r}")
+        print(f"{name}: {len(cases)} inputs matched rusk_c (output and exit status)", flush=True)
+
+
 def benchmark_input(name, stdin, expected):
     rng = random.Random(20261205)
     n = 1_000_000
@@ -238,6 +269,7 @@ def main():
         work = Path(directory)
         if args.mode == "compare":
             compare_ports(rusk, work, reference)
+            compare_shared_integer_sources(rusk, work, reference)
         elif args.mode == "sanitizers":
             validate_programs(rusk, work)
         else:

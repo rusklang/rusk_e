@@ -25,6 +25,9 @@ impl<'a> RuntimeErrors<'a> {
             RuntimeError::DivisionByZero(position) => {
                 position.diagnostic(self.path, "division by zero")
             }
+            RuntimeError::NegativeExponent(position) => {
+                position.diagnostic(self.path, "negative integer exponent")
+            }
             RuntimeError::UnexpectedEof(position) => {
                 position.diagnostic(self.path, "unexpected EOF")
             }
