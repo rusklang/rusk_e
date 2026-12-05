@@ -401,6 +401,21 @@ mod tests {
     }
 
     #[test]
+    fn checks_repetition_bounds_and_index_scope() {
+        let path = Path::new("example.rusk");
+        for (source, message) in [
+            ("rep i, i {}", "undefined variable 'i'"),
+            ("rep i, 1 {} else { wt i; }", "undefined variable 'i'"),
+            ("rep true {}", "range end must be Int"),
+            ("rrep i, false, 1 {}", "range start must be Int"),
+            ("rep i, 0, 2, false {}", "range step must be Int"),
+        ] {
+            let diagnostic = transpile(source, path).unwrap_err();
+            assert!(diagnostic.ends_with(message), "{source}: {diagnostic}");
+        }
+    }
+
+    #[test]
     fn diagnoses_invalid_functions_and_calls() {
         let path = Path::new("example.rusk");
         for (source, message) in [
@@ -863,7 +878,15 @@ mod tests {
     #[test]
     fn rejects_invalid_syntax_and_out_of_range_integers() {
         let path = Path::new("example.rusk");
-        for source in ["", "wt42;", "wt 42", "wt 4 +;"] {
+        for source in [
+            "",
+            "wt42;",
+            "wt 42",
+            "wt 4 +;",
+            "rrep 2 {}",
+            "rep 1, 2 {}",
+            "rrep i, 0, 1, 2, 3 {}",
+        ] {
             let error = transpile(source, path).unwrap_err();
             assert!(error.starts_with("example.rusk: syntax error:"), "{error}");
         }

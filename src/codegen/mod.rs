@@ -18,6 +18,9 @@ impl RuntimeError {
             RuntimeError::IntegerOverflow(position) => {
                 position.diagnostic(sources, "integer overflow")
             }
+            RuntimeError::InvalidRangeStep(position) => {
+                position.diagnostic(sources, "step_by requires a positive step")
+            }
             RuntimeError::DivisionByZero(position) => {
                 position.diagnostic(sources, "division by zero")
             }

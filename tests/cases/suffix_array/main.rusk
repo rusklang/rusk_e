@@ -1,0 +1,6 @@
+in n: Int, values(n): Vec<Int>;
+let order = suffix_array(values);
+wt order; wt lcp_array(values, order);
+let sa = suffix_array("banana");
+wt sa; wt lcp_array("banana", sa);
+wt suffix_array("").len(), lcp_array("", []).len(), lcp_array("x", [0]).len();

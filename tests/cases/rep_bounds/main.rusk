@@ -1,0 +1,6 @@
+in a, b, step: Int;
+let forward: Vec<Int> = [];
+rep i, a, b, step { forward.push_back(i + 0); i = 17; }
+let backward: Vec<Int> = [];
+rrep i, a, b, step { backward.push_back(i + 0); i = -9; }
+wt forward; wt backward;

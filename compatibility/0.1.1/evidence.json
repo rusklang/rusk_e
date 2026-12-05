@@ -800,6 +800,44 @@
         "tests/cases/algorithm_preconditions/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "api-stdlib-6c5ee818d2eb9b59": {
+      "status": "equivalent",
+      "note": "Str・Vec<Int> の接尾辞配列を計算し、旧版と独立した辞書順比較で照合。",
+      "tests": [
+        "tests/cases/suffix_array/main.rusk",
+        "examples/atcoder/abc/abc141/abc141_e.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-6dee9093abd91964": {
+      "status": "equivalent",
+      "note": "Str・Vec<Int> の接尾辞配列を計算し、旧版と独立した辞書順比較で照合。",
+      "tests": [
+        "tests/cases/suffix_array/main.rusk",
+        "examples/atcoder/abc/abc141/abc141_e.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-0eada5f3801f6966": {
+      "status": "partial",
+      "note": "Str・Vec<Int> の接尾辞配列を計算し、旧版と独立した辞書順比較で照合。 LCP は不正な長さ、添字、順序で実行時エラー。診断はライブラリ内の assertion failed。",
+      "tests": [
+        "tests/cases/suffix_array/main.rusk",
+        "examples/atcoder/abc/abc141/abc141_e.rusk",
+        "tests/verify.py",
+        "tests/cases/lcp_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-5f724aff2ab965b3": {
+      "status": "partial",
+      "note": "Str・Vec<Int> の接尾辞配列を計算し、旧版と独立した辞書順比較で照合。 LCP は不正な長さ、添字、順序で実行時エラー。診断はライブラリ内の assertion failed。",
+      "tests": [
+        "tests/cases/suffix_array/main.rusk",
+        "examples/atcoder/abc/abc141/abc141_e.rusk",
+        "tests/verify.py",
+        "tests/cases/lcp_errors/main.rusk"
+      ]
     }
   },
   "verification": {
@@ -2137,21 +2175,26 @@
     },
     "tests/blocks_labels.rs": {
       "status": "partial",
-      "note": "do_while_runs_first_and_checks_after_continue_but_not_after_break と do_while_else_runs_only_after_a_false_condition のラベルなし経路を照合。ラベルとブロック式の経路は未移植。",
+      "note": "do_while_runs_first_and_checks_after_continue_but_not_after_break と do_while_else_runs_only_after_a_false_condition のラベルなし経路を照合。ラベルとブロック式の経路は未移植。 rep・rrep の回数・区間・刻み、端点の評価順、自然終了、最小値・最大値の反復を追加。",
       "tests": [
         "tests/cases/do_while/main.rusk",
         "src/compiler.rs",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/rep_bounds/main.rusk",
+        "tests/cases/rep_control/main.rusk",
+        "tests/cases/rep_step_error/main.rusk"
       ]
     },
     "tests/standard_expansion.rs": {
       "status": "partial",
-      "note": "selection_sorted_sets_and_numeric_algorithms_match_expected_results の選択・集合演算と数値列操作を移植し、重複・空入力・境界位置のケースを追加。述語付き partition など他の回帰項目は残る。",
+      "note": "selection_sorted_sets_and_numeric_algorithms_match_expected_results の選択・集合演算と数値列操作を移植し、重複・空入力・境界位置のケースを追加。述語付き partition など他の回帰項目は残る。 接尾辞配列と不正なLCP引数を移植。",
       "tests": [
         "tests/cases/selection/main.rusk",
         "tests/cases/numeric_sequences/main.rusk",
         "tests/cases/selection_errors/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/suffix_array/main.rusk",
+        "tests/cases/lcp_errors/main.rusk"
       ]
     },
     "tests/data_structures.rs": {
@@ -2160,6 +2203,23 @@
       "tests": [
         "tests/cases/standard_algorithms/main.rusk",
         "tests/cases/algorithm_preconditions/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "examples/atcoder/abc/abc141/abc141_e.rusk": {
+      "status": "partial",
+      "note": "旧版の接尾辞配列・LCPと rep による解法を移植。LLVM と単一 C++20 で公式サンプル3件を照合。",
+      "tests": [
+        "examples/atcoder/abc/abc141/abc141_e.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "tests/iteration_adapters.rs": {
+      "status": "partial",
+      "note": "正逆の刻み付きループを全Int範囲と非正の刻みで検証。イテレータを値として組み合わせるAPIは未移植。",
+      "tests": [
+        "tests/cases/rep_bounds/main.rusk",
+        "tests/cases/rep_step_error/main.rusk",
         "tests/verify.py"
       ]
     }
@@ -2696,6 +2756,17 @@
         "tests/cases/selection/main.rusk",
         "tests/cases/numeric_sequences/main.rusk",
         "tests/cases/selection_errors/main.rusk"
+      ]
+    },
+    "docs/reference/control-flow.md:44": {
+      "status": "partial",
+      "note": "回数指定、添字の省略、開始値、刻み幅、逆順を実装。端点・刻みの評価順、スコープ、診断位置、break、continue、else を検証。ラベルと任意のブロック式は未移植。",
+      "tests": [
+        "tests/cases/rep_bounds/main.rusk",
+        "tests/cases/rep_control/main.rusk",
+        "tests/cases/rep_step_error/main.rusk",
+        "src/compiler.rs",
+        "tests/verify.py"
       ]
     }
   }

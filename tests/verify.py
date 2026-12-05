@@ -77,6 +77,26 @@ def fixtures(group):
                 needle = bytes(rng.choices(b"abcx\0", k=rng.randrange(12)))
             expected = b" ".join(b"Yes" if flag else b"No" for flag in (needle in text, b"x" in text))
             yield f"search-{i}", text + b"\n" + needle + b"\n", 0, expected + b" Yes No\nYes Yes No\nNo Yes\nYes No\n", b""
+    elif group.name == "suffix_array":
+        rng = random.Random(141)
+        for n in [0, 1, 2, 7, 31, 64, 127, 256]:
+            for label, values in [("equal", [7] * n), ("mixed", rng.choices(range(-5, 5), k=n))]:
+                order = sorted(range(n), key=lambda i: values[i:])
+                common = [next((k for k, (a, b) in enumerate(zip(values[i:], values[j:])) if a != b),
+                               n - max(i, j)) for i, j in zip(order, order[1:])]
+                output = "".join(" ".join(map(str, seq)) + "\n" for seq in (order, common))
+                yield (f"{label}-{n}", " ".join(map(str, [n, *values])).encode(), 0,
+                       output.encode() + b"5 3 1 0 4 2\n1 3 0 0 2\n0 0 0\n", b"")
+    elif group.name == "rep_bounds":
+        low, high = -2**63, 2**63 - 1
+        bounds = [(a, b, step) for a, b in [(low, low + 7), (high - 7, high), (-8, 11),
+                                               (high, low), (7, 7)]
+                  for step in (1, 2, 3, 6, high)]
+        bounds += [(low, high, high - k) for k in range(4)]
+        for a, b, step in bounds:
+            values = range(a, b, step)
+            output = "".join(" ".join(map(str, seq)) + "\n" for seq in (values, reversed(values)))
+            yield f"bounds-{a}-{b}-{step}", f"{a} {b} {step}".encode(), 0, output.encode(), b""
     elif group.name == "modular_power":
         limit = 2**63 - 1
         for base in (-2**63, -2, 0, 3037000500, limit - 1, limit):
@@ -278,7 +298,7 @@ def compare_regressions(rusk, work, reference_root):
     programs = [work / name for name in ("io-old", "io-llvm-o0", "io-llvm-o2", "io-cpp")]
     total = 0
     for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "read_existing", "block_control",
-                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "scalar_math"):
+                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "scalar_math"):
         group = CASES / name
         source = group / "main.rusk"
         original = reference_root / "tests/fixtures/language/control_flow.rusk" if name == "block_control" else source.resolve()

@@ -1,0 +1,1 @@
+tests/cases/rep_step_error/main.rusk:3:18: step_by requires a positive step

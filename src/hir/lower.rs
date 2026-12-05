@@ -299,47 +299,66 @@ fn lower_block<'ast>(
             }
             ast::Statement::For {
                 name,
-                first,
-                range_end,
+                source,
                 body,
                 else_block,
             } => {
-                let value = lower_expression(first, bindings, locals, context)?;
-                let (source, element) = if let Some(end) = range_end {
-                    let limit = lower_expression(end, bindings, locals, context)?;
-                    if value.ty(locals) != Type::Int {
-                        return Err(first
-                            .position()
-                            .diagnostic(sources, "range start must be Int"));
+                let (source, element) = match source {
+                    ast::ForSource::Range {
+                        start,
+                        end,
+                        step,
+                        reverse,
+                    } => {
+                        let bound = |expr: &ast::Expression, message| {
+                            let value = lower_expression(expr, bindings, locals, context)?;
+                            if value.ty(locals) != Type::Int {
+                                return Err(expr.position().diagnostic(sources, message));
+                            }
+                            Ok(value)
+                        };
+                        let start = bound(start, "range start must be Int")?;
+                        let end = bound(end, "range end must be Int")?;
+                        let step = step
+                            .as_ref()
+                            .map(|expr| {
+                                bound(expr, "range step must be Int")
+                                    .map(|value| (value, expr.position()))
+                            })
+                            .transpose()?;
+                        (
+                            ForSource::Range {
+                                start,
+                                end,
+                                step,
+                                reverse: *reverse,
+                            },
+                            Type::Int,
+                        )
                     }
-                    if limit.ty(locals) != Type::Int {
-                        return Err(end.position().diagnostic(sources, "range end must be Int"));
+                    ast::ForSource::Sequence(expr) => {
+                        let value = lower_expression(expr, bindings, locals, context)?;
+                        let element = value.ty(locals).sequence_element().ok_or_else(|| {
+                            expr.position()
+                                .diagnostic(sources, "for expects a range, vector or Str")
+                        })?;
+                        (ForSource::Sequence(value), element)
                     }
-                    (
-                        ForSource::Range {
-                            start: value,
-                            end: limit,
-                        },
-                        Type::Int,
-                    )
-                } else {
-                    let element = value.ty(locals).sequence_element().ok_or_else(|| {
-                        first
-                            .position()
-                            .diagnostic(sources, "for expects a range, vector or Str")
-                    })?;
-                    (ForSource::Sequence(value), element)
                 };
-                check_new_binding(name, bindings, sources)?;
                 let destination = LocalId(locals.len());
                 locals.push(element);
-                bindings.insert(name.text.as_str(), destination);
+                if let Some(name) = name {
+                    check_new_binding(name, bindings, sources)?;
+                    bindings.insert(name.text.as_str(), destination);
+                }
                 let loop_context = Lowering {
                     loop_depth: context.loop_depth + 1,
                     ..*context
                 };
                 let body = lower_block(body, bindings, locals, &loop_context)?;
-                bindings.remove(name.text.as_str());
+                if let Some(name) = name {
+                    bindings.remove(name.text.as_str());
+                }
                 Statement::For {
                     destination,
                     source,

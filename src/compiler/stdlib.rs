@@ -48,6 +48,12 @@ const MODULES: &[Module] = &[
     module!("math/number-theory.rusk"),
     module!("dp/longest-increasing-subsequence.rusk", "lis_tails"),
     module!("string/z-algorithm.rusk"),
+    module!(
+        "string/suffix-array.rusk",
+        "suffix_tail_rank",
+        "suffix_order",
+        "suffix_lcp"
+    ),
 ];
 
 // An explicit copy of a bundled module keeps its real path for diagnostics

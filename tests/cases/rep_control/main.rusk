@@ -1,0 +1,13 @@
+fn mark(value: Int) -> Int { wt value; return value; }
+let n = 2;
+rep n { rrep i, n { wt i; } n -= 1; } else { wt n; }
+rep (n + 1) { wt "once"; }
+rep i, mark(2), mark(10), mark(3) {
+    if i == 5 { continue; } wt i;
+} else { wt "done"; }
+rrep i, mark(2), mark(10), mark(3) {
+    if i == 8 { continue; } wt i; break;
+} else { wt "bad"; }
+rrep i, -9223372036854775808 { wt i; } else { wt "empty"; }
+let repeat = 1;
+rep i, repeat { wt i; }

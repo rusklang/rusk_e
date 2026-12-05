@@ -1,0 +1,2 @@
+in n: Int, suffixes(n): Vec<Int>;
+wt lcp_array("aba", suffixes);

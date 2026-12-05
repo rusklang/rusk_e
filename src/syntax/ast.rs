@@ -76,9 +76,8 @@ pub(crate) enum Statement {
         else_block: Vec<Statement>,
     },
     For {
-        name: Lexeme,
-        first: Expression,
-        range_end: Option<Expression>,
+        name: Option<Lexeme>,
+        source: ForSource,
         body: Vec<Statement>,
         else_block: Vec<Statement>,
     },
@@ -88,6 +87,16 @@ pub(crate) enum Statement {
         condition: Expression,
         then_block: Vec<Statement>,
         else_block: Vec<Statement>,
+    },
+}
+
+pub(crate) enum ForSource {
+    Sequence(Expression),
+    Range {
+        start: Expression,
+        end: Expression,
+        step: Option<Expression>,
+        reverse: bool,
     },
 }
 

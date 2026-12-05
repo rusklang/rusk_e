@@ -1,6 +1,6 @@
 use super::{
-    Call, ComparisonOp, Expression, File, Function, IfOrigin, InputBinding, IntegerOp, Lexeme,
-    Statement, TypeName, TypedBinding,
+    Call, ComparisonOp, Expression, File, ForSource, Function, IfOrigin, InputBinding, IntegerOp,
+    Lexeme, Statement, TypeName, TypedBinding,
 };
 use crate::{
     source::{Position, SourceFiles, SourceId},
@@ -10,10 +10,10 @@ use crate::{
             Additive, Arguments, AssignmentOperator, Bindings, BitAnd, BitOr, BitXor, Block,
             CallArguments, CallStatementTail, Compared, Comparison, DoEnd, ElseBranch, ElseValue,
             Expression as CstExpression, Extremum, ExtremumOperator, FunctionDeclaration,
-            IfExpression, IfStatement, InputTarget, Item, LogicalAnd, MethodCall, Multiplicative,
-            NamedValue, Postfix, PostfixPart, Primary, Product, Shift, ShiftOperator,
-            Statement as CstStatement, Sum, TypeName as CstTypeName, Unary, VectorLiteral,
-            VectorTail,
+            IfExpression, IfStatement, IndexedRep, InputTarget, Item, LogicalAnd, MethodCall,
+            Multiplicative, NamedValue, Postfix, PostfixPart, Primary, Product, RepBounds, RepHead,
+            Shift, ShiftOperator, Statement as CstStatement, Sum, TypeName as CstTypeName, Unary,
+            VectorLiteral, VectorTail,
         },
     },
 };
@@ -79,6 +79,38 @@ impl Lowering<'_, '_> {
             interactive = Some(position);
         }
         Ok(interactive)
+    }
+
+    fn counted_range(end: Expression, reverse: bool) -> ForSource {
+        let start = Expression::Int(Lexeme {
+            text: "0".into(),
+            position: end.position(),
+        });
+        ForSource::Range {
+            start,
+            end,
+            step: None,
+            reverse,
+        }
+    }
+
+    fn indexed_rep(&self, bounds: &IndexedRep<'_>, reverse: bool) -> (Option<Lexeme>, ForSource) {
+        let name = self.lexeme(&bounds.name.identifier);
+        let first = self.lower_expression(&bounds.first);
+        let source = match &bounds.indexed_rep_opt {
+            None => Self::counted_range(first, reverse),
+            Some(tail) => ForSource::Range {
+                start: first,
+                end: self.lower_expression(&tail.rep_end.end),
+                step: tail
+                    .rep_end
+                    .rep_end_opt
+                    .as_ref()
+                    .map(|part| self.lower_expression(&part.rep_step.expression)),
+                reverse,
+            },
+        };
+        (Some(name), source)
     }
 
     fn lower_function(&self, function: &FunctionDeclaration<'_>) -> Function {
@@ -289,16 +321,48 @@ impl Lowering<'_, '_> {
                     else_block: Vec::new(),
                 }
             }
+            CstStatement::RepStatement(statement) => {
+                let statement = &statement.rep_statement;
+                let (name, source) = match statement.rep_head.as_ref() {
+                    RepHead::ForwardRep(part) => match part.forward_rep.rep_bounds.as_ref() {
+                        RepBounds::IndexedRep(bounds) => {
+                            self.indexed_rep(&bounds.indexed_rep, false)
+                        }
+                        RepBounds::Expression(count) => {
+                            let end = self.lower_expression(&count.expression);
+                            (None, Self::counted_range(end, false))
+                        }
+                    },
+                    RepHead::ReverseRep(part) => {
+                        self.indexed_rep(&part.reverse_rep.indexed_rep, true)
+                    }
+                };
+                Statement::For {
+                    name,
+                    source,
+                    body: self.lower_block(&statement.body),
+                    else_block: statement
+                        .rep_statement_opt
+                        .as_ref()
+                        .map_or_else(Vec::new, |part| self.lower_block(&part.loop_else.block)),
+                }
+            }
             CstStatement::ForStatement(statement) => {
                 let statement = &statement.for_statement;
                 Statement::For {
-                    name: self.lexeme(&statement.name.identifier),
-                    first: self.lower_expression(&statement.for_source.first),
-                    range_end: statement
-                        .for_source
-                        .for_source_opt
-                        .as_ref()
-                        .map(|tail| self.lower_expression(&tail.range_end.end)),
+                    name: Some(self.lexeme(&statement.name.identifier)),
+                    source: {
+                        let first = self.lower_expression(&statement.for_source.first);
+                        match &statement.for_source.for_source_opt {
+                            Some(tail) => ForSource::Range {
+                                start: first,
+                                end: self.lower_expression(&tail.range_end.end),
+                                step: None,
+                                reverse: false,
+                            },
+                            None => ForSource::Sequence(first),
+                        }
+                    },
                     body: self.lower_block(&statement.body),
                     else_block: statement
                         .for_statement_opt

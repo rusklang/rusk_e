@@ -1,0 +1,6 @@
+in step: Int;
+if step < 0 {
+    rep i, 0, 3, step { wt i; }
+} else {
+    rrep i, 3, 0, step { wt i; } else { wt 99; }
+}

@@ -1,7 +1,7 @@
 use super::FunctionLowering;
 use crate::{
     hir,
-    lir::{BinaryOp, BlockId, LocalId, Operand, Operation, Terminator, Type},
+    lir::{BinaryOp, BlockId, LocalId, Operand, Operation, RuntimeError, Terminator, Type},
 };
 
 pub(super) struct LoopTargets {
@@ -54,43 +54,71 @@ impl FunctionLowering {
         body: &[hir::Statement],
         else_block: &[hir::Statement],
     ) -> bool {
-        let cursor = self.local(Type::Int);
-        let (sequence, limit) = match source {
-            hir::ForSource::Range { start, end } => {
-                let first = self.value(start);
-                self.operations.push(Operation::Assign {
-                    destination: cursor,
-                    value: first,
-                });
+        let (sequence, first, limit, stride, reverse) = match source {
+            hir::ForSource::Range {
+                start,
+                end,
+                step,
+                reverse,
+            } => {
+                let start = self.value(start);
+                let first = self.snapshot(start);
                 let end = self.value(end);
-                (None, self.snapshot(end))
+                let limit = self.snapshot(end);
+                let stride = if let Some((step, position)) = step {
+                    let step = self.value(step);
+                    let stride = self.snapshot(step);
+                    let invalid =
+                        self.binary(BinaryOp::LessEqual, stride, Operand::Int(0), Type::Bool);
+                    self.fail_if(invalid, RuntimeError::InvalidRangeStep(*position));
+                    stride
+                } else {
+                    Operand::Int(1)
+                };
+                (None, first, limit, stride, *reverse)
             }
             hir::ForSource::Sequence(source) => {
                 let value = self.value(source);
                 let sequence = self.snapshot(value);
-                self.operations.push(Operation::Assign {
-                    destination: cursor,
-                    value: Operand::Int(0),
-                });
-                (Some(sequence), self.vector_length(sequence))
+                (
+                    Some(sequence),
+                    Operand::Int(0),
+                    self.vector_length(sequence),
+                    Operand::Int(1),
+                    false,
+                )
             }
         };
-
-        let test = self.new_block();
+        let cursor = self.local(Type::Int);
+        let initialize = self.new_block();
         let body_target = self.new_block();
-        let step = self.new_block();
+        let test = self.new_block();
+        let advance = self.new_block();
         let natural_exit = self.new_block();
         let done = self.loop_join(body, else_block, Some(natural_exit));
-        self.end_block(Terminator::Jump(test));
+        let nonempty = self.binary(BinaryOp::LessThan, first, limit, Type::Bool);
+        self.branch(nonempty, initialize, natural_exit);
 
-        self.start_block(test);
-        let more = self.binary(
-            BinaryOp::LessThan,
-            Operand::Local(cursor),
-            limit,
-            Type::Bool,
-        );
-        self.branch(more, body_target, natural_exit);
+        self.start_block(initialize);
+        let high = self.binary(BinaryOp::Sub, limit, Operand::Int(1), Type::Int);
+        let last = if matches!(stride, Operand::Int(1)) {
+            high
+        } else {
+            // The distance between signed endpoints can span the entire unsigned domain.
+            let span = self.binary(BinaryOp::Sub, high, first, Type::Int);
+            let remainder = self.binary(BinaryOp::UnsignedRem, span, stride, Type::Int);
+            self.binary(BinaryOp::Sub, high, remainder, Type::Int)
+        };
+        let (initial, final_value, update) = if reverse {
+            (last, first, BinaryOp::Sub)
+        } else {
+            (first, last, BinaryOp::Add)
+        };
+        self.operations.push(Operation::Assign {
+            destination: cursor,
+            value: initial,
+        });
+        self.end_block(Terminator::Jump(body_target));
 
         self.start_block(body_target);
         let index = Operand::Local(cursor);
@@ -99,17 +127,19 @@ impl FunctionLowering {
             destination: variable,
             value,
         });
-        self.loop_body(body, step, done);
+        self.loop_body(body, test, done);
 
-        self.start_block(step);
-        // The successful test guarantees cursor + 1 fits in Int.
+        self.start_block(test);
+        let finished = self.binary(BinaryOp::Equal, index, final_value, Type::Bool);
+        self.branch(finished, natural_exit, advance);
+        self.start_block(advance);
         self.operations.push(Operation::Binary {
             destination: cursor,
-            op: BinaryOp::Add,
-            left: Operand::Local(cursor),
-            right: Operand::Int(1),
+            op: update,
+            left: index,
+            right: stride,
         });
-        self.end_block(Terminator::Jump(test));
+        self.end_block(Terminator::Jump(body_target));
         self.finish_loop(Some(natural_exit), else_block, done)
     }
 

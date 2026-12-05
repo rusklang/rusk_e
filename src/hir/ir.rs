@@ -81,7 +81,12 @@ pub(crate) enum Statement {
 }
 
 pub(crate) enum ForSource {
-    Range { start: Value, end: Value },
+    Range {
+        start: Value,
+        end: Value,
+        step: Option<(Value, Position)>,
+        reverse: bool,
+    },
     Sequence(Value),
 }
 

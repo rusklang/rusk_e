@@ -1,0 +1,86 @@
+fn suffix_tail_rank(ref ranks: Vec<Int>, i: Int, width: Int) -> Int {
+    if i >= ranks.len() - width { return -1; }
+    return ranks[i + width];
+}
+
+// Double the prefix width each round, stably sorting pairs of ranks in linear time.
+fn suffix_order(ref values: Vec<Int>) -> Vec<Int> {
+    let order = argsort(values);
+    let n = values.len();
+    if n < 2 { return order; }
+    let ranks = [0; n];
+    let classes = 1;
+    rep i, 1, n {
+        if values[order[i - 1]] != values[order[i]] { classes += 1; }
+        ranks[order[i]] = classes - 1;
+    }
+    let width = 1;
+    let by_tail = [0; n];
+    while classes < n {
+        let used = 0;
+        rep i, n - width, n { by_tail[used] = i; used += 1; }
+        for i in order {
+            if i >= width { by_tail[used] = i - width; used += 1; }
+        }
+        let offsets = [0; classes];
+        for i in by_tail { offsets[ranks[i]] += 1; }
+        let offset = 0;
+        rep c, classes {
+            let count = offsets[c]; offsets[c] = offset; offset += count;
+        }
+        for i in by_tail {
+            let c = ranks[i]; order[offsets[c]] = i; offsets[c] += 1;
+        }
+        let next_rank = [0; n];
+        classes = 1;
+        rep i, 1, n {
+            let a = order[i - 1]; let b = order[i];
+            if ranks[a] != ranks[b] || suffix_tail_rank(ranks, a, width) != suffix_tail_rank(ranks, b, width) {
+                classes += 1;
+            }
+            next_rank[b] = classes - 1;
+        }
+        ranks = next_rank;
+        if classes < n { width *= 2; }
+    }
+    return order;
+}
+
+fn suffix_array(values: Vec<Int>) -> Vec<Int> { return suffix_order(values); }
+fn suffix_array(text: Str) -> Vec<Int> {
+    let codes = [0; text.len()];
+    rep i, text.len() { codes[i] = Int(text[i]); }
+    return suffix_order(codes);
+}
+
+fn suffix_lcp<T>(ref values: T, ref suffixes: Vec<Int>) -> Vec<Int> {
+    let n = values.len();
+    assert(n == suffixes.len());
+    let inverse = [-1; n];
+    rep i, n {
+        let start = suffixes[i];
+        assert(0 <= start && start < n && inverse[start] == -1);
+        inverse[start] = i;
+    }
+    rep i, 1, n {
+        let a = suffixes[i - 1]; let b = suffixes[i];
+        assert(values[a] < values[b] || (values[a] == values[b] && suffix_tail_rank(inverse, a, 1) < suffix_tail_rank(inverse, b, 1)));
+    }
+
+    // Adjacent suffixes keep at least common - 1 equal elements after removing the head.
+    let result = [0; (n - 1) >? 0];
+    let common = 0;
+    rep i, n {
+        if inverse[i] == 0 { common = 0; continue; }
+        let previous = suffixes[inverse[i] - 1];
+        while common < n - i && common < n - previous && values[i + common] == values[previous + common] {
+            common += 1;
+        }
+        result[inverse[i] - 1] = common;
+        if common > 0 { common -= 1; }
+    }
+    return result;
+}
+
+fn lcp_array(text: Str, suffixes: Vec<Int>) -> Vec<Int> { return suffix_lcp(text, suffixes); }
+fn lcp_array(values: Vec<Int>, suffixes: Vec<Int>) -> Vec<Int> { return suffix_lcp(values, suffixes); }

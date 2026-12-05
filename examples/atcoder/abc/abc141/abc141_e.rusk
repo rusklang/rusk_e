@@ -1,0 +1,37 @@
+// E - Who Says a Pun?
+// https://atcoder.jp/contests/abc141/tasks/abc141_e
+fn has_disjoint_repeat(suffixes: Vec<Int>, common: Vec<Int>, length: Int) -> Bool {
+    let first = suffixes[0];
+    let last = suffixes[0];
+    rep i, common.len() {
+        let start = suffixes[i + 1];
+        if common[i] < length {
+            first = start;
+            last = start;
+        } else {
+            first <?= start;
+            last >?= start;
+            if last - first >= length {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+in n: Int, text: Str;
+let suffixes = suffix_array(text);
+let common = lcp_array(text, suffixes);
+
+// 同じ接頭辞を持つ接尾辞は、接尾辞配列上で連続する。
+let feasible = 0;
+let infeasible = n / 2 + 1;
+while infeasible - feasible > 1 {
+    let length = (feasible + infeasible) / 2;
+    if has_disjoint_repeat(suffixes, common, length) {
+        feasible = length;
+    } else {
+        infeasible = length;
+    }
+}
+wt feasible;

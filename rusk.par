@@ -55,6 +55,7 @@ Statement
     | DoStatement
     | WhileStatement
     | LoopStatement
+    | RepStatement
     | ForStatement
     | Block
     | BreakStatement
@@ -84,6 +85,14 @@ DoEnd: LoopElse | ';';
 WhileStatement: WhileKeyword Expression@condition Block@body [ LoopElse ];
 LoopStatement: LoopKeyword Block;
 ForStatement: ForKeyword Identifier@name InputKeyword ForSource Block@body [ LoopElse ];
+RepStatement: RepHead Block@body [ LoopElse ];
+RepHead: ForwardRep | ReverseRep;
+ForwardRep: RepKeyword RepBounds;
+ReverseRep: RrepKeyword IndexedRep;
+RepBounds: IndexedRep | Expression;
+IndexedRep: Identifier@name ',' Expression@first [ RepEnd ];
+RepEnd: ',' Expression@end [ RepStep ];
+RepStep: ',' Expression;
 ForSource: Expression@first [ RangeEnd ];
 RangeEnd: '..' Expression@end;
 LoopElse: ElseKeyword Block;
@@ -187,6 +196,8 @@ ElseKeyword: 'else' ?= /[^A-Za-z0-9_]/;
 DoKeyword: 'do' ?= /[^A-Za-z0-9_]/;
 WhileKeyword: 'while' ?= /[^A-Za-z0-9_]/;
 LoopKeyword: 'loop' ?= /[^A-Za-z0-9_]/;
+RepKeyword: 'rep' ?= /[^A-Za-z0-9_]/;
+RrepKeyword: 'rrep' ?= /[^A-Za-z0-9_]/;
 ForKeyword: 'for' ?= /[^A-Za-z0-9_]/;
 BreakKeyword: 'break' ?= /[^A-Za-z0-9_]/;
 ContinueKeyword: 'continue' ?= /[^A-Za-z0-9_]/;
