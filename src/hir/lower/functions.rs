@@ -6,7 +6,21 @@ use crate::{
 };
 use std::collections::HashMap;
 
-pub(super) type Signatures<'ast> = HashMap<&'ast str, Signature>;
+#[derive(Default)]
+pub(super) struct Signatures<'ast> {
+    by_name: HashMap<&'ast str, Vec<FunctionId>>,
+    declarations: Vec<Signature>,
+}
+
+impl Signatures<'_> {
+    pub(super) fn named(&self, name: &str) -> impl Iterator<Item = &Signature> {
+        self.by_name
+            .get(name)
+            .into_iter()
+            .flatten()
+            .map(|id| &self.declarations[id.0])
+    }
+}
 
 pub(super) struct Signature {
     pub(super) id: FunctionId,
@@ -18,16 +32,9 @@ pub(super) fn collect_signatures<'ast>(
     functions: &'ast [ast::Function],
     sources: &SourceFiles,
 ) -> Result<Signatures<'ast>, String> {
-    let mut signatures = HashMap::with_capacity(functions.len());
+    let mut signatures = Signatures::default();
     for (index, function) in functions.iter().enumerate() {
         let name = &function.name;
-        if signatures.contains_key(name.text.as_str()) {
-            return Err(error(
-                sources,
-                name,
-                format!("duplicate function '{}'", name.text),
-            ));
-        }
         let parameters = function
             .parameters
             .iter()
@@ -38,14 +45,13 @@ pub(super) fn collect_signatures<'ast>(
             .as_ref()
             .map(|result| resolve_type(result, sources))
             .transpose()?;
-        signatures.insert(
-            name.text.as_str(),
-            Signature {
-                id: FunctionId(index),
-                parameters,
-                result,
-            },
-        );
+        let id = FunctionId(index);
+        signatures.by_name.entry(&name.text).or_default().push(id);
+        signatures.declarations.push(Signature {
+            id,
+            parameters,
+            result,
+        });
     }
     Ok(signatures)
 }
@@ -56,8 +62,7 @@ pub(super) fn lower_functions(
     sources: &SourceFiles,
 ) -> Result<Vec<Function>, String> {
     let mut lowered = Vec::with_capacity(functions.len());
-    for function in functions {
-        let signature = &signatures[function.name.text.as_str()];
+    for (function, signature) in functions.iter().zip(&signatures.declarations) {
         let mut locals: Vec<_> = signature.parameters.iter().map(|&(ty, _)| ty).collect();
         let mut bindings = HashMap::with_capacity(locals.len());
         for (index, parameter) in function.parameters.iter().enumerate() {

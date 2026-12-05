@@ -1,0 +1,14 @@
+fn update(ref value: Int) { value += 1; }
+fn update(value: Vec<Int>) { value[0] += 10; }
+fn contains(n: Int, digit: Char) -> Bool { return Str(n).contains(digit); }
+fn select_flag(values: Vec<Bool>) -> Bool { return values.is_empty(); }
+fn select_flag(value: Int) -> Bool { return false; }
+fn append_and_count(ref n: Int) -> Int { n += 1; return n; }
+fn report(x: Int, y: Int) { wt x, y; }
+fn report(x: Char, y: Int) { wt x, y; }
+let n = 1;
+let row = [5];
+update(n); update(row); wt n, row;
+report(n, append_and_count(n));
+wt contains(123, '2'), "hello".contains("ll"), [7].contains(8);
+wt select_flag([]), select_flag(1);

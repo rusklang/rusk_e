@@ -241,7 +241,7 @@ def compare_regressions(rusk, work, reference_root):
     programs = [work / name for name in ("io-old", "io-llvm-o0", "io-llvm-o2", "io-cpp")]
     total = 0
     for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "read_existing", "block_control",
-                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains"):
+                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "overloads"):
         group = CASES / name
         source = group / "main.rusk"
         original = reference_root / "tests/fixtures/language/control_flow.rusk" if name == "block_control" else source.resolve()
@@ -270,6 +270,23 @@ def compare_regressions(rusk, work, reference_root):
                 compare_result(f"{name}/{case} ({program.name})", result, expected)
             total += 1
     print(f"legacy input and control-flow regressions: {total} cases checked with rusk_c, LLVM -O0/-O2 and C++20", flush=True)
+
+
+def compare_ambiguous_calls(rusk, work, reference_root):
+    old = reference_root / "target/release/rusk"
+    source = work / "ambiguous.rusk"
+    cases = [
+        ("fn f(a: Int) {} fn f(a: Int) {}", "f(1);"),
+        ('fn f(a: Int) -> Int {return 1;} fn f(a: Int) -> Str {return "a";}', "let n: Int = f(1);"),
+    ]
+    for declarations, call in cases:
+        source.write_text(f"{declarations}\n{call}\n")
+        for compiler, mode, ext in [(old, "compile", "cpp"), (rusk, "transpile", "ll")]:
+            out = subprocess.run([compiler, mode, source, "-o", work / f"ambiguous.{ext}"],
+                                 capture_output=True, text=True, timeout=30)
+            if out.returncode == 0 or "ambiguous call" not in out.stderr or f"{source}:2:" not in out.stderr:
+                raise RuntimeError(f"{compiler}: expected ambiguity at the call, got {out.stderr!r}")
+    print(f"overload diagnostics: {len(cases)} ambiguous calls checked against rusk_c", flush=True)
 
 
 def compare_shared_integer_sources(rusk, work, reference_root):
@@ -413,6 +430,7 @@ def main():
         if args.mode == "compare":
             compare_ports(rusk, work, reference)
             compare_regressions(rusk, work, reference)
+            compare_ambiguous_calls(rusk, work, reference)
             compare_shared_integer_sources(rusk, work, reference)
         elif args.mode == "sanitizers":
             validate_programs(rusk, work, args.backend)

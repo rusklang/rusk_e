@@ -211,8 +211,12 @@ impl Value {
         }
     }
 
+    pub(super) fn accepts_vector_hint(&self, expected: Type) -> bool {
+        self.needs_vector_type() && expected.vector_depth() >= self.minimum_vector_depth()
+    }
+
     pub(super) fn infer_vector_type(&mut self, expected: Type) {
-        if self.needs_vector_type() && expected.vector_depth() >= self.minimum_vector_depth() {
+        if self.accepts_vector_hint(expected) {
             self.apply_vector_type(expected);
         }
     }

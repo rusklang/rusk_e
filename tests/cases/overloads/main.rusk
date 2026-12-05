@@ -1,0 +1,16 @@
+wt label("hello"), label(7), label(7, 3), 'Q'.label();
+fn label(n: Int) -> Int { return n + 10; }
+fn label(text: Str) -> Str { return text + "!"; }
+fn label(a: Int, b: Int) -> Int { return a - b; }
+fn label(c: Char) -> Char { return c; }
+fn count_rows(values: Vec<Int>) -> Int { return values.len(); }
+fn count_rows(values: Vec<Vec<Int>>) -> Int { return values[0].len(); }
+wt count_rows([1, 2]), count_rows([[1, 2, 3]]);
+fn bounce(n: Int) -> Str {
+    if n == 0 { return "done"; }
+    return bounce("x", n - 1);
+}
+fn bounce(s: Str, n: Int) -> Str { return s + bounce(n); }
+wt bounce(3);
+fn unused(x: Int) -> Int { return 2; }
+fn unused(x: Int) -> Str { return "unused"; }

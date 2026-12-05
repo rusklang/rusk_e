@@ -1858,6 +1858,15 @@
         "examples/atcoder/abc/abc211/abc211_b.rusk",
         "tests/judge_samples.py"
       ]
+    },
+    "tests/overloads.rs": {
+      "status": "partial",
+      "note": "duplicate_declarations_only_fail_when_an_ambiguous_call_is_used の具体関数を対象に、未使用の重複宣言・同一型の呼び出し・期待戻り型がある呼び出しを旧版と照合する。ジェネリックの優先順位は未対応。",
+      "tests": [
+        "tests/cases/overloads/main.rusk",
+        "tests/verify.py",
+        "src/compiler.rs"
+      ]
     }
   },
   "operators": {
@@ -2243,10 +2252,12 @@
     },
     "f(...)": {
       "status": "partial",
-      "note": "通常呼び出しとメソッド形式を検証。0.2 では値渡しが既定で、参照渡しは仮引数に ref を指定する。",
+      "note": "通常呼び出しとメソッド形式を検証。0.2 では値渡しが既定で、参照渡しは仮引数に ref を指定する。 引数型・個数から同名の具体関数を選び、曖昧な呼び出しを診断する。",
       "tests": [
         "tests/cases/functions/main.rusk",
-        "tests/cases/ref_arguments/main.rusk"
+        "tests/cases/ref_arguments/main.rusk",
+        "tests/cases/overloads/main.rusk",
+        "tests/cases/overload_ref/main.rusk"
       ]
     }
   },
@@ -2355,6 +2366,15 @@
         "tests/cases/scalar_vectors/main.rusk",
         "tests/cases/vector_type_inference/main.rusk",
         "tests/cases/nested_vectors/main.rusk"
+      ]
+    },
+    "docs/reference/functions.md:3": {
+      "status": "partial",
+      "note": "トップレベルの具体関数の前方参照・相互再帰・引数による静的解決に対応。戻り型や ref の有無だけでは選択しない。ローカル関数・捕捉・型の宣言スコープからの探索は未対応。",
+      "tests": [
+        "tests/cases/overloads/main.rusk",
+        "tests/cases/overload_ref/main.rusk",
+        "src/compiler.rs"
       ]
     }
   }

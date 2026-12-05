@@ -439,8 +439,8 @@ mod tests {
                 "duplicate variable 'x'",
             ),
             (
-                "fn f() -> Int { return 1; } fn f() -> Int { return 2; }",
-                "duplicate function 'f'",
+                "fn f() -> Int { return 1; } fn f() -> Int { return 2; } wt f();",
+                "ambiguous call to 'f'",
             ),
             (
                 "let x = 1; fn f() -> Int { return x; }",
@@ -452,6 +452,50 @@ mod tests {
                 diagnostic.starts_with("example.rusk:") && diagnostic.ends_with(message),
                 "{diagnostic}"
             );
+        }
+    }
+
+    #[test]
+    fn checks_overload_selection_at_the_call() {
+        for functions in [
+            "fn pick(x: Vec<Bool>) {} fn pick(x: Vec<Int>) {}",
+            "fn pick(x: Vec<Int>) {} fn pick(x: Vec<Bool>) {}",
+        ] {
+            for (call, expected) in [
+                ("pick([]);", "ambiguous call to 'pick'"),
+                ("pick(false);", "no matching overload of 'pick' for (Bool)"),
+                ("pick();", "no matching overload of 'pick' for ()"),
+            ] {
+                let error = transpile(&format!("{functions}\n{call}"), Path::new("example.rusk"))
+                    .unwrap_err();
+                assert_eq!(error, format!("example.rusk:2:1: {expected}"));
+            }
+            transpile(
+                &format!("{functions} let flags: Vec<Bool> = []; pick(flags);"),
+                Path::new("example.rusk"),
+            )
+            .unwrap();
+        }
+        for (functions, call, expected) in [
+            (
+                r#"fn f(x: Int) -> Int {return 1;} fn f(x: Int) -> Str {return "s";}"#,
+                "let n: Int = f(1);",
+                "ambiguous call to 'f'",
+            ),
+            (
+                "fn f(x: Int) {} fn f(ref x: Int) {}",
+                "let n = 1; f(n);",
+                "ambiguous call to 'f'",
+            ),
+            (
+                "fn f(ref x: Int) {} fn f(x: Bool) {}",
+                "f(1);",
+                "argument 1 of 'f' must be a variable for a 'ref' parameter",
+            ),
+        ] {
+            let error =
+                transpile(&format!("{functions} {call}"), Path::new("example.rusk")).unwrap_err();
+            assert!(error.ends_with(expected), "{error}");
         }
     }
 
