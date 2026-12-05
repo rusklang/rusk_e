@@ -1,0 +1,56 @@
+// Keep the index of the smallest tail for each length.
+fn lis_tails(ref values: Vec<Int>, strict: Bool, ref ends: Vec<Int>, ref parents: Vec<Int>) -> Vec<Int> {
+    let tails = [];
+    for i in 0..values.len() {
+        let value = values[i];
+        let lo = 0;
+        let hi = tails.len();
+        while lo < hi {
+            let mid = lo + (hi - lo) / 2;
+            let previous = values[tails[mid]];
+            if previous < value || (!strict && previous == value) {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        if ends { ends[i] = lo + 1; }
+        if parents && lo > 0 { parents[i] = tails[lo - 1]; }
+        if lo == tails.len() {
+            tails.push(i);
+        } else {
+            tails[lo] = i;
+        }
+    }
+    return tails;
+}
+
+fn longest_increasing_subsequence(values: Vec<Int>, strict: Bool) -> Int {
+    let ends = [];
+    let parents = [];
+    let tails = lis_tails(values, strict, ends, parents);
+    return tails.len();
+}
+
+fn longest_increasing_subsequence_lengths(values: Vec<Int>, strict: Bool) -> Vec<Int> {
+    let ends = [0; values.len()];
+    let parents = [];
+    lis_tails(values, strict, ends, parents);
+    return ends;
+}
+
+fn longest_increasing_subsequence_restore(values: Vec<Int>, strict: Bool) -> Vec<Int> {
+    let ends = [];
+    let parents = [-1; values.len()];
+    let tails = lis_tails(values, strict, ends, parents);
+    let length = tails.len();
+    let indices = [0; length];
+    if length == 0 { return indices; }
+
+    let index = tails[length - 1];
+    for i in 1..(length + 1) {
+        indices[length - i] = index;
+        index = parents[index];
+    }
+    return indices;
+}

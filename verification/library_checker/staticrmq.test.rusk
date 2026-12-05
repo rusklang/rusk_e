@@ -1,0 +1,35 @@
+// verification-helper: PROBLEM https://judge.yosupo.jp/problem/staticrmq
+fn range_min(ref tree: Vec<Int>, size: Int, start: Int, end: Int) -> Int {
+    let left = size + start;
+    let right = size + end;
+    let minimum = 9223372036854775807;
+    while left < right {
+        if left & 1 {
+            minimum <?= tree[left];
+            left += 1;
+        }
+        if right & 1 {
+            right -= 1;
+            minimum <?= tree[right];
+        }
+        left >>= 1;
+        right >>= 1;
+    }
+    return minimum;
+}
+
+in n: Int, q: Int;
+in values(n): Vec<Int>;
+let size = 1;
+while size < n { size <<= 1; }
+let tree = [9223372036854775807; 2 * size];
+for i in 0..n { tree[size + i] = values[i]; }
+for i in 1..size {
+    let node = size - i;
+    tree[node] = tree[2 * node] <? tree[2 * node + 1];
+}
+
+for i in 0..q {
+    in left: Int, right: Int;
+    wt range_min(tree, size, left, right);
+}

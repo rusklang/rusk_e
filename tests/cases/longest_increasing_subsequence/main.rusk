@@ -1,0 +1,11 @@
+include "../../../lib/dp/longest-increasing-subsequence.rusk";
+
+in n: Int;
+in values(n): Vec<Int>;
+wt longest_increasing_subsequence(values, true);
+wt longest_increasing_subsequence_lengths(values, true);
+wt longest_increasing_subsequence_restore(values, true);
+wt longest_increasing_subsequence(values, false);
+wt longest_increasing_subsequence_lengths(values, false);
+wt longest_increasing_subsequence_restore(values, false);
+wt values.len();

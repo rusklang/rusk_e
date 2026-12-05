@@ -21,6 +21,30 @@
         "tests/cases/z_algorithm/main.rusk",
         "verification/library_checker/zalgorithm.test.rusk"
       ]
+    },
+    "api-stdlib-65f043e3c64524cf": {
+      "status": "partial",
+      "note": "Vec<Int> に対応。旧版の strict: と省略時の true は、第2引数の Bool を明示する形に移行できる。型引数と自動読み込みは未対応。",
+      "tests": [
+        "tests/cases/longest_increasing_subsequence/main.rusk",
+        "verification/library_checker/longest_increasing_subsequence.test.rusk"
+      ]
+    },
+    "api-stdlib-8e89230511950304": {
+      "status": "partial",
+      "note": "Vec<Int> に対応。旧版の strict: と省略時の true は、第2引数の Bool を明示する形に移行できる。型引数と自動読み込みは未対応。",
+      "tests": [
+        "tests/cases/longest_increasing_subsequence/main.rusk",
+        "verification/library_checker/longest_increasing_subsequence.test.rusk"
+      ]
+    },
+    "api-stdlib-d2a11cb68bd03c97": {
+      "status": "partial",
+      "note": "Vec<Int> に対応。旧版の strict: と省略時の true は、第2引数の Bool を明示する形に移行できる。型引数と自動読み込みは未対応。",
+      "tests": [
+        "tests/cases/longest_increasing_subsequence/main.rusk",
+        "verification/library_checker/longest_increasing_subsequence.test.rusk"
+      ]
     }
   },
   "verification": {
@@ -77,6 +101,38 @@
       "note": "共有Ruskライブラリをincludeした解答が公式チェッカーの全29ケースを通過。",
       "tests": [
         "verification/library_checker/zalgorithm.test.rusk",
+        "tests/library_checker.py"
+      ]
+    },
+    "verification/library_checker/longest_increasing_subsequence.test.rusk": {
+      "status": "equivalent",
+      "note": "ε 版で公式チェッカーの全 19 ケースが通過。共有の最長増加部分列ライブラリを使用。",
+      "tests": [
+        "verification/library_checker/longest_increasing_subsequence.test.rusk",
+        "tests/library_checker.py"
+      ]
+    },
+    "verification/library_checker/staticrmq.test.rusk": {
+      "status": "equivalent",
+      "note": "ε 版で公式チェッカーの全 27 ケースが通過。整数の区間最小値セグメント木を解答内で定義。",
+      "tests": [
+        "verification/library_checker/staticrmq.test.rusk",
+        "tests/library_checker.py"
+      ]
+    },
+    "verification/library_checker/unionfind_with_potential.test.rusk": {
+      "status": "equivalent",
+      "note": "ε 版で公式チェッカーの全 18 ケースが通過。法 998244353 の重み付き Union-Find を解答内で定義。",
+      "tests": [
+        "verification/library_checker/unionfind_with_potential.test.rusk",
+        "tests/library_checker.py"
+      ]
+    },
+    "verification/library_checker/point_set_range_composite.test.rusk": {
+      "status": "equivalent",
+      "note": "ε 版で公式チェッカーの全 16 ケースが通過。アフィン写像を適用順に合成するセグメント木を解答内で定義。",
+      "tests": [
+        "verification/library_checker/point_set_range_composite.test.rusk",
         "tests/library_checker.py"
       ]
     }
