@@ -1,0 +1,32 @@
+fn sequence(ref calls: Int) -> Vec<Int> {
+    calls += 1;
+    return [3, 4];
+}
+
+fn replace(ref text: Str) { text = "X"; }
+
+let calls = 0;
+let n = 0;
+for x in sequence(calls) {
+    for y in [1, 2] { n += x * y; }
+}
+wt calls, n;
+
+let values = [1, 2, 3];
+for x in values {
+    wt x;
+    x += 10;
+    values[1] = 9;
+    values.push(x);
+    if x == 12 { continue; }
+} else { wt values; }
+
+let text = "AZ";
+for c in text {
+    replace(text);
+    wt Int(c);
+    c += 1;
+    text.push(c);
+}
+wt text;
+for c in "" { wt c; } else { wt "empty"; }

@@ -76,11 +76,13 @@ wt n * 2;
 ```rusk
 in n: Int, values(n): Vec<Int>;
 let total = 0;
-for i in 0..len(values) {
-    total = total + values[i];
+for value in values {
+    total += value;
 }
 wt total;
 ```
+
+`for x in values` は開始時に式を一度評価し、その時点の全要素を順番に走査します。`Vec<Int>` の要素は `Int`、`Str` の文字は `Char` としてループ変数にコピーします。本体で元の配列に値を追加しても、走査する要素は開始時のままです。旧版でループ変数への代入を使って配列を更新していた箇所は、`for i in 0..values.len() { values[i] += 1; }` のように添字を使います。
 
 `while` は条件の真偽を反復ごとに評価します。条件が `true` の間だけ本体を実行します。本体のローカル変数は各反復で宣言し直され、外側の変数は再代入できます。`loop` は無条件に反復します。`break;` と `continue;` は最も内側のループに作用します。`for i in a..b` は両端を左から一度ずつ評価し、`a` 以上 `b` 未満の整数を昇順で走査します。`while` と `for` の `else` は自然終了したときだけ実行します。
 
@@ -197,7 +199,7 @@ c++ -std=c++20 -O2 /tmp/rusk-epsilon.cpp -o /tmp/rusk-epsilon-cpp
 
 ### 0.2.0 への移行検証
 
-旧版 `rusk_c` 0.1.1 の API、演算子、仕様への参照、検証ソースを [互換性台帳](compatibility/0.1.1/) に保存しています。レビュー結果とテスト根拠は `evidence.json` に登録します。未登録の項目は `pending` として数え、現行の処理系に該当する機能がすでにある場合も、確認が済むまでは未確認として扱います。
+旧版 `rusk_c` 0.1.1 の API、演算子、仕様への参照、検証ソースを [互換性台帳](compatibility/0.1.1/) に保存しています。レビュー結果とテスト根拠は `evidence.json` に登録します。同一ソースで意図的な仕様差を検証するケースは、旧版に固有の期待出力・診断をケースディレクトリ内の `v0.1/` に置きます。未登録の項目は `pending` として数え、現行の処理系に該当する機能がすでにある場合も、確認が済むまでは未確認として扱います。
 
 ```sh
 python3 tests/compatibility.py report

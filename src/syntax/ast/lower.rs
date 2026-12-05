@@ -240,8 +240,12 @@ impl Lowering<'_, '_> {
                 let statement = &statement.for_statement;
                 Statement::For {
                     name: self.lexeme(&statement.name.identifier),
-                    start: self.lower_expression(&statement.start),
-                    end: self.lower_expression(&statement.end),
+                    first: self.lower_expression(&statement.for_source.first),
+                    range_end: statement
+                        .for_source
+                        .for_source_opt
+                        .as_ref()
+                        .map(|tail| self.lower_expression(&tail.range_end.end)),
                     body: self.lower_block(&statement.body),
                     else_block: statement
                         .for_statement_opt

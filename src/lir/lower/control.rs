@@ -43,23 +43,31 @@ impl FunctionLowering {
     pub(super) fn for_statement(
         &mut self,
         variable: LocalId,
-        start: &hir::Value,
-        end: &hir::Value,
+        source: &hir::ForSource,
         body: &[hir::Statement],
         else_block: &[hir::Statement],
     ) -> bool {
         let cursor = self.local(Type::Int);
-        let limit = self.local(Type::Int);
-        let start = self.value(start);
-        self.operations.push(Operation::Assign {
-            destination: cursor,
-            value: start,
-        });
-        let end = self.value(end);
-        self.operations.push(Operation::Assign {
-            destination: limit,
-            value: end,
-        });
+        let (sequence, limit) = match source {
+            hir::ForSource::Range { start, end } => {
+                let first = self.value(start);
+                self.operations.push(Operation::Assign {
+                    destination: cursor,
+                    value: first,
+                });
+                let end = self.value(end);
+                (None, self.snapshot(end))
+            }
+            hir::ForSource::Sequence(source) => {
+                let value = self.value(source);
+                let sequence = self.snapshot(value);
+                self.operations.push(Operation::Assign {
+                    destination: cursor,
+                    value: Operand::Int(0),
+                });
+                (Some(sequence), self.vector_length(sequence))
+            }
+        };
 
         let test = self.new_block();
         let body_target = self.new_block();
@@ -72,15 +80,17 @@ impl FunctionLowering {
         let more = self.binary(
             BinaryOp::LessThan,
             Operand::Local(cursor),
-            Operand::Local(limit),
+            limit,
             Type::Bool,
         );
         self.branch(more, body_target, natural_exit);
 
         self.start_block(body_target);
+        let index = Operand::Local(cursor);
+        let value = sequence.map_or(index, |seq| self.vector_load(seq, index));
         self.operations.push(Operation::Assign {
             destination: variable,
-            value: Operand::Local(cursor),
+            value,
         });
         self.loop_body(body, step, done);
 

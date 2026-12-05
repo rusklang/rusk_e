@@ -196,7 +196,8 @@ def compare_regressions(rusk, work, reference_root):
     source_cpp = work / "io.cpp"
     programs = [work / name for name in ("io-old", "io-llvm-o0", "io-llvm-o2", "io-cpp")]
     total = 0
-    for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "read_existing", "block_control"):
+    for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "read_existing", "block_control",
+                 "sequence_iteration", "sequence_iteration_mutation"):
         group = CASES / name
         source = group / "main.rusk"
         original = reference_root / "tests/fixtures/language/control_flow.rusk" if name == "block_control" else source.resolve()
@@ -206,6 +207,11 @@ def compare_regressions(rusk, work, reference_root):
             command(rusk, "compile", flag, source, "-o", program)
         command(rusk, "transpile", source, "--target", "cpp", "-o", source_cpp)
         command(CXX, "-std=c++20", "-O2", source_cpp, "-o", programs[3])
+        # A group can record an intentional language change with 0.1-specific expectations.
+        legacy_cases = {
+            case: (status, output, error)
+            for case, _, status, output, error in fixtures(group / "v0.1")
+        }
         for case, data, status, output, error in fixtures(group):
             for program in programs:
                 result = execute(program, data)
@@ -214,7 +220,10 @@ def compare_regressions(rusk, work, reference_root):
                     # The old compiler receives an absolute source path; its EOF wording also differs.
                     expected_error = error.replace(str(source).encode(), str(original).encode(), 1)
                     expected_error = expected_error.replace(b": unexpected EOF\n", b": unexpected end of input\n")
-                compare_result(f"{name}/{case} ({program.name})", result, (status, output, expected_error))
+                expected = (status, output, expected_error)
+                if program == programs[0]:
+                    expected = legacy_cases.get(case, expected)
+                compare_result(f"{name}/{case} ({program.name})", result, expected)
             total += 1
     print(f"legacy input and control-flow regressions: {total} cases checked with rusk_c, LLVM -O0/-O2 and C++20", flush=True)
 

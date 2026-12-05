@@ -67,8 +67,8 @@ pub(crate) enum Statement {
     },
     For {
         name: Lexeme,
-        start: Expression,
-        end: Expression,
+        first: Expression,
+        range_end: Option<Expression>,
         body: Vec<Statement>,
         else_block: Vec<Statement>,
     },

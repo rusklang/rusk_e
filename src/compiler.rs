@@ -375,6 +375,14 @@ mod tests {
                 "example.rusk:1:10: range start must be Int",
             ),
             (
+                "for i in 5 {}",
+                "example.rusk:1:10: for expects a range, Vec<Int> or Str",
+            ),
+            (
+                "for c in \"a\" {} else { wt c; }",
+                "example.rusk:1:27: undefined variable 'c'",
+            ),
+            (
                 "for i in 0..1 {}\nwt i;",
                 "example.rusk:2:4: undefined variable 'i'",
             ),

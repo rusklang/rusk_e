@@ -78,8 +78,7 @@ pub(crate) enum Statement {
     },
     For {
         destination: LocalId,
-        start: Value,
-        end: Value,
+        source: ForSource,
         body: Vec<Statement>,
         else_block: Vec<Statement>,
     },
@@ -90,6 +89,11 @@ pub(crate) enum Statement {
         then_block: Vec<Statement>,
         else_block: Vec<Statement>,
     },
+}
+
+pub(crate) enum ForSource {
+    Range { start: Value, end: Value },
+    Sequence(Value),
 }
 
 pub(crate) struct Call {

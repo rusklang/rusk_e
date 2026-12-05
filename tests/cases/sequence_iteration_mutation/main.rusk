@@ -1,0 +1,7 @@
+in mode: Int;
+let values = [1, 2];
+for x in values {
+    if mode == 0 { x += 10; }
+    else { values.push_back(x); }
+}
+wt values;

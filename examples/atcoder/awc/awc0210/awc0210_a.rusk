@@ -1,0 +1,6 @@
+// A - Lucky Number
+// https://atcoder.jp/contests/awc0210/tasks/awc0210_a
+in n: Int, k: Int, s: Str;
+let sevens = 0;
+for c in s { if c == '7' { sevens += 1; } }
+wt sevens >= k;

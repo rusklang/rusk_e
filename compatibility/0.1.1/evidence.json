@@ -1518,6 +1518,63 @@
         "examples/atcoder/abc/abc177/abc177_e.rusk",
         "tests/judge_samples.py"
       ]
+    },
+    "verification/aoj/alds1_4_d.test.rusk": {
+      "status": "partial",
+      "note": "LLVM と単一 C++20 出力で公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/alds1_4_d.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc208/abc208_b.rusk": {
+      "status": "partial",
+      "note": "LLVM と単一 C++20 出力で公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc208/abc208_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc227/abc227_b.rusk": {
+      "status": "partial",
+      "note": "LLVM と単一 C++20 出力で公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc227/abc227_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc289/abc289_b.rusk": {
+      "status": "partial",
+      "note": "LLVM と単一 C++20 出力で公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc289/abc289_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/awc/awc0210/awc0210_a.rusk": {
+      "status": "partial",
+      "note": "LLVM と単一 C++20 出力で公式サンプル 5 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/awc/awc0210/awc0210_a.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/awc/awc0210/awc0210_b.rusk": {
+      "status": "partial",
+      "note": "LLVM と単一 C++20 出力で公式サンプル 5 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/awc/awc0210/awc0210_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "tests/e2e.rs": {
+      "status": "partial",
+      "note": "prototype_for_ranges_and_arrays_preserve_progress_and_sharing の要素更新と prototype_mutation_and_type_errors_are_diagnosed の走査中の追加を移植。両版に同じソースを入力し、旧版の共有と ε のコピーの差を個別の期待値で検証する。",
+      "tests": [
+        "tests/cases/sequence_iteration_mutation/main.rusk",
+        "tests/cases/sequence_iteration_mutation/v0.1/append.err",
+        "tests/verify.py"
+      ]
     }
   },
   "operators": {
@@ -1951,6 +2008,16 @@
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "docs/reference/control-flow.md:29": {
+      "status": "partial",
+      "note": "整数範囲、Vec<Int>、Str の for と while に対応。0.2 の要素走査は開始時点の値をコピーし、元の要素の更新には添字を使う。共有、構造変更の診断、パターン走査、範囲値には差がある。",
+      "tests": [
+        "tests/cases/sequence_iteration/main.rusk",
+        "tests/cases/sequence_iteration_copy/main.rusk",
+        "tests/cases/sequence_iteration_mutation/main.rusk",
         "tests/verify.py"
       ]
     }

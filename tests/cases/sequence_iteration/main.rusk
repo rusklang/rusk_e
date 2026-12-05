@@ -1,0 +1,13 @@
+fn first_positive(values: Vec<Int>) -> Int {
+    for x in values { if x > 0 { return x; } }
+    else { return -1; }
+}
+
+in n: Int, values(n): Vec<Int>;
+let sum = 0;
+for x in values {
+    if x == 0 { break; }
+    if x < 0 { continue; }
+    sum += x;
+} else { wt "end"; }
+wt sum, first_positive(values);

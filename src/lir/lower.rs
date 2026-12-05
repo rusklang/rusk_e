@@ -286,12 +286,11 @@ impl FunctionLowering {
                 }
                 hir::Statement::For {
                     destination,
-                    start,
-                    end,
+                    source,
                     body,
                     else_block,
                 } => {
-                    if !self.for_statement(LocalId(destination.0), start, end, body, else_block) {
+                    if !self.for_statement(LocalId(destination.0), source, body, else_block) {
                         return false;
                     }
                 }

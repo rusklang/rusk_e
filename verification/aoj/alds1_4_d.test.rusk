@@ -1,0 +1,26 @@
+// verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/ALDS1_4_D
+// Source: https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=ALDS1_4_D
+fn fits(ref weights: Vec<Int>, capacity: Int, trucks: Int) -> Bool {
+    let count = 1;
+    let loaded = 0;
+    for weight in weights {
+        if loaded + weight > capacity {
+            count += 1;
+            loaded = 0;
+        }
+        loaded += weight;
+    }
+    return count <= trucks;
+}
+in n: Int, k: Int, weights(n): Vec<Int>;
+let low = 0;
+let high = 0;
+for w in weights {
+    low >?= w;
+    high += w;
+}
+while low < high {
+    let mid = low + (high - low) / 2;
+    if fits(weights, mid, k) { high = mid; } else { low = mid + 1; }
+}
+wt low;

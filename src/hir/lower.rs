@@ -1,7 +1,9 @@
 mod functions;
 
 use self::functions::{Signatures, collect_signatures, lower_functions, resolve_type};
-use super::{Argument, Call, ComparisonOp, IntegerOp, LocalId, Program, Statement, Type, Value};
+use super::{
+    Argument, Call, ComparisonOp, ForSource, IntegerOp, LocalId, Program, Statement, Type, Value,
+};
 use crate::{
     source::SourceFiles,
     syntax::{
@@ -278,24 +280,44 @@ fn lower_block<'ast>(
             }
             ast::Statement::For {
                 name,
-                start,
-                end,
+                first,
+                range_end,
                 body,
                 else_block,
             } => {
-                let first = lower_expression(start, bindings, locals, context)?;
-                let limit = lower_expression(end, bindings, locals, context)?;
-                if first.ty(locals) != Type::Int {
-                    return Err(start
-                        .position()
-                        .diagnostic(sources, "range start must be Int"));
-                }
-                if limit.ty(locals) != Type::Int {
-                    return Err(end.position().diagnostic(sources, "range end must be Int"));
-                }
+                let value = lower_expression(first, bindings, locals, context)?;
+                let (source, element) = if let Some(end) = range_end {
+                    let limit = lower_expression(end, bindings, locals, context)?;
+                    if value.ty(locals) != Type::Int {
+                        return Err(first
+                            .position()
+                            .diagnostic(sources, "range start must be Int"));
+                    }
+                    if limit.ty(locals) != Type::Int {
+                        return Err(end.position().diagnostic(sources, "range end must be Int"));
+                    }
+                    (
+                        ForSource::Range {
+                            start: value,
+                            end: limit,
+                        },
+                        Type::Int,
+                    )
+                } else {
+                    let element = match value.ty(locals) {
+                        Type::IntVector => Type::Int,
+                        Type::Str => Type::Char,
+                        _ => {
+                            return Err(first
+                                .position()
+                                .diagnostic(sources, "for expects a range, Vec<Int> or Str"));
+                        }
+                    };
+                    (ForSource::Sequence(value), element)
+                };
                 check_new_binding(name, bindings, sources)?;
                 let destination = LocalId(locals.len());
-                locals.push(Type::Int);
+                locals.push(element);
                 bindings.insert(name.text.as_str(), destination);
                 let loop_context = Lowering {
                     loop_depth: context.loop_depth + 1,
@@ -305,8 +327,7 @@ fn lower_block<'ast>(
                 bindings.remove(name.text.as_str());
                 Statement::For {
                     destination,
-                    start: first,
-                    end: limit,
+                    source,
                     body,
                     else_block: lower_block(else_block, bindings, locals, context)?,
                 }
