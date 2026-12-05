@@ -1,4 +1,5 @@
 mod source_loader;
+mod stdlib;
 
 use crate::{
     codegen::{cpp, llvm},
@@ -526,6 +527,29 @@ mod tests {
             assert!(transpile(source, path).unwrap_err().contains(message));
         }
         assert!(transpile("do {} while false", path).is_err());
+    }
+
+    #[test]
+    fn resolves_bundled_declarations_without_emitting_unused_functions() {
+        let path = Path::new("standalone.rusk");
+        let source = "fn sum_values(xs:Vec<Int>, seed:Int)->Int {return 99;} wt sum([1,2]), sum_values([],4);";
+        let compilation = load(source, path).unwrap();
+        assert_eq!(compilation.dependencies().len(), 1);
+        let program = hir::lower(&compilation.0.ast, &compilation.0.sources).unwrap();
+        assert_eq!(program.functions.len(), 3);
+
+        for (source, error) in [
+            (
+                "fn min(x:Int,y:Int)->Int{return 0;} wt min(2,3);",
+                "ambiguous call to 'min'",
+            ),
+            (
+                "wt permutation_before([1,2],0,1);",
+                "undefined function 'permutation_before'",
+            ),
+        ] {
+            assert!(transpile(source, path).unwrap_err().contains(error));
+        }
     }
 
     #[test]

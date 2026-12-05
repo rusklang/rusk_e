@@ -2,7 +2,7 @@ use super::generics::Declaration;
 use super::{Lowering, ReturnContext, check_new_binding, error, lower_block};
 use crate::{
     hir::{Function, FunctionId, LocalId, Type, flow},
-    source::{Position, SourceFiles},
+    source::{Position, SourceFiles, SourceId},
     syntax::ast,
 };
 use std::{cell::RefCell, collections::HashMap, rc::Rc};
@@ -26,14 +26,17 @@ struct Instances {
 #[derive(Default)]
 pub(super) struct Signatures<'ast> {
     by_name: HashMap<&'ast str, Vec<usize>>,
+    private: HashMap<SourceId, HashMap<&'ast str, Vec<usize>>>,
     declarations: Vec<Declaration<'ast>>,
     instances: RefCell<Instances>,
 }
 
 impl Signatures<'_> {
-    pub(super) fn named(&self, name: &str) -> impl Iterator<Item = &Declaration<'_>> {
-        self.by_name
-            .get(name)
+    pub(super) fn named(&self, name: &ast::Lexeme) -> impl Iterator<Item = &Declaration<'_>> {
+        self.private
+            .get(&name.position.file)
+            .and_then(|helpers| helpers.get(name.text.as_str()))
+            .or_else(|| self.by_name.get(name.text.as_str()))
             .into_iter()
             .flatten()
             .map(|&i| &self.declarations[i])
@@ -86,17 +89,21 @@ pub(super) fn collect_signatures<'ast>(
 ) -> Result<Signatures<'ast>, String> {
     let mut signatures = Signatures::default();
     for (index, function) in functions.iter().enumerate() {
-        signatures
-            .by_name
-            .entry(&function.name.text)
-            .or_default()
-            .push(index);
+        let names = if function.origin == ast::FunctionOrigin::LibraryPrivate {
+            signatures
+                .private
+                .entry(function.name.position.file)
+                .or_default()
+        } else {
+            &mut signatures.by_name
+        };
+        names.entry(&function.name.text).or_default().push(index);
         signatures
             .declarations
             .push(Declaration::parse(function, index, sources)?);
     }
     for decl in &signatures.declarations {
-        if decl.concrete() {
+        if decl.concrete() && decl.function.origin == ast::FunctionOrigin::User {
             signatures.instantiate(decl, vec![], decl.function.name.position, sources)?;
         }
     }

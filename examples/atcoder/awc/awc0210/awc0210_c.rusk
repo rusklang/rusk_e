@@ -1,6 +1,5 @@
 // C - Card Concatenation
 // https://atcoder.jp/contests/awc0210/tasks/awc0210_c
-include "../../../../lib/algorithms/scalar.rusk";
 in n, k, x: Int;
 let counts = [0; 10];
 for i in 0 .. n {

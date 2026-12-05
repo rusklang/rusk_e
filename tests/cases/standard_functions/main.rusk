@@ -1,0 +1,14 @@
+fn min(word: Str) -> Int { return word.len(); }
+fn min<T>(a: T, b: T) -> Int { return 77; }
+wt min(2, 3), min("word"), min("x", "y");
+wt max(-3, -1), abs(-4), gcd(12, -8), lcm(6, 4), ceil_div(-5, 2), isqrt(82), is_prime(37);
+wt z_algorithm("ababa");
+let words = ["z", "a", "b", "b", "c"];
+wt words.longest_increasing_subsequence(), words.longest_increasing_subsequence_lengths();
+wt longest_increasing_subsequence_restore::<Str>(words);
+wt argsort(words);
+words.sort(); wt words.bisect_left("b"), words.bisect_right("b"), words.unique();
+let empty: Vec<Int> = [];
+wt empty.sum(), empty.sum(8), [1, -3, 6].sum(4);
+wt ["a", "bc"].sum(), ["x", "y"].sum("z");
+wt [[2], [1, 3]].sum([9]);

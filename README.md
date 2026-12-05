@@ -234,11 +234,15 @@ RUSK_LEGACY=/path/to/rusk-0.1.1 target/release/rusk --compat=0.1 compile main.ru
 
 `assert(condition)` は `Bool` を1個受け取り、偽ならその位置で `assertion failed` と報告して終了します。
 
+整数の `min`・`max`・`abs` と数論関数、配列の `sum`・整列・順列・最長増加部分列、文字列の `z_algorithm` はコンパイラーに同梱され、直接呼び出せます。明示的に同梱版と同じソースを `include` した場合はその実ファイルを使います。生成コードには呼び出した標準関数とその依存先が入ります。
+
+`values.sum()` は要素型の初期値から順に加算し、`values.sum(seed)` は指定した値から加算します。整数の途中和が範囲を超えると実行時エラーです。文字列と配列の加算では左から連結します。ε は空配列を初期値にできるため、`[[1, 2], [3]].sum()` の結果は `[1, 2, 3]` です。
+
 `lib/math/number-theory.rusk` は `Int` の `gcd`、`lcm`、`ceil_div`、`isqrt`、`is_prime` を提供します。`gcd` と `lcm` の結果は非負で、`Int` の範囲外ならエラーになります。`isqrt` は非負の整数の平方根を切り捨てます。
 
 `lib/math/prime-sieve.rusk` の `smallest_prime_factors(limit)` は、上限を含む最小素因数の表を `Vec<Int>` で返します。表を作った後は `sieve_is_prime(table, n)` で定数時間の素数判定ができます。`prime_factorization(table, n)` は素数と指数を交互に並べます。たとえば 72 の結果は `[2, 3, 3, 2]` です。`divisors(table, n)` は正の約数を昇順に返します。
 
-`lib/string/z-algorithm.rusk` を `include` すると、各接尾辞と文字列全体の共通接頭辞長を返す `z_algorithm(text)` が使えます。
+`z_algorithm(text)` は各接尾辞と文字列全体の共通接頭辞長を返します。
 
 `lib/algorithms/scalar.rusk` は整数の `min(a, b)`、`max(a, b)`、`abs(x)` を提供します。`abs` に `Int` の最小値を渡すとオーバーフローの実行時エラーになります。
 
@@ -246,7 +250,7 @@ RUSK_LEGACY=/path/to/rusk-0.1.1 target/release/rusk --compat=0.1 compile main.ru
 
 `lib/algorithms/permutation.rusk` の `argsort(a)` は、値の昇順に並べた元の添字を返します。同じ値の添字は元の順序を保ちます。`inverse_permutation(p)` は 0 始まりの逆置換を返します。`a.reverse_range(left, right)` は半開区間を反転します。`a.next_permutation()` と `a.prev_permutation()` は配列を辞書順で次・前の順列に更新します。端に達するともう一方の端に戻して `false` を返します。
 
-`lib/dp/longest-increasing-subsequence.rusk` は、整数配列に対して `longest_increasing_subsequence(values, strict)` で全体の最長長、`longest_increasing_subsequence_lengths(values, strict)` で各位置を末尾とする最長長、`longest_increasing_subsequence_restore(values, strict)` で最長部分列の添字を返します。`strict` が `true` なら狭義単調増加、`false` なら非減少です。
+`lib/dp/longest-increasing-subsequence.rusk` は、比較できる要素の配列に対して `longest_increasing_subsequence(values, strict)` で全体の最長長、`longest_increasing_subsequence_lengths(values, strict)` で各位置を末尾とする最長長、`longest_increasing_subsequence_restore(values, strict)` で最長部分列の添字を返します。第2引数を省くか `true` を渡すと狭義単調増加、`false` を渡すと非減少です。
 
 `lib/graph/tree-queries.rusk` は整数配列の隣接リストで、根付き木の探索、最小共通祖先、祖先や経路上の頂点への移動を提供します。経路の範囲を外れる移動は `-1` を返します。`lib/graph/dijkstra.rusk` の `dijkstra_int` は、同じ隣接リストで非負の辺重みを扱い、距離と直前の頂点を参照引数に書き込みます。到達不能な頂点は `-1` です。距離の加算が `Int` の範囲を超えると実行時エラーになります。
 

@@ -25,16 +25,23 @@ pub(super) fn load(source: &str, path: &Path) -> Result<Loaded, String> {
             sources: SourceFiles::default(),
             dependencies: Vec::new(),
         },
+        explicit_modules: HashSet::new(),
         active: Vec::new(),
         finished: HashSet::new(),
     };
     let canonical = path.canonicalize().unwrap_or_else(|_| path.to_owned());
     loader.expand(source, Some(path), canonical)?;
+    super::stdlib::append(
+        &mut loader.loaded.ast.functions,
+        &mut loader.loaded.sources,
+        &loader.explicit_modules,
+    )?;
     Ok(loader.loaded)
 }
 
 struct Loader {
     loaded: Loaded,
+    explicit_modules: HashSet<&'static str>,
     active: Vec<PathBuf>,
     finished: HashSet<PathBuf>,
 }
@@ -46,6 +53,9 @@ impl Loader {
         display_path: Option<&Path>,
         canonical: PathBuf,
     ) -> Result<(), String> {
+        if let Some(path) = super::stdlib::bundled_path(source) {
+            self.explicit_modules.insert(path);
+        }
         let file = self
             .loaded
             .sources

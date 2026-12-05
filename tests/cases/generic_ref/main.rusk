@@ -18,3 +18,4 @@ fn depth<T>(x: Vec<Vec<T>>) -> Int { return x.len(); }
 let b: Bool = false || pass(1);
 wt b, equal([], [[]]), equal([[]], []), depth([]);
 wt equal("x", empty()), equal(empty(), ["x"]);
+wt [[1, 2], [3]].sum();

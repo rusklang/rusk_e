@@ -1,5 +1,5 @@
 // Keep the index of the smallest tail for each length.
-fn lis_tails(ref values: Vec<Int>, strict: Bool, ref ends: Vec<Int>, ref parents: Vec<Int>) -> Vec<Int> {
+fn lis_tails<T>(ref values: Vec<T>, strict: Bool, ref ends: Vec<Int>, ref parents: Vec<Int>) -> Vec<Int> {
     let tails = [];
     for i in 0..values.len() {
         let value = values[i];
@@ -25,21 +25,33 @@ fn lis_tails(ref values: Vec<Int>, strict: Bool, ref ends: Vec<Int>, ref parents
     return tails;
 }
 
-fn longest_increasing_subsequence(values: Vec<Int>, strict: Bool) -> Int {
+fn longest_increasing_subsequence<T>(values: Vec<T>) -> Int {
+    return longest_increasing_subsequence(values, true);
+}
+
+fn longest_increasing_subsequence<T>(values: Vec<T>, strict: Bool) -> Int {
     let ends = [];
     let parents = [];
     let tails = lis_tails(values, strict, ends, parents);
     return tails.len();
 }
 
-fn longest_increasing_subsequence_lengths(values: Vec<Int>, strict: Bool) -> Vec<Int> {
+fn longest_increasing_subsequence_lengths<T>(values: Vec<T>) -> Vec<Int> {
+    return longest_increasing_subsequence_lengths(values, true);
+}
+
+fn longest_increasing_subsequence_lengths<T>(values: Vec<T>, strict: Bool) -> Vec<Int> {
     let ends = [0; values.len()];
     let parents = [];
     lis_tails(values, strict, ends, parents);
     return ends;
 }
 
-fn longest_increasing_subsequence_restore(values: Vec<Int>, strict: Bool) -> Vec<Int> {
+fn longest_increasing_subsequence_restore<T>(values: Vec<T>) -> Vec<Int> {
+    return longest_increasing_subsequence_restore(values, true);
+}
+
+fn longest_increasing_subsequence_restore<T>(values: Vec<T>, strict: Bool) -> Vec<Int> {
     let ends = [];
     let parents = [-1; values.len()];
     let tails = lis_tails(values, strict, ends, parents);

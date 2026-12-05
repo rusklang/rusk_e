@@ -1,7 +1,6 @@
 // B - Counting Arrays
 // https://atcoder.jp/contests/abc226/tasks/abc226_b
 // 配列のソートと重複除去
-include "../../../../lib/algorithms/int-order.rusk";
 in n: Int;
 let sequences: Vec<Vec<Int>> = [];
 for i in 0 .. n {

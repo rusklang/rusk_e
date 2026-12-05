@@ -19,34 +19,38 @@
     },
     "api-stdlib-3e635a9206bff02a": {
       "status": "partial",
-      "note": "旧版の z_algorithm と同じ結果を返すRusk実装を移植。利用側の明示的なincludeが必要。",
+      "note": "旧版の z_algorithm と同じ結果を返すRusk実装を移植。コンパイラー同梱で直接呼び出せる。",
       "tests": [
         "tests/cases/z_algorithm/main.rusk",
-        "verification/library_checker/zalgorithm.test.rusk"
+        "verification/library_checker/zalgorithm.test.rusk",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-65f043e3c64524cf": {
       "status": "partial",
-      "note": "Vec<Int> に対応。旧版の strict: と省略時の true は、第2引数の Bool を明示する形に移行できる。型引数と自動読み込みは未対応。",
+      "note": "比較可能な配列の要素型で利用できる。既定値 true と型引数の明示に対応。旧版で名前付きの strict: false は第2位置引数の false で指定する。",
       "tests": [
         "tests/cases/longest_increasing_subsequence/main.rusk",
-        "verification/library_checker/longest_increasing_subsequence.test.rusk"
+        "verification/library_checker/longest_increasing_subsequence.test.rusk",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-8e89230511950304": {
       "status": "partial",
-      "note": "Vec<Int> に対応。旧版の strict: と省略時の true は、第2引数の Bool を明示する形に移行できる。型引数と自動読み込みは未対応。",
+      "note": "比較可能な配列の要素型で利用できる。既定値 true と型引数の明示に対応。旧版で名前付きの strict: false は第2位置引数の false で指定する。",
       "tests": [
         "tests/cases/longest_increasing_subsequence/main.rusk",
-        "verification/library_checker/longest_increasing_subsequence.test.rusk"
+        "verification/library_checker/longest_increasing_subsequence.test.rusk",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-d2a11cb68bd03c97": {
       "status": "partial",
-      "note": "Vec<Int> に対応。旧版の strict: と省略時の true は、第2引数の Bool を明示する形に移行できる。型引数と自動読み込みは未対応。",
+      "note": "比較可能な配列の要素型で利用できる。既定値 true と型引数の明示に対応。旧版で名前付きの strict: false は第2位置引数の false で指定する。",
       "tests": [
         "tests/cases/longest_increasing_subsequence/main.rusk",
-        "verification/library_checker/longest_increasing_subsequence.test.rusk"
+        "verification/library_checker/longest_increasing_subsequence.test.rusk",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-71cf3669a78d3e45": {
@@ -99,90 +103,101 @@
     },
     "api-stdlib-01640fe2dc3cc720": {
       "status": "partial",
-      "note": "algorithms/scalar.rusk の明示 include で旧名 abs の関数・メソッド呼び出しに対応。 Int 最小値で両版が終了コード1を返す。診断位置は旧版が呼び出し元、ε が減算の位置。",
+      "note": "標準関数として旧名 abs の関数・メソッド呼び出しに対応。 Int 最小値で両版が終了コード1を返す。診断位置は旧版が呼び出し元、ε が減算の位置。",
       "tests": [
         "tests/cases/scalar_math/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-74aae9942a974168": {
       "status": "partial",
-      "note": "algorithms/scalar.rusk の明示 include で旧名 min の関数・メソッド呼び出しに対応。",
+      "note": "標準関数として旧名 min の関数・メソッド呼び出しに対応。",
       "tests": [
         "tests/cases/scalar_math/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-9d40fb4ad60ef37e": {
       "status": "partial",
-      "note": "algorithms/scalar.rusk の明示 include で旧名 max の関数・メソッド呼び出しに対応。",
+      "note": "標準関数として旧名 max の関数・メソッド呼び出しに対応。",
       "tests": [
         "tests/cases/scalar_math/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-e7cf3ef161fc0911": {
-      "status": "partial",
-      "note": "明示 include で int_sum を利用できる。旧版の名前・自動読み込み・メソッド呼び出しは未対応。",
+      "status": "equivalent",
+      "note": "整数配列の合計を公開名 sum で取得。空配列では0。",
       "tests": [
-        "lib/math/int-basics.rusk",
-        "tests/judge_samples.py"
+        "tests/cases/standard_functions/main.rusk",
+        "tests/cases/standard_sum/main.rusk",
+        "tests/verify.py"
       ]
     },
     "api-stdlib-0906c3ad72ce6362": {
       "status": "partial",
-      "note": "int-order.rusk を明示的に include すると reverse をスカラーまたは入れ子配列の要素型で利用できる。0.2 のコピー/ref 規則を適用。",
+      "note": "標準関数として reverse をスカラーまたは入れ子配列の要素型で利用できる。0.2 のコピー/ref 規則を適用。",
       "tests": [
         "tests/cases/int_order/main.rusk",
-        "tests/cases/generic_order/main.rusk"
+        "tests/cases/generic_order/main.rusk",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-0c0a710a68cf96d1": {
       "status": "partial",
-      "note": "int-order.rusk を明示的に include すると bisect_left をスカラーまたは入れ子配列の要素型で利用できる。配列引数は ref で変数名が必要。",
+      "note": "標準関数として bisect_left をスカラーまたは入れ子配列の要素型で利用できる。配列引数は ref で変数名が必要。",
       "tests": [
         "tests/cases/int_order/main.rusk",
-        "tests/cases/generic_order/main.rusk"
+        "tests/cases/generic_order/main.rusk",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-44f16d7c78a943d4": {
       "status": "partial",
-      "note": "int-order.rusk を明示的に include すると inversion_number をスカラーまたは入れ子配列の要素型で利用できる。結果は Int。旧版は Int128。",
+      "note": "標準関数として inversion_number をスカラーまたは入れ子配列の要素型で利用できる。結果は Int。旧版は Int128。",
       "tests": [
         "tests/cases/int_order/main.rusk",
-        "tests/cases/generic_order/main.rusk"
+        "tests/cases/generic_order/main.rusk",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-526d25ce509eaea6": {
       "status": "partial",
-      "note": "int-order.rusk を明示的に include すると bisect_right をスカラーまたは入れ子配列の要素型で利用できる。配列引数は ref で変数名が必要。",
+      "note": "標準関数として bisect_right をスカラーまたは入れ子配列の要素型で利用できる。配列引数は ref で変数名が必要。",
       "tests": [
         "tests/cases/int_order/main.rusk",
-        "tests/cases/generic_order/main.rusk"
+        "tests/cases/generic_order/main.rusk",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-7ecc4f9951afd5ee": {
       "status": "partial",
-      "note": "int-order.rusk を明示的に include すると sort をスカラーまたは入れ子配列の要素型で利用できる。0.2 のコピー/ref 規則を適用。",
+      "note": "標準関数として sort をスカラーまたは入れ子配列の要素型で利用できる。0.2 のコピー/ref 規則を適用。",
       "tests": [
         "tests/cases/int_order/main.rusk",
-        "tests/cases/generic_order/main.rusk"
+        "tests/cases/generic_order/main.rusk",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-94227da654cf54c7": {
       "status": "partial",
-      "note": "int-order.rusk を明示 include して隣接する等値要素を取り除き、新しい長さを返す。整数、文字列、入れ子配列で検証。",
+      "note": "標準関数として隣接する等値要素を取り除き、新しい長さを返す。整数、文字列、入れ子配列で検証。",
       "tests": [
         "tests/cases/int_order/main.rusk",
-        "tests/cases/generic_order/main.rusk"
+        "tests/cases/generic_order/main.rusk",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-9fa3e3376cd6d8b3": {
       "status": "partial",
-      "note": "int-order.rusk を明示的に include すると sorted をスカラーまたは入れ子配列の要素型で利用できる。0.2 のコピー/ref 規則を適用。",
+      "note": "標準関数として sorted をスカラーまたは入れ子配列の要素型で利用できる。0.2 のコピー/ref 規則を適用。",
       "tests": [
         "tests/cases/int_order/main.rusk",
-        "tests/cases/generic_order/main.rusk"
+        "tests/cases/generic_order/main.rusk",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-06bd8339e13c0aec": {
@@ -344,42 +359,47 @@
     },
     "api-stdlib-a871014739215101": {
       "status": "partial",
-      "note": "Int 版を移植。明示的な include が必要。境界値を含めて旧版の結果・終了状態・エラー種別と照合した。",
+      "note": "Int 版を移植。標準で利用可能。境界値を含めて旧版の結果・終了状態・エラー種別と照合した。",
       "tests": [
         "tests/cases/number_theory/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-9942d74cdf48025b": {
       "status": "partial",
-      "note": "Int 版を移植。明示的な include が必要。境界値を含めて旧版の結果・終了状態・エラー種別と照合した。",
+      "note": "Int 版を移植。標準で利用可能。境界値を含めて旧版の結果・終了状態・エラー種別と照合した。",
       "tests": [
         "tests/cases/number_theory/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-9ece1358ea1755f6": {
       "status": "partial",
-      "note": "Int 版を移植。明示的な include が必要。境界値を含めて旧版の結果・終了状態・エラー種別と照合した。",
+      "note": "Int 版を移植。標準で利用可能。境界値を含めて旧版の結果・終了状態・エラー種別と照合した。",
       "tests": [
         "tests/cases/number_theory/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-946dcb4207233722": {
       "status": "partial",
-      "note": "Int 版を移植。明示的な include が必要。境界値を含めて旧版の結果・終了状態・エラー種別と照合した。",
+      "note": "Int 版を移植。標準で利用可能。境界値を含めて旧版の結果・終了状態・エラー種別と照合した。",
       "tests": [
         "tests/cases/number_theory/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-4d9cad175833aa6d": {
       "status": "partial",
-      "note": "Int 版を移植。明示的な include が必要。境界値を含めて旧版の結果・終了状態・エラー種別と照合した。",
+      "note": "Int 版を移植。標準で利用可能。境界値を含めて旧版の結果・終了状態・エラー種別と照合した。",
       "tests": [
         "tests/cases/number_theory/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-607883bc77961c4b": {
@@ -586,41 +606,73 @@
     },
     "api-stdlib-16e480bd31a567bc": {
       "status": "partial",
-      "note": "permutation.rusk の明示 include で prev_permutation を提供。旧版と出力を照合。",
+      "note": "標準関数として prev_permutation を提供。旧版と出力を照合。",
       "tests": [
         "tests/cases/permutation/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-6902b268b3c7f37f": {
       "status": "partial",
-      "note": "permutation.rusk の明示 include で argsort を提供。旧版と出力を照合。",
+      "note": "標準関数として argsort を提供。旧版と出力を照合。",
       "tests": [
         "tests/cases/permutation/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-8854860381bccd8b": {
       "status": "partial",
-      "note": "permutation.rusk の明示 include で inverse_permutation を提供。旧版と出力を照合。",
+      "note": "標準関数として inverse_permutation を提供。旧版と出力を照合。",
       "tests": [
         "tests/cases/permutation/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-e01e1c1be289025d": {
       "status": "partial",
-      "note": "permutation.rusk の明示 include で reverse_range を提供。旧版と出力を照合。",
+      "note": "標準関数として reverse_range を提供。旧版と出力を照合。",
       "tests": [
         "tests/cases/permutation/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/standard_functions/main.rusk"
       ]
     },
     "api-stdlib-f3bae0173e4de7b4": {
       "status": "partial",
-      "note": "permutation.rusk の明示 include で next_permutation を提供。旧版と出力を照合。",
+      "note": "標準関数として next_permutation を提供。旧版と出力を照合。",
       "tests": [
         "tests/cases/permutation/main.rusk",
+        "tests/verify.py",
+        "tests/cases/standard_functions/main.rusk"
+      ]
+    },
+    "api-stdlib-69ebd3f7ce7e1eac": {
+      "status": "migration",
+      "note": "初期値から順に加算。途中のオーバーフローを診断。空配列の結果は0.2のコピー規則に従う。",
+      "tests": [
+        "tests/cases/standard_functions/main.rusk",
+        "tests/cases/standard_sum/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-6cf82f183fe4f864": {
+      "status": "partial",
+      "note": "Vec の要素型の初期値から加算する。Vec<Str> に対応。ε は要素型が配列の場合にも空配列から加算できる。任意のイテレーターは未対応。",
+      "tests": [
+        "tests/cases/standard_functions/main.rusk",
+        "tests/cases/standard_sum/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-42572ba52d114a86": {
+      "status": "partial",
+      "note": "初期値から Vec の要素を加算する。整数、文字列、入れ子配列を旧版と照合。任意のイテレーターは未対応。",
+      "tests": [
+        "tests/cases/standard_functions/main.rusk",
+        "tests/cases/standard_sum/main.rusk",
         "tests/verify.py"
       ]
     }

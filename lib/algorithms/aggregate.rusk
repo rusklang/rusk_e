@@ -1,0 +1,9 @@
+fn sum_values<T>(ref values: Vec<T>, total: T) -> T {
+    for i in 0 .. values.len() { total = total + values[i]; }
+    return total;
+}
+
+fn sum(values: Vec<Int>) -> Int { return sum_values(values, 0); }
+fn sum(values: Vec<Int>, initial: Int) -> Int { return sum_values(values, initial); }
+fn sum<T>(values: Vec<T>) -> T { return sum_values(values, T()); }
+fn sum<T>(values: Vec<T>, initial: T) -> T { return sum_values(values, initial); }

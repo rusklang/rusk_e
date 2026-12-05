@@ -87,6 +87,7 @@ impl Lowering<'_, '_> {
             .as_ref()
             .map_or_else(Vec::new, |part| self.lower_bindings(&part.bindings));
         Function {
+            origin: super::FunctionOrigin::User,
             name: self.lexeme(&function.name.identifier),
             parameters,
             type_parameters: function.function_declaration_opt.as_ref().map_or_else(

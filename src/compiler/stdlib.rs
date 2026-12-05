@@ -1,0 +1,72 @@
+use crate::{
+    source::SourceFiles,
+    syntax::{self, ast},
+};
+use std::collections::HashSet;
+
+struct Module {
+    path: &'static str,
+    source: &'static str,
+    private: &'static [&'static str],
+}
+
+macro_rules! module {
+    ($path:literal $(, $helper:literal)*) => {
+        Module {
+            path: concat!("<stdlib/", $path, ">"),
+            source: include_str!(concat!("../../lib/", $path)),
+            private: &[$($helper),*],
+        }
+    };
+}
+
+const MODULES: &[Module] = &[
+    module!("algorithms/aggregate.rusk", "sum_values"),
+    module!("algorithms/scalar.rusk"),
+    module!("algorithms/int-order.rusk", "int_merge_sort", "int_bisect"),
+    module!(
+        "algorithms/permutation.rusk",
+        "permutation_before",
+        "permutation_sift",
+        "advance_permutation"
+    ),
+    module!("math/number-theory.rusk"),
+    module!("dp/longest-increasing-subsequence.rusk", "lis_tails"),
+    module!("string/z-algorithm.rusk"),
+];
+
+// An explicit copy of a bundled module keeps its real path for diagnostics
+// and dependencies, including when the project or the binary is relocated.
+pub(super) fn bundled_path(source: &str) -> Option<&'static str> {
+    MODULES.iter().find(|m| m.source == source).map(|m| m.path)
+}
+
+pub(super) fn append(
+    functions: &mut Vec<ast::Function>,
+    sources: &mut SourceFiles,
+    explicit: &HashSet<&'static str>,
+) -> Result<(), String> {
+    for module in MODULES {
+        if explicit.contains(module.path) {
+            continue;
+        }
+        let file = sources.add(module.path.into());
+        let cst = syntax::parse_cst(module.source, sources.path(file))?;
+        let unit = ast::lower(&cst, file, sources)?;
+        for item in unit.items {
+            let ast::Item::Function(mut function) = item else {
+                return Err(format!(
+                    "{}: expected a standard function declaration",
+                    module.path
+                ));
+            };
+            function.origin = if module.private.contains(&function.name.text.as_str()) {
+                ast::FunctionOrigin::LibraryPrivate
+            } else {
+                ast::FunctionOrigin::Library
+            };
+            functions.push(function);
+        }
+    }
+    Ok(())
+}

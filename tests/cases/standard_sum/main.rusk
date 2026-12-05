@@ -1,0 +1,3 @@
+in n, seed: Int, values(n): Vec<Int>;
+wt values.sum(seed);
+wt values.sum();

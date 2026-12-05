@@ -1,8 +1,7 @@
 // verification-helper: PROBLEM https://judge.yosupo.jp/problem/longest_increasing_subsequence
-include "../../lib/dp/longest-increasing-subsequence.rusk";
 
 in n: Int;
 in values(n): Vec<Int>;
-let indices = longest_increasing_subsequence_restore(values, true);
+let indices = longest_increasing_subsequence_restore(values);
 wt indices.len();
 wt indices;

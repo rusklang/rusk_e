@@ -61,7 +61,7 @@ pub(super) fn lower_call(
         .collect();
     let mut candidates = context
         .signatures
-        .named(&name.text)
+        .named(name)
         .filter_map(|d| d.argument_hints(&known, &explicit, expected));
     let mut hints = candidates
         .next()
@@ -80,7 +80,7 @@ pub(super) fn lower_call(
         .collect::<Result<Vec<_>, _>>()?;
     let mut matches = context
         .signatures
-        .named(&name.text)
+        .named(name)
         .filter_map(|decl| {
             decl.infer(&values, locals, &explicit, expected)
                 .map(|types| (decl, types))
@@ -324,7 +324,7 @@ pub(super) fn lower_call(
         }
         _ => {}
     }
-    let mut declarations = context.signatures.named(&name.text);
+    let mut declarations = context.signatures.named(name);
     let first = declarations
         .next()
         .ok_or_else(|| error(sources, name, format!("undefined function '{}'", name.text)))?;

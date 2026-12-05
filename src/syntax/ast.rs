@@ -21,7 +21,15 @@ pub(crate) struct Program {
     pub(crate) functions: Vec<Function>,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum FunctionOrigin {
+    User,
+    Library,
+    LibraryPrivate,
+}
+
 pub(crate) struct Function {
+    pub(crate) origin: FunctionOrigin,
     pub(crate) name: Lexeme,
     pub(crate) type_parameters: Vec<Lexeme>,
     pub(crate) parameters: Vec<TypedBinding>,

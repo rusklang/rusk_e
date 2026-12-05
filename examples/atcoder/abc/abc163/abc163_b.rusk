@@ -1,10 +1,9 @@
 // B - Homework
 // https://atcoder.jp/contests/abc163/tasks/abc163_b
 // 配列の合計
-include "../../../../lib/math/int-basics.rusk";
-in n: Int, m: Int;
+in n, m: Int;
 in days(m): Vec<Int>;
-let remaining = n - int_sum(days);
+let remaining = n - days.sum();
 if remaining < 0 {
     wt -1;
 } else {
