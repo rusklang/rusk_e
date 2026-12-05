@@ -36,23 +36,27 @@ impl FunctionLowering {
     ) {
         self.vector_allocate(destination, length, position);
         let vector = Operand::Local(destination);
-        let value = self.local(Type::Int);
+        let element = self.locals[destination.0]
+            .sequence_element()
+            .expect("expected array input");
+        let slot = self.local(element);
         self.vector_each(length, |this, index| {
-            this.read_integer(value, position);
+            this.read_scalar(slot, position);
             this.operations.push(Operation::VectorStore {
                 vector,
                 index,
-                value: Operand::Local(value),
+                value: Operand::Local(slot),
             });
         });
     }
 
     pub(super) fn vector_literal(
         &mut self,
+        ty: Type,
         elements: &[hir::Value],
         position: Position,
     ) -> Operand {
-        let destination = self.local(Type::IntVector);
+        let destination = self.local(ty);
         self.vector_allocate(destination, Operand::Int(elements.len() as i64), position);
         let vector = Operand::Local(destination);
         for (index, element) in elements.iter().enumerate() {
@@ -130,13 +134,14 @@ impl FunctionLowering {
 
     pub(super) fn repeat_vector(
         &mut self,
+        ty: Type,
         value: &hir::Value,
         length: &hir::Value,
         position: Position,
     ) -> Operand {
         let value = self.value_before(value, length);
         let length = self.value(length);
-        let destination = self.local(Type::IntVector);
+        let destination = self.local(ty);
         self.vector_allocate(destination, length, position);
         let vector = Operand::Local(destination);
         self.vector_each(length, |this, index| {
@@ -247,7 +252,7 @@ impl FunctionLowering {
             this.end_block(Terminator::Jump(number));
             this.start_block(number);
             let value = this.vector_load(vector, index);
-            this.write_integer(value);
+            this.write(value);
         });
     }
 

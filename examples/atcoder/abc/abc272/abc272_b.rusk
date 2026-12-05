@@ -1,0 +1,18 @@
+// B - Everyone is Friends
+// https://atcoder.jp/contests/abc272/tasks/abc272_b
+// 隣接行列
+in n: Int, m: Int;
+let met = [false; n * n];
+for party in 0..m {
+    in k: Int, guests(k): Vec<Int>;
+    for a in guests {
+        for i in 0..k { met[(a - 1) * n + guests[i] - 1] = true; }
+    }
+}
+let everyone = true;
+for a in 0..n {
+    for b in (a + 1)..n {
+        if !met[a * n + b] { everyone = false; }
+    }
+}
+wt everyone;

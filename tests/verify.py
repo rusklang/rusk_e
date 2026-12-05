@@ -65,6 +65,21 @@ def fixtures(group):
         ]):
             error = f"{group}/main.rusk:1:4: {message}\n".encode()
             yield f"invalid-at-edge-{index}", b" " * 65530 + token, 1, b"", error
+    elif group.name == "scalar_vectors":
+        for name, data, detail in [("char-eof", b"2 A", "unexpected EOF"),
+                                   ("char-non-ascii", b"2 A\xff", "non-ASCII input")]:
+            error = f"{group}/main.rusk:1:12: {detail}\n".encode()
+            yield name, data, 1, b"", error
+    elif group.name == "boolean_input":
+        flags = [b"Yes", b"No", b"true", b"false", b"1", b"0"]
+        n = 2048
+        tokens = [flags[i % len(flags)] for i in range(n)]
+        data = f"{n} ".encode() + b"1 " + b" ".join(tokens) + b" No\n"
+        output = f"Yes {n}\n".encode() + b" ".join([b"Yes", b"No"] * (n // 2)) + b"\nNo\n\n"
+        yield "many-tokens", data, 0, output, b""
+        for name, token in [("non-ascii", b"\xff"), ("suffix-nul", b"No\x00"), ("padding", b"00001")]:
+            error = f"{group}/main.rusk:1:12: invalid boolean input\n".encode()
+            yield name, b"0 " + token, 1, b"", error
     elif group.name == "mixed_input":
         yield "crlf", b"12 remaining\r\n  X tail\nlast", 0, b"12  remaining X  tail last\n", b""
         yield "empty-lines", b"0\r\nA\r\n\r\n", 0, b"0  A  \n", b""
@@ -197,7 +212,7 @@ def compare_regressions(rusk, work, reference_root):
     programs = [work / name for name in ("io-old", "io-llvm-o0", "io-llvm-o2", "io-cpp")]
     total = 0
     for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "read_existing", "block_control",
-                 "sequence_iteration", "sequence_iteration_mutation"):
+                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors"):
         group = CASES / name
         source = group / "main.rusk"
         original = reference_root / "tests/fixtures/language/control_flow.rusk" if name == "block_control" else source.resolve()

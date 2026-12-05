@@ -64,9 +64,20 @@ fn lower_block<'ast>(
                 statements.extend(lower_block(body, bindings, locals, context)?);
                 continue;
             }
-            ast::Statement::Let { name, value } => {
+            ast::Statement::Let { name, ty, value } => {
                 check_new_binding(name, bindings, sources)?;
-                let value = lower_expression(value, bindings, locals, context)?;
+                let mut value = lower_expression(value, bindings, locals, context)?;
+                if let Some(annotation) = ty {
+                    let expected = resolve_type(annotation, sources)?;
+                    value.infer_vector_type(expected);
+                    if value.ty(locals) != expected {
+                        return Err(error(
+                            sources,
+                            name,
+                            format!("expected {expected:?}, got {:?}", value.ty(locals)),
+                        ));
+                    }
+                }
                 let destination = declare(name, value.ty(locals), bindings, locals, &mut declared);
                 Statement::Assign { destination, value }
             }
@@ -76,8 +87,9 @@ fn lower_block<'ast>(
                 value,
             } => {
                 let destination = resolve(name, bindings, sources)?;
-                let value = lower_expression(value, bindings, locals, context)?;
+                let mut value = lower_expression(value, bindings, locals, context)?;
                 let expected = locals[destination.0];
+                value.infer_vector_type(expected);
                 let actual = value.ty(locals);
                 if let Some((op, position)) = compound {
                     if lower_integer_op(*op).result(expected, actual) != Some(expected) {
@@ -112,17 +124,9 @@ fn lower_block<'ast>(
                 value,
             } => {
                 let vector = resolve(name, bindings, sources)?;
-                let element = match locals[vector.0] {
-                    Type::IntVector => Type::Int,
-                    Type::Str => Type::Char,
-                    _ => {
-                        return Err(error(
-                            sources,
-                            name,
-                            "indexed assignment requires Vec<Int> or Str",
-                        ));
-                    }
-                };
+                let element = locals[vector.0].sequence_element().ok_or_else(|| {
+                    error(sources, name, "indexed assignment requires a vector or Str")
+                })?;
                 let index = lower_int(index, bindings, locals, context)?;
                 let position_of_value = value.position();
                 let value = lower_expression(value, bindings, locals, context)?;
@@ -155,56 +159,35 @@ fn lower_block<'ast>(
                         (locals[local.0], Some(local))
                     };
                     let position = input.name.position;
-                    let length = match (ty, &input.length) {
-                        (Type::Int | Type::Str | Type::Char, None) => None,
-                        (Type::IntVector, Some(length)) => {
-                            Some(lower_int(length, bindings, locals, context)?)
-                        }
-                        (Type::IntVector, None) => {
+                    let length = match (ty.is_vector(), &input.length) {
+                        (true, Some(length)) => Some(lower_int(length, bindings, locals, context)?),
+                        (true, None) => {
                             return Err(error(
                                 sources,
                                 &input.name,
                                 "array input requires a length",
                             ));
                         }
-                        (Type::Int | Type::Str | Type::Char, Some(length)) => {
+                        (false, Some(length)) => {
                             return Err(length
                                 .position()
                                 .diagnostic(sources, "scalar input cannot specify a length"));
                         }
-                        _ => {
-                            return Err(error(
-                                sources,
-                                input
-                                    .ty
-                                    .as_ref()
-                                    .map_or(&input.name, |annotation| &annotation.name),
-                                "input requires Int, Char, Vec<Int>, or Str",
-                            ));
-                        }
+                        (false, None) => None,
                     };
                     let destination = existing.unwrap_or_else(|| {
                         declare(&input.name, ty, bindings, locals, &mut declared)
                     });
-                    statements.push(match (ty, length) {
-                        (Type::Char, None) => Statement::Assign {
-                            destination,
-                            value: Value::ReadChar(position),
-                        },
-                        (Type::Str, None) => Statement::ReadStr {
+                    statements.push(match length {
+                        None => Statement::ReadScalar {
                             destination,
                             position,
                         },
-                        (Type::Int, None) => Statement::ReadInt {
-                            destination,
-                            position,
-                        },
-                        (Type::IntVector, Some(length)) => Statement::ReadVector {
+                        Some(length) => Statement::ReadVector {
                             destination,
                             length,
                             position,
                         },
-                        _ => unreachable!("the input shape was already checked"),
                     });
                 }
                 continue;
@@ -233,7 +216,8 @@ fn lower_block<'ast>(
                         return Err(error(sources, keyword, "'return' requires a value"));
                     }
                     (Some(expected), Some(expression)) => {
-                        let value = lower_expression(expression, bindings, locals, context)?;
+                        let mut value = lower_expression(expression, bindings, locals, context)?;
+                        value.infer_vector_type(expected);
                         let actual = value.ty(locals);
                         if actual != expected {
                             return Err(expression.position().diagnostic(
@@ -304,15 +288,11 @@ fn lower_block<'ast>(
                         Type::Int,
                     )
                 } else {
-                    let element = match value.ty(locals) {
-                        Type::IntVector => Type::Int,
-                        Type::Str => Type::Char,
-                        _ => {
-                            return Err(first
-                                .position()
-                                .diagnostic(sources, "for expects a range, Vec<Int> or Str"));
-                        }
-                    };
+                    let element = value.ty(locals).sequence_element().ok_or_else(|| {
+                        first
+                            .position()
+                            .diagnostic(sources, "for expects a range, vector or Str")
+                    })?;
                     (ForSource::Sequence(value), element)
                 };
                 check_new_binding(name, bindings, sources)?;
@@ -415,7 +395,7 @@ fn truth(value: Value, locals: &[Type]) -> Value {
             Type::Bool => return value,
             Type::Int => Value::Int(0),
             Type::Char => Value::Char(0),
-            Type::IntVector | Type::Str => {
+            Type::IntVector | Type::BoolVector | Type::CharVector | Type::Str => {
                 return Value::Compare {
                     op: ComparisonOp::NotEqual,
                     rest: Vec::new(),
@@ -448,17 +428,34 @@ fn lower_call(
 ) -> Result<ResolvedCall, String> {
     let ast::Call { name, arguments } = expression;
     let sources = context.sources;
-    if name.text == "len" && !context.signatures.contains_key("len") {
+    if matches!(name.text.as_str(), "len" | "is_empty")
+        && !context.signatures.contains_key(name.text.as_str())
+    {
         let [argument] = arguments.as_slice() else {
-            return Err(error(sources, name, "'len' expects one argument"));
+            return Err(error(
+                sources,
+                name,
+                format!("'{}' expects one argument", name.text),
+            ));
         };
         let value = lower_expression(argument, bindings, locals, context)?;
-        if !matches!(value.ty(locals), Type::IntVector | Type::Str) {
+        if value.ty(locals).sequence_element().is_none() {
             return Err(argument
                 .position()
-                .diagnostic(sources, "'len' expects Vec<Int> or Str"));
+                .diagnostic(sources, format!("'{}' expects a vector or Str", name.text)));
         }
-        return Ok(ResolvedCall::BuiltinValue(Value::Length(Box::new(value))));
+        let length = Value::Length(Box::new(value));
+        let result = if name.text == "is_empty" {
+            Value::Compare {
+                op: ComparisonOp::Equal,
+                left: Box::new(length),
+                right: Box::new(Value::Int(0)),
+                rest: Vec::new(),
+            }
+        } else {
+            length
+        };
+        return Ok(ResolvedCall::BuiltinValue(result));
     }
     if !context.signatures.contains_key(name.text.as_str()) {
         match (name.text.as_str(), arguments.as_slice()) {
@@ -481,14 +478,26 @@ fn lower_call(
             ("read_line", _) => {
                 return Err(error(sources, name, "'read_line' expects no arguments"));
             }
+            ("Int", []) => return Ok(ResolvedCall::BuiltinValue(Value::Int(0))),
+            ("Bool", []) => return Ok(ResolvedCall::BuiltinValue(Value::Bool(false))),
+            ("Char", []) => return Ok(ResolvedCall::BuiltinValue(Value::Char(0))),
+            ("Str", []) => {
+                return Ok(ResolvedCall::BuiltinValue(Value::Str {
+                    bytes: Vec::new(),
+                    position: name.position,
+                }));
+            }
             ("Int" | "Char" | "Bool" | "Str", [argument]) => {
-                let value = lower_expression(argument, bindings, locals, context)?;
+                let mut value = lower_expression(argument, bindings, locals, context)?;
+                if name.text == "Str" {
+                    value.infer_vector_type(Type::CharVector);
+                }
                 let source = value.ty(locals);
                 let result = match name.text.as_str() {
                     "Bool" => return Ok(ResolvedCall::BuiltinValue(truth(value, locals))),
-                    "Int" if source != Type::IntVector => Type::Int,
-                    "Str" if source != Type::IntVector => Type::Str,
-                    "Char" if matches!(source, Type::Int | Type::Char | Type::Bool) => Type::Char,
+                    "Int" if !source.is_vector() => Type::Int,
+                    "Str" if !source.is_vector() || source == Type::CharVector => Type::Str,
+                    "Char" if !source.is_vector() => Type::Char,
                     _ => {
                         return Err(error(
                             sources,
@@ -525,16 +534,14 @@ fn lower_call(
                 return Err(error(
                     sources,
                     name,
-                    format!("'{}' expects one argument", name.text),
+                    format!("'{}' expects zero or one argument", name.text),
                 ));
             }
             ("push" | "push_back", [target, value]) => {
                 let vector = sequence_target(target, bindings, locals, context, true)?;
-                let ty = if locals[vector.0] == Type::Str {
-                    Type::Char
-                } else {
-                    Type::Int
-                };
+                let ty = locals[vector.0]
+                    .sequence_element()
+                    .expect("validated sequence target");
                 let lowered = lower_expression(value, bindings, locals, context)?;
                 let value = require_type(
                     lowered,
@@ -546,7 +553,7 @@ fn lower_call(
                 )?;
                 return Ok(ResolvedCall::Push { vector, value });
             }
-            ("pop", [target]) => {
+            ("pop" | "pop_back", [target]) => {
                 let vector = sequence_target(target, bindings, locals, context, false)?;
                 return Ok(ResolvedCall::BuiltinValue(Value::Pop {
                     vector,
@@ -560,7 +567,13 @@ fn lower_call(
                     format!("'{}' expects two arguments", name.text),
                 ));
             }
-            ("pop", _) => return Err(error(sources, name, "'pop' expects one argument")),
+            ("pop" | "pop_back", _) => {
+                return Err(error(
+                    sources,
+                    name,
+                    format!("'{}' expects one argument", name.text),
+                ));
+            }
             _ => {}
         }
     }
@@ -609,7 +622,8 @@ fn lower_call(
             }
             (Argument::Ref(local), locals[local.0])
         } else {
-            let value = lower_expression(argument, bindings, locals, context)?;
+            let mut value = lower_expression(argument, bindings, locals, context)?;
+            value.infer_vector_type(expected);
             let ty = value.ty(locals);
             (Argument::Value(value), ty)
         };
@@ -642,15 +656,15 @@ fn sequence_target(
     allow_string: bool,
 ) -> Result<LocalId, String> {
     let message = if allow_string {
-        "expected a Vec<Int> or Str variable"
+        "expected a vector or Str variable"
     } else {
-        "expected a Vec<Int> variable"
+        "expected a vector variable"
     };
     let ast::Expression::Name(name) = target else {
         return Err(target.position().diagnostic(context.sources, message));
     };
     let local = resolve(name, bindings, context.sources)?;
-    if locals[local.0] == Type::IntVector || (allow_string && locals[local.0] == Type::Str) {
+    if locals[local.0].is_vector() || (allow_string && locals[local.0] == Type::Str) {
         Ok(local)
     } else {
         Err(error(context.sources, name, message))
@@ -702,39 +716,53 @@ fn lower_expression(
         ast::Expression::Bool { value, .. } => Ok(Value::Bool(*value)),
         ast::Expression::Name(name) => resolve(name, bindings, sources).map(Value::Local),
         ast::Expression::Vector { position, elements } => {
-            let elements = elements
-                .iter()
-                .map(|element| lower_int(element, bindings, locals, context))
-                .collect::<Result<_, _>>()?;
+            let mut values = Vec::with_capacity(elements.len());
+            let mut element_type = None;
+            for element in elements {
+                let value = lower_expression(element, bindings, locals, context)?;
+                let actual = value.ty(locals);
+                let expected = *element_type.get_or_insert(actual);
+                if expected != actual {
+                    return Err(element
+                        .position()
+                        .diagnostic(sources, format!("expected {expected:?}")));
+                }
+                values.push(value);
+            }
+            let ty = Type::vector_of(element_type.unwrap_or(Type::Int))
+                .ok_or_else(|| position.diagnostic(sources, "unsupported vector element type"))?;
             Ok(Value::Vector {
                 position: *position,
-                elements,
+                elements: values,
+                ty,
             })
         }
         ast::Expression::RepeatVector {
             position,
             value,
             length,
-        } => Ok(Value::RepeatVector {
-            position: *position,
-            value: Box::new(lower_int(value, bindings, locals, context)?),
-            length: Box::new(lower_int(length, bindings, locals, context)?),
-        }),
+        } => {
+            let value = lower_expression(value, bindings, locals, context)?;
+            let ty = Type::vector_of(value.ty(locals))
+                .ok_or_else(|| position.diagnostic(sources, "unsupported vector element type"))?;
+            Ok(Value::RepeatVector {
+                ty,
+                position: *position,
+                value: Box::new(value),
+                length: Box::new(lower_int(length, bindings, locals, context)?),
+            })
+        }
         ast::Expression::Index {
             position,
             vector,
             index,
         } => {
             let operand = lower_expression(vector, bindings, locals, context)?;
-            let element = match operand.ty(locals) {
-                Type::IntVector => Type::Int,
-                Type::Str => Type::Char,
-                _ => {
-                    return Err(vector
-                        .position()
-                        .diagnostic(sources, "indexing requires Vec<Int> or Str"));
-                }
-            };
+            let element = operand.ty(locals).sequence_element().ok_or_else(|| {
+                vector
+                    .position()
+                    .diagnostic(sources, "indexing requires a vector or Str")
+            })?;
             let index = lower_int(index, bindings, locals, context)?;
             Ok(Value::Index {
                 position: *position,
@@ -755,6 +783,9 @@ fn lower_expression(
             if matches!(origin, ast::IfOrigin::Logical(_)) {
                 consequent = truth(consequent, locals);
                 alternative = truth(alternative, locals);
+            } else {
+                consequent.infer_vector_type(alternative.ty(locals));
+                alternative.infer_vector_type(consequent.ty(locals));
             }
             let result = consequent.ty(locals);
             let other_type = alternative.ty(locals);
@@ -841,11 +872,24 @@ fn lower_expression(
             })
         }
         ast::Expression::Compare { left, first, rest } => {
-            let left = lower_expression(left, bindings, locals, context)?;
-            let ty = left.ty(locals);
-            let lower_right = |part: &ast::Comparison| {
-                let value = lower_expression(&part.right, bindings, locals, context)?;
-                if value.ty(locals) != ty {
+            let mut left = lower_expression(left, bindings, locals, context)?;
+            let mut comparisons = std::iter::once(first.as_ref())
+                .chain(rest)
+                .map(|part| {
+                    Ok((
+                        part,
+                        lower_expression(&part.right, bindings, locals, context)?,
+                    ))
+                })
+                .collect::<Result<Vec<_>, String>>()?;
+            let ty = std::iter::once(&left)
+                .chain(comparisons.iter().map(|(_, value)| value))
+                .find(|value| !value.needs_vector_type())
+                .map_or(Type::IntVector, |value| value.ty(locals));
+            left.infer_vector_type(ty);
+            for (part, value) in &mut comparisons {
+                value.infer_vector_type(ty);
+                if value.ty(locals) != left.ty(locals) {
                     return Err(error(
                         sources,
                         &part.operator,
@@ -855,14 +899,16 @@ fn lower_expression(
                         ),
                     ));
                 }
-                Ok((part.op, value))
-            };
-            let (op, right) = lower_right(first)?;
+            }
+            let mut pairs = comparisons
+                .into_iter()
+                .map(|(part, value)| (part.op, value));
+            let (op, right) = pairs.next().expect("comparison has a first operator");
             Ok(Value::Compare {
                 op,
                 left: Box::new(left),
                 right: Box::new(right),
-                rest: rest.iter().map(lower_right).collect::<Result<_, _>>()?,
+                rest: pairs.collect(),
             })
         }
         ast::Expression::Binary {
@@ -871,9 +917,13 @@ fn lower_expression(
             left,
             right,
         } => {
-            let left = lower_expression(left, bindings, locals, context)?;
-            let right = lower_expression(right, bindings, locals, context)?;
+            let mut left = lower_expression(left, bindings, locals, context)?;
+            let mut right = lower_expression(right, bindings, locals, context)?;
             let op = lower_integer_op(*op);
+            if matches!(op, IntegerOp::Add) {
+                left.infer_vector_type(right.ty(locals));
+                right.infer_vector_type(left.ty(locals));
+            }
             let Some(result) = op.result(left.ty(locals), right.ty(locals)) else {
                 return Err(error(
                     sources,

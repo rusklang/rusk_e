@@ -23,6 +23,7 @@ fn type_name(ty: Type) -> &'static str {
         Type::Char => "byte",
         Type::Bool => "bool",
         Type::IntVector => "vec",
+        Type::CharVector | Type::BoolVector => "std::vector<byte>",
         Type::Str => "str",
     }
 }
@@ -137,6 +138,7 @@ fn binary(op: BinaryOp, left: Operand, right: Operand) -> String {
         BinaryOp::BitXor => "^",
         BinaryOp::ArithmeticShiftRight => return format!("shift_right({left}, {right})"),
         BinaryOp::BoolAnd => "&&",
+        BinaryOp::BoolOr => "||",
     };
     format!("{left} {operator} {right}")
 }

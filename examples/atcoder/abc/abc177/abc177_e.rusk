@@ -7,14 +7,14 @@ in n: Int, values(n): Vec<Int>;
 let limit = 0;
 for i in 0..n { limit >?= values[i]; }
 let smallest = smallest_prime_factors(limit);
-let seen = [0; limit + 1];
+let seen = [false; limit + 1];
 let pairwise = true;
 for i in 0..n {
     let factors = prime_factorization(smallest, values[i]);
     for j in 0..(factors.len() / 2) {
         let prime = factors[2 * j];
         if seen[prime] { pairwise = false; break; }
-        seen[prime] = 1;
+        seen[prime] = true;
     }
     if !pairwise { break; }
 }

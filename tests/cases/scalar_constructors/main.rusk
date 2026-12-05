@@ -1,0 +1,6 @@
+in n: Int, letters(n): Vec<Char>;
+wt Int(), Bool(), Int(Char()), Str().len();
+let text = Str(letters);
+if n > 0 { letters[0] = 'X'; }
+wt text; wt letters;
+wt Int(Char(text));

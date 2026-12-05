@@ -30,7 +30,7 @@ pub(crate) fn lower(hir: &hir::Program) -> Program {
             &function.locals,
             &function.statements,
             &function.ref_parameters,
-            function.result.map(lower_type),
+            function.result,
             integer_output,
             hir.interactive,
         );
@@ -41,16 +41,6 @@ pub(crate) fn lower(hir: &hir::Program) -> Program {
         functions.extend(integer_output::functions(FunctionId(integer_output.0 + 1)));
     }
     Program { entry, functions }
-}
-
-fn lower_type(ty: hir::Type) -> Type {
-    match ty {
-        hir::Type::Int => Type::Int,
-        hir::Type::Char => Type::Char,
-        hir::Type::Bool => Type::Bool,
-        hir::Type::IntVector => Type::IntVector,
-        hir::Type::Str => Type::Str,
-    }
 }
 
 fn lower_body(
@@ -64,7 +54,7 @@ fn lower_body(
     let mut body = FunctionLowering {
         interactive,
         named_locals: locals.len(),
-        locals: locals.iter().copied().map(lower_type).collect(),
+        locals: locals.to_vec(),
         blocks: vec![None],
         active_block: BlockId(0),
         loops: Vec::new(),
@@ -161,11 +151,11 @@ impl FunctionLowering {
                         value,
                     });
                 }
-                hir::Statement::ReadInt {
+                hir::Statement::ReadScalar {
                     destination,
                     position,
                 } => {
-                    self.read_integer(LocalId(destination.0), *position);
+                    self.read_scalar(LocalId(destination.0), *position);
                 }
                 hir::Statement::Update {
                     destination,
@@ -222,12 +212,6 @@ impl FunctionLowering {
                         let value = self.value(value);
                         store(self, value);
                     }
-                }
-                hir::Statement::ReadStr {
-                    destination,
-                    position,
-                } => {
-                    self.read_string(LocalId(destination.0), *position, false);
                 }
                 hir::Statement::ReadVector {
                     destination,
@@ -376,7 +360,6 @@ impl FunctionLowering {
     fn value(&mut self, value: &hir::Value) -> Operand {
         match value {
             hir::Value::Int(value) => Operand::Int(*value),
-            hir::Value::ReadChar(position) => self.read_char(*position),
             hir::Value::ReadLine(position) => {
                 let destination = self.local(Type::Str);
                 self.read_string(destination, *position, true);
@@ -391,13 +374,18 @@ impl FunctionLowering {
                 then_value,
                 else_value,
                 result,
-            } => self.if_expression(condition, then_value, else_value, lower_type(*result)),
-            hir::Value::Vector { position, elements } => self.vector_literal(elements, *position),
+            } => self.if_expression(condition, then_value, else_value, *result),
+            hir::Value::Vector {
+                ty,
+                position,
+                elements,
+            } => self.vector_literal(*ty, elements, *position),
             hir::Value::RepeatVector {
+                ty,
                 position,
                 value,
                 length,
-            } => self.repeat_vector(value, length, *position),
+            } => self.repeat_vector(*ty, value, length, *position),
             hir::Value::Index {
                 position,
                 vector,
@@ -417,7 +405,7 @@ impl FunctionLowering {
                 self.vector_pop(Operand::Local(LocalId(vector.0)), *position)
             }
             hir::Value::Call { call, result } => {
-                let destination = self.local(lower_type(*result));
+                let destination = self.local(*result);
                 self.call(call, Some(destination));
                 Operand::Local(destination)
             }
@@ -434,6 +422,28 @@ impl FunctionLowering {
             } => {
                 let value = self.value(value);
                 match (value.ty(&self.locals), *result) {
+                    (Type::Str, Type::Char) => {
+                        let length = self.vector_length(value);
+                        let invalid =
+                            self.binary(BinaryOp::NotEqual, length, Operand::Int(1), Type::Bool);
+                        self.fail_if(invalid, RuntimeError::InvalidStringToChar(*position));
+                        self.vector_load(value, Operand::Int(0))
+                    }
+                    (Type::CharVector, Type::Str) => {
+                        let length = self.vector_length(value);
+                        let destination = self.local(Type::Str);
+                        self.vector_allocate(destination, length, *position);
+                        let text = Operand::Local(destination);
+                        self.vector_each(length, |this, index| {
+                            let byte = this.vector_load(value, index);
+                            this.operations.push(Operation::VectorStore {
+                                vector: text,
+                                index,
+                                value: byte,
+                            });
+                        });
+                        text
+                    }
                     (Type::Str, hir::Type::Int) => self.parse_decimal(value, *position),
                     (Type::Int, hir::Type::Str) => self.format_decimal(value, *position),
                     (Type::Char, hir::Type::Str) => self.single_character_string(value, *position),
@@ -567,7 +577,7 @@ impl FunctionLowering {
                     .operations
                     .push(Operation::Write(CharOperand::Local(local))),
                 Type::Bool => self.write_bool(value),
-                Type::IntVector => self.write_vector(value),
+                Type::IntVector | Type::BoolVector | Type::CharVector => self.write_vector(value),
                 Type::Str => self.write_string(value),
             },
         }

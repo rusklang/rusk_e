@@ -39,6 +39,7 @@ pub(crate) enum Statement {
     Block(Vec<Statement>),
     Let {
         name: Lexeme,
+        ty: Option<TypeName>,
         value: Expression,
     },
     Assign {

@@ -1,0 +1,15 @@
+// B - Tournament Result
+// https://atcoder.jp/contests/abc261/tasks/abc261_b
+// 行列の整合性検査
+in n: Int, results(n * n): Vec<Char>;
+let valid = true;
+for i in 0..n {
+    for j in (i + 1)..n {
+        let a = results[i * n + j];
+        let b = results[j * n + i];
+        if !((a == 'W' && b == 'L') || (a == 'L' && b == 'W') || (a == 'D' && b == 'D')) {
+            valid = false;
+        }
+    }
+}
+wt if valid { "correct" } else { "incorrect" };

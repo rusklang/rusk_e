@@ -1,0 +1,24 @@
+fn empty() -> Vec<Bool> { return []; }
+fn size(values: Vec<Char>) -> Int { return values.len(); }
+fn append(ref flags: Vec<Bool>, value: Bool) { flags.push(value); }
+fn edited(flags: Vec<Bool>) -> Vec<Bool> {
+    flags[0] = false;
+    return flags;
+}
+in choose: Bool;
+let a: Vec<Bool> = if choose { [] + [] } else { [] };
+append(a, true);
+let b = edited(a);
+wt a, b;
+a += a;
+wt a;
+a = [];
+wt a.len(), size([]), empty().len();
+let chars = if choose { [] } else { ['A'] };
+wt chars.len(), [] == [] == chars;
+wt ([] + [true]) == [true], [true] > [] == [];
+let flags = [false; 3];
+for f in flags { append(flags, !f); }
+wt flags;
+rd flags(2);
+wt flags;

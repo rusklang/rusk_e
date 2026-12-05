@@ -38,7 +38,8 @@ Statement
     | BreakStatement
     | ContinueStatement
     ;
-Declaration: LetKeyword Identifier '=' Expression ';';
+Declaration: LetKeyword Identifier [ Annotation ] '=' Expression ';';
+Annotation: ':' TypeName;
 Assignment: Identifier [ Index ] AssignmentOperator Expression ';';
 AssignmentOperator: '=' | CompoundOperator;
 CompoundOperator: /(?:<<|>>|\*\*|<\?|>\?|[+\-*\/%&|^])=/;

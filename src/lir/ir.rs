@@ -1,23 +1,6 @@
 use crate::source::Position;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Type {
-    Int,
-    Char,
-    Bool,
-    IntVector,
-    Str,
-}
-
-impl Type {
-    pub(crate) fn sequence_element(self) -> Option<Self> {
-        match self {
-            Self::IntVector => Some(Self::Int),
-            Self::Str => Some(Self::Char),
-            _ => None,
-        }
-    }
-}
+pub(crate) use crate::types::Type;
 
 #[derive(Clone, Copy)]
 pub(crate) struct LocalId(pub(crate) usize);
@@ -75,6 +58,7 @@ pub(crate) enum BinaryOp {
     ShiftLeft,
     ArithmeticShiftRight,
     BoolAnd,
+    BoolOr,
 }
 
 #[derive(Clone, Copy)]
@@ -176,6 +160,7 @@ pub(crate) enum RuntimeError {
     AssertionFailed(Position),
     IntegerOverflow(Position),
     CharacterOutOfRange(Position),
+    InvalidStringToChar(Position),
     DivisionByZero(Position),
     NegativeExponent(Position),
     UnexpectedEof(Position),
@@ -183,6 +168,7 @@ pub(crate) enum RuntimeError {
     InvalidIntegerConversion(Position),
     InvalidOrOutOfRangeConversion(Position),
     InvalidStringInput(Position),
+    InvalidBooleanInput(Position),
     NonAsciiInput(Position),
     StringAllocation(Position),
     StringIndexOutOfRange(Position),

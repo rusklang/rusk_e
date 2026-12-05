@@ -18,14 +18,7 @@ pub(crate) struct Function {
 #[derive(Clone, Copy)]
 pub(crate) struct FunctionId(pub(crate) usize);
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Type {
-    Int,
-    Char,
-    Bool,
-    IntVector,
-    Str,
-}
+pub(crate) use crate::types::Type;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) struct LocalId(pub(crate) usize);
@@ -58,11 +51,7 @@ pub(crate) enum Statement {
         value: Value,
         position: Position,
     },
-    ReadInt {
-        destination: LocalId,
-        position: Position,
-    },
-    ReadStr {
+    ReadScalar {
         destination: LocalId,
         position: Position,
     },
@@ -107,7 +96,6 @@ pub(crate) enum Argument {
 }
 
 pub(crate) enum Value {
-    ReadChar(Position),
     ReadLine(Position),
     Int(i64),
     Str {
@@ -118,10 +106,12 @@ pub(crate) enum Value {
     Bool(bool),
     Local(LocalId),
     Vector {
+        ty: Type,
         position: Position,
         elements: Vec<Value>,
     },
     RepeatVector {
+        ty: Type,
         position: Position,
         value: Box<Value>,
         length: Box<Value>,
@@ -187,8 +177,7 @@ pub(crate) enum IntegerOp {
 impl IntegerOp {
     pub(super) fn result(self, left: Type, right: Type) -> Option<Type> {
         match (self, left, right) {
-            (Self::Add, Type::Str, Type::Str) => Some(Type::Str),
-            (Self::Add, Type::IntVector, Type::IntVector) => Some(Type::IntVector),
+            (Self::Add, a, b) if a == b && a.sequence_element().is_some() => Some(a),
             (_, Type::Int, Type::Int) => Some(Type::Int),
             (Self::Add | Self::Subtract, Type::Char, Type::Int) => Some(Type::Char),
             (Self::Subtract, Type::Char, Type::Char) => Some(Type::Int),
@@ -198,6 +187,59 @@ impl IntegerOp {
 }
 
 impl Value {
+    // An unconstrained [] defaults to Vec<Int>. Branches and concatenation can
+    // carry that default until a surrounding declaration or operand supplies a type.
+    pub(super) fn needs_vector_type(&self) -> bool {
+        match self {
+            Self::Vector { elements, .. } => elements.is_empty(),
+            Self::If {
+                then_value,
+                else_value,
+                ..
+            } => then_value.needs_vector_type() && else_value.needs_vector_type(),
+            Self::Binary {
+                op: IntegerOp::Add,
+                left,
+                right,
+                ..
+            } => left.needs_vector_type() && right.needs_vector_type(),
+            _ => false,
+        }
+    }
+
+    pub(super) fn infer_vector_type(&mut self, expected: Type) {
+        if expected.is_vector() && self.needs_vector_type() {
+            self.set_empty_vector_type(expected);
+        }
+    }
+
+    fn set_empty_vector_type(&mut self, expected: Type) {
+        match self {
+            Self::Vector { ty, .. } => *ty = expected,
+            Self::If {
+                result,
+                then_value,
+                else_value,
+                ..
+            } => {
+                *result = expected;
+                then_value.set_empty_vector_type(expected);
+                else_value.set_empty_vector_type(expected);
+            }
+            Self::Binary {
+                result,
+                left,
+                right,
+                ..
+            } => {
+                *result = expected;
+                left.set_empty_vector_type(expected);
+                right.set_empty_vector_type(expected);
+            }
+            _ => unreachable!("expected a context-dependent empty vector"),
+        }
+    }
+
     pub(crate) fn may_write(&self, local: LocalId) -> bool {
         match self {
             Self::Call { call, .. } => call.arguments.iter().any(|argument| match argument {
@@ -229,8 +271,7 @@ impl Value {
             Self::Length(value) | Self::Convert { value, .. } => value.may_write(local),
             Self::Pop { vector, .. } => *vector == local,
             Self::Vector { elements, .. } => elements.iter().any(|value| value.may_write(local)),
-            Self::ReadChar(_)
-            | Self::ReadLine(_)
+            Self::ReadLine(_)
             | Self::Local(_)
             | Self::Int(_)
             | Self::Char(_)
@@ -242,9 +283,12 @@ impl Value {
     pub(super) fn ty(&self, locals: &[Type]) -> Type {
         match self {
             Self::Binary { result, .. } | Self::Convert { result, .. } => *result,
-            Self::Int(_) | Self::Length(_) | Self::Pop { .. } => Type::Int,
-            Self::Vector { .. } | Self::RepeatVector { .. } => Type::IntVector,
-            Self::ReadChar(_) | Self::Char(_) => Type::Char,
+            Self::Int(_) | Self::Length(_) => Type::Int,
+            Self::Pop { vector, .. } => locals[vector.0]
+                .sequence_element()
+                .expect("pop target must be a vector"),
+            Self::Vector { ty, .. } | Self::RepeatVector { ty, .. } => *ty,
+            Self::Char(_) => Type::Char,
             Self::ReadLine(_) | Self::Str { .. } => Type::Str,
             Self::Index { element, .. } => *element,
             Self::Bool(_) | Self::Compare { .. } => Type::Bool,

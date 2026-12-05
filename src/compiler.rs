@@ -376,7 +376,7 @@ mod tests {
             ),
             (
                 "for i in 5 {}",
-                "example.rusk:1:10: for expects a range, Vec<Int> or Str",
+                "example.rusk:1:10: for expects a range, vector or Str",
             ),
             (
                 "for c in \"a\" {} else { wt c; }",
@@ -524,8 +524,8 @@ mod tests {
         let path = Path::new("example.rusk");
         for (source, expected) in [
             (
-                "in x: Bool;",
-                "example.rusk:1:7: input requires Int, Char, Vec<Int>, or Str",
+                "in x(1): Bool;",
+                "example.rusk:1:6: scalar input cannot specify a length",
             ),
             (
                 "rd missing;",
@@ -555,10 +555,17 @@ mod tests {
             ("in a: Vec<Int>;", "array input requires a length"),
             ("in a(1): Int;", "scalar input cannot specify a length"),
             ("in a(false): Vec<Int>;", "expected Int"),
-            ("let a = [false];", "expected Int"),
+            ("let a = [1, false];", "expected Int"),
+            ("let a = [true, 0];", "expected Bool"),
+            (
+                "let a: Vec<Bool> = [0];",
+                "expected BoolVector, got IntVector",
+            ),
+            ("let a = [false]; a[0] = 1;", "expected Bool"),
+            ("wt [true] == [1];", "requires operands of the same type"),
             (
                 "let a = 1; a[0] = 2;",
-                "indexed assignment requires Vec<Int> or Str",
+                "indexed assignment requires a vector or Str",
             ),
             ("wt [1]['a'];", "expected Int"),
             (r#"let s = "x"; s[0] = 1;"#, "expected Char"),
@@ -657,11 +664,8 @@ mod tests {
             ("let a = []; a.push(false);", "expected Int"),
             ("let a = []; a.push();", "'push' expects two arguments"),
             ("let a = []; wt a.pop(1);", "'pop' expects one argument"),
-            ("wt pop([1]);", "expected a Vec<Int> variable"),
-            (
-                "let a = 1; a.push(2);",
-                "expected a Vec<Int> or Str variable",
-            ),
+            ("wt pop([1]);", "expected a vector variable"),
+            ("let a = 1; a.push(2);", "expected a vector or Str variable"),
         ] {
             let diagnostic = transpile(source, path).unwrap_err();
             assert!(diagnostic.contains(message), "{diagnostic}");

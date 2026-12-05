@@ -107,6 +107,8 @@ pub(super) fn resolve_type(ty: &ast::TypeName, sources: &SourceFiles) -> Result<
         ("Bool", None) => Ok(Type::Bool),
         ("Str", None) => Ok(Type::Str),
         ("Vec", Some("Int")) => Ok(Type::IntVector),
+        ("Vec", Some("Bool")) => Ok(Type::BoolVector),
+        ("Vec", Some("Char")) => Ok(Type::CharVector),
         _ => Err(error(
             sources,
             name,

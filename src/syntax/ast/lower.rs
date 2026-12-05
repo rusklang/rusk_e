@@ -101,6 +101,11 @@ impl Lowering<'_, '_> {
         match statement {
             CstStatement::Declaration(statement) => Statement::Let {
                 name: self.lexeme(&statement.declaration.identifier.identifier),
+                ty: statement
+                    .declaration
+                    .declaration_opt
+                    .as_ref()
+                    .map(|part| self.lower_type_name(&part.annotation.type_name)),
                 value: self.lower_expression(&statement.declaration.expression),
             },
             CstStatement::Assignment(statement) => {

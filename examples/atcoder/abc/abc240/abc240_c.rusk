@@ -1,0 +1,18 @@
+// C - Jumping Takahashi
+// https://atcoder.jp/contests/abc240/tasks/abc240_c
+// ビット列による到達可能性のDP
+in n: Int, x: Int;
+let reachable = [false; x + 1];
+reachable[0] = true;
+for jump in 0..n {
+    in a: Int, b: Int;
+    let next = [false; x + 1];
+    for i in 0..(x + 1) {
+        if reachable[i] {
+            if i + a <= x { next[i + a] = true; }
+            if i + b <= x { next[i + b] = true; }
+        }
+    }
+    reachable = next;
+}
+wt reachable[x];

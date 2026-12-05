@@ -1,0 +1,5 @@
+in n: Int, flag: Bool, flags(n): Vec<Bool>;
+wt flag, flags.len();
+wt flags;
+rd flag;
+wt flag; wt read_line();

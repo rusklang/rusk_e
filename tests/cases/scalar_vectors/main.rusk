@@ -1,0 +1,18 @@
+in n: Int, letters(n): Vec<Char>, flags(n): Vec<Bool>;
+wt letters; wt flags;
+wt letters.is_empty(), flags.is_empty();
+if n > 0 {
+    letters[-1] += 1;
+    flags[0] = !flags[0];
+    wt letters; wt flags;
+}
+letters.push_back('Z');
+flags.push_back(true);
+wt letters.pop_back(), flags.pop_back();
+let empty_flags: Vec<Bool> = [];
+wt letters == ['A', 'C'], flags > [false], empty_flags == flags;
+let tail: Vec<Char> = [];
+tail.push_back('!');
+wt letters + tail;
+wt Bool(letters), Bool(flags), "".is_empty(), "x".is_empty();
+wt flags == flags, flags != flags, flags < flags, flags <= flags, flags > flags, flags >= flags;

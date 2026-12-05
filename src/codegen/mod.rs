@@ -9,6 +9,9 @@ impl RuntimeError {
             RuntimeError::AssertionFailed(position) => {
                 position.diagnostic(sources, "assertion failed")
             }
+            RuntimeError::InvalidStringToChar(position) => {
+                position.diagnostic(sources, "Char conversion requires one ASCII character")
+            }
             RuntimeError::CharacterOutOfRange(position) => {
                 position.diagnostic(sources, "character out of ASCII range")
             }
@@ -24,6 +27,9 @@ impl RuntimeError {
             RuntimeError::UnexpectedEof(position) => position.diagnostic(sources, "unexpected EOF"),
             RuntimeError::NonAsciiInput(position) => {
                 position.diagnostic(sources, "non-ASCII input")
+            }
+            RuntimeError::InvalidBooleanInput(position) => {
+                position.diagnostic(sources, "invalid boolean input")
             }
             RuntimeError::InvalidStringInput(position) => {
                 position.diagnostic(sources, "string input requires ASCII characters")

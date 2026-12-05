@@ -5,6 +5,7 @@ mod legacy;
 mod lir;
 mod source;
 mod syntax;
+mod types;
 
 use compiler::TranspileTarget;
 use std::{

@@ -51,7 +51,7 @@ impl FunctionLowering {
             ComparisonOp::Greater => BinaryOp::GreaterThan,
             ComparisonOp::GreaterEqual => BinaryOp::GreaterEqual,
         };
-        if matches!(left.ty(&self.locals), Type::IntVector | Type::Str) {
+        if left.ty(&self.locals).sequence_element().is_some() {
             return self.compare_sequences(op, left, right);
         }
         self.binary(op, left, right, Type::Bool)

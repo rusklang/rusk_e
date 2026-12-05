@@ -14,14 +14,14 @@ fn llvm_type(ty: Type) -> &'static str {
         Type::Int => "i64",
         Type::Char => "i8",
         Type::Bool => "i1",
-        Type::IntVector | Type::Str => "ptr",
+        Type::IntVector | Type::BoolVector | Type::CharVector | Type::Str => "ptr",
     }
 }
 
 fn sequence_width(ty: Type) -> usize {
     match ty.sequence_element() {
         Some(Type::Int) => 8,
-        Some(Type::Char) => 1,
+        Some(Type::Char | Type::Bool) => 1,
         _ => unreachable!("expected a sequence type"),
     }
 }
@@ -267,6 +267,7 @@ impl FunctionEmitter<'_, '_> {
                     BinaryOp::ShiftLeft => ("shl", Type::Int, Type::Int),
                     BinaryOp::ArithmeticShiftRight => ("ashr", Type::Int, Type::Int),
                     BinaryOp::BitXor => ("xor", Type::Int, Type::Int),
+                    BinaryOp::BoolOr => ("or", Type::Bool, Type::Bool),
                     BinaryOp::BoolAnd => ("and", Type::Bool, Type::Bool),
                 };
                 let left = self.operand(left, input_type);
@@ -421,8 +422,8 @@ impl FunctionEmitter<'_, '_> {
                 let width = sequence_width(self.locals[slot]);
                 let element = value.ty(self.locals);
                 let value = self.operand(value, element);
-                let value = if element == Type::Char {
-                    self.temporary(format_args!("zext i8 {value} to i64"))
+                let value = if element != Type::Int {
+                    self.temporary(format_args!("zext {} {value} to i64", llvm_type(element)))
                 } else {
                     value
                 };
@@ -432,7 +433,7 @@ impl FunctionEmitter<'_, '_> {
                 self.store(failed, Type::Bool, &status);
             }
             Operation::VectorSetLength { vector, length } => {
-                let vector = self.operand(vector, Type::IntVector);
+                let vector = self.operand(vector, vector.ty(self.locals));
                 let length = self.operand(length, Type::Int);
                 writeln!(self.ir, "  store i64 {length}, ptr {vector}").unwrap();
             }
