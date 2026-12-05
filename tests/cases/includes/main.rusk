@@ -1,0 +1,6 @@
+let seed = 3;
+wt "before";
+include "lib/left.rusk";
+include "lib/right.rusk";
+include "lib/../lib/common.rusk";
+wt doubled, 7;

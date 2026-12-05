@@ -8,7 +8,8 @@
 Rusk: Directives Item { Item };
 Directives: { Directive };
 Directive: '#' Identifier;
-Item: FunctionDeclaration | Statement;
+Item: FunctionDeclaration | Include | Statement;
+Include: IncludeKeyword StringLiteral ';';
 
 FunctionDeclaration
     : FnKeyword Identifier@name '(' [ Bindings ] ')'
@@ -143,6 +144,7 @@ Arguments: Expression { ',' Expression };
 
 // Keywords must end at an identifier boundary.
 RefKeyword: 'ref' ?= /[^A-Za-z0-9_]/;
+IncludeKeyword: 'include' ?= /[^A-Za-z0-9_]/;
 FnKeyword: 'fn' ?= /[^A-Za-z0-9_]/;
 LetKeyword: 'let' ?= /[^A-Za-z0-9_]/;
 InputKeyword: 'in' ?= /[^A-Za-z0-9_]/;

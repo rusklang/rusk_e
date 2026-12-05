@@ -186,3 +186,36 @@ printf '#!/bin/sh\nprintf "rusk 0.1.0\\n"\n' >"$legacy"-wrong
 chmod +x -- "$legacy"-wrong
 expect_cli_error 'expected rusk 0.1.1' env RUSK_LEGACY="$legacy"-wrong "${rusk[@]}" \
     --compat=0.1 --version
+
+include_dir="$work_dir/includes"
+mkdir "$include_dir"
+include_source="$include_dir/entry.rusk"
+include_lib="$include_dir/library.rusk"
+printf 'include "library.rusk";\ninclude "alias.rusk";\n' > "$include_source"
+ln -s library.rusk "$include_dir/alias.rusk"
+printf 'wt 42;\n' > "$include_lib"
+"${rusk[@]}" dependencies "$include_source" > "$work_dir/dependencies"
+printf '%s\n' "$include_source" "$include_lib" > "$work_dir/dependencies.expected"
+diff -u -- "$work_dir/dependencies.expected" "$work_dir/dependencies"
+expect_cli_error "output would overwrite source: $include_lib" \
+    "${rusk[@]}" transpile "$include_source" -o "$include_lib"
+grep -Fxq 'wt 42;' "$include_lib"
+
+printf 'include "entry.rusk";\n' > "$include_lib"
+expect_cli_error "$include_lib:1:9: include cycle" \
+    "${rusk[@]}" transpile "$include_source" -o "$work_dir/invalid.ll"
+printf 'include "missing.rusk";\n' > "$include_lib"
+expect_cli_error "$include_lib:1:9: could not include" \
+    "${rusk[@]}" transpile "$include_source" -o "$work_dir/invalid.ll"
+printf 'wt unknown;\n' > "$include_lib"
+expect_cli_error "$include_lib:1:4: undefined variable 'unknown'" \
+    "${rusk[@]}" transpile "$include_source" -o "$work_dir/invalid.ll"
+test ! -e "$work_dir/invalid.ll"
+
+printf 'wt 1 / 0;\n' > "$include_lib"
+"${rusk[@]}" compile "$include_source" -o "$work_dir/include-error"
+expect_cli_error "$include_lib:1:6: division by zero" "$work_dir/include-error"
+
+printf '#interactive\nwt 42;\n' > "$include_lib"
+expect_cli_error "$include_lib:1:1: '#interactive' is only allowed in the entry file" \
+    "${rusk[@]}" transpile "$include_source"

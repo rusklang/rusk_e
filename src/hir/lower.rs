@@ -2,18 +2,23 @@ mod functions;
 
 use self::functions::{Signatures, collect_signatures, lower_functions, resolve_type};
 use super::{Argument, Call, ComparisonOp, IntegerOp, LocalId, Program, Statement, Type, Value};
-use crate::syntax::ast;
+use crate::{
+    source::SourceFiles,
+    syntax::{
+        ast,
+        literal::{decode_char, decode_str},
+    },
+};
 use std::{
     collections::{HashMap, HashSet},
     fmt::Display,
-    path::Path,
 };
 
-pub(crate) fn lower(ast: &ast::Program, path: &Path) -> Result<Program, String> {
-    let signatures = collect_signatures(&ast.functions, path)?;
-    let functions = lower_functions(&ast.functions, &signatures, path)?;
+pub(crate) fn lower(ast: &ast::Program, sources: &SourceFiles) -> Result<Program, String> {
+    let signatures = collect_signatures(&ast.functions, sources)?;
+    let functions = lower_functions(&ast.functions, &signatures, sources)?;
     let context = Lowering {
-        path,
+        sources,
         signatures: &signatures,
         result: ReturnContext::TopLevel,
         loop_depth: 0,
@@ -30,7 +35,7 @@ pub(crate) fn lower(ast: &ast::Program, path: &Path) -> Result<Program, String> 
 
 #[derive(Clone, Copy)]
 struct Lowering<'context, 'ast> {
-    path: &'context Path,
+    sources: &'context SourceFiles,
     signatures: &'context Signatures<'ast>,
     result: ReturnContext,
     loop_depth: usize,
@@ -48,13 +53,13 @@ fn lower_block<'ast>(
     locals: &mut Vec<Type>,
     context: &Lowering<'_, '_>,
 ) -> Result<Vec<Statement>, String> {
-    let path = context.path;
+    let sources = context.sources;
     let mut declared = Vec::new();
     let mut statements = Vec::with_capacity(block.len());
     for statement in block {
         let lowered = match statement {
             ast::Statement::Let { name, value } => {
-                check_new_binding(name, bindings, path)?;
+                check_new_binding(name, bindings, sources)?;
                 let value = lower_expression(value, bindings, locals, context)?;
                 let destination = declare(name, value.ty(locals), bindings, locals, &mut declared);
                 Statement::Assign { destination, value }
@@ -64,15 +69,14 @@ fn lower_block<'ast>(
                 compound,
                 value,
             } => {
-                let destination = resolve(name, bindings, path)?;
+                let destination = resolve(name, bindings, sources)?;
                 let value = lower_expression(value, bindings, locals, context)?;
                 let expected = locals[destination.0];
                 let actual = value.ty(locals);
                 if let Some((op, position)) = compound {
                     if expected != Type::Int || actual != Type::Int {
-                        return Err(
-                            position.diagnostic(path, "compound assignment requires Int operands")
-                        );
+                        return Err(position
+                            .diagnostic(sources, "compound assignment requires Int operands"));
                     }
                     Statement::Update {
                         destination,
@@ -83,7 +87,7 @@ fn lower_block<'ast>(
                 } else {
                     if expected != actual {
                         return Err(error(
-                            path,
+                            sources,
                             name,
                             format!(
                                 "cannot assign {actual:?} to '{}' of type {expected:?}",
@@ -101,13 +105,13 @@ fn lower_block<'ast>(
                 compound,
                 value,
             } => {
-                let vector = resolve(name, bindings, path)?;
+                let vector = resolve(name, bindings, sources)?;
                 require_type(
                     Value::Local(vector),
                     Type::IntVector,
                     locals,
                     name.position,
-                    path,
+                    sources,
                     "indexed assignment requires Vec<Int>",
                 )?;
                 let index = lower_int(index, bindings, locals, context)?;
@@ -122,8 +126,8 @@ fn lower_block<'ast>(
             }
             ast::Statement::Read(inputs) => {
                 for input in inputs {
-                    check_new_binding(&input.name, bindings, path)?;
-                    let ty = resolve_type(&input.ty, path)?;
+                    check_new_binding(&input.name, bindings, sources)?;
+                    let ty = resolve_type(&input.ty, sources)?;
                     let position = input.name.position;
                     let length = match (ty, &input.length) {
                         (Type::Int | Type::Str, None) => None,
@@ -131,16 +135,20 @@ fn lower_block<'ast>(
                             Some(lower_int(length, bindings, locals, context)?)
                         }
                         (Type::IntVector, None) => {
-                            return Err(error(path, &input.name, "array input requires a length"));
+                            return Err(error(
+                                sources,
+                                &input.name,
+                                "array input requires a length",
+                            ));
                         }
                         (Type::Int | Type::Str, Some(length)) => {
                             return Err(length
                                 .position()
-                                .diagnostic(path, "scalar input cannot specify a length"));
+                                .diagnostic(sources, "scalar input cannot specify a length"));
                         }
                         _ => {
                             return Err(error(
-                                path,
+                                sources,
                                 &input.ty.name,
                                 "'in' currently requires Int, Vec<Int>, or Str",
                             ));
@@ -172,7 +180,7 @@ fn lower_block<'ast>(
             } => {
                 let ReturnContext::Function(result) = context.result else {
                     return Err(error(
-                        path,
+                        sources,
                         keyword,
                         "'return' is only allowed inside a function",
                     ));
@@ -181,20 +189,20 @@ fn lower_block<'ast>(
                     (None, None) => None,
                     (None, Some(_)) => {
                         return Err(error(
-                            path,
+                            sources,
                             keyword,
                             "this function does not return a value",
                         ));
                     }
                     (Some(_), None) => {
-                        return Err(error(path, keyword, "'return' requires a value"));
+                        return Err(error(sources, keyword, "'return' requires a value"));
                     }
                     (Some(expected), Some(expression)) => {
                         let value = lower_expression(expression, bindings, locals, context)?;
                         let actual = value.ty(locals);
                         if actual != expected {
                             return Err(expression.position().diagnostic(
-                                path,
+                                sources,
                                 format!("return expects {expected:?}, got {actual:?}"),
                             ));
                         }
@@ -243,12 +251,14 @@ fn lower_block<'ast>(
                 let first = lower_expression(start, bindings, locals, context)?;
                 let limit = lower_expression(end, bindings, locals, context)?;
                 if first.ty(locals) != Type::Int {
-                    return Err(start.position().diagnostic(path, "range start must be Int"));
+                    return Err(start
+                        .position()
+                        .diagnostic(sources, "range start must be Int"));
                 }
                 if limit.ty(locals) != Type::Int {
-                    return Err(end.position().diagnostic(path, "range end must be Int"));
+                    return Err(end.position().diagnostic(sources, "range end must be Int"));
                 }
-                check_new_binding(name, bindings, path)?;
+                check_new_binding(name, bindings, sources)?;
                 let destination = LocalId(locals.len());
                 locals.push(Type::Int);
                 bindings.insert(name.text.as_str(), destination);
@@ -268,14 +278,16 @@ fn lower_block<'ast>(
             }
             ast::Statement::Break(position) => {
                 if context.loop_depth == 0 {
-                    return Err(position.diagnostic(path, "'break' is only allowed inside a loop"));
+                    return Err(
+                        position.diagnostic(sources, "'break' is only allowed inside a loop")
+                    );
                 }
                 Statement::Break
             }
             ast::Statement::Continue(position) => {
                 if context.loop_depth == 0 {
                     return Err(
-                        position.diagnostic(path, "'continue' is only allowed inside a loop")
+                        position.diagnostic(sources, "'continue' is only allowed inside a loop")
                     );
                 }
                 Statement::Continue
@@ -301,11 +313,11 @@ fn lower_block<'ast>(
 fn check_new_binding(
     name: &ast::Lexeme,
     bindings: &HashMap<&str, LocalId>,
-    path: &Path,
+    sources: &SourceFiles,
 ) -> Result<(), String> {
     if bindings.contains_key(name.text.as_str()) {
         return Err(error(
-            path,
+            sources,
             name,
             format!("duplicate variable '{}'", name.text),
         ));
@@ -376,16 +388,16 @@ fn lower_call(
     context: &Lowering<'_, '_>,
 ) -> Result<ResolvedCall, String> {
     let ast::Call { name, arguments } = expression;
-    let path = context.path;
+    let sources = context.sources;
     if name.text == "len" && !context.signatures.contains_key("len") {
         let [argument] = arguments.as_slice() else {
-            return Err(error(path, name, "'len' expects one argument"));
+            return Err(error(sources, name, "'len' expects one argument"));
         };
         let value = lower_expression(argument, bindings, locals, context)?;
         if !matches!(value.ty(locals), Type::IntVector | Type::Str) {
             return Err(argument
                 .position()
-                .diagnostic(path, "'len' expects Vec<Int> or Str"));
+                .diagnostic(sources, "'len' expects Vec<Int> or Str"));
         }
         return Ok(ResolvedCall::BuiltinValue(Value::Length(Box::new(value))));
     }
@@ -403,18 +415,18 @@ fn lower_call(
                     position: name.position,
                 }));
             }
-            ("push", _) => return Err(error(path, name, "'push' expects two arguments")),
-            ("pop", _) => return Err(error(path, name, "'pop' expects one argument")),
+            ("push", _) => return Err(error(sources, name, "'push' expects two arguments")),
+            ("pop", _) => return Err(error(sources, name, "'pop' expects one argument")),
             _ => {}
         }
     }
     let signature = context
         .signatures
         .get(name.text.as_str())
-        .ok_or_else(|| error(path, name, format!("undefined function '{}'", name.text)))?;
+        .ok_or_else(|| error(sources, name, format!("undefined function '{}'", name.text)))?;
     if arguments.len() != signature.parameters.len() {
         return Err(error(
-            path,
+            sources,
             name,
             format!(
                 "'{}' expects {} arguments, got {}",
@@ -432,7 +444,7 @@ fn lower_call(
         let (value, actual) = if by_ref {
             let ast::Expression::Name(variable) = argument else {
                 return Err(argument.position().diagnostic(
-                    path,
+                    sources,
                     format!(
                         "argument {} of '{}' must be a variable for a 'ref' parameter",
                         index + 1,
@@ -440,10 +452,10 @@ fn lower_call(
                     ),
                 ));
             };
-            let local = resolve(variable, bindings, path)?;
+            let local = resolve(variable, bindings, sources)?;
             if !references.insert(local) {
                 return Err(error(
-                    path,
+                    sources,
                     variable,
                     format!(
                         "variable '{}' is passed by ref more than once in this call",
@@ -459,7 +471,7 @@ fn lower_call(
         };
         if actual != expected {
             return Err(argument.position().diagnostic(
-                path,
+                sources,
                 format!(
                     "argument {} of '{}' expects {expected:?}, got {actual:?}",
                     index + 1,
@@ -487,15 +499,15 @@ fn vector_target(
     let ast::Expression::Name(name) = target else {
         return Err(target
             .position()
-            .diagnostic(context.path, "expected a Vec<Int> variable"));
+            .diagnostic(context.sources, "expected a Vec<Int> variable"));
     };
-    let local = resolve(name, bindings, context.path)?;
+    let local = resolve(name, bindings, context.sources)?;
     require_type(
         Value::Local(local),
         Type::IntVector,
         locals,
         name.position,
-        context.path,
+        context.sources,
         "expected a Vec<Int> variable",
     )?;
     Ok(local)
@@ -525,25 +537,26 @@ fn lower_expression(
     locals: &[Type],
     context: &Lowering<'_, '_>,
 ) -> Result<Value, String> {
-    let path = context.path;
+    let sources = context.sources;
     match expression {
         ast::Expression::Int(token) => token
             .text
             .parse::<i64>()
             .map(Value::Int)
-            .map_err(|_| error(path, token, "integer literal out of range for Int")),
+            .map_err(|_| error(sources, token, "integer literal out of range for Int")),
         ast::Expression::Char(token) => decode_char(&token.text)
             .map(Value::Char)
-            .map_err(|message| error(path, token, message)),
+            .map_err(|message| error(sources, token, message)),
         ast::Expression::Str(token) => {
-            let bytes = decode_str(&token.text).map_err(|message| error(path, token, message))?;
+            let bytes =
+                decode_str(&token.text).map_err(|message| error(sources, token, message))?;
             Ok(Value::Str {
                 bytes,
                 position: token.position,
             })
         }
         ast::Expression::Bool { value, .. } => Ok(Value::Bool(*value)),
-        ast::Expression::Name(name) => resolve(name, bindings, path).map(Value::Local),
+        ast::Expression::Name(name) => resolve(name, bindings, sources).map(Value::Local),
         ast::Expression::Vector { position, elements } => {
             let elements = elements
                 .iter()
@@ -575,7 +588,7 @@ fn lower_expression(
                 _ => {
                     return Err(vector
                         .position()
-                        .diagnostic(path, "indexing requires Vec<Int> or Str"));
+                        .diagnostic(sources, "indexing requires Vec<Int> or Str"));
                 }
             };
             let index = lower_int(index, bindings, locals, context)?;
@@ -603,7 +616,7 @@ fn lower_expression(
             let other_type = alternative.ty(locals);
             if result != other_type {
                 return Err(else_value.position().diagnostic(
-                    path,
+                    sources,
                     format!(
                         "if branches must have the same type, got {result:?} and {other_type:?}"
                     ),
@@ -620,7 +633,7 @@ fn lower_expression(
             match lower_call(expression, bindings, locals, context)? {
                 ResolvedCall::BuiltinValue(value) => Ok(value),
                 ResolvedCall::Push { .. } => Err(error(
-                    path,
+                    sources,
                     &expression.name,
                     "'push' does not return a value",
                 )),
@@ -629,7 +642,7 @@ fn lower_expression(
                     result: Some(result),
                 } => Ok(Value::Call { call, result }),
                 ResolvedCall::Function { result: None, .. } => Err(error(
-                    path,
+                    sources,
                     &expression.name,
                     format!(
                         "function '{}' does not return a value",
@@ -643,7 +656,7 @@ fn lower_expression(
             let value = lower_expression(operand, bindings, locals, context)?;
             if value.ty(locals) != Type::Int {
                 return Err(error(
-                    path,
+                    sources,
                     operator,
                     format!("unary '{}' requires an Int operand", operator.text),
                 ));
@@ -664,11 +677,15 @@ fn lower_expression(
                 return format!("-{}", token.text)
                     .parse::<i64>()
                     .map(Value::Int)
-                    .map_err(|_| error(path, operator, "integer literal out of range for Int"));
+                    .map_err(|_| error(sources, operator, "integer literal out of range for Int"));
             }
             let value = lower_expression(operand, bindings, locals, context)?;
             if value.ty(locals) != Type::Int {
-                return Err(error(path, operator, "unary '-' requires an Int operand"));
+                return Err(error(
+                    sources,
+                    operator,
+                    "unary '-' requires an Int operand",
+                ));
             }
             Ok(Value::Binary {
                 op: IntegerOp::Subtract,
@@ -697,7 +714,7 @@ fn lower_expression(
                 || !(left_type == Type::Int || equality && left_type == Type::Char)
             {
                 return Err(error(
-                    path,
+                    sources,
                     operator,
                     format!("'{}' requires {operands}", operator.text),
                 ));
@@ -726,7 +743,7 @@ fn lower_expression(
             let right = lower_expression(right, bindings, locals, context)?;
             if left.ty(locals) != Type::Int || right.ty(locals) != Type::Int {
                 return Err(error(
-                    path,
+                    sources,
                     operator,
                     format!("'{}' requires Int operands", operator.text),
                 ));
@@ -753,7 +770,7 @@ fn lower_int(
         Type::Int,
         locals,
         expression.position(),
-        context.path,
+        context.sources,
         "expected Int",
     )
 }
@@ -763,11 +780,11 @@ fn require_type(
     expected: Type,
     locals: &[Type],
     position: crate::source::Position,
-    path: &Path,
+    sources: &SourceFiles,
     message: &str,
 ) -> Result<Value, String> {
     if value.ty(locals) != expected {
-        return Err(position.diagnostic(path, message));
+        return Err(position.diagnostic(sources, message));
     }
     Ok(value)
 }
@@ -775,55 +792,14 @@ fn require_type(
 fn resolve(
     name: &ast::Lexeme,
     bindings: &HashMap<&str, LocalId>,
-    path: &Path,
+    sources: &SourceFiles,
 ) -> Result<LocalId, String> {
     bindings
         .get(name.text.as_str())
         .copied()
-        .ok_or_else(|| error(path, name, format!("undefined variable '{}'", name.text)))
+        .ok_or_else(|| error(sources, name, format!("undefined variable '{}'", name.text)))
 }
 
-fn error(path: &Path, token: &ast::Lexeme, message: impl Display) -> String {
-    token.position.diagnostic(path, message)
-}
-
-fn decode_char(text: &str) -> Result<u8, &'static str> {
-    let bytes = text.as_bytes();
-    match &bytes[1..bytes.len() - 1] {
-        [b'\\', escape] => decode_escape(*escape).ok_or("unsupported character escape"),
-        [c] if c.is_ascii() => Ok(*c),
-        _ => Err("Char requires one ASCII character"),
-    }
-}
-
-fn decode_str(text: &str) -> Result<Vec<u8>, &'static str> {
-    if !text.is_ascii() {
-        return Err("Str requires ASCII characters");
-    }
-    let mut source = text.as_bytes()[1..text.len() - 1].iter().copied();
-    let mut bytes = Vec::new();
-    while let Some(byte) = source.next() {
-        if byte == b'\\' {
-            bytes.push(
-                source
-                    .next()
-                    .and_then(decode_escape)
-                    .ok_or("unsupported string escape")?,
-            );
-        } else {
-            bytes.push(byte);
-        }
-    }
-    Ok(bytes)
-}
-
-fn decode_escape(byte: u8) -> Option<u8> {
-    match byte {
-        b'n' => Some(b'\n'),
-        b'r' => Some(b'\r'),
-        b't' => Some(b'\t'),
-        b'0' => Some(b'\0'),
-        b'\\' | b'\'' | b'"' => Some(byte),
-        _ => None,
-    }
+fn error(sources: &SourceFiles, token: &ast::Lexeme, message: impl Display) -> String {
+    token.position.diagnostic(sources, message)
 }

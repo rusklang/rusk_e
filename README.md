@@ -198,6 +198,10 @@ python3 tests/compatibility.py check /path/to/rusk-c-0.1.1
 RUSK_LEGACY=/path/to/rusk-0.1.1 target/release/rusk --compat=0.1 compile main.rusk -o main.cpp
 ```
 
+トップレベルの `include "relative/path.rusk";` は、そのファイルの位置に別の Rusk ファイルの内容を読み込みます。相対パスは記述したファイルの実体のディレクトリを基準に解決します。同じ実体は一度だけ読み込み、循環は経路付きで診断します。`rusk dependencies main.rusk` は入力ファイルと読み込んだファイルの絶対パスを一覧にします。`#interactive` は起点のファイルで指定します。
+
+`lib/string/z-algorithm.rusk` を `include` すると、各接尾辞と文字列全体の共通接頭辞長を返す `z_algorithm(text)` が使えます。
+
 [Library Checker の解答](verification/library_checker/) は ε の実行ファイルを公式チェッカーで検証します。CI と同じジェネレーターのリビジョンは `5994acc0f088a2fe84e8cc854a671053a9bfbaf6` です。生成済みの入力・正解・チェッカーを含むチェックアウトを `--problems` に渡します。
 
 ```sh

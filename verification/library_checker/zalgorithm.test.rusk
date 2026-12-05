@@ -1,0 +1,4 @@
+// verification-helper: PROBLEM https://judge.yosupo.jp/problem/zalgorithm
+include "../../lib/string/z-algorithm.rusk";
+in text: Str;
+wt z_algorithm(text);

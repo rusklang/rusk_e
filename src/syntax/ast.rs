@@ -4,6 +4,17 @@ use crate::source::Position;
 
 pub(crate) use lower::lower;
 
+pub(crate) struct File {
+    pub(crate) interactive: Option<Position>,
+    pub(crate) items: Vec<Item>,
+}
+
+pub(crate) enum Item {
+    Include(Lexeme),
+    Function(Function),
+    Statement(Statement),
+}
+
 pub(crate) struct Program {
     pub(crate) interactive: bool,
     pub(crate) statements: Vec<Statement>,

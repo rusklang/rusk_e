@@ -1,0 +1,23 @@
+// Each entry gives the common prefix length of the suffix and the full string.
+fn z_algorithm(text: Str) -> Vec<Int> {
+    let n = text.len();
+    if n == 0 { return []; }
+
+    let matches = [0; n];
+    matches[0] = n;
+    let left = 0;
+    let right = 0;
+    for i in 1..n {
+        if i < right {
+            matches[i] = (right - i) <? matches[i - left];
+        }
+        while i + matches[i] < n && text[matches[i]] == text[i + matches[i]] {
+            matches[i] += 1;
+        }
+        if i + matches[i] > right {
+            left = i;
+            right = i + matches[i];
+        }
+    }
+    return matches;
+}

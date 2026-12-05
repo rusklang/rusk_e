@@ -1,9 +1,10 @@
 use super::{Lowering, ReturnContext, check_new_binding, error, lower_block};
 use crate::{
     hir::{Function, FunctionId, LocalId, Type, flow},
+    source::SourceFiles,
     syntax::ast,
 };
-use std::{collections::HashMap, path::Path};
+use std::collections::HashMap;
 
 pub(super) type Signatures<'ast> = HashMap<&'ast str, Signature>;
 
@@ -15,14 +16,14 @@ pub(super) struct Signature {
 
 pub(super) fn collect_signatures<'ast>(
     functions: &'ast [ast::Function],
-    path: &Path,
+    sources: &SourceFiles,
 ) -> Result<Signatures<'ast>, String> {
     let mut signatures = HashMap::with_capacity(functions.len());
     for (index, function) in functions.iter().enumerate() {
         let name = &function.name;
         if signatures.contains_key(name.text.as_str()) {
             return Err(error(
-                path,
+                sources,
                 name,
                 format!("duplicate function '{}'", name.text),
             ));
@@ -30,12 +31,12 @@ pub(super) fn collect_signatures<'ast>(
         let parameters = function
             .parameters
             .iter()
-            .map(|parameter| Ok((resolve_type(&parameter.ty, path)?, parameter.by_ref)))
+            .map(|parameter| Ok((resolve_type(&parameter.ty, sources)?, parameter.by_ref)))
             .collect::<Result<Vec<_>, String>>()?;
         let result = function
             .result
             .as_ref()
-            .map(|result| resolve_type(result, path))
+            .map(|result| resolve_type(result, sources))
             .transpose()?;
         signatures.insert(
             name.text.as_str(),
@@ -52,7 +53,7 @@ pub(super) fn collect_signatures<'ast>(
 pub(super) fn lower_functions(
     functions: &[ast::Function],
     signatures: &Signatures<'_>,
-    path: &Path,
+    sources: &SourceFiles,
 ) -> Result<Vec<Function>, String> {
     let mut lowered = Vec::with_capacity(functions.len());
     for function in functions {
@@ -61,11 +62,11 @@ pub(super) fn lower_functions(
         let mut bindings = HashMap::with_capacity(locals.len());
         for (index, parameter) in function.parameters.iter().enumerate() {
             let name = &parameter.name;
-            check_new_binding(name, &bindings, path)?;
+            check_new_binding(name, &bindings, sources)?;
             bindings.insert(name.text.as_str(), LocalId(index));
         }
         let context = Lowering {
-            path,
+            sources,
             signatures,
             result: ReturnContext::Function(signature.result),
             loop_depth: 0,
@@ -73,7 +74,7 @@ pub(super) fn lower_functions(
         let statements = lower_block(&function.body, &mut bindings, &mut locals, &context)?;
         if signature.result.is_some() && flow(&statements).next {
             return Err(error(
-                path,
+                sources,
                 &function.name,
                 format!(
                     "function '{}' may finish without returning a value",
@@ -95,7 +96,7 @@ pub(super) fn lower_functions(
     Ok(lowered)
 }
 
-pub(super) fn resolve_type(ty: &ast::TypeName, path: &Path) -> Result<Type, String> {
+pub(super) fn resolve_type(ty: &ast::TypeName, sources: &SourceFiles) -> Result<Type, String> {
     let name = &ty.name;
     match (
         name.text.as_str(),
@@ -106,6 +107,10 @@ pub(super) fn resolve_type(ty: &ast::TypeName, path: &Path) -> Result<Type, Stri
         ("Bool", None) => Ok(Type::Bool),
         ("Str", None) => Ok(Type::Str),
         ("Vec", Some("Int")) => Ok(Type::IntVector),
-        _ => Err(error(path, name, format!("unknown type '{}'", name.text))),
+        _ => Err(error(
+            sources,
+            name,
+            format!("unknown type '{}'", name.text),
+        )),
     }
 }

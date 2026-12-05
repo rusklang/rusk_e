@@ -5,11 +5,9 @@ use crate::lir::{
     BinaryOp, BlockId, CallArgument, CharOperand, CheckedOp, Function, FunctionId, LocalId,
     Operand, Operation, Program, Terminator, Type,
 };
+use crate::source::SourceFiles;
 use runtime_error::RuntimeErrors;
-use std::{
-    fmt::{Display, Write},
-    path::Path,
-};
+use std::fmt::{Display, Write};
 
 fn llvm_type(ty: Type) -> &'static str {
     match ty {
@@ -28,7 +26,7 @@ fn sequence_width(ty: Type) -> usize {
     }
 }
 
-pub(crate) fn generate(program: &Program, source: &Path) -> String {
+pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
     let mut ir = String::from(concat!(
         "; Rusk-provided code: MIT-0\n",
         "declare i32 @putchar(i32)\n",
@@ -38,7 +36,7 @@ pub(crate) fn generate(program: &Program, source: &Path) -> String {
         "declare { i64, i1 } @llvm.ssub.with.overflow.i64(i64, i64)\n",
         "declare { i64, i1 } @llvm.smul.with.overflow.i64(i64, i64)\n\n",
     ));
-    let mut errors = RuntimeErrors::new(source);
+    let mut errors = RuntimeErrors::new(sources);
     emit_function(
         &mut ir,
         &program.entry,
@@ -540,7 +538,7 @@ mod tests {
             functions: vec![],
         };
 
-        let ir = generate(&program, Path::new("example.rusk"));
+        let ir = generate(&program, &SourceFiles::default());
         assert!(ir.contains(concat!(
             "bb0:\n",
             "  store i64 12, ptr %slot0\n",

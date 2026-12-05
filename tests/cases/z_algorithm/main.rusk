@@ -1,0 +1,4 @@
+include "../../../lib/string/z-algorithm.rusk";
+wt z_algorithm("");
+wt z_algorithm("ababab");
+wt z_algorithm("abc");

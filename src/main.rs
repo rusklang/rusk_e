@@ -80,10 +80,15 @@ fn output_is_source(source: &Path, output: &Path) -> bool {
     }
 }
 
+fn read_source(path: &Path) -> Result<String, String> {
+    fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))
+}
+
 fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String> {
     const USAGE: &str = concat!(
         "Usage: rusk compile <source.rusk> [-O0|-O2] [-o <executable>]\n",
         "       rusk transpile <source.rusk> [--target <llvm-ir|cpp>] [-o <output>]\n",
+        "       rusk dependencies <source.rusk>\n",
         "       rusk --compat=0.1 <command> [options...]\n",
         "       rusk --version",
     );
@@ -91,6 +96,17 @@ fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String> {
     let compile = match command.as_deref().and_then(|arg| arg.to_str()) {
         Some("compile") => true,
         Some("transpile") => false,
+        Some("dependencies") => {
+            let input = PathBuf::from(args.next().ok_or(USAGE)?);
+            if args.next().is_some() {
+                return Err(USAGE.into());
+            }
+            let program = compiler::load(&read_source(&input)?, &input)?;
+            for path in program.dependencies() {
+                println!("{}", path.display());
+            }
+            return Ok(());
+        }
         Some("--version" | "-V") => {
             println!("rusk-epsilon {}", env!("CARGO_PKG_VERSION"));
             return Ok(());
@@ -141,8 +157,6 @@ fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String> {
     if compile && output.is_none() {
         output = Some(PathBuf::from(if cfg!(windows) { "a.exe" } else { "a.out" }));
     }
-    let input =
-        fs::read_to_string(&source).map_err(|error| format!("{}: {error}", source.display()))?;
     if let Some(path) = &output
         && output_is_source(&source, path)
     {
@@ -151,7 +165,18 @@ fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String> {
             source.display()
         ));
     }
-    let llvm_ir = compiler::transpile(&input, &source)?;
+    let program = compiler::load(&read_source(&source)?, &source)?;
+    if let Some(path) = &output {
+        for dependency in program.dependencies().iter().skip(1) {
+            if output_is_source(dependency, path) {
+                return Err(format!(
+                    "output would overwrite source: {}",
+                    dependency.display()
+                ));
+            }
+        }
+    }
+    let llvm_ir = program.transpile()?;
     match output {
         Some(path) if compile => link(&llvm_ir, &path, optimization.unwrap_or_default()),
         Some(path) => {

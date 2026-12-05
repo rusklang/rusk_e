@@ -1,0 +1,3 @@
+wt "common";
+fn twice(n: Int) -> Int { return n * 2; }
+let doubled = twice(seed);

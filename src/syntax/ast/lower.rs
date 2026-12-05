@@ -1,9 +1,9 @@
 use super::{
-    Call, ComparisonOp, Expression, Function, IfOrigin, InputBinding, IntegerOp, Lexeme, Program,
+    Call, ComparisonOp, Expression, File, Function, IfOrigin, InputBinding, IntegerOp, Lexeme,
     Statement, TypeName, TypedBinding,
 };
 use crate::{
-    source::Position,
+    source::{Position, SourceFiles, SourceId},
     syntax::parser::{
         Cst,
         rusk_grammar_trait::{
@@ -18,55 +18,54 @@ use crate::{
     },
 };
 use parol_runtime::{ToSpan, Token};
-use std::{iter, path::Path};
+use std::iter;
 
-pub(crate) fn lower(cst: &Cst<'_>, path: &Path) -> Result<Program, String> {
-    Lowering { cst }.program(path)
+pub(crate) fn lower(cst: &Cst<'_>, file: SourceId, sources: &SourceFiles) -> Result<File, String> {
+    Lowering { cst, file }.lower_file(sources)
 }
 
 struct Lowering<'tree, 'source> {
     cst: &'tree Cst<'source>,
+    file: SourceId,
 }
 
 impl Lowering<'_, '_> {
-    fn program(&self, path: &Path) -> Result<Program, String> {
+    fn lower_file(&self, sources: &SourceFiles) -> Result<File, String> {
         let cst = &self.cst.root;
-        let interactive = self.interactive_directive(path)?;
-        let mut statements = Vec::new();
-        let mut functions = Vec::new();
-        for item in
-            iter::once(cst.item.as_ref()).chain(cst.rusk_list.iter().map(|item| item.item.as_ref()))
-        {
-            match item {
+        let interactive = self.interactive_directive(sources)?;
+        let items = iter::once(cst.item.as_ref())
+            .chain(cst.rusk_list.iter().map(|item| item.item.as_ref()))
+            .map(|item| match item {
                 Item::FunctionDeclaration(item) => {
-                    functions.push(self.lower_function(&item.function_declaration))
+                    super::Item::Function(self.lower_function(&item.function_declaration))
                 }
-                Item::Statement(item) => statements.push(self.lower_statement(&item.statement)),
-            }
-        }
-        Ok(Program {
-            interactive,
-            statements,
-            functions,
-        })
+                Item::Statement(item) => {
+                    super::Item::Statement(self.lower_statement(&item.statement))
+                }
+                Item::Include(item) => {
+                    super::Item::Include(self.lexeme(&item.include.string_literal.string_literal))
+                }
+            })
+            .collect();
+        Ok(File { interactive, items })
     }
 
-    fn interactive_directive(&self, path: &Path) -> Result<bool, String> {
+    fn interactive_directive(&self, sources: &SourceFiles) -> Result<Option<Position>, String> {
         let root = &self.cst.root;
         let directives = &root.directives.directives_list;
-        let mut interactive = false;
+        let mut interactive = None;
         for (index, item) in directives.iter().enumerate() {
             let directive = &item.directive;
             let name = self.cst.text(directive.identifier.as_ref());
-            let position = position(&directive.hash);
+            let position = self.position(&directive.hash);
             if name != "interactive" {
-                return Err(position.diagnostic(path, format!("unknown directive '#{name}'")));
+                return Err(position.diagnostic(sources, format!("unknown directive '#{name}'")));
             }
             if self.cst.text(directive.as_ref()) != "#interactive" {
-                return Err(position.diagnostic(path, "write '#interactive' without spaces"));
+                return Err(position.diagnostic(sources, "write '#interactive' without spaces"));
             }
-            if interactive {
-                return Err(position.diagnostic(path, "duplicate '#interactive' directive"));
+            if interactive.is_some() {
+                return Err(position.diagnostic(sources, "duplicate '#interactive' directive"));
             }
             let next_start = directives
                 .get(index + 1)
@@ -75,9 +74,9 @@ impl Lowering<'_, '_> {
                 .cst
                 .has_line_break_after(directive.as_ref(), next_start)
             {
-                return Err(position.diagnostic(path, "put '#interactive' on its own line"));
+                return Err(position.diagnostic(sources, "put '#interactive' on its own line"));
             }
-            interactive = true;
+            interactive = Some(position);
         }
         Ok(interactive)
     }
@@ -127,14 +126,14 @@ impl Lowering<'_, '_> {
                             ">?=" => IntegerOp::Maximum,
                             _ => unreachable!("grammar only accepts known compound operators"),
                         };
-                        Some((op, position(token)))
+                        Some((op, self.position(token)))
                     }
                 };
                 let value = self.lower_expression(&statement.expression);
                 if let Some(index) = &statement.assignment_opt {
                     Statement::SetIndex {
                         name,
-                        position: position(&index.index.l_bracket),
+                        position: self.position(&index.index.l_bracket),
                         index: self.lower_expression(&index.index.expression),
                         compound,
                         value,
@@ -213,7 +212,7 @@ impl Lowering<'_, '_> {
                 Statement::While {
                     condition: Expression::Bool {
                         value: true,
-                        position: position(&statement.loop_keyword.loop_keyword),
+                        position: self.position(&statement.loop_keyword.loop_keyword),
                     },
                     body: self.lower_block(&statement.block),
                     else_block: Vec::new(),
@@ -232,15 +231,17 @@ impl Lowering<'_, '_> {
                         .map_or_else(Vec::new, |branch| self.lower_block(&branch.loop_else.block)),
                 }
             }
-            CstStatement::BreakStatement(statement) => Statement::Break(position(
-                &statement.break_statement.break_keyword.break_keyword,
-            )),
-            CstStatement::ContinueStatement(statement) => Statement::Continue(position(
-                &statement
-                    .continue_statement
-                    .continue_keyword
-                    .continue_keyword,
-            )),
+            CstStatement::BreakStatement(statement) => Statement::Break(
+                self.position(&statement.break_statement.break_keyword.break_keyword),
+            ),
+            CstStatement::ContinueStatement(statement) => Statement::Continue(
+                self.position(
+                    &statement
+                        .continue_statement
+                        .continue_keyword
+                        .continue_keyword,
+                ),
+            ),
             CstStatement::IfStatement(statement) => {
                 self.lower_if_statement(&statement.if_statement)
             }
@@ -304,7 +305,7 @@ impl Lowering<'_, '_> {
         let mut left = self.lower_and(&expression.logical_and);
         for tail in &expression.expression_list {
             let tail = &tail.disjunction;
-            let position = position(&tail.or_or);
+            let position = self.position(&tail.or_or);
             left = logical_if(
                 position,
                 left,
@@ -322,7 +323,7 @@ impl Lowering<'_, '_> {
         let mut left = self.lower_bit_or(&expression.bit_or);
         for tail in &expression.logical_and_list {
             let tail = &tail.conjunction;
-            let position = position(&tail.amp_amp);
+            let position = self.position(&tail.amp_amp);
             left = logical_if(
                 position,
                 left,
@@ -535,7 +536,7 @@ impl Lowering<'_, '_> {
             },
             Unary::LogicalNot(expression) => {
                 let expression = &expression.logical_not;
-                let position = position(&expression.bang);
+                let position = self.position(&expression.bang);
                 logical_if(
                     position,
                     self.lower_unary(&expression.unary),
@@ -571,7 +572,7 @@ impl Lowering<'_, '_> {
         for tail in &postfix.postfix_list {
             value = match tail.postfix_part.as_ref() {
                 PostfixPart::Index(tail) => Expression::Index {
-                    position: position(&tail.index.l_bracket),
+                    position: self.position(&tail.index.l_bracket),
                     vector: Box::new(value),
                     index: Box::new(self.lower_expression(&tail.index.expression)),
                 },
@@ -597,11 +598,11 @@ impl Lowering<'_, '_> {
             }
             Primary::TrueLiteral(literal) => Expression::Bool {
                 value: true,
-                position: position(&literal.true_literal.true_literal),
+                position: self.position(&literal.true_literal.true_literal),
             },
             Primary::FalseLiteral(literal) => Expression::Bool {
                 value: false,
-                position: position(&literal.false_literal.false_literal),
+                position: self.position(&literal.false_literal.false_literal),
             },
             Primary::NamedValue(value) => self.lower_named_value(&value.named_value),
             Primary::IfExpression(expression) => {
@@ -614,7 +615,7 @@ impl Lowering<'_, '_> {
     }
 
     fn lower_vector(&self, literal: &VectorLiteral<'_>) -> Expression {
-        let position = position(&literal.l_bracket);
+        let position = self.position(&literal.l_bracket);
         let Some(elements) = &literal.vector_literal_opt else {
             return Expression::Vector {
                 position,
@@ -657,7 +658,7 @@ impl Lowering<'_, '_> {
             }
         };
         Expression::If {
-            origin: IfOrigin::Written(position(&expression.keyword.if_keyword)),
+            origin: IfOrigin::Written(self.position(&expression.keyword.if_keyword)),
             condition: Box::new(self.lower_expression(&expression.condition)),
             then_value: Box::new(self.lower_expression(&expression.then_value.expression)),
             else_value: Box::new(else_value),
@@ -706,15 +707,16 @@ impl Lowering<'_, '_> {
     fn lexeme(&self, token: &Token<'_>) -> Lexeme {
         Lexeme {
             text: self.cst.text(token).to_owned(),
-            position: position(token),
+            position: self.position(token),
         }
     }
-}
 
-fn position(token: &Token<'_>) -> Position {
-    Position {
-        line: token.location.start_line,
-        column: token.location.start_column,
+    fn position(&self, token: &Token<'_>) -> Position {
+        Position {
+            file: self.file,
+            line: token.location.start_line,
+            column: token.location.start_column,
+        }
     }
 }
 

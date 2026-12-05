@@ -1,24 +1,42 @@
-use crate::{codegen::llvm, hir, lir, syntax};
-use std::path::Path;
+mod source_loader;
 
-pub(crate) fn transpile(source: &str, path: &Path) -> Result<String, String> {
-    let cst = syntax::parse_cst(source, path)?;
-    let ast = syntax::ast::lower(&cst, path)?;
-    let hir = hir::lower(&ast, path)?;
-    let lir = lir::lower(&hir);
-    Ok(llvm::generate(&lir, path))
+use crate::{codegen::llvm, hir, lir};
+use std::path::{Path, PathBuf};
+
+pub(crate) struct Compilation(source_loader::Loaded);
+
+pub(crate) fn load(source: &str, path: &Path) -> Result<Compilation, String> {
+    source_loader::load(source, path).map(Compilation)
+}
+
+impl Compilation {
+    pub(crate) fn dependencies(&self) -> &[PathBuf] {
+        &self.0.dependencies
+    }
+
+    pub(crate) fn transpile(&self) -> Result<String, String> {
+        let hir = hir::lower(&self.0.ast, &self.0.sources)?;
+        let lir = lir::lower(&hir);
+        Ok(llvm::generate(&lir, &self.0.sources))
+    }
+}
+
+#[cfg(test)]
+fn transpile(source: &str, path: &Path) -> Result<String, String> {
+    load(source, path)?.transpile()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::syntax;
 
     #[test]
     fn lowers_written_integer_through_each_stage() {
         let source = "wt 42;";
         let path = Path::new("example.rusk");
-        let cst = syntax::parse_cst(source, path).unwrap();
-        let ast = syntax::ast::lower(&cst, path).unwrap();
+        let compilation = load(source, path).unwrap();
+        let ast = &compilation.0.ast;
         let [syntax::ast::Statement::Write(values)] = ast.statements.as_slice() else {
             panic!("expected an output statement");
         };
@@ -27,7 +45,7 @@ mod tests {
         };
         assert_eq!(token.text, "42");
         assert_eq!((token.position.line, token.position.column), (1, 4));
-        let hir = hir::lower(&ast, path).unwrap();
+        let hir = hir::lower(ast, &compilation.0.sources).unwrap();
         assert!(matches!(
             hir.statements.as_slice(),
             [hir::Statement::Write(values)] if matches!(values.as_slice(), [hir::Value::Int(42)])
@@ -56,8 +74,8 @@ mod tests {
     fn lowers_written_char_through_each_stage() {
         let source = "wt 'A';";
         let path = Path::new("example.rusk");
-        let cst = syntax::parse_cst(source, path).unwrap();
-        let ast = syntax::ast::lower(&cst, path).unwrap();
+        let compilation = load(source, path).unwrap();
+        let ast = &compilation.0.ast;
         let [syntax::ast::Statement::Write(values)] = ast.statements.as_slice() else {
             panic!("expected an output statement");
         };
@@ -66,7 +84,7 @@ mod tests {
         };
         assert_eq!(token.text, "'A'");
         assert_eq!((token.position.line, token.position.column), (1, 4));
-        let hir = hir::lower(&ast, path).unwrap();
+        let hir = hir::lower(ast, &compilation.0.sources).unwrap();
         assert!(matches!(
             hir.statements.as_slice(),
             [hir::Statement::Write(values)] if matches!(values.as_slice(), [hir::Value::Char(b'A')])
@@ -100,9 +118,9 @@ mod tests {
             (r#"'\"'"#, b'"'),
         ] {
             let source = format!("wt{literal};");
-            let cst = syntax::parse_cst(&source, path).unwrap();
-            let ast = syntax::ast::lower(&cst, path).unwrap();
-            let hir = hir::lower(&ast, path).unwrap();
+            let compilation = load(&source, path).unwrap();
+            let ast = &compilation.0.ast;
+            let hir = hir::lower(ast, &compilation.0.sources).unwrap();
             assert!(matches!(
                 hir.statements.as_slice(),
                 [hir::Statement::Write(values)] if matches!(values.as_slice(), [hir::Value::Char(c)] if *c == value)
@@ -159,9 +177,9 @@ mod tests {
     fn keeps_checked_arithmetic_in_the_lir_for_constant_operands() {
         let source = "wt 1 + 2 - 3;";
         let path = Path::new("example.rusk");
-        let cst = syntax::parse_cst(source, path).unwrap();
-        let ast = syntax::ast::lower(&cst, path).unwrap();
-        let hir = hir::lower(&ast, path).unwrap();
+        let compilation = load(source, path).unwrap();
+        let ast = &compilation.0.ast;
+        let hir = hir::lower(ast, &compilation.0.sources).unwrap();
         let lir = lir::lower(&hir);
         let blocks = &lir.entry.blocks;
         assert!(matches!(
@@ -272,8 +290,8 @@ mod tests {
     fn expands_conjunction_in_the_ast_before_type_checking() {
         use syntax::ast::{Expression, IfOrigin, Statement};
         let path = Path::new("example.rusk");
-        let cst = syntax::parse_cst("wt false && true;", path).unwrap();
-        let ast = syntax::ast::lower(&cst, path).unwrap();
+        let compilation = load("wt false && true;", path).unwrap();
+        let ast = &compilation.0.ast;
         let [Statement::Write(values)] = ast.statements.as_slice() else {
             panic!("expected an output statement");
         };
@@ -289,7 +307,7 @@ mod tests {
                 && matches!(then_value.as_ref(), Expression::Bool { value: true, .. })
                 && matches!(else_value.as_ref(), Expression::Bool { value: false, .. })
         ));
-        let hir = hir::lower(&ast, path).unwrap();
+        let hir = hir::lower(ast, &compilation.0.sources).unwrap();
         let [hir::Statement::Write(values)] = hir.statements.as_slice() else {
             panic!("expected a lowered output statement");
         };

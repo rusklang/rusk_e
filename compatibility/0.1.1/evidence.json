@@ -13,6 +13,14 @@
       "tests": [
         "tests/cases/vector_stack/main.rusk"
       ]
+    },
+    "api-stdlib-3e635a9206bff02a": {
+      "status": "partial",
+      "note": "旧版の z_algorithm と同じ結果を返すRusk実装を移植。利用側の明示的なincludeが必要。",
+      "tests": [
+        "tests/cases/z_algorithm/main.rusk",
+        "verification/library_checker/zalgorithm.test.rusk"
+      ]
     }
   },
   "verification": {
@@ -61,6 +69,14 @@
       "note": "ε 上の解答が公式チェッカーの全 21 ケースを通過。データ構造は解答内で定義。",
       "tests": [
         "verification/library_checker/point_add_range_sum_segment_tree.test.rusk",
+        "tests/library_checker.py"
+      ]
+    },
+    "verification/library_checker/zalgorithm.test.rusk": {
+      "status": "equivalent",
+      "note": "共有Ruskライブラリをincludeした解答が公式チェッカーの全29ケースを通過。",
+      "tests": [
+        "verification/library_checker/zalgorithm.test.rusk",
         "tests/library_checker.py"
       ]
     }
@@ -265,6 +281,22 @@
       "note": "0.1側の引数・標準入出力・終了コードを互換経路で保つ。0.2 CLIの互換は項目ごとに検証する。",
       "tests": [
         "tests/run.sh"
+      ]
+    },
+    "docs/getting-started/cli.md:115": {
+      "status": "partial",
+      "note": "起点と展開順のソース依存を列挙。extern の追加資源は未対応。",
+      "tests": [
+        "tests/run.sh",
+        "tests/cases/includes/main.rusk"
+      ]
+    },
+    "docs/reference/errors.md:59": {
+      "status": "equivalent",
+      "note": "相対パス、循環、読み込み先の型検査と実行時診断を確認。",
+      "tests": [
+        "tests/run.sh",
+        "tests/cases/includes/main.rusk"
       ]
     }
   }
