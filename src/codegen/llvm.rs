@@ -3,7 +3,7 @@ mod vector;
 
 use crate::lir::{
     BinaryOp, BlockId, CallArgument, CharOperand, CheckedOp, Function, FunctionId, LocalId,
-    Operand, Operation, Program, Terminator, Type,
+    Operand, Operation, Program, SequencePath, Terminator, Type,
 };
 use crate::source::SourceFiles;
 use runtime_error::RuntimeErrors;
@@ -14,7 +14,7 @@ fn llvm_type(ty: Type) -> &'static str {
         Type::Int => "i64",
         Type::Char => "i8",
         Type::Bool => "i1",
-        Type::IntVector | Type::BoolVector | Type::CharVector | Type::Str => "ptr",
+        Type::Vector { .. } | Type::Str => "ptr",
     }
 }
 
@@ -22,8 +22,21 @@ fn sequence_width(ty: Type) -> usize {
     match ty.sequence_element() {
         Some(Type::Int) => 8,
         Some(Type::Char | Type::Bool) => 1,
-        _ => unreachable!("expected a sequence type"),
+        Some(_) => size_of::<usize>(),
+        None => unreachable!("expected a sequence type"),
     }
+}
+
+fn sequence_layout(mut ty: Type) -> (usize, usize) {
+    let mut levels = 0;
+    while let Some(child) = ty.sequence_element() {
+        if child.sequence_element().is_none() {
+            break;
+        }
+        levels += 1;
+        ty = child;
+    }
+    (levels, sequence_width(ty))
 }
 
 pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
@@ -65,6 +78,20 @@ pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
         })
     {
         vector::emit(&mut ir);
+        if std::iter::once(&program.entry)
+            .chain(&program.functions)
+            .flat_map(|f| &f.locals)
+            .any(|ty| {
+                ty.sequence_element()
+                    .and_then(Type::sequence_element)
+                    .is_some()
+            })
+        {
+            ir.push_str(
+                &include_str!("llvm/nested_vectors.ll")
+                    .replace("PTR_WIDTH", &size_of::<usize>().to_string()),
+            );
+        }
     }
     let mut reads_char = false;
     let mut reads_integer = false;
@@ -200,7 +227,33 @@ impl FunctionEmitter<'_, '_> {
 
     fn release_sequence(&mut self, slot: usize) {
         let previous = self.temporary(format_args!("load ptr, ptr %slot{slot}"));
-        writeln!(self.ir, "  call void @free(ptr {previous})").unwrap();
+        self.drop_sequence(&previous, self.locals[slot]);
+    }
+
+    fn drop_sequence(&mut self, value: &str, ty: Type) {
+        let (levels, _) = sequence_layout(ty);
+        if levels == 0 {
+            writeln!(self.ir, "  call void @free(ptr {value})").unwrap();
+        } else {
+            writeln!(
+                self.ir,
+                "  call void @rusk.vec.drop(ptr {value}, i64 {levels})"
+            )
+            .unwrap();
+        }
+    }
+
+    fn clone_sequence(&mut self, value: &str, ty: Type) -> String {
+        let (levels, width) = sequence_layout(ty);
+        if levels == 0 {
+            self.temporary(format_args!(
+                "call ptr @rusk.vec.clone(ptr {value}, i64 {width})"
+            ))
+        } else {
+            self.temporary(format_args!(
+                "call ptr @rusk.vec.deep.clone(ptr {value}, i64 {levels}, i64 {width})"
+            ))
+        }
     }
 
     fn release_sequences(&mut self) {
@@ -211,10 +264,24 @@ impl FunctionEmitter<'_, '_> {
         }
     }
 
-    fn sequence_element(&mut self, vector: Operand, index: Operand) -> (String, Type) {
-        let ty = vector.ty(self.locals);
-        let element = ty.sequence_element().expect("expected a sequence");
-        let vector = self.operand(vector, ty);
+    fn sequence_path(&mut self, path: &SequencePath) -> (String, Type) {
+        let mut ty = path.root.ty(self.locals);
+        let mut vector = self.operand(path.root, ty);
+        for &index in &path.indices {
+            let (address, child) = self.element_address(&vector, ty, index);
+            vector = self.temporary(format_args!("load ptr, ptr {address}"));
+            ty = child;
+        }
+        (vector, ty)
+    }
+
+    fn sequence_element(&mut self, path: &SequencePath, index: Operand) -> (String, Type) {
+        let (vector, ty) = self.sequence_path(path);
+        self.element_address(&vector, ty, index)
+    }
+
+    fn element_address(&mut self, vector: &str, ty: Type, index: Operand) -> (String, Type) {
+        let element = ty.sequence_element().expect("expected sequence");
         let index = self.operand(index, Type::Int);
         let data = self.temporary(format_args!("getelementptr i64, ptr {vector}, i64 2"));
         let address = self.temporary(format_args!(
@@ -230,10 +297,7 @@ impl FunctionEmitter<'_, '_> {
                 let ty = value.ty(self.locals);
                 let mut value = self.operand(value, ty);
                 if ty.sequence_element().is_some() {
-                    let width = sequence_width(ty);
-                    value = self.temporary(format_args!(
-                        "call ptr @rusk.vec.clone(ptr {value}, i64 {width})"
-                    ));
+                    value = self.clone_sequence(&value, ty);
                 }
                 self.store(destination, ty, &value);
             }
@@ -350,7 +414,7 @@ impl FunctionEmitter<'_, '_> {
                     self.store(destination, ty, &value);
                 } else if return_type.is_some_and(|ty| ty.sequence_element().is_some()) {
                     let value = self.temporary(call);
-                    writeln!(self.ir, "  call void @free(ptr {value})").unwrap();
+                    self.drop_sequence(&value, return_type.unwrap());
                 } else {
                     writeln!(self.ir, "  {call}").unwrap();
                 }
@@ -422,45 +486,71 @@ impl FunctionEmitter<'_, '_> {
                 let width = sequence_width(self.locals[slot]);
                 let element = value.ty(self.locals);
                 let value = self.operand(value, element);
-                let value = if element != Type::Int {
-                    self.temporary(format_args!("zext {} {value} to i64", llvm_type(element)))
+                let status = if element.sequence_element().is_some() {
+                    let (levels, leaf) = sequence_layout(element);
+                    self.temporary(format_args!("call i1 @rusk.vec.push.child(ptr %slot{slot}, ptr {value}, i64 {levels}, i64 {leaf})"))
                 } else {
-                    value
+                    let value = if element != Type::Int {
+                        self.temporary(format_args!("zext {} {value} to i64", llvm_type(element)))
+                    } else {
+                        value
+                    };
+                    self.temporary(format_args!(
+                        "call i1 @rusk.vec.push(ptr %slot{slot}, i64 {value}, i64 {width})"
+                    ))
                 };
-                let status = self.temporary(format_args!(
-                    "call i1 @rusk.vec.push(ptr %slot{slot}, i64 {value}, i64 {width})"
-                ));
                 self.store(failed, Type::Bool, &status);
             }
             Operation::VectorSetLength { vector, length } => {
+                // Pop removes the last initialized element.
+                if let Some(child) = vector.ty(self.locals).sequence_element()
+                    && child.sequence_element().is_some()
+                {
+                    let (address, _) = self.sequence_element(&vector.into(), length);
+                    let removed = self.temporary(format_args!("load ptr, ptr {address}"));
+                    self.drop_sequence(&removed, child);
+                }
                 let vector = self.operand(vector, vector.ty(self.locals));
                 let length = self.operand(length, Type::Int);
                 writeln!(self.ir, "  store i64 {length}, ptr {vector}").unwrap();
             }
             Operation::VectorLength {
                 destination,
-                vector,
+                ref vector,
             } => {
-                let vector = self.operand(vector, vector.ty(self.locals));
+                let (vector, _) = self.sequence_path(vector);
                 let value = self.temporary(format_args!("load i64, ptr {vector}"));
                 self.store(destination, Type::Int, &value);
             }
             Operation::VectorLoad {
                 destination,
-                vector,
+                ref vector,
                 index,
             } => {
                 let (ptr, element) = self.sequence_element(vector, index);
                 let value = self.temporary(format_args!("load {}, ptr {ptr}", llvm_type(element)));
+                let value = if element.sequence_element().is_some() {
+                    self.clone_sequence(&value, element)
+                } else {
+                    value
+                };
                 self.store(destination, element, &value);
             }
             Operation::VectorStore {
-                vector,
+                ref vector,
                 index,
                 value,
             } => {
                 let (ptr, element) = self.sequence_element(vector, index);
                 let value = self.operand(value, element);
+                let value = if element.sequence_element().is_some() {
+                    let copy = self.clone_sequence(&value, element);
+                    let old = self.temporary(format_args!("load ptr, ptr {ptr}"));
+                    self.drop_sequence(&old, element);
+                    copy
+                } else {
+                    value
+                };
                 writeln!(self.ir, "  store {} {value}, ptr {ptr}", llvm_type(element)).unwrap();
             }
             Operation::FlushOutput => {
@@ -501,10 +591,7 @@ impl FunctionEmitter<'_, '_> {
                         unreachable!("a sequence result requires a local");
                     };
                     if self.function.is_ref_parameter(slot) {
-                        let width = sequence_width(ty);
-                        result = self.temporary(format_args!(
-                            "call ptr @rusk.vec.clone(ptr {result}, i64 {width})"
-                        ));
+                        result = self.clone_sequence(&result, ty);
                     } else {
                         writeln!(self.ir, "  store ptr null, ptr %slot{slot}").unwrap();
                     }

@@ -1,0 +1,34 @@
+fn replace(ref rows: Vec<Vec<Int>>) -> Int {
+    rows = [[10, 20], [30, 40]];
+    return 7;
+}
+fn index(ref calls: Int) -> Int {
+    calls += 1;
+    return -1;
+}
+fn edit(rows: Vec<Vec<Int>>) -> Vec<Vec<Int>> {
+    rows[0] = [];
+    return rows;
+}
+let calls = 0;
+let rows = [[1, 2], [3, 4]];
+rows[0][index(calls)] += replace(rows);
+wt rows, calls;
+wt edit(rows)[0].len(), rows[0];
+let words = ["ab", "cd"];
+let texts = words;
+words[1][0] = '!';
+wt words, texts;
+let empty: Vec<Vec<Vec<Bool>>>= [[[]], []];
+empty[0][0] = [true];
+wt empty[0][0], [[], [[]]] < [[[]], []];
+fn shrink(ref m: Vec<Vec<Int>>, n: Int) -> Int {
+    if n == 1 { m = []; } else { m = [[]]; }
+    return 0;
+}
+in n: Int;
+if n > 0 { rows[0][0] = shrink(rows, n); }
+fn advance(ref width: Int) -> Int { width += 1; return width; }
+let width = 1;
+rd rows(width, advance(width));
+wt rows.len(), rows[0].len(), width, rows;

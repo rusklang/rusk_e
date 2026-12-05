@@ -1,0 +1,14 @@
+// B - Gentle Pairs
+// https://atcoder.jp/contests/abc187/tasks/abc187_b
+// 整数での傾き判定
+include "../../../../lib/math/int-basics.rusk";
+in n: Int, points(n, 2): Vec<Vec<Int>>;
+let answer = 0;
+for i in 0 .. n {
+    for j in (i + 1) .. n {
+        if int_abs(points[i][1] - points[j][1]) <= int_abs(points[i][0] - points[j][0]) {
+            answer += 1;
+        }
+    }
+}
+wt answer;

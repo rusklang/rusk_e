@@ -184,42 +184,25 @@ impl FunctionLowering {
                 }
                 hir::Statement::SetIndex {
                     vector,
-                    position,
-                    index,
+                    indices,
                     compound,
                     value,
                 } => {
-                    let may_replace_vector = value.may_write(*vector);
-                    let vector = Operand::Local(LocalId(vector.0));
-                    let index = self.value(index);
-                    let index = self.checked_index(vector, index, *position);
-                    let store = |this: &mut Self, value| {
-                        if may_replace_vector {
-                            let length = this.vector_length(vector);
-                            this.check_index_bounds(vector, index, length, *position);
-                        }
-                        this.operations.push(Operation::VectorStore {
-                            vector,
-                            index,
-                            value,
-                        });
-                    };
-                    if let Some((op, op_position)) = compound {
-                        let left = self.vector_load(vector, index);
-                        let right = self.value(value);
-                        self.update_integer(*op, left, right, *op_position, store);
-                    } else {
-                        let value = self.value(value);
-                        store(self, value);
-                    }
+                    self.set_index(*vector, indices, *compound, value);
                 }
                 hir::Statement::ReadVector {
                     destination,
-                    length,
+                    lengths,
                     position,
                 } => {
-                    let length = self.value(length);
-                    self.read_vector(LocalId(destination.0), length, *position);
+                    let lengths = lengths
+                        .iter()
+                        .map(|n| {
+                            let n = self.value(n);
+                            self.snapshot(n)
+                        })
+                        .collect::<Vec<_>>();
+                    self.read_vector(LocalId(destination.0), &lengths, *position);
                 }
                 hir::Statement::Write(values, mode) => {
                     for (index, value) in values.iter().enumerate() {
@@ -386,20 +369,10 @@ impl FunctionLowering {
                 value,
                 length,
             } => self.repeat_vector(*ty, value, length, *position),
-            hir::Value::Index {
-                position,
-                vector,
-                index,
-                ..
-            } => {
-                let vector = self.value_before(vector, index);
-                let index = self.value(index);
-                let index = self.checked_index(vector, index, *position);
-                self.vector_load(vector, index)
-            }
+            hir::Value::Index { .. } => self.indexed_value(value),
             hir::Value::Length(vector) => {
-                let vector = self.value(vector);
-                self.vector_length(vector)
+                let path = self.index_path(vector);
+                self.path_length(&path)
             }
             hir::Value::Pop { vector, position } => {
                 self.vector_pop(Operand::Local(LocalId(vector.0)), *position)
@@ -429,7 +402,7 @@ impl FunctionLowering {
                         self.fail_if(invalid, RuntimeError::InvalidStringToChar(*position));
                         self.vector_load(value, Operand::Int(0))
                     }
-                    (Type::CharVector, Type::Str) => {
+                    (t, Type::Str) if t == Type::vector_of(Type::Char) => {
                         let length = self.vector_length(value);
                         let destination = self.local(Type::Str);
                         self.vector_allocate(destination, length, *position);
@@ -437,7 +410,7 @@ impl FunctionLowering {
                         self.vector_each(length, |this, index| {
                             let byte = this.vector_load(value, index);
                             this.operations.push(Operation::VectorStore {
-                                vector: text,
+                                vector: text.into(),
                                 index,
                                 value: byte,
                             });
@@ -577,7 +550,7 @@ impl FunctionLowering {
                     .operations
                     .push(Operation::Write(CharOperand::Local(local))),
                 Type::Bool => self.write_bool(value),
-                Type::IntVector | Type::BoolVector | Type::CharVector => self.write_vector(value),
+                Type::Vector { .. } => self.write_vector(value),
                 Type::Str => self.write_string(value),
             },
         }

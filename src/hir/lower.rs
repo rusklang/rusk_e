@@ -118,18 +118,22 @@ fn lower_block<'ast>(
             }
             ast::Statement::SetIndex {
                 name,
-                position,
-                index,
+                indices,
                 compound,
                 value,
             } => {
                 let vector = resolve(name, bindings, sources)?;
-                let element = locals[vector.0].sequence_element().ok_or_else(|| {
-                    error(sources, name, "indexed assignment requires a vector or Str")
-                })?;
-                let index = lower_int(index, bindings, locals, context)?;
+                let mut element = locals[vector.0];
+                let mut path = Vec::new();
+                for (position, index) in indices {
+                    element = element.sequence_element().ok_or_else(|| {
+                        error(sources, name, "indexed assignment requires a vector or Str")
+                    })?;
+                    path.push((*position, lower_int(index, bindings, locals, context)?));
+                }
                 let position_of_value = value.position();
-                let value = lower_expression(value, bindings, locals, context)?;
+                let mut value = lower_expression(value, bindings, locals, context)?;
+                value.infer_vector_type(element);
                 let actual = value.ty(locals);
                 if let Some((op, position)) = compound {
                     if lower_integer_op(*op).result(element, actual) != Some(element) {
@@ -143,8 +147,7 @@ fn lower_block<'ast>(
                 }
                 Statement::SetIndex {
                     vector,
-                    position: *position,
-                    index,
+                    indices: path,
                     compound: compound.map(|(op, position)| (lower_integer_op(op), position)),
                     value,
                 }
@@ -159,35 +162,45 @@ fn lower_block<'ast>(
                         (locals[local.0], Some(local))
                     };
                     let position = input.name.position;
-                    let length = match (ty.is_vector(), &input.length) {
-                        (true, Some(length)) => Some(lower_int(length, bindings, locals, context)?),
-                        (true, None) => {
+                    let depth = ty.vector_depth();
+                    if input.lengths.len() != depth {
+                        if input.lengths.is_empty() {
                             return Err(error(
                                 sources,
                                 &input.name,
                                 "array input requires a length",
                             ));
                         }
-                        (false, Some(length)) => {
-                            return Err(length
+                        if depth == 0 {
+                            return Err(input.lengths[0]
                                 .position()
                                 .diagnostic(sources, "scalar input cannot specify a length"));
                         }
-                        (false, None) => None,
-                    };
+                        return Err(error(
+                            sources,
+                            &input.name,
+                            format!("array input requires {depth} lengths"),
+                        ));
+                    }
+                    let lengths = input
+                        .lengths
+                        .iter()
+                        .map(|n| lower_int(n, bindings, locals, context))
+                        .collect::<Result<Vec<_>, _>>()?;
                     let destination = existing.unwrap_or_else(|| {
                         declare(&input.name, ty, bindings, locals, &mut declared)
                     });
-                    statements.push(match length {
-                        None => Statement::ReadScalar {
+                    statements.push(if lengths.is_empty() {
+                        Statement::ReadScalar {
                             destination,
                             position,
-                        },
-                        Some(length) => Statement::ReadVector {
+                        }
+                    } else {
+                        Statement::ReadVector {
                             destination,
-                            length,
+                            lengths,
                             position,
-                        },
+                        }
                     });
                 }
                 continue;
@@ -395,7 +408,7 @@ fn truth(value: Value, locals: &[Type]) -> Value {
             Type::Bool => return value,
             Type::Int => Value::Int(0),
             Type::Char => Value::Char(0),
-            Type::IntVector | Type::BoolVector | Type::CharVector | Type::Str => {
+            Type::Vector { .. } | Type::Str => {
                 return Value::Compare {
                     op: ComparisonOp::NotEqual,
                     rest: Vec::new(),
@@ -490,13 +503,15 @@ fn lower_call(
             ("Int" | "Char" | "Bool" | "Str", [argument]) => {
                 let mut value = lower_expression(argument, bindings, locals, context)?;
                 if name.text == "Str" {
-                    value.infer_vector_type(Type::CharVector);
+                    value.infer_vector_type(Type::vector_of(Type::Char));
                 }
                 let source = value.ty(locals);
                 let result = match name.text.as_str() {
                     "Bool" => return Ok(ResolvedCall::BuiltinValue(truth(value, locals))),
                     "Int" if !source.is_vector() => Type::Int,
-                    "Str" if !source.is_vector() || source == Type::CharVector => Type::Str,
+                    "Str" if !source.is_vector() || source == Type::vector_of(Type::Char) => {
+                        Type::Str
+                    }
                     "Char" if !source.is_vector() => Type::Char,
                     _ => {
                         return Err(error(
@@ -542,7 +557,8 @@ fn lower_call(
                 let ty = locals[vector.0]
                     .sequence_element()
                     .expect("validated sequence target");
-                let lowered = lower_expression(value, bindings, locals, context)?;
+                let mut lowered = lower_expression(value, bindings, locals, context)?;
+                lowered.infer_vector_type(ty);
                 let value = require_type(
                     lowered,
                     ty,
@@ -717,20 +733,23 @@ fn lower_expression(
         ast::Expression::Name(name) => resolve(name, bindings, sources).map(Value::Local),
         ast::Expression::Vector { position, elements } => {
             let mut values = Vec::with_capacity(elements.len());
-            let mut element_type = None;
             for element in elements {
-                let value = lower_expression(element, bindings, locals, context)?;
-                let actual = value.ty(locals);
-                let expected = *element_type.get_or_insert(actual);
-                if expected != actual {
+                values.push(lower_expression(element, bindings, locals, context)?);
+            }
+            let element_type = values
+                .iter()
+                .find(|v| !v.needs_vector_type())
+                .or_else(|| values.iter().max_by_key(|v| v.ty(locals).vector_depth()))
+                .map_or(Type::Int, |v| v.ty(locals));
+            for (value, element) in values.iter_mut().zip(elements) {
+                value.infer_vector_type(element_type);
+                if value.ty(locals) != element_type {
                     return Err(element
                         .position()
-                        .diagnostic(sources, format!("expected {expected:?}")));
+                        .diagnostic(sources, format!("expected {element_type:?}")));
                 }
-                values.push(value);
             }
-            let ty = Type::vector_of(element_type.unwrap_or(Type::Int))
-                .ok_or_else(|| position.diagnostic(sources, "unsupported vector element type"))?;
+            let ty = Type::vector_of(element_type);
             Ok(Value::Vector {
                 position: *position,
                 elements: values,
@@ -743,8 +762,7 @@ fn lower_expression(
             length,
         } => {
             let value = lower_expression(value, bindings, locals, context)?;
-            let ty = Type::vector_of(value.ty(locals))
-                .ok_or_else(|| position.diagnostic(sources, "unsupported vector element type"))?;
+            let ty = Type::vector_of(value.ty(locals));
             Ok(Value::RepeatVector {
                 ty,
                 position: *position,
@@ -882,10 +900,13 @@ fn lower_expression(
                     ))
                 })
                 .collect::<Result<Vec<_>, String>>()?;
-            let ty = std::iter::once(&left)
-                .chain(comparisons.iter().map(|(_, value)| value))
-                .find(|value| !value.needs_vector_type())
-                .map_or(Type::IntVector, |value| value.ty(locals));
+            let operands = std::iter::once(&left).chain(comparisons.iter().map(|(_, value)| value));
+            let ty = operands
+                .clone()
+                .find(|v| !v.needs_vector_type())
+                .or_else(|| operands.max_by_key(|v| v.ty(locals).vector_depth()))
+                .unwrap()
+                .ty(locals);
             left.infer_vector_type(ty);
             for (part, value) in &mut comparisons {
                 value.infer_vector_type(ty);

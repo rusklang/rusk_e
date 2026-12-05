@@ -49,8 +49,7 @@ pub(crate) enum Statement {
     },
     SetIndex {
         name: Lexeme,
-        position: Position,
-        index: Expression,
+        indices: Vec<(Position, Expression)>,
         compound: Option<(IntegerOp, Position)>,
         value: Expression,
     },
@@ -91,12 +90,12 @@ pub(crate) struct TypedBinding {
 pub(crate) struct InputBinding {
     pub(crate) name: Lexeme,
     pub(crate) ty: Option<TypeName>,
-    pub(crate) length: Option<Expression>,
+    pub(crate) lengths: Vec<Expression>,
 }
 
 pub(crate) struct TypeName {
     pub(crate) name: Lexeme,
-    pub(crate) argument: Option<Lexeme>,
+    pub(crate) argument: Option<Box<TypeName>>,
 }
 
 pub(crate) struct Call {

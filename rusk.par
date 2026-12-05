@@ -1,6 +1,12 @@
 %start Rusk
 %title "Rusk epsilon"
 %line_comment "//"
+%on TypeColon, TypeArrow %push TYPE
+%scanner TYPE {
+    %line_comment "//"
+    %on TypeOpen %push TYPE
+    %on Identifier, TypeClose %pop
+}
 
 %%
 
@@ -15,11 +21,16 @@ FunctionDeclaration
     : FnKeyword Identifier@name '(' [ Bindings ] ')'
       [ FunctionResult ] Block@body
     ;
-FunctionResult: '->' TypeName;
+FunctionResult: TypeArrow TypeName;
 Bindings: TypedBinding { ',' TypedBinding };
-TypedBinding: [ RefKeyword ] Identifier@name ':' TypeName@ty;
-TypeName: Identifier [ TypeArgument ];
-TypeArgument: '<' Identifier '>';
+TypedBinding: [ RefKeyword ] Identifier@name TypeColon TypeName@ty;
+TypeColon: ':';
+TypeArrow: '->';
+TypeName: VectorType | Identifier;
+VectorType: VectorName TypeOpen TypeName TypeClose;
+VectorName: <TYPE>'Vec' ?= /[^A-Za-z0-9_]/;
+TypeOpen: <TYPE>'<';
+TypeClose: <TYPE>'>';
 
 // Statements and their blocks.
 Statement
@@ -39,16 +50,16 @@ Statement
     | ContinueStatement
     ;
 Declaration: LetKeyword Identifier [ Annotation ] '=' Expression ';';
-Annotation: ':' TypeName;
-Assignment: Identifier [ Index ] AssignmentOperator Expression ';';
+Annotation: TypeColon TypeName;
+Assignment: Identifier { Index } AssignmentOperator Expression ';';
 AssignmentOperator: '=' | CompoundOperator;
 CompoundOperator: /(?:<<|>>|\*\*|<\?|>\?|[+\-*\/%&|^])=/;
 Input: InputKeyword InputBindings ';';
 InputBindings: InputBinding { ',' InputBinding };
-InputBinding: InputTarget ':' TypeName@ty;
+InputBinding: InputTarget TypeColon TypeName@ty;
 ReadInto: ReadKeyword InputTarget { ',' InputTarget } ';';
 InputTarget: Identifier@name [ InputLength ];
-InputLength: '(' Expression ')';
+InputLength: '(' Arguments ')';
 Output: OutputKeyword [ Arguments ] ';';
 ReturnStatement: ReturnKeyword [ Expression ] ';';
 CallStatement: Identifier CallStatementTail ';';
@@ -171,4 +182,4 @@ FalseLiteral: 'false' ?= /[^A-Za-z0-9_]/;
 IntLiteral: /[0-9]+/;
 CharLiteral: /'(\\.|[^'\\\r\n])'/;
 StringLiteral: /"(\\.|[^"\\\r\n])*"/;
-Identifier: /[A-Za-z_][A-Za-z0-9_]*/;
+Identifier: <INITIAL, TYPE>/[A-Za-z_][A-Za-z0-9_]*/;

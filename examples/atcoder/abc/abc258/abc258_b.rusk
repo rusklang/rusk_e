@@ -1,7 +1,7 @@
 // B - Number Box
 // https://atcoder.jp/contests/abc258/tasks/abc258_b
 // 八方向の全探索
-in n: Int, grid(n * n): Vec<Char>;
+in n: Int, grid(n): Vec<Str>;
 let answer = 0;
 for r in 0..n {
     for c in 0..n {
@@ -12,7 +12,7 @@ for r in 0..n {
                 for step in 0..n {
                     let row = (r + dr * step) % n;
                     let col = (c + dc * step) % n;
-                    value = value * 10 + (grid[row * n + col] - '0');
+                    value = value * 10 + (grid[row][col] - '0');
                 }
                 answer >?= value;
             }

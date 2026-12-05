@@ -16,7 +16,6 @@ namespace rusk_detail {
 using i64 = std::int64_t;
 using u64 = std::uint64_t;
 using byte = std::uint8_t;
-using vec = std::vector<i64>;
 using str = std::string;
 
 constexpr auto min_int = std::numeric_limits<i64>::min();

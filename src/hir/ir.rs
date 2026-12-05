@@ -36,8 +36,7 @@ pub(crate) enum Statement {
     },
     SetIndex {
         vector: LocalId,
-        position: Position,
-        index: Value,
+        indices: Vec<(Position, Value)>,
         compound: Option<(IntegerOp, Position)>,
         value: Value,
     },
@@ -57,7 +56,7 @@ pub(crate) enum Statement {
     },
     ReadVector {
         destination: LocalId,
-        length: Value,
+        lengths: Vec<Value>,
         position: Position,
     },
     While {
@@ -191,7 +190,8 @@ impl Value {
     // carry that default until a surrounding declaration or operand supplies a type.
     pub(super) fn needs_vector_type(&self) -> bool {
         match self {
-            Self::Vector { elements, .. } => elements.is_empty(),
+            Self::Vector { elements, .. } => elements.iter().all(Self::needs_vector_type),
+            Self::RepeatVector { value, .. } => value.needs_vector_type(),
             Self::If {
                 then_value,
                 else_value,
@@ -208,35 +208,68 @@ impl Value {
     }
 
     pub(super) fn infer_vector_type(&mut self, expected: Type) {
-        if expected.is_vector() && self.needs_vector_type() {
-            self.set_empty_vector_type(expected);
+        if self.needs_vector_type() && expected.vector_depth() >= self.minimum_vector_depth() {
+            self.apply_vector_type(expected);
         }
     }
 
-    fn set_empty_vector_type(&mut self, expected: Type) {
+    // Empty literals may gain layers from context but each explicit pair of
+    // brackets still requires its own Vec layer.
+    fn minimum_vector_depth(&self) -> usize {
         match self {
-            Self::Vector { ty, .. } => *ty = expected,
+            Self::Vector { elements, .. } => {
+                1 + elements
+                    .iter()
+                    .map(Self::minimum_vector_depth)
+                    .max()
+                    .unwrap_or(0)
+            }
+            Self::RepeatVector { value, .. } => 1 + value.minimum_vector_depth(),
+            Self::If {
+                then_value,
+                else_value,
+                ..
+            }
+            | Self::Binary {
+                left: then_value,
+                right: else_value,
+                ..
+            } => then_value
+                .minimum_vector_depth()
+                .max(else_value.minimum_vector_depth()),
+            _ => 0,
+        }
+    }
+
+    fn apply_vector_type(&mut self, expected: Type) {
+        match self {
+            Self::Vector { ty, elements, .. } => {
+                *ty = expected;
+                for value in elements {
+                    value.apply_vector_type(expected.sequence_element().unwrap());
+                }
+            }
+            Self::RepeatVector { ty, value, .. } => {
+                *ty = expected;
+                value.apply_vector_type(expected.sequence_element().unwrap());
+            }
             Self::If {
                 result,
                 then_value,
                 else_value,
                 ..
-            } => {
-                *result = expected;
-                then_value.set_empty_vector_type(expected);
-                else_value.set_empty_vector_type(expected);
             }
-            Self::Binary {
+            | Self::Binary {
                 result,
-                left,
-                right,
+                left: then_value,
+                right: else_value,
                 ..
             } => {
                 *result = expected;
-                left.set_empty_vector_type(expected);
-                right.set_empty_vector_type(expected);
+                then_value.apply_vector_type(expected);
+                else_value.apply_vector_type(expected);
             }
-            _ => unreachable!("expected a context-dependent empty vector"),
+            _ => unreachable!("expected inferred vector"),
         }
     }
 

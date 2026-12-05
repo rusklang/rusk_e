@@ -17,19 +17,28 @@ pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
     output
 }
 
-fn type_name(ty: Type) -> &'static str {
+fn type_name(ty: Type) -> String {
     match ty {
-        Type::Int => "i64",
-        Type::Char => "byte",
-        Type::Bool => "bool",
-        Type::IntVector => "vec",
-        Type::CharVector | Type::BoolVector => "std::vector<byte>",
-        Type::Str => "str",
+        Type::Int => "i64".into(),
+        Type::Char => "byte".into(),
+        Type::Bool => "bool".into(),
+        Type::Str => "str".into(),
+        Type::Vector { .. } => {
+            let element = ty.sequence_element().unwrap();
+            let name = if element == Type::Bool {
+                "byte".into()
+            } else {
+                type_name(element)
+            };
+            format!("std::vector<{name}>")
+        }
     }
 }
 
 fn signature(output: &mut String, name: &str, function: &Function) {
-    let result = function.return_type.map_or("void", type_name);
+    let result = function
+        .return_type
+        .map_or_else(|| "void".to_owned(), type_name);
     write!(output, "{result} {name}(").unwrap();
     for (index, ty) in function.parameter_types().iter().enumerate() {
         if index > 0 {
@@ -113,6 +122,14 @@ fn string_literal(value: &str) -> String {
     }
     literal.push('"');
     literal
+}
+
+fn sequence_path(path: &SequencePath) -> String {
+    let mut result = operand(path.root);
+    for &index in &path.indices {
+        write!(result, "[static_cast<std::size_t>({})]", operand(index)).unwrap();
+    }
+    result
 }
 
 fn binary(op: BinaryOp, left: Operand, right: Operand) -> String {
@@ -271,7 +288,7 @@ fn emit_operation(output: &mut String, operation: &Operation, locals: &[Type]) {
             writeln!(
                 output,
                 "    v{dst} = static_cast<i64>({}.size());",
-                operand(*vector)
+                sequence_path(vector)
             )
         }
         Operation::VectorLoad {
@@ -282,7 +299,7 @@ fn emit_operation(output: &mut String, operation: &Operation, locals: &[Type]) {
             writeln!(
                 output,
                 "    v{dst} = {}[static_cast<std::size_t>({})];",
-                operand(*vector),
+                sequence_path(vector),
                 operand(*index)
             )
         }
@@ -294,7 +311,7 @@ fn emit_operation(output: &mut String, operation: &Operation, locals: &[Type]) {
             writeln!(
                 output,
                 "    {}[static_cast<std::size_t>({})] = {};",
-                operand(*vector),
+                sequence_path(vector),
                 operand(*index),
                 operand(*value)
             )

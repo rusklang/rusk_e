@@ -1,7 +1,7 @@
 use super::FunctionLowering;
 use crate::{
     hir::{ComparisonOp, Value},
-    lir::{BinaryOp, Operand, Operation, Terminator, Type},
+    lir::{BinaryOp, Operand, Operation, SequencePath, Terminator, Type},
 };
 
 impl FunctionLowering {
@@ -52,19 +52,28 @@ impl FunctionLowering {
             ComparisonOp::GreaterEqual => BinaryOp::GreaterEqual,
         };
         if left.ty(&self.locals).sequence_element().is_some() {
-            return self.compare_sequences(op, left, right);
+            let order = self.sequence_order(left.into(), right.into());
+            return self.binary(op, order, Operand::Int(0), Type::Bool);
         }
         self.binary(op, left, right, Type::Bool)
     }
 
-    fn compare_sequences(&mut self, op: BinaryOp, left: Operand, right: Operand) -> Operand {
-        let left_len = self.vector_length(left);
-        let right_len = self.vector_length(right);
+    fn scalar_order(&mut self, left: Operand, right: Operand) -> Operand {
+        let less = self.binary(BinaryOp::LessThan, left, right, Type::Bool);
+        let greater = self.binary(BinaryOp::GreaterThan, left, right, Type::Bool);
+        let less = self.extend_to_int(less);
+        let greater = self.extend_to_int(greater);
+        self.binary(BinaryOp::Sub, greater, less, Type::Int)
+    }
+
+    fn sequence_order(&mut self, mut left: SequencePath, mut right: SequencePath) -> Operand {
+        let left_len = self.path_length(&left);
+        let right_len = self.path_length(&right);
         let shorter = self.binary(BinaryOp::LessThan, left_len, right_len, Type::Bool);
         let limit = self.select_int(shorter, left_len, right_len);
         let cursor = self.local(Type::Int);
         let index = Operand::Local(cursor);
-        let result = self.local(Type::Bool);
+        let result = self.local(Type::Int);
         let test = self.new_block();
         let body = self.new_block();
         let step = self.new_block();
@@ -82,9 +91,20 @@ impl FunctionLowering {
         self.branch(more, body, prefix);
 
         self.start_block(body);
-        let a = self.vector_load(left, index);
-        let b = self.vector_load(right, index);
-        let equal = self.binary(BinaryOp::Equal, a, b, Type::Bool);
+        let element = left
+            .ty(&self.locals)
+            .sequence_element()
+            .expect("expected sequence");
+        let order = if element.sequence_element().is_some() {
+            left.indices.push(index);
+            right.indices.push(index);
+            self.sequence_order(left, right)
+        } else {
+            let a = self.path_load(&left, index);
+            let b = self.path_load(&right, index);
+            self.scalar_order(a, b)
+        };
+        let equal = self.binary(BinaryOp::Equal, order, Operand::Int(0), Type::Bool);
         self.branch(equal, step, mismatch);
         self.start_block(step);
         self.operations.push(Operation::Binary {
@@ -95,16 +115,19 @@ impl FunctionLowering {
         });
         self.end_block(Terminator::Jump(test));
 
-        for (block, a, b) in [(mismatch, a, b), (prefix, left_len, right_len)] {
-            self.start_block(block);
-            self.operations.push(Operation::Binary {
-                destination: result,
-                op,
-                left: a,
-                right: b,
-            });
-            self.end_block(Terminator::Jump(done));
-        }
+        self.start_block(mismatch);
+        self.operations.push(Operation::Assign {
+            destination: result,
+            value: order,
+        });
+        self.end_block(Terminator::Jump(done));
+        self.start_block(prefix);
+        let order = self.scalar_order(left_len, right_len);
+        self.operations.push(Operation::Assign {
+            destination: result,
+            value: order,
+        });
+        self.end_block(Terminator::Jump(done));
         self.start_block(done);
         Operand::Local(result)
     }

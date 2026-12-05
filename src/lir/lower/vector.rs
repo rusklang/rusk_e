@@ -1,7 +1,7 @@
 use super::FunctionLowering;
 use crate::{
     hir,
-    lir::{BinaryOp, LocalId, Operand, Operation, RuntimeError, Terminator, Type},
+    lir::{BinaryOp, LocalId, Operand, Operation, RuntimeError, SequencePath, Terminator, Type},
     source::Position,
 };
 
@@ -12,8 +12,16 @@ impl FunctionLowering {
         length: Operand,
         position: Position,
     ) {
+        self.check_vector_length(length, position);
+        self.allocate_sequence(destination, length, position);
+    }
+
+    fn check_vector_length(&mut self, length: Operand, position: Position) {
         let negative = self.binary(BinaryOp::LessThan, length, Operand::Int(0), Type::Bool);
         self.fail_if(negative, RuntimeError::NegativeVectorLength(position));
+    }
+
+    fn allocate_sequence(&mut self, destination: LocalId, length: Operand, position: Position) {
         let failed = self.local(Type::Bool);
         self.operations.push(Operation::VectorAllocate {
             destination,
@@ -31,19 +39,31 @@ impl FunctionLowering {
     pub(super) fn read_vector(
         &mut self,
         destination: LocalId,
-        length: Operand,
+        lengths: &[Operand],
         position: Position,
     ) {
-        self.vector_allocate(destination, length, position);
+        for &length in lengths {
+            self.check_vector_length(length, position);
+        }
+        self.read_vector_rows(destination, lengths, position);
+    }
+
+    fn read_vector_rows(&mut self, destination: LocalId, lengths: &[Operand], position: Position) {
+        let (&length, inner) = lengths.split_first().expect("one length per vector layer");
+        self.allocate_sequence(destination, length, position);
         let vector = Operand::Local(destination);
         let element = self.locals[destination.0]
             .sequence_element()
             .expect("expected array input");
         let slot = self.local(element);
         self.vector_each(length, |this, index| {
-            this.read_scalar(slot, position);
+            if inner.is_empty() {
+                this.read_scalar(slot, position);
+            } else {
+                this.read_vector_rows(slot, inner, position);
+            }
             this.operations.push(Operation::VectorStore {
-                vector,
+                vector: vector.into(),
                 index,
                 value: Operand::Local(slot),
             });
@@ -62,7 +82,7 @@ impl FunctionLowering {
         for (index, element) in elements.iter().enumerate() {
             let value = self.value(element);
             self.operations.push(Operation::VectorStore {
-                vector,
+                vector: vector.into(),
                 index: Operand::Int(index as i64),
                 value,
             });
@@ -76,7 +96,7 @@ impl FunctionLowering {
         let vector = Operand::Local(destination);
         for (index, byte) in bytes.iter().copied().enumerate() {
             self.operations.push(Operation::VectorStore {
-                vector,
+                vector: vector.into(),
                 index: Operand::Int(index as i64),
                 value: Operand::Char(byte),
             });
@@ -93,7 +113,7 @@ impl FunctionLowering {
         self.vector_allocate(dest, Operand::Int(1), position);
         let string = Operand::Local(dest);
         self.operations.push(Operation::VectorStore {
-            vector: string,
+            vector: string.into(),
             index: Operand::Int(0),
             value,
         });
@@ -115,7 +135,7 @@ impl FunctionLowering {
         self.vector_each(left_len, |this, index| {
             let value = this.vector_load(left, index);
             this.operations.push(Operation::VectorStore {
-                vector: result,
+                vector: result.into(),
                 index,
                 value,
             });
@@ -124,7 +144,7 @@ impl FunctionLowering {
             let value = this.vector_load(right, index);
             let index = this.binary(BinaryOp::Add, left_len, index, Type::Int);
             this.operations.push(Operation::VectorStore {
-                vector: result,
+                vector: result.into(),
                 index,
                 value,
             });
@@ -146,7 +166,7 @@ impl FunctionLowering {
         let vector = Operand::Local(destination);
         self.vector_each(length, |this, index| {
             this.operations.push(Operation::VectorStore {
-                vector,
+                vector: vector.into(),
                 index,
                 value,
             });
@@ -181,21 +201,25 @@ impl FunctionLowering {
     }
 
     pub(super) fn vector_length(&mut self, vector: Operand) -> Operand {
+        self.path_length(&vector.into())
+    }
+
+    pub(super) fn path_length(&mut self, path: &SequencePath) -> Operand {
         let destination = self.local(Type::Int);
         self.operations.push(Operation::VectorLength {
             destination,
-            vector,
+            vector: path.clone(),
         });
         Operand::Local(destination)
     }
 
-    pub(super) fn checked_index(
+    fn checked_index(
         &mut self,
-        vector: Operand,
+        path: &SequencePath,
         index: Operand,
         position: Position,
     ) -> Operand {
-        let length = self.vector_length(vector);
+        let length = self.path_length(path);
         let negative = self.binary(BinaryOp::LessThan, index, Operand::Int(0), Type::Bool);
         let from_end = self.binary(BinaryOp::Add, length, index, Type::Int);
         let normalized = self.local(Type::Int);
@@ -206,18 +230,18 @@ impl FunctionLowering {
             if_false: index,
         });
         let index = Operand::Local(normalized);
-        self.check_index_bounds(vector, index, length, position);
+        self.check_index_bounds(path.ty(&self.locals), index, length, position);
         index
     }
 
-    pub(super) fn check_index_bounds(
+    fn check_index_bounds(
         &mut self,
-        vector: Operand,
+        ty: Type,
         index: Operand,
         length: Operand,
         position: Position,
     ) {
-        let error = if vector.ty(&self.locals) == Type::Str {
+        let error = if ty == Type::Str {
             RuntimeError::StringIndexOutOfRange(position)
         } else {
             RuntimeError::IndexOutOfRange(position)
@@ -227,6 +251,10 @@ impl FunctionLowering {
     }
 
     pub(super) fn vector_load(&mut self, vector: Operand, index: Operand) -> Operand {
+        self.path_load(&vector.into(), index)
+    }
+
+    pub(super) fn path_load(&mut self, vector: &SequencePath, index: Operand) -> Operand {
         let element = vector
             .ty(&self.locals)
             .sequence_element()
@@ -234,10 +262,94 @@ impl FunctionLowering {
         let destination = self.local(element);
         self.operations.push(Operation::VectorLoad {
             destination,
-            vector,
+            vector: vector.clone(),
             index,
         });
         Operand::Local(destination)
+    }
+
+    pub(super) fn index_path(&mut self, value: &hir::Value) -> SequencePath {
+        let mut base = value;
+        let mut indices = Vec::new();
+        while let hir::Value::Index {
+            vector,
+            index,
+            position,
+            ..
+        } = base
+        {
+            indices.push((index.as_ref(), *position));
+            base = vector;
+        }
+        let mut root = self.value(base);
+        if let Operand::Local(LocalId(id)) = root
+            && id < self.named_locals
+            && indices
+                .iter()
+                .any(|(index, _)| index.may_write(hir::LocalId(id)))
+        {
+            root = self.snapshot(root);
+        }
+        let mut path: SequencePath = root.into();
+        for (index, position) in indices.into_iter().rev() {
+            let raw = self.value(index);
+            let index = self.checked_index(&path, raw, position);
+            path.indices.push(index);
+        }
+        path
+    }
+
+    pub(super) fn indexed_value(&mut self, value: &hir::Value) -> Operand {
+        let mut path = self.index_path(value);
+        let last = path.indices.pop().expect("indexed expression");
+        self.path_load(&path, last)
+    }
+
+    fn recheck_path(&mut self, path: &SequencePath, indices: &[(Position, hir::Value)]) {
+        let mut parent: SequencePath = path.root.into();
+        for (&index, (position, _)) in path.indices.iter().zip(indices) {
+            let length = self.path_length(&parent);
+            self.check_index_bounds(parent.ty(&self.locals), index, length, *position);
+            parent.indices.push(index);
+        }
+    }
+
+    pub(super) fn set_index(
+        &mut self,
+        root: hir::LocalId,
+        indices: &[(Position, hir::Value)],
+        compound: Option<(hir::IntegerOp, Position)>,
+        value: &hir::Value,
+    ) {
+        let mut path: SequencePath = Operand::Local(LocalId(root.0)).into();
+        for (position, expr) in indices {
+            let raw = self.value(expr);
+            if expr.may_write(root) {
+                self.recheck_path(&path, indices);
+            }
+            let index = self.checked_index(&path, raw, *position);
+            path.indices.push(index);
+        }
+        let last = path.indices.pop().expect("indexed assignment");
+        let left = compound.map(|_| self.path_load(&path, last));
+        let right = self.value(value);
+        let store = |this: &mut Self, result| {
+            if value.may_write(root) {
+                path.indices.push(last);
+                this.recheck_path(&path, indices);
+                path.indices.pop();
+            }
+            this.operations.push(Operation::VectorStore {
+                vector: path,
+                index: last,
+                value: result,
+            });
+        };
+        if let (Some((op, position)), Some(left)) = (compound, left) {
+            self.update_integer(op, left, right, position, store);
+        } else {
+            store(self, right);
+        }
     }
 
     pub(super) fn write_vector(&mut self, vector: Operand) {

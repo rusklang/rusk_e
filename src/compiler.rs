@@ -555,11 +555,20 @@ mod tests {
             ("in a: Vec<Int>;", "array input requires a length"),
             ("in a(1): Int;", "scalar input cannot specify a length"),
             ("in a(false): Vec<Int>;", "expected Int"),
+            (
+                "let a: Vec<Int> = [[]];",
+                "expected Vec<Int>, got Vec<Vec<Int>>",
+            ),
+            ("in a(1): Vec<Vec<Int>>;", "array input requires 2 lengths"),
+            (
+                "in a(1,1,1): Vec<Vec<Int>>;",
+                "array input requires 2 lengths",
+            ),
             ("let a = [1, false];", "expected Int"),
             ("let a = [true, 0];", "expected Bool"),
             (
                 "let a: Vec<Bool> = [0];",
-                "expected BoolVector, got IntVector",
+                "expected Vec<Bool>, got Vec<Int>",
             ),
             ("let a = [false]; a[0] = 1;", "expected Bool"),
             ("wt [true] == [1];", "requires operands of the same type"),
@@ -573,7 +582,7 @@ mod tests {
                 r#"let s = "x"; s[0] -= 'x';"#,
                 "invalid operand types for compound assignment",
             ),
-            ("wt Char([]);", "cannot convert IntVector to Char"),
+            ("wt Char([]);", "cannot convert Vec<Int> to Char"),
         ] {
             let error = transpile(source, path).unwrap_err();
             assert!(error.ends_with(diagnostic), "{error}");

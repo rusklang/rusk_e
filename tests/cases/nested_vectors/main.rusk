@@ -1,0 +1,17 @@
+in h: Int, w: Int, grid(h, w): Vec<Vec<Int>>;
+wt grid.len(), grid;
+in words(h): Vec<Str>;
+wt words;
+in cube(1, 1, 2): Vec<Vec<Vec<Int>>>;
+wt cube[0][0][-1], cube;
+let rows = [[1, 2]; 2];
+rows[0][1] = 9;
+wt rows[1], rows[0];
+let copied = rows;
+copied[1][0] = 8;
+wt rows[1], copied[1];
+let last = rows.pop_back();
+rows.push_back(last);
+last[0] = 7;
+wt rows[-1];
+wt rows == [[1, 9], [1, 2]], rows > [[1, 9], [1]], words == words;

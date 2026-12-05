@@ -1,0 +1,3 @@
+in h: Int, w: Int, left(h, w): Vec<Vec<Int>>;
+in r: Int, c: Int, right(r, c): Vec<Vec<Int>>;
+wt left == right, left != right, left < right, left <= right, left > right, left >= right;

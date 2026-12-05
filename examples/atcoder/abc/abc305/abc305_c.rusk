@@ -1,13 +1,13 @@
 // C - Snuke the Cookie Picker
 // https://atcoder.jp/contests/abc305/tasks/abc305_c
-in h: Int, w: Int, grid(h * w): Vec<Char>;
+in h: Int, w: Int, grid(h): Vec<Str>;
 let top = h;
 let bottom = 0;
 let left = w;
 let right = 0;
 for r in 0..h {
     for c in 0..w {
-        if grid[r * w + c] == '#' {
+        if grid[r][c] == '#' {
             top <?= r;
             bottom >?= r;
             left <?= c;
@@ -17,6 +17,6 @@ for r in 0..h {
 }
 for r in top..(bottom + 1) {
     for c in left..(right + 1) {
-        if grid[r * w + c] == '.' { wt r + 1, c + 1; }
+        if grid[r][c] == '.' { wt r + 1, c + 1; }
     }
 }

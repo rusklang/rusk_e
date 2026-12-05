@@ -98,17 +98,14 @@ pub(super) fn lower_functions(
 
 pub(super) fn resolve_type(ty: &ast::TypeName, sources: &SourceFiles) -> Result<Type, String> {
     let name = &ty.name;
-    match (
-        name.text.as_str(),
-        ty.argument.as_ref().map(|argument| argument.text.as_str()),
-    ) {
-        ("Int", None) => Ok(Type::Int),
-        ("Char", None) => Ok(Type::Char),
-        ("Bool", None) => Ok(Type::Bool),
-        ("Str", None) => Ok(Type::Str),
-        ("Vec", Some("Int")) => Ok(Type::IntVector),
-        ("Vec", Some("Bool")) => Ok(Type::BoolVector),
-        ("Vec", Some("Char")) => Ok(Type::CharVector),
+    if let Some(element) = &ty.argument {
+        return Ok(Type::vector_of(resolve_type(element, sources)?));
+    }
+    match name.text.as_str() {
+        "Int" => Ok(Type::Int),
+        "Char" => Ok(Type::Char),
+        "Bool" => Ok(Type::Bool),
+        "Str" => Ok(Type::Str),
         _ => Err(error(
             sources,
             name,

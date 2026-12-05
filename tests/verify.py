@@ -65,6 +65,24 @@ def fixtures(group):
         ]):
             error = f"{group}/main.rusk:1:4: {message}\n".encode()
             yield f"invalid-at-edge-{index}", b" " * 65530 + token, 1, b"", error
+    elif group.name == "nested_order":
+        # Use Python's lexicographic ordering as an independent oracle.
+        pairs = [
+            ([[1, 2], [3, 4]], [[1, 2], [3, 4]]),
+            ([[0, 8], [1, 2]], [[0, 8], [1, 1]]),
+            ([[-2**63]], [[2**63 - 1]]),
+            ([[1, 0]], [[1], [2]]),
+            ([list(range(1024))], [list(range(1023)) + [-1]]),
+            ([[], []], []),
+        ]
+        for index, (a, b) in enumerate(pairs):
+            tokens = []
+            for rows in (a, b):
+                tokens.extend((len(rows), len(rows[0]) if rows else 0))
+                tokens.extend(x for row in rows for x in row)
+            data = " ".join(map(str, tokens)).encode()
+            answers = (a == b, a != b, a < b, a <= b, a > b, a >= b)
+            yield f"order-{index}", data, 0, b" ".join(b"Yes" if x else b"No" for x in answers) + b"\n", b""
     elif group.name == "scalar_vectors":
         for name, data, detail in [("char-eof", b"2 A", "unexpected EOF"),
                                    ("char-non-ascii", b"2 A\xff", "non-ASCII input")]:
@@ -212,7 +230,7 @@ def compare_regressions(rusk, work, reference_root):
     programs = [work / name for name in ("io-old", "io-llvm-o0", "io-llvm-o2", "io-cpp")]
     total = 0
     for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "read_existing", "block_control",
-                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors"):
+                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order"):
         group = CASES / name
         source = group / "main.rusk"
         original = reference_root / "tests/fixtures/language/control_flow.rusk" if name == "block_control" else source.resolve()

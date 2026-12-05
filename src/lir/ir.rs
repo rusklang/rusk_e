@@ -75,6 +75,29 @@ pub(crate) enum CallArgument {
     Ref(LocalId),
 }
 
+#[derive(Clone)]
+pub(crate) struct SequencePath {
+    pub(crate) root: Operand,
+    pub(crate) indices: Vec<Operand>,
+}
+
+impl From<Operand> for SequencePath {
+    fn from(root: Operand) -> Self {
+        Self {
+            root,
+            indices: Vec::new(),
+        }
+    }
+}
+
+impl SequencePath {
+    pub(crate) fn ty(&self, locals: &[Type]) -> Type {
+        self.indices.iter().fold(self.root.ty(locals), |ty, _| {
+            ty.sequence_element().expect("indexed sequence")
+        })
+    }
+}
+
 pub(crate) enum Operation {
     Assign {
         destination: LocalId,
@@ -128,15 +151,15 @@ pub(crate) enum Operation {
     },
     VectorLength {
         destination: LocalId,
-        vector: Operand,
+        vector: SequencePath,
     },
     VectorLoad {
         destination: LocalId,
-        vector: Operand,
+        vector: SequencePath,
         index: Operand,
     },
     VectorStore {
-        vector: Operand,
+        vector: SequencePath,
         index: Operand,
         value: Operand,
     },

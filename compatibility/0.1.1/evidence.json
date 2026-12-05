@@ -9,11 +9,12 @@
     },
     "api-stdlib-88432eae0dfe41fa": {
       "status": "partial",
-      "note": "Int・Bool・Char を要素とする配列に対応。0.2 では要素をコピーする。",
+      "note": "Int・Bool・Char・Str とその入れ子配列に対応。0.2 では要素をコピーする。",
       "tests": [
         "tests/cases/vector_stack/main.rusk",
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_type_inference/main.rusk"
+        "tests/cases/vector_type_inference/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     "api-stdlib-3e635a9206bff02a": {
@@ -267,12 +268,13 @@
     },
     "api-stdlib-6609cdceba3d81c0": {
       "status": "partial",
-      "note": "Int・Bool・Char を要素とする配列に対応。0.2 では要素をコピーする。",
+      "note": "Int・Bool・Char・Str とその入れ子配列に対応。0.2 では要素をコピーする。",
       "tests": [
         "tests/cases/concatenation/main.rusk",
         "examples/atcoder/abc/abc202/abc202_b.rusk",
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_type_inference/main.rusk"
+        "tests/cases/vector_type_inference/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     "api-stdlib-72e303a86109843e": {
@@ -432,10 +434,11 @@
     },
     "api-stdlib-875d8b618530bda1": {
       "status": "partial",
-      "note": "要素が Int・Char・Bool の一次元配列を実装。ネストした型や利用者定義の型は未対応。",
+      "note": "Int・Char・Bool・Str と、その型を任意の深さの Vec にした型を実装。利用者定義の要素型は未対応。",
       "tests": [
         "tests/cases/vector_type_inference/main.rusk",
-        "tests/cases/scalar_vectors/main.rusk"
+        "tests/cases/scalar_vectors/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     "api-stdlib-0bad455c810bdd30": {
@@ -448,27 +451,30 @@
     },
     "api-stdlib-2af97cca4f850cbd": {
       "status": "partial",
-      "note": "Int・Bool・Char の配列入力と長さ付き再入力を実装。入れ子と独自読み込みは未対応。",
+      "note": "Int・Bool・Char・Str の配列入力と長さ付き再入力、多次元の行順入力を実装。独自読み込みは未対応。",
       "tests": [
         "tests/cases/scalar_vectors/main.rusk",
         "tests/cases/vector_type_inference/main.rusk",
         "tests/cases/boolean_input/main.rusk",
-        "tests/cases/vector_input/main.rusk"
+        "tests/cases/vector_input/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     "api-stdlib-dc2002d9b5b49c01": {
       "status": "partial",
-      "note": "Int・Bool・Char の配列は各要素を空白区切りで出力する。",
+      "note": "文字列や入れ子を含む配列は各階層の要素を空白区切りで出力する。",
       "tests": [
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_input/main.rusk"
+        "tests/cases/vector_input/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     "api-stdlib-bd8ff66311ca60fa": {
       "status": "partial",
-      "note": "Int・Bool・Char の配列の is_empty を実装。",
+      "note": "文字列や入れ子を含む配列の is_empty を実装。",
       "tests": [
-        "tests/cases/scalar_vectors/main.rusk"
+        "tests/cases/scalar_vectors/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     "api-stdlib-8d3b3c8d0d607f8a": {
@@ -481,17 +487,19 @@
     },
     "api-stdlib-87e32e7bd08b9393": {
       "status": "partial",
-      "note": "pop_back は Int・Bool・Char 配列の末尾の値を返す。空の場合は既存の pop と同じ診断。",
+      "note": "pop_back は 文字列や入れ子を含む配列の末尾の独立した値を返す。空の場合は既存の pop と同じ診断。",
       "tests": [
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_pop_error/main.rusk"
+        "tests/cases/vector_pop_error/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     "api-stdlib-30cab89a843ece98": {
       "status": "partial",
-      "note": "配列の Bool 変換は空なら偽、要素があれば真になる。要素型は Int・Bool・Char。",
+      "note": "配列の Bool 変換は空なら偽、要素があれば真になる。文字列や入れ子も要素にできる。",
       "tests": [
-        "tests/cases/scalar_vectors/main.rusk"
+        "tests/cases/scalar_vectors/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     "api-stdlib-056b46b99cba4e98": {
@@ -1694,12 +1702,13 @@
     },
     "tests/library_migration.rs": {
       "status": "partial",
-      "note": "vector_input_reports_scalar_reader_errors_at_the_input_site の Int・Char・Bool 入力エラーを対象とし、入力位置・終了状態を検証。Vec<Str>・利用者定義の読取・他の回帰項目は未対応。",
+      "note": "配列入力の Int・Char・Bool・Str の読取エラー、外寸がゼロの場合の内寸検査、多次元入力の途中の EOF を検証。独自の読取と Unit 入力は未対応。",
       "tests": [
         "tests/cases/scalar_vectors/main.rusk",
         "tests/cases/boolean_input/main.rusk",
         "tests/cases/vector_input/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     "examples/atcoder/abc/abc240/abc240_c.rusk": {
@@ -1747,6 +1756,46 @@
       "note": "LLVM と単一 C++20 出力で公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
       "tests": [
         "examples/atcoder/abc/abc305/abc305_c.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/alds1_10_b.test.rusk": {
+      "status": "partial",
+      "note": "LLVM と単一 C++20 出力で公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "verification/aoj/alds1_10_b.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc181/abc181_c.rusk": {
+      "status": "partial",
+      "note": "LLVM と単一 C++20 出力で公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc181/abc181_c.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc187/abc187_b.rusk": {
+      "status": "partial",
+      "note": "LLVM と単一 C++20 出力で公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc187/abc187_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc217/abc217_b.rusk": {
+      "status": "partial",
+      "note": "LLVM と単一 C++20 出力で公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc217/abc217_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc271/abc271_b.rusk": {
+      "status": "partial",
+      "note": "LLVM と単一 C++20 出力で公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc271/abc271_b.rusk",
         "tests/judge_samples.py"
       ]
     }
@@ -2000,68 +2049,74 @@
     },
     "==": {
       "status": "partial",
-      "note": "Int・Bool・Char・Str と各スカラーの配列 の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "note": "Int・Bool・Char・Str と入れ子配列の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
         "tests/verify.py",
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_type_inference/main.rusk"
+        "tests/cases/vector_type_inference/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     "!=": {
       "status": "partial",
-      "note": "Int・Bool・Char・Str と各スカラーの配列 の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "note": "Int・Bool・Char・Str と入れ子配列の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
         "tests/verify.py",
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_type_inference/main.rusk"
+        "tests/cases/vector_type_inference/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     "<": {
       "status": "partial",
-      "note": "Int・Bool・Char・Str と各スカラーの配列 の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "note": "Int・Bool・Char・Str と入れ子配列の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
         "tests/verify.py",
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_type_inference/main.rusk"
+        "tests/cases/vector_type_inference/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     "<=": {
       "status": "partial",
-      "note": "Int・Bool・Char・Str と各スカラーの配列 の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "note": "Int・Bool・Char・Str と入れ子配列の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
         "tests/verify.py",
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_type_inference/main.rusk"
+        "tests/cases/vector_type_inference/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     ">": {
       "status": "partial",
-      "note": "Int・Bool・Char・Str と各スカラーの配列 の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "note": "Int・Bool・Char・Str と入れ子配列の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
         "tests/verify.py",
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_type_inference/main.rusk"
+        "tests/cases/vector_type_inference/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     ">=": {
       "status": "partial",
-      "note": "Int・Bool・Char・Str と各スカラーの配列 の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "note": "Int・Bool・Char・Str と入れ子配列の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
         "tests/verify.py",
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_type_inference/main.rusk"
+        "tests/cases/vector_type_inference/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     "!": {
@@ -2114,7 +2169,7 @@
     },
     "a[i]": {
       "status": "partial",
-      "note": "Int・Bool・Char の配列と Str の取得と更新に対応し、負の添字と右辺で長さが変化した場合の境界を検査。要素はコピーとして取得する。他のコンテナと共有取得は未対応。",
+      "note": "入れ子を含む配列と Str の添字取得と更新に対応し、負の添字と右辺で長さが変化した場合の境界を検査。要素はコピーとして取得する。他のコンテナと共有取得は未対応。",
       "tests": [
         "tests/cases/vector_copy/main.rusk",
         "tests/cases/vector_index_errors/main.rusk",
@@ -2122,7 +2177,8 @@
         "tests/cases/string_index_errors/main.rusk",
         "tests/cases/string_update/main.rusk",
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_type_inference/main.rusk"
+        "tests/cases/vector_type_inference/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     "f(...)": {
@@ -2169,68 +2225,74 @@
     },
     "docs/reference/grammar.md:121": {
       "status": "partial",
-      "note": "wt・wr・wf の整形とフラッシュ、in・rd のスカラーと Int・Bool・Char の配列、read_line の混合入力を検証。構造化入力と型別の独自フックは未対応。",
+      "note": "wt・wr・wf の整形とフラッシュ、in・rd のスカラーと多次元配列、read_line の混合入力を検証。構造化入力と型別の独自フックは未対応。",
       "tests": [
         "tests/cases/explicit_flush/main.rusk",
         "tests/run.sh",
         "tests/cases/mixed_input/main.rusk",
         "tests/cases/read_existing/main.rusk",
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_type_inference/main.rusk"
+        "tests/cases/vector_type_inference/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     "docs/reference/index.md:45": {
       "status": "partial",
-      "note": "wt・wr・wf の整形とフラッシュ、in・rd のスカラーと Int・Bool・Char の配列、read_line の混合入力を検証。構造化入力と型別の独自フックは未対応。",
+      "note": "wt・wr・wf の整形とフラッシュ、in・rd のスカラーと多次元配列、read_line の混合入力を検証。構造化入力と型別の独自フックは未対応。",
       "tests": [
         "tests/cases/explicit_flush/main.rusk",
         "tests/run.sh",
         "tests/cases/mixed_input/main.rusk",
         "tests/cases/read_existing/main.rusk",
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_type_inference/main.rusk"
+        "tests/cases/vector_type_inference/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     "docs/reference/expressions.md:61": {
       "status": "partial",
-      "note": "Int・Bool・Char・Str と各スカラーの配列 の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "note": "Int・Bool・Char・Str と入れ子配列の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
         "tests/verify.py",
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_type_inference/main.rusk"
+        "tests/cases/vector_type_inference/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     "docs/reference/operators.md:54": {
       "status": "partial",
-      "note": "Int・Bool・Char・Str と各スカラーの配列 の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "note": "Int・Bool・Char・Str と入れ子配列の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
         "tests/verify.py",
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_type_inference/main.rusk"
+        "tests/cases/vector_type_inference/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     "docs/reference/control-flow.md:29": {
       "status": "partial",
-      "note": "整数範囲、Int・Bool・Char の配列、Str の for と while に対応。0.2 の要素走査は開始時点の値をコピーし、元の要素の更新には添字を使う。共有、構造変更の診断、パターン走査、範囲値には差がある。",
+      "note": "整数範囲、入れ子を含む配列、Str の for と while に対応。0.2 の要素走査は開始時点の値をコピーし、元の要素の更新には添字を使う。共有、構造変更の診断、パターン走査、範囲値には差がある。",
       "tests": [
         "tests/cases/sequence_iteration/main.rusk",
         "tests/cases/sequence_iteration_copy/main.rusk",
         "tests/cases/sequence_iteration_mutation/main.rusk",
         "tests/verify.py",
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_type_inference/main.rusk"
+        "tests/cases/vector_type_inference/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     },
     "docs/reference/index.md:98": {
       "status": "partial",
-      "note": "一次元配列の型注釈、列挙・反復リテラル、負の添字、コピー渡しと ref を実装。要素型は Int・Bool・Char。",
+      "note": "多次元配列の型注釈、列挙・反復リテラル、負の添字、コピー渡しと ref を実装。文字列や入れ子も要素にできる。",
       "tests": [
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_type_inference/main.rusk"
+        "tests/cases/vector_type_inference/main.rusk",
+        "tests/cases/nested_vectors/main.rusk"
       ]
     }
   }

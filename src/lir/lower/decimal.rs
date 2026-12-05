@@ -104,7 +104,7 @@ impl FunctionLowering {
         let text = Operand::Local(dest);
         // A positive number overwrites this byte with its most significant digit.
         self.operations.push(Operation::VectorStore {
-            vector: text,
+            vector: text.into(),
             index: Operand::Int(0),
             value: Operand::Char(b'-'),
         });
@@ -123,7 +123,7 @@ impl FunctionLowering {
             });
             let index = this.binary(BinaryOp::Sub, last, i, Type::Int);
             this.operations.push(Operation::VectorStore {
-                vector: text,
+                vector: text.into(),
                 index,
                 value: Operand::Local(byte),
             });

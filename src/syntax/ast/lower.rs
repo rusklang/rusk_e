@@ -135,11 +135,19 @@ impl Lowering<'_, '_> {
                     }
                 };
                 let value = self.lower_expression(&statement.expression);
-                if let Some(index) = &statement.assignment_opt {
+                if !statement.assignment_list.is_empty() {
                     Statement::SetIndex {
                         name,
-                        position: self.position(&index.index.l_bracket),
-                        index: self.lower_expression(&index.index.expression),
+                        indices: statement
+                            .assignment_list
+                            .iter()
+                            .map(|part| {
+                                (
+                                    self.position(&part.index.l_bracket),
+                                    self.lower_expression(&part.index.expression),
+                                )
+                            })
+                            .collect(),
                         compound,
                         value,
                     }
@@ -311,12 +319,17 @@ impl Lowering<'_, '_> {
     }
 
     fn lower_type_name(&self, name: &CstTypeName<'_>) -> TypeName {
-        TypeName {
-            name: self.lexeme(&name.identifier.identifier),
-            argument: name
-                .type_name_opt
-                .as_ref()
-                .map(|argument| self.lexeme(&argument.type_argument.identifier.identifier)),
+        match name {
+            CstTypeName::Identifier(scalar) => TypeName {
+                name: self.lexeme(&scalar.identifier.identifier),
+                argument: None,
+            },
+            CstTypeName::VectorType(vector) => TypeName {
+                name: self.lexeme(&vector.vector_type.vector_name.vector_name),
+                argument: Some(Box::new(
+                    self.lower_type_name(&vector.vector_type.type_name),
+                )),
+            },
         }
     }
 
@@ -332,10 +345,12 @@ impl Lowering<'_, '_> {
         InputBinding {
             name: self.lexeme(&target.name.identifier),
             ty,
-            length: target
+            lengths: target
                 .input_target_opt
                 .as_ref()
-                .map(|part| self.lower_expression(&part.input_length.expression)),
+                .map_or_else(Vec::new, |part| {
+                    self.lower_arguments(&part.input_length.arguments)
+                }),
         }
     }
 
@@ -445,7 +460,11 @@ impl Lowering<'_, '_> {
                 &tail.not_equal.bang_equ,
                 &tail.not_equal.extremum,
             ),
-            Comparison::Less(tail) => (ComparisonOp::Less, &tail.less.l_t, &tail.less.extremum),
+            Comparison::Less(tail) => (
+                ComparisonOp::Less,
+                &tail.less.type_open,
+                &tail.less.extremum,
+            ),
             Comparison::LessEqual(tail) => (
                 ComparisonOp::LessEqual,
                 &tail.less_equal.l_t_equ,
@@ -453,7 +472,7 @@ impl Lowering<'_, '_> {
             ),
             Comparison::Greater(tail) => (
                 ComparisonOp::Greater,
-                &tail.greater.g_t,
+                &tail.greater.type_close,
                 &tail.greater.extremum,
             ),
             Comparison::GreaterEqual(tail) => (
