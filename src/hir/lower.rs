@@ -59,27 +59,46 @@ fn lower_block<'ast>(
                 let destination = declare(name, value.ty(locals), bindings, locals, &mut declared);
                 Statement::Assign { destination, value }
             }
-            ast::Statement::Assign { name, value } => {
+            ast::Statement::Assign {
+                name,
+                compound,
+                value,
+            } => {
                 let destination = resolve(name, bindings, path)?;
                 let value = lower_expression(value, bindings, locals, context)?;
                 let expected = locals[destination.0];
                 let actual = value.ty(locals);
-                if expected != actual {
-                    return Err(error(
-                        path,
-                        name,
-                        format!(
-                            "cannot assign {actual:?} to '{}' of type {expected:?}",
-                            name.text
-                        ),
-                    ));
+                if let Some((op, position)) = compound {
+                    if expected != Type::Int || actual != Type::Int {
+                        return Err(
+                            position.diagnostic(path, "compound assignment requires Int operands")
+                        );
+                    }
+                    Statement::Update {
+                        destination,
+                        op: lower_integer_op(*op),
+                        position: *position,
+                        value,
+                    }
+                } else {
+                    if expected != actual {
+                        return Err(error(
+                            path,
+                            name,
+                            format!(
+                                "cannot assign {actual:?} to '{}' of type {expected:?}",
+                                name.text
+                            ),
+                        ));
+                    }
+                    Statement::Assign { destination, value }
                 }
-                Statement::Assign { destination, value }
             }
             ast::Statement::SetIndex {
                 name,
                 position,
                 index,
+                compound,
                 value,
             } => {
                 let vector = resolve(name, bindings, path)?;
@@ -97,6 +116,7 @@ fn lower_block<'ast>(
                     vector,
                     position: *position,
                     index,
+                    compound: compound.map(|(op, position)| (lower_integer_op(op), position)),
                     value,
                 }
             }
@@ -481,6 +501,24 @@ fn vector_target(
     Ok(local)
 }
 
+fn lower_integer_op(op: ast::IntegerOp) -> IntegerOp {
+    match op {
+        ast::IntegerOp::Add => IntegerOp::Add,
+        ast::IntegerOp::Subtract => IntegerOp::Subtract,
+        ast::IntegerOp::Multiply => IntegerOp::Multiply,
+        ast::IntegerOp::Divide => IntegerOp::Divide,
+        ast::IntegerOp::Remainder => IntegerOp::Remainder,
+        ast::IntegerOp::BitAnd => IntegerOp::BitAnd,
+        ast::IntegerOp::BitOr => IntegerOp::BitOr,
+        ast::IntegerOp::BitXor => IntegerOp::BitXor,
+        ast::IntegerOp::ShiftLeft => IntegerOp::ShiftLeft,
+        ast::IntegerOp::ShiftRight => IntegerOp::ShiftRight,
+        ast::IntegerOp::Power => IntegerOp::Power,
+        ast::IntegerOp::Minimum => IntegerOp::Minimum,
+        ast::IntegerOp::Maximum => IntegerOp::Maximum,
+    }
+}
+
 fn lower_expression(
     expression: &ast::Expression,
     bindings: &HashMap<&str, LocalId>,
@@ -693,23 +731,8 @@ fn lower_expression(
                     format!("'{}' requires Int operands", operator.text),
                 ));
             }
-            let op = match op {
-                ast::IntegerOp::Add => IntegerOp::Add,
-                ast::IntegerOp::Subtract => IntegerOp::Subtract,
-                ast::IntegerOp::Multiply => IntegerOp::Multiply,
-                ast::IntegerOp::Divide => IntegerOp::Divide,
-                ast::IntegerOp::Remainder => IntegerOp::Remainder,
-                ast::IntegerOp::BitAnd => IntegerOp::BitAnd,
-                ast::IntegerOp::BitOr => IntegerOp::BitOr,
-                ast::IntegerOp::BitXor => IntegerOp::BitXor,
-                ast::IntegerOp::ShiftLeft => IntegerOp::ShiftLeft,
-                ast::IntegerOp::ShiftRight => IntegerOp::ShiftRight,
-                ast::IntegerOp::Power => IntegerOp::Power,
-                ast::IntegerOp::Minimum => IntegerOp::Minimum,
-                ast::IntegerOp::Maximum => IntegerOp::Maximum,
-            };
             Ok(Value::Binary {
-                op,
+                op: lower_integer_op(*op),
                 position: operator.position,
                 left: Box::new(left),
                 right: Box::new(right),

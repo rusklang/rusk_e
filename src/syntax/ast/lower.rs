@@ -7,8 +7,8 @@ use crate::{
     syntax::parser::{
         Cst,
         rusk_grammar_trait::{
-            Additive, Arguments, Bindings, BitAnd, BitOr, BitXor, Block, CallArguments,
-            CallStatementTail, Compared, Comparison, ElseBranch, ElseValue,
+            Additive, Arguments, AssignmentOperator, Bindings, BitAnd, BitOr, BitXor, Block,
+            CallArguments, CallStatementTail, Compared, Comparison, ElseBranch, ElseValue,
             Expression as CstExpression, Extremum, ExtremumOperator, FunctionDeclaration,
             IfExpression, IfStatement, Item, LogicalAnd, MethodCall, Multiplicative, NamedValue,
             Postfix, PostfixPart, Primary, Product, Shift, ShiftOperator,
@@ -107,16 +107,44 @@ impl Lowering<'_, '_> {
             CstStatement::Assignment(statement) => {
                 let statement = &statement.assignment;
                 let name = self.lexeme(&statement.identifier.identifier);
+                let compound = match statement.assignment_operator.as_ref() {
+                    AssignmentOperator::Equ(_) => None,
+                    AssignmentOperator::CompoundOperator(operator) => {
+                        let token = &operator.compound_operator.compound_operator;
+                        let op = match self.cst.text(token) {
+                            "+=" => IntegerOp::Add,
+                            "-=" => IntegerOp::Subtract,
+                            "*=" => IntegerOp::Multiply,
+                            "/=" => IntegerOp::Divide,
+                            "%=" => IntegerOp::Remainder,
+                            "&=" => IntegerOp::BitAnd,
+                            "|=" => IntegerOp::BitOr,
+                            "^=" => IntegerOp::BitXor,
+                            "<<=" => IntegerOp::ShiftLeft,
+                            ">>=" => IntegerOp::ShiftRight,
+                            "**=" => IntegerOp::Power,
+                            "<?=" => IntegerOp::Minimum,
+                            ">?=" => IntegerOp::Maximum,
+                            _ => unreachable!("grammar only accepts known compound operators"),
+                        };
+                        Some((op, position(token)))
+                    }
+                };
                 let value = self.lower_expression(&statement.expression);
                 if let Some(index) = &statement.assignment_opt {
                     Statement::SetIndex {
                         name,
                         position: position(&index.index.l_bracket),
                         index: self.lower_expression(&index.index.expression),
+                        compound,
                         value,
                     }
                 } else {
-                    Statement::Assign { name, value }
+                    Statement::Assign {
+                        name,
+                        compound,
+                        value,
+                    }
                 }
             }
             CstStatement::CallStatement(statement) => {

@@ -1,0 +1,44 @@
+// verification-helper: PROBLEM https://judge.yosupo.jp/problem/point_add_range_sum
+fn range_sum(ref tree: Vec<Int>, size: Int, start: Int, end: Int) -> Int {
+    let left = size + start;
+    let right = size + end;
+    let total = 0;
+    while left < right {
+        if left & 1 {
+            total += tree[left];
+            left += 1;
+        }
+        if right & 1 {
+            right -= 1;
+            total += tree[right];
+        }
+        left >>= 1;
+        right >>= 1;
+    }
+    return total;
+}
+
+in n: Int, q: Int;
+in values(n): Vec<Int>;
+let size = 1;
+while size < n { size <<= 1; }
+let tree = [0; 2 * size];
+for i in 0..n { tree[size + i] = values[i]; }
+for i in 1..size {
+    let node = size - i;
+    tree[node] = tree[2 * node] + tree[2 * node + 1];
+}
+
+for i in 0..q {
+    in kind: Int, a: Int, b: Int;
+    if kind == 0 {
+        let node = size + a;
+        tree[node] += b;
+        while node > 1 {
+            node >>= 1;
+            tree[node] = tree[2 * node] + tree[2 * node + 1];
+        }
+    } else {
+        wt range_sum(tree, size, a, b);
+    }
+}

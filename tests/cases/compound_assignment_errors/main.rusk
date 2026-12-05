@@ -1,0 +1,12 @@
+fn shrink(ref values: Vec<Int>) -> Int {
+    values = [1];
+    return 5;
+}
+in kind: Int;
+if kind == 0 {
+    let n = 9223372036854775807;
+    n += 1;
+} else {
+    let values = [10, 20];
+    values[-1] += shrink(values);
+}

@@ -34,10 +34,17 @@ pub(crate) enum Statement {
         destination: LocalId,
         value: Value,
     },
+    Update {
+        destination: LocalId,
+        op: IntegerOp,
+        position: Position,
+        value: Value,
+    },
     SetIndex {
         vector: LocalId,
         position: Position,
         index: Value,
+        compound: Option<(IntegerOp, Position)>,
         value: Value,
     },
     Write(Vec<Value>),

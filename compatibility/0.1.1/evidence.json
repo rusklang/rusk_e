@@ -39,6 +39,30 @@
         "verification/library_checker/static_range_sum.test.rusk",
         "tests/library_checker.py"
       ]
+    },
+    "verification/library_checker/unionfind.test.rusk": {
+      "status": "equivalent",
+      "note": "ε 上の解答が公式チェッカーの全 18 ケースを通過。データ構造は解答内で定義。",
+      "tests": [
+        "verification/library_checker/unionfind.test.rusk",
+        "tests/library_checker.py"
+      ]
+    },
+    "verification/library_checker/point_add_range_sum.test.rusk": {
+      "status": "equivalent",
+      "note": "ε 上の解答が公式チェッカーの全 21 ケースを通過。データ構造は解答内で定義。",
+      "tests": [
+        "verification/library_checker/point_add_range_sum.test.rusk",
+        "tests/library_checker.py"
+      ]
+    },
+    "verification/library_checker/point_add_range_sum_segment_tree.test.rusk": {
+      "status": "equivalent",
+      "note": "ε 上の解答が公式チェッカーの全 21 ケースを通過。データ構造は解答内で定義。",
+      "tests": [
+        "verification/library_checker/point_add_range_sum_segment_tree.test.rusk",
+        "tests/library_checker.py"
+      ]
     }
   },
   "operators": {
@@ -120,6 +144,110 @@
       "tests": [
         "tests/cases/integer_power/main.rusk",
         "tests/verify.py"
+      ]
+    },
+    "+=": {
+      "status": "partial",
+      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "tests": [
+        "tests/cases/compound_assignment/main.rusk",
+        "tests/cases/compound_assignment_errors/main.rusk"
+      ]
+    },
+    "-=": {
+      "status": "partial",
+      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "tests": [
+        "tests/cases/compound_assignment/main.rusk",
+        "tests/cases/compound_assignment_errors/main.rusk"
+      ]
+    },
+    "*=": {
+      "status": "partial",
+      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "tests": [
+        "tests/cases/compound_assignment/main.rusk",
+        "tests/cases/compound_assignment_errors/main.rusk"
+      ]
+    },
+    "/=": {
+      "status": "partial",
+      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "tests": [
+        "tests/cases/compound_assignment/main.rusk",
+        "tests/cases/compound_assignment_errors/main.rusk"
+      ]
+    },
+    "%=": {
+      "status": "partial",
+      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "tests": [
+        "tests/cases/compound_assignment/main.rusk",
+        "tests/cases/compound_assignment_errors/main.rusk"
+      ]
+    },
+    "**=": {
+      "status": "partial",
+      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "tests": [
+        "tests/cases/compound_assignment/main.rusk",
+        "tests/cases/compound_assignment_errors/main.rusk"
+      ]
+    },
+    "&=": {
+      "status": "partial",
+      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "tests": [
+        "tests/cases/compound_assignment/main.rusk",
+        "tests/cases/compound_assignment_errors/main.rusk"
+      ]
+    },
+    "|=": {
+      "status": "partial",
+      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "tests": [
+        "tests/cases/compound_assignment/main.rusk",
+        "tests/cases/compound_assignment_errors/main.rusk"
+      ]
+    },
+    "^=": {
+      "status": "partial",
+      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "tests": [
+        "tests/cases/compound_assignment/main.rusk",
+        "tests/cases/compound_assignment_errors/main.rusk"
+      ]
+    },
+    "<<=": {
+      "status": "partial",
+      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "tests": [
+        "tests/cases/compound_assignment/main.rusk",
+        "tests/cases/compound_assignment_errors/main.rusk"
+      ]
+    },
+    ">>=": {
+      "status": "partial",
+      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "tests": [
+        "tests/cases/compound_assignment/main.rusk",
+        "tests/cases/compound_assignment_errors/main.rusk"
+      ]
+    },
+    "<?=": {
+      "status": "partial",
+      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "tests": [
+        "tests/cases/compound_assignment/main.rusk",
+        "tests/cases/compound_assignment_errors/main.rusk"
+      ]
+    },
+    ">?=": {
+      "status": "partial",
+      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "tests": [
+        "tests/cases/compound_assignment/main.rusk",
+        "tests/cases/compound_assignment_errors/main.rusk"
       ]
     }
   },

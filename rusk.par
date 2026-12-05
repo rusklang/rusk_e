@@ -36,7 +36,9 @@ Statement
     | ContinueStatement
     ;
 Declaration: LetKeyword Identifier '=' Expression ';';
-Assignment: Identifier [ Index ] '=' Expression ';';
+Assignment: Identifier [ Index ] AssignmentOperator Expression ';';
+AssignmentOperator: '=' | CompoundOperator;
+CompoundOperator: /(?:<<|>>|\*\*|<\?|>\?|[+\-*\/%&|^])=/;
 Input: InputKeyword InputBindings ';';
 InputBindings: InputBinding { ',' InputBinding };
 InputBinding: Identifier@name [ InputLength ] ':' TypeName@ty;

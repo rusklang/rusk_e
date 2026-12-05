@@ -216,6 +216,14 @@ mod tests {
         for (source, message) in [
             ("wt +false;", "unary '+' requires an Int operand"),
             ("wt ~'a';", "unary '~' requires an Int operand"),
+            (
+                "let a = false; a += 1;",
+                "compound assignment requires Int operands",
+            ),
+            (
+                "let a = 1; a <?= false;",
+                "compound assignment requires Int operands",
+            ),
             ("wt 1 ** false;", "'**' requires Int operands"),
             ("wt 1 <? false;", "'<?' requires Int operands"),
             ("wt 1 << false;", "'<<' requires Int operands"),

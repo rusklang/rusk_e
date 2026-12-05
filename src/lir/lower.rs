@@ -165,30 +165,54 @@ impl FunctionLowering {
                 } => {
                     self.read_integer(LocalId(destination.0), *position);
                 }
+                hir::Statement::Update {
+                    destination,
+                    op,
+                    position,
+                    value,
+                } => {
+                    let left = self.value_before(&hir::Value::Local(*destination), value);
+                    let right = self.value(value);
+                    let destination = LocalId(destination.0);
+                    self.update_integer(*op, left, right, *position, |this, value| {
+                        this.operations
+                            .push(Operation::Assign { destination, value });
+                    });
+                }
                 hir::Statement::SetIndex {
                     vector,
                     position,
                     index,
+                    compound,
                     value,
                 } => {
                     let may_replace_vector = value.may_write(*vector);
                     let vector = Operand::Local(LocalId(vector.0));
                     let index = self.value(index);
                     let index = self.checked_index(vector, index, *position);
-                    let value = self.value(value);
-                    if may_replace_vector {
-                        let length = self.vector_length(vector);
-                        self.check_index_bounds(
+                    let store = |this: &mut Self, value| {
+                        if may_replace_vector {
+                            let length = this.vector_length(vector);
+                            this.check_index_bounds(
+                                index,
+                                length,
+                                RuntimeError::IndexOutOfRange(*position),
+                            );
+                        }
+                        this.operations.push(Operation::VectorStore {
+                            vector,
                             index,
-                            length,
-                            RuntimeError::IndexOutOfRange(*position),
-                        );
+                            value,
+                        });
+                    };
+                    if let Some((op, op_position)) = compound {
+                        let left = self.vector_load(vector, index);
+                        let right = self.value(value);
+                        self.update_integer(*op, left, right, *op_position, store);
+                    } else {
+                        let value = self.value(value);
+                        store(self, value);
                     }
-                    self.operations.push(Operation::VectorStore {
-                        vector,
-                        index,
-                        value,
-                    });
                 }
                 hir::Statement::ReadStr {
                     destination,
@@ -389,36 +413,67 @@ impl FunctionLowering {
             } => {
                 let left = self.value_before(left, right);
                 let right = self.value(right);
-                match op {
-                    hir::IntegerOp::Add => self.checked(CheckedOp::Add, left, right, *position),
-                    hir::IntegerOp::Subtract => {
-                        self.checked(CheckedOp::Subtract, left, right, *position)
-                    }
-                    hir::IntegerOp::Multiply => {
-                        self.checked(CheckedOp::Multiply, left, right, *position)
-                    }
-                    hir::IntegerOp::Divide => {
-                        self.divide(DivisionResult::Quotient, left, right, *position)
-                    }
-                    hir::IntegerOp::Remainder => {
-                        self.divide(DivisionResult::Remainder, left, right, *position)
-                    }
-                    hir::IntegerOp::BitAnd => self.binary(BinaryOp::BitAnd, left, right, Type::Int),
-                    hir::IntegerOp::BitOr => self.binary(BinaryOp::BitOr, left, right, Type::Int),
-                    hir::IntegerOp::BitXor => self.binary(BinaryOp::BitXor, left, right, Type::Int),
-                    hir::IntegerOp::ShiftLeft => self.shift(ShiftDirection::Left, left, right),
-                    hir::IntegerOp::ShiftRight => self.shift(ShiftDirection::Right, left, right),
-                    hir::IntegerOp::Power => self.power(left, right, *position),
-                    hir::IntegerOp::Minimum | hir::IntegerOp::Maximum => {
-                        let comparison = if matches!(op, hir::IntegerOp::Minimum) {
-                            BinaryOp::SignedLessThan
-                        } else {
-                            BinaryOp::SignedGreaterThan
-                        };
-                        let choose_left = self.binary(comparison, left, right, Type::Bool);
-                        self.select_int(choose_left, left, right)
-                    }
-                }
+                self.integer_operation(*op, left, right, *position)
+            }
+        }
+    }
+
+    fn update_integer(
+        &mut self,
+        op: hir::IntegerOp,
+        left: Operand,
+        right: Operand,
+        position: crate::source::Position,
+        store: impl FnOnce(&mut Self, Operand),
+    ) {
+        let comparison = match op {
+            hir::IntegerOp::Minimum => BinaryOp::SignedLessThan,
+            hir::IntegerOp::Maximum => BinaryOp::SignedGreaterThan,
+            _ => {
+                let value = self.integer_operation(op, left, right, position);
+                store(self, value);
+                return;
+            }
+        };
+        let improves = self.binary(comparison, right, left, Type::Bool);
+        let update = self.new_block();
+        let done = self.new_block();
+        self.branch(improves, update, done);
+        self.start_block(update);
+        store(self, right);
+        self.end_block(Terminator::Jump(done));
+        self.start_block(done);
+    }
+
+    fn integer_operation(
+        &mut self,
+        op: hir::IntegerOp,
+        left: Operand,
+        right: Operand,
+        position: crate::source::Position,
+    ) -> Operand {
+        match op {
+            hir::IntegerOp::Add => self.checked(CheckedOp::Add, left, right, position),
+            hir::IntegerOp::Subtract => self.checked(CheckedOp::Subtract, left, right, position),
+            hir::IntegerOp::Multiply => self.checked(CheckedOp::Multiply, left, right, position),
+            hir::IntegerOp::Divide => self.divide(DivisionResult::Quotient, left, right, position),
+            hir::IntegerOp::Remainder => {
+                self.divide(DivisionResult::Remainder, left, right, position)
+            }
+            hir::IntegerOp::BitAnd => self.binary(BinaryOp::BitAnd, left, right, Type::Int),
+            hir::IntegerOp::BitOr => self.binary(BinaryOp::BitOr, left, right, Type::Int),
+            hir::IntegerOp::BitXor => self.binary(BinaryOp::BitXor, left, right, Type::Int),
+            hir::IntegerOp::ShiftLeft => self.shift(ShiftDirection::Left, left, right),
+            hir::IntegerOp::ShiftRight => self.shift(ShiftDirection::Right, left, right),
+            hir::IntegerOp::Power => self.power(left, right, position),
+            hir::IntegerOp::Minimum | hir::IntegerOp::Maximum => {
+                let comparison = if matches!(op, hir::IntegerOp::Minimum) {
+                    BinaryOp::SignedLessThan
+                } else {
+                    BinaryOp::SignedGreaterThan
+                };
+                let choose_left = self.binary(comparison, left, right, Type::Bool);
+                self.select_int(choose_left, left, right)
             }
         }
     }

@@ -1,0 +1,43 @@
+fn index(ref calls: Int) -> Int {
+    calls += 1;
+    return -1;
+}
+fn touch(ref values: Vec<Int>) -> Int {
+    values = [30, 70, 80];
+    return 5;
+}
+fn change(ref n: Int) -> Int {
+    n = 50;
+    return 20;
+}
+
+let n = 12;
+n += 3;
+n -= 5;
+n *= 3;
+n /= 4;
+n %= 3;
+n **= 4;
+n <<= 4;
+n >>= 1;
+n |= 3;
+n &= 10;
+n ^= 3;
+n <?= 8;
+n >?= 11;
+wt n;
+
+let calls = 0;
+let values = [10, 20];
+values[index(calls)] += touch(values);
+wt calls;
+wt values;
+values[0] <?= 31;
+values[0] >?= 33;
+wt values;
+
+n = 10;
+n <?= change(n);
+wt n;
+n += change(n);
+wt n;

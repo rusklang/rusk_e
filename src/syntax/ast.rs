@@ -24,12 +24,14 @@ pub(crate) enum Statement {
     },
     Assign {
         name: Lexeme,
+        compound: Option<(IntegerOp, Position)>,
         value: Expression,
     },
     SetIndex {
         name: Lexeme,
         position: Position,
         index: Expression,
+        compound: Option<(IntegerOp, Position)>,
         value: Expression,
     },
     Write(Vec<Expression>),
