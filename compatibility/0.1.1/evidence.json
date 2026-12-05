@@ -1693,11 +1693,12 @@
     },
     "tests/e2e.rs": {
       "status": "partial",
-      "note": "prototype_for_ranges_and_arrays_preserve_progress_and_sharing の要素更新と prototype_mutation_and_type_errors_are_diagnosed の走査中の追加を移植。両版に同じソースを入力し、旧版の共有と ε のコピーの差を個別の期待値で検証する。",
+      "note": "prototype_for_ranges_and_arrays_preserve_progress_and_sharing の要素更新と prototype_mutation_and_type_errors_are_diagnosed の走査中の追加を移植。両版に同じソースを入力し、旧版の共有と ε のコピーの差を個別の期待値で検証する。 input_and_output の共通型付き整数入力と異種スカラーの出力も同じソースで照合。",
       "tests": [
         "tests/cases/sequence_iteration_mutation/main.rusk",
         "tests/cases/sequence_iteration_mutation/v0.1/append.err",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/grouped_input/main.rusk"
       ]
     },
     "tests/library_migration.rs": {
@@ -1796,6 +1797,30 @@
       "note": "LLVM と単一 C++20 出力で公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
       "tests": [
         "examples/atcoder/abc/abc271/abc271_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc194/abc194_b.rusk": {
+      "status": "partial",
+      "note": "LLVM と単一 C++20 出力で公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc194/abc194_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc228/abc228_b.rusk": {
+      "status": "partial",
+      "note": "LLVM と単一 C++20 出力で公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc228/abc228_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc250/abc250_b.rusk": {
+      "status": "partial",
+      "note": "LLVM と単一 C++20 出力で公式サンプル 4 件を検証。ジャッジの非公開ケースは未検証。",
+      "tests": [
+        "examples/atcoder/abc/abc250/abc250_b.rusk",
         "tests/judge_samples.py"
       ]
     }
@@ -2225,7 +2250,7 @@
     },
     "docs/reference/grammar.md:121": {
       "status": "partial",
-      "note": "wt・wr・wf の整形とフラッシュ、in・rd のスカラーと多次元配列、read_line の混合入力を検証。構造化入力と型別の独自フックは未対応。",
+      "note": "wt・wr・wf の整形とフラッシュ、in の共通型宣言、in・rd のスカラーと多次元配列、read_line の混合入力を検証。構造化入力と型別の独自フックは未対応。",
       "tests": [
         "tests/cases/explicit_flush/main.rusk",
         "tests/run.sh",
@@ -2233,12 +2258,13 @@
         "tests/cases/read_existing/main.rusk",
         "tests/cases/scalar_vectors/main.rusk",
         "tests/cases/vector_type_inference/main.rusk",
-        "tests/cases/nested_vectors/main.rusk"
+        "tests/cases/nested_vectors/main.rusk",
+        "tests/cases/grouped_input/main.rusk"
       ]
     },
     "docs/reference/index.md:45": {
       "status": "partial",
-      "note": "wt・wr・wf の整形とフラッシュ、in・rd のスカラーと多次元配列、read_line の混合入力を検証。構造化入力と型別の独自フックは未対応。",
+      "note": "wt・wr・wf の整形とフラッシュ、in の共通型宣言、in・rd のスカラーと多次元配列、read_line の混合入力を検証。構造化入力と型別の独自フックは未対応。",
       "tests": [
         "tests/cases/explicit_flush/main.rusk",
         "tests/run.sh",
@@ -2246,7 +2272,8 @@
         "tests/cases/read_existing/main.rusk",
         "tests/cases/scalar_vectors/main.rusk",
         "tests/cases/vector_type_inference/main.rusk",
-        "tests/cases/nested_vectors/main.rusk"
+        "tests/cases/nested_vectors/main.rusk",
+        "tests/cases/grouped_input/main.rusk"
       ]
     },
     "docs/reference/expressions.md:61": {

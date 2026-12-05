@@ -1,0 +1,4 @@
+in a, b: Int, word: Str, c: Char;
+wt a + b, word, c, true, false;
+in first(a), next(first.len() + b): Vec<Int>, tail: Bool;
+wt first, next.len(), next, tail;

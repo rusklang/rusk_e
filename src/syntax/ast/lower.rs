@@ -205,11 +205,20 @@ impl Lowering<'_, '_> {
                             .iter()
                             .map(|item| item.input_binding.as_ref()),
                     )
-                    .map(|binding| {
-                        self.lower_input_target(
-                            &binding.input_target,
-                            Some(self.lower_type_name(&binding.ty)),
-                        )
+                    .flat_map(|binding| {
+                        iter::once(binding.input_target.as_ref())
+                            .chain(
+                                binding
+                                    .input_binding_list
+                                    .iter()
+                                    .map(|item| item.input_target.as_ref()),
+                            )
+                            .map(|target| {
+                                self.lower_input_target(
+                                    target,
+                                    Some(self.lower_type_name(&binding.ty)),
+                                )
+                            })
                     })
                     .collect();
                 Statement::Read(inputs)

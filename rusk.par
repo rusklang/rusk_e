@@ -56,7 +56,7 @@ AssignmentOperator: '=' | CompoundOperator;
 CompoundOperator: /(?:<<|>>|\*\*|<\?|>\?|[+\-*\/%&|^])=/;
 Input: InputKeyword InputBindings ';';
 InputBindings: InputBinding { ',' InputBinding };
-InputBinding: InputTarget TypeColon TypeName@ty;
+InputBinding: InputTarget { ',' InputTarget } TypeColon TypeName@ty;
 ReadInto: ReadKeyword InputTarget { ',' InputTarget } ';';
 InputTarget: Identifier@name [ InputLength ];
 InputLength: '(' Arguments ')';

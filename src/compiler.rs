@@ -531,6 +531,11 @@ mod tests {
                 "rd missing;",
                 "example.rusk:1:4: undefined variable 'missing'",
             ),
+            ("in x, x: Int;", "example.rusk:1:7: duplicate variable 'x'"),
+            (
+                "in x(y), y(1): Vec<Int>;",
+                "example.rusk:1:6: undefined variable 'y'",
+            ),
             (
                 "in x: Int, x: Int;",
                 "example.rusk:1:12: duplicate variable 'x'",
