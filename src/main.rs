@@ -1,12 +1,15 @@
 mod codegen;
 mod compiler;
 mod hir;
+mod legacy;
 mod lir;
 mod source;
 mod syntax;
 
 use std::{
-    env, fs,
+    env,
+    ffi::{OsStr, OsString},
+    fs,
     io::{self, Write},
     path::{Path, PathBuf},
     process::{Command, ExitCode, Stdio},
@@ -77,13 +80,13 @@ fn output_is_source(source: &Path, output: &Path) -> bool {
     }
 }
 
-fn run() -> Result<(), String> {
+fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String> {
     const USAGE: &str = concat!(
         "Usage: rusk compile <source.rusk> [-O0|-O2] [-o <executable>]\n",
         "       rusk transpile <source.rusk> [--target <llvm-ir|cpp>] [-o <output>]\n",
+        "       rusk --compat=0.1 <command> [options...]\n",
         "       rusk --version",
     );
-    let mut args = env::args_os().skip(1);
     let command = args.next();
     let compile = match command.as_deref().and_then(|arg| arg.to_str()) {
         Some("compile") => true,
@@ -162,8 +165,18 @@ fn run() -> Result<(), String> {
 }
 
 fn main() -> ExitCode {
-    match run() {
-        Ok(()) => ExitCode::SUCCESS,
+    let mut args = env::args_os().skip(1).peekable();
+    let result = if args
+        .peek()
+        .is_some_and(|arg| arg == OsStr::new("--compat=0.1"))
+    {
+        args.next();
+        legacy::run(args)
+    } else {
+        run(args).map(|()| ExitCode::SUCCESS)
+    };
+    match result {
+        Ok(status) => status,
         Err(error) => {
             eprintln!("{error}");
             ExitCode::FAILURE

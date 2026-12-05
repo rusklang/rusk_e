@@ -188,6 +188,12 @@ python3 tests/compatibility.py check /path/to/rusk-c-0.1.1
 
 `check` にはコミット `053343c923d511be2cb94cc07d18a0c5c71cb151` のチェックアウトと、そのチェックアウトでビルドした `target/release/rusk` が必要です。台帳の生成は `check` を `snapshot` に変更して実行します。
 
+旧版のソースやコマンドをそのまま使う場合は、`rusk --compat=0.1` で Rusk 0.1.1 に処理を渡せます。`RUSK_LEGACY` に 0.1.1 の実行ファイルを指定できます。省略時は ε の実行ファイルと同じディレクトリにある `rusk-0.1` を使います。この経路の `compile` は旧版の C++20 出力を使います。
+
+```sh
+RUSK_LEGACY=/path/to/rusk-0.1.1 target/release/rusk --compat=0.1 compile main.rusk -o main.cpp
+```
+
 [Library Checker の解答](verification/library_checker/) は ε の実行ファイルを公式チェッカーで検証します。CI と同じジェネレーターのリビジョンは `5994acc0f088a2fe84e8cc854a671053a9bfbaf6` です。生成済みの入力・正解・チェッカーを含むチェックアウトを `--problems` に渡します。
 
 ```sh

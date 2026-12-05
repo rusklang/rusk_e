@@ -161,3 +161,28 @@ diff -u -- "$source" "$tmp_source"
 expect_cli_error 'could not start' env CLANG="$work_dir/missing-clang" "${rusk[@]}" compile "$source" -o "$work_dir/not-linked"
 [[ ! -e "$work_dir/not-linked" ]]
 expect_cli_error "$work_dir/no-directory/result.ll:" "${rusk[@]}" transpile "$source" -o "$work_dir/no-directory/result.ll"
+
+legacy="$work_dir/rusk-0.1"
+cat >"$legacy" <<'EOF'
+#!/usr/bin/env bash
+if [[ $1 == --version ]]; then
+    printf 'rusk 0.1.1\n'
+    exit 0
+fi
+printf '%s\n' "$@"
+cat
+exit 7
+EOF
+chmod +x -- "$legacy"
+status=0
+printf 'legacy stdin\n' | RUSK_LEGACY="$legacy" "${rusk[@]}" --compat=0.1 probe 'argument with spaces' \
+    >"$work_dir/legacy-out" || status=$?
+[[ $status -eq 7 ]]
+printf 'probe\nargument with spaces\nlegacy stdin\n' >"$work_dir/legacy-expected"
+diff -u -- "$work_dir/legacy-expected" "$work_dir/legacy-out"
+expect_cli_error 'could not start Rusk 0.1.1' env RUSK_LEGACY="$work_dir/missing-rusk" \
+    "${rusk[@]}" --compat=0.1 --version
+printf '#!/bin/sh\nprintf "rusk 0.1.0\\n"\n' >"$legacy"-wrong
+chmod +x -- "$legacy"-wrong
+expect_cli_error 'expected rusk 0.1.1' env RUSK_LEGACY="$legacy"-wrong "${rusk[@]}" \
+    --compat=0.1 --version

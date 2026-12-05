@@ -122,10 +122,18 @@ def compare_ports(rusk, work, reference_root):
         raise RuntimeError(f"Expected rusk_c revision {REFERENCE}, found {revision}")
     original_compiler = reference_root / "target/release/rusk"
     cpp = work / "reference.cpp"
+    legacy_cpp = work / "compat.cpp"
     old, new, unoptimized = (work / name for name in ("reference", "epsilon", "epsilon-o0"))
     for name, original_source in PORTS.items():
         group = CASES / name
-        command(original_compiler, "compile", reference_root / original_source, "-o", cpp, cwd=reference_root)
+        source = reference_root / original_source
+        command(original_compiler, "compile", source, "-o", cpp, cwd=reference_root)
+        command(
+            rusk, "--compat=0.1", "compile", source, "-o", legacy_cpp,
+            cwd=reference_root, env=dict(os.environ, RUSK_LEGACY=str(original_compiler)),
+        )
+        if legacy_cpp.read_bytes() != cpp.read_bytes():
+            raise RuntimeError(f"{name}: compatibility CLI changed the original C++ output")
         command(CXX, "-std=c++20", "-O2", cpp, "-o", old)
         command(rusk, "compile", group / "main.rusk", "-o", new)
         command(rusk, "compile", "-O0", group / "main.rusk", "-o", unoptimized)

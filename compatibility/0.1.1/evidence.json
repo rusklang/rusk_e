@@ -98,5 +98,22 @@
         "tests/cases/bitwise/main.rusk"
       ]
     }
+  },
+  "features": {
+    "docs/getting-started/cli.md:20": {
+      "status": "migration",
+      "note": "旧ソースのC++20出力は --compat=0.1 の compile で再現。ε の C++ 出力は未対応。",
+      "tests": [
+        "tests/run.sh",
+        "tests/verify.py"
+      ]
+    },
+    "docs/getting-started/cli.md:37": {
+      "status": "partial",
+      "note": "0.1側の引数・標準入出力・終了コードを互換経路で保つ。0.2 CLIの互換は項目ごとに検証する。",
+      "tests": [
+        "tests/run.sh"
+      ]
+    }
   }
 }
