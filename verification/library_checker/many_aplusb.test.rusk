@@ -1,0 +1,6 @@
+// verification-helper: PROBLEM https://judge.yosupo.jp/problem/many_aplusb
+in n: Int;
+for i in 0..n {
+    in a: Int, b: Int;
+    wt a + b;
+}

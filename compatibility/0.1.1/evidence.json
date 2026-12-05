@@ -1,0 +1,31 @@
+{
+  "stdlib": {
+    "api-stdlib-5d486234e45eebcc": {
+      "status": "equivalent",
+      "note": "Str の len は ASCII の文字数を返す。",
+      "tests": ["tests/cases/strings/main.rusk"]
+    },
+    "api-stdlib-88432eae0dfe41fa": {
+      "status": "partial",
+      "note": "Vec<Int> の len を実装済み。Vec<T> の型引数は未対応。",
+      "tests": ["tests/cases/vector_stack/main.rusk"]
+    }
+  },
+  "verification": {
+    "verification/library_checker/aplusb.test.rusk": {
+      "status": "equivalent",
+      "note": "ε 版で公式チェッカーの全 12 ケースが通過。",
+      "tests": ["verification/library_checker/aplusb.test.rusk", "tests/library_checker.py"]
+    },
+    "verification/library_checker/many_aplusb.test.rusk": {
+      "status": "equivalent",
+      "note": "ε 版で公式チェッカーの全 9 ケースが通過。",
+      "tests": ["verification/library_checker/many_aplusb.test.rusk", "tests/library_checker.py"]
+    },
+    "verification/library_checker/static_range_sum.test.rusk": {
+      "status": "equivalent",
+      "note": "ε 版で公式チェッカーの全 11 ケースが通過。",
+      "tests": ["verification/library_checker/static_range_sum.test.rusk", "tests/library_checker.py"]
+    }
+  }
+}

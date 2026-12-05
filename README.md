@@ -173,3 +173,22 @@ cargo run --locked -- transpile examples/hello.rusk --target llvm-ir -o /tmp/rus
 | `examples/algorithms/pow_mod.rusk` | [剰余累乗](tests/cases/modular_power/main.rusk) |
 | `verification/aoj/alds1_10_c.test.rusk` | [最長共通部分列](tests/cases/longest_common_subsequence/main.rusk) |
 | `examples/algorithms/grid_bfs.rusk` | [グリッド BFS](tests/cases/grid_bfs/main.rusk) |
+
+### 0.2.0 への移行検証
+
+旧版 `rusk_c` 0.1.1 の API、演算子、仕様への参照、検証ソースを [互換性台帳](compatibility/0.1.1/) に保存しています。レビュー結果とテスト根拠は `evidence.json` に登録します。未登録の項目は `pending` として数え、現行の処理系に該当する機能がすでにある場合も、確認が済むまでは未確認として扱います。
+
+```sh
+python3 tests/compatibility.py report
+python3 tests/compatibility.py check /path/to/rusk-c-0.1.1
+```
+
+`check` にはコミット `053343c923d511be2cb94cc07d18a0c5c71cb151` のチェックアウトと、そのチェックアウトでビルドした `target/release/rusk` が必要です。台帳の生成は `check` を `snapshot` に変更して実行します。
+
+[Library Checker の解答](verification/library_checker/) は ε の実行ファイルを公式チェッカーで検証します。CI と同じジェネレーターのリビジョンは `5994acc0f088a2fe84e8cc854a671053a9bfbaf6` です。生成済みの入力・正解・チェッカーを含むチェックアウトを `--problems` に渡します。
+
+```sh
+cargo build --release --locked
+python3 tests/library_checker.py --list-problems
+python3 tests/library_checker.py --problems /path/to/generated-library-checker-problems
+```

@@ -1,0 +1,1194 @@
+id	visibility	kind	source	name	signature
+api-stdlib-0075406664c9b968	internal	extern function	<stdlib/data_structures/array.rusk>	__getitem__	extern fn __getitem__<T, N: Int>(a: Array<T,  N>, i: Int) -> T
+api-stdlib-00795e0ba21b9c37	internal	extern function	<stdlib/math/big-int.rusk>	__idiv__	extern fn __idiv__(a: BigInt, b: BigInt) -> Unit
+api-stdlib-008191983d33aa3b	public	field	<stdlib/data_structures/lazy-segtree.rusk>	LazySegTree.length	length: Int
+api-stdlib-00c32095f78bcf3d	internal	extern function	<stdlib/core/numeric_ops.rusk>	__shr__	extern fn __shr__(x: Int128, amount: Int) -> Int128
+api-stdlib-00f5658424c17771	public	extern function	<stdlib/algorithms/sequence.rusk>	fold	extern fn fold<S, A, F, I, T>(source: S, seed: A, callback: F) -> A
+api-stdlib-014326feac8bc136	public	field	<stdlib/data_structures/mex-update.rusk>	MexUpdate.values	values: IntArray
+api-stdlib-014e822ccc258a11	internal	extern function	<stdlib/collections/vec.rusk>	__setitem__	extern fn __setitem__<T>(a: Vec<T>, i: Int, x: T) -> T
+api-stdlib-01640fe2dc3cc720	public	function	<stdlib/algorithms/scalar.rusk>	abs	fn abs(x: Int) -> Int
+api-stdlib-01b4b9cce9b5a273	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_ordered__	extern symbol __runtime_ordered__
+api-stdlib-023773a3231fae10	internal	extern function	<stdlib/data_structures/ordered.rusk>	__iter__	extern fn __iter__<K, V>(a: OrderedDict<K,  V>) -> OrderedDictIter<K, V>
+api-stdlib-02dd4c1017e6e465	internal	extern function	<stdlib/core/comparison.rusk>	__eq__	extern fn __eq__(a: Char, b: Char) -> Bool
+api-stdlib-02ede16c78596995	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__hash__	extern fn __hash__(a: BitVec) -> Int
+api-stdlib-02efe84ab3b793cc	internal	extern function	<stdlib/collections/hash.rusk>	__copy__	extern fn __copy__<K>(it: Iter<Set<K>>) -> Iter<Set<K>>
+api-stdlib-02f2636f3b13cfea	public	field	<stdlib/collections/slice.rusk>	Slice.length	length: Int
+api-stdlib-0305f9015c806e8a	public	extern function	<stdlib/data_structures/ordered.rusk>	is_empty	extern fn is_empty<K, V>(a: OrderedDict<K,  V>) -> Bool
+api-stdlib-0371ba337587218d	public	function	<stdlib/data_structures/counter.rusk>	len	fn len<K>(counter: Counter<K>) -> Int
+api-stdlib-037bc4288e19246e	public	function	<stdlib/data_structures/priority-queue.rusk>	pop	fn pop<T, F>(queue: PriorityQueue<T,  F>) -> T
+api-stdlib-04181ae89087f69d	public	function	<stdlib/math/modint.rusk>	ModInt998244353	fn ModInt998244353(value: Int) -> ModInt998244353
+api-stdlib-04405b76442e5358	public	extern function	<stdlib/algorithms/selection.rusk>	partial_sort	extern fn partial_sort<T>(a: Vec<T>, n: Int) -> Unit
+api-stdlib-0449480c13860c1d	internal	extern function	<stdlib/iter/lazy.rusk>	__iter_has_next__	extern fn __iter_has_next__<I, F, T>(it: Filtered<I,  F,  T>) -> Bool
+api-stdlib-0472f27cc69e3adf	internal	extern function	<stdlib/collections/int-array.rusk>	__iter__	extern fn __iter__(a: IntArray) -> IntArrayIter
+api-stdlib-048a90c66793bbd3	internal	extern function	<stdlib/core/comparison.rusk>	__ge__	extern fn __ge__(a: Char, b: Char) -> Bool
+api-stdlib-04938802c949ab03	internal	extern function	<stdlib/core/integer.rusk>	__mod__	extern fn __mod__(a: Int, b: Int) -> Int
+api-stdlib-0509689704a4cf7e	public	function	<stdlib/graph/graph.rusk>	Graph	fn Graph(n: Int, edges: Vec<Tuple<Int,  Int,  Int>>, *, directed: Bool = false) -> Graph
+api-stdlib-051a7ef936a01dc2	public	extern function	<stdlib/collections/hash.rusk>	keys	extern fn keys<K, V>(x: Dict<K,  V>) -> Vec<K>
+api-stdlib-0521aa28d3d8815a	public	extern function	<stdlib/algorithms/sequence.rusk>	any	extern fn any<S, F, I, T>(source: S, predicate: F) -> Bool
+api-stdlib-056b46b99cba4e98	public	extern function	<stdlib/core/constructors.rusk>	Bool	extern fn Bool() -> Bool
+api-stdlib-05991649a4709a64	public	function	<stdlib/data_structures/ordered.rusk>	values	fn values<K, V>(a: OrderedDict<K,  V>) -> Vec<V>
+api-stdlib-05ba387ce49679f0	internal	extern function	<stdlib/data_structures/ordered.rusk>	__iter__	extern fn __iter__<K>(a: OrderedSet<K>) -> OrderedSetIter<K>
+api-stdlib-05e0412cb0371798	public	extern function	<stdlib/collections/option.rusk>	unwrap	extern fn unwrap<T>(x: Option<T>) -> T
+api-stdlib-060961c728973aa9	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__shr__	extern fn __shr__(a: BitVec, n: Int) -> BitVec
+api-stdlib-0643a2991e8936b0	internal	extern function	<stdlib/data_structures/deque.rusk>	__iter_next__	extern fn __iter_next__<T>(it: DequeIter<T>) -> T
+api-stdlib-0680366bcf09ef58	public	function	<stdlib/data_structures/counter.rusk>	most_common	fn most_common<K>(counter: Counter<K>, limit: Int) -> Vec<Tuple<K, Int>>
+api-stdlib-06bd8339e13c0aec	public	extern function	<stdlib/core/conversion.rusk>	Int	extern fn Int(x: Int) -> Int
+api-stdlib-07b23b39f595443f	public	function	<stdlib/graph/graph.rusk>	add_edge	fn add_edge(graph: Graph, from: Int, to: Int, weight: Int) -> Unit
+api-stdlib-088c000640cf9b38	internal	extern function	<stdlib/core/integer.rusk>	__div__	extern fn __div__(a: Int, b: Int) -> Int
+api-stdlib-08aea7acdba0c021	public	function	<stdlib/data_structures/persistent-segtree.rusk>	get	fn get<T, Op>(tree: PersistentSegTree<T,  Op>, index: Int) -> T
+api-stdlib-0906c3ad72ce6362	public	extern function	<stdlib/collections/vec.rusk>	reverse	extern fn reverse<T>(a: Vec<T>) -> Unit
+api-stdlib-0916f134d5769710	public	field	<stdlib/graph/rooted-tree.rusk>	RootedTree.parents	parents: IntArray
+api-stdlib-0946fb99c233046e	public	function	<stdlib/graph/general-graph.rusk>	dijkstra	fn dijkstra(n: Int, edges: Vec<Tuple<Int,  Int,  Int>>, source: Int) -> Vec<Option<Int128>>
+api-stdlib-096f680ab42f95a1	internal	extern function	<stdlib/core/int128.rusk>	__pos__	extern fn __pos__(x: Int128) -> Int128
+api-stdlib-09cab80f8e15f1ad	public	field	<stdlib/data_structures/segtree.rusk>	SegTree.size	size: Int
+api-stdlib-0aad80c97d03dfed	internal	extern function	<stdlib/math/modint.rusk>	__mul__	extern fn __mul__<M: Int>(a: Int, b: ModInt<M>) -> ModInt<M>
+api-stdlib-0b5982f0eed30429	internal	extern function	<stdlib/core/numeric_ops.rusk>	__shr__	extern fn __shr__(x: Int, amount: Int) -> Int
+api-stdlib-0b7323d2eacc71ed	internal	extern function	<stdlib/collections/vec.rusk>	__add__	extern fn __add__<T>(a: Vec<T>, b: Vec<T>) -> Vec<T>
+api-stdlib-0b8f0032bc69789d	public	extern type	<stdlib/data_structures/deque.rusk>	DequeIter	extern type<T> DequeIter<T>
+api-stdlib-0ba27162608953eb	internal	extern function	<stdlib/collections/hash.rusk>	__iter_next__	extern fn __iter_next__<K>(it: Iter<Set<K>>) -> K
+api-stdlib-0bad455c810bdd30	internal	extern function	<stdlib/io/bool.rusk>	__read__	extern fn __read__() -> Bool
+api-stdlib-0bb2b3098723b962	internal	extern function	<stdlib/math/big-int.rusk>	__bitand__	extern fn __bitand__(a: BigInt, b: BigInt) -> BigInt
+api-stdlib-0bd1df1eeff3205b	internal	extern function	<stdlib/iter/range.rusk>	__copy__	extern fn __copy__(source: SteppedRange) -> SteppedRange
+api-stdlib-0c0a710a68cf96d1	public	extern function	<stdlib/collections/vec.rusk>	bisect_left	extern fn bisect_left<T>(a: Vec<T>, x: T) -> Int
+api-stdlib-0c1e345a70e4ebe7	internal	extern function	<stdlib/core/comparison.rusk>	__ge__	extern fn __ge__(a: Str, b: Str) -> Bool
+api-stdlib-0c299827c75be803	public	extern function	<stdlib/collections/hash.rusk>	get	extern fn get<K>(x: Set<K>, key: K) -> Option<K>
+api-stdlib-0c344c83f10af021	public	function	<stdlib/core/ordering.rusk>	partial_cmp	fn partial_cmp(a: Float, b: Float) -> Option<Ordering>
+api-stdlib-0c3797f6d5c7f9cc	public	field	<stdlib/data_structures/sum-segtree.rusk>	SumSegTree.size	size: Int
+api-stdlib-0ceee76a2549ffb2	public	function	<stdlib/data_structures/fenwick-tree.rusk>	FenwickTree	fn FenwickTree<T>(n: Int, zero: T) -> FenwickTree<T>
+api-stdlib-0d421621999f1e88	public	function	<stdlib/data_structures/mex-update.rusk>	set	fn set(table: MexUpdate, position: Int, value: Int) -> Unit
+api-stdlib-0d8f1bb5828b8d43	internal	extern function	<stdlib/collections/option.rusk>	__bool__	extern fn __bool__<T>(x: Option<T>) -> Bool
+api-stdlib-0e3281e5ce49f41b	public	extern function	<stdlib/core/conversion.rusk>	Bool	extern fn Bool(x: Char) -> Bool
+api-stdlib-0e3e88aff9d05e37	internal	extern function	<stdlib/math/modint.rusk>	__add__	extern fn __add__<M: Int>(a: ModInt<M>, b: ModInt<M>) -> ModInt<M>
+api-stdlib-0e56e9c3239e3c93	public	field	<stdlib/data_structures/rollback-unionfind.rusk>	RollbackUnionFindChange.root	root: Int
+api-stdlib-0e6b64faf397ef46	internal	extern function	<stdlib/collections/value-array.rusk>	__iter_has_next__	extern fn __iter_has_next__<T>(it: ValueArrayIter<T>) -> Bool
+api-stdlib-0e95550342d53544	public	struct	<stdlib/data_structures/priority-queue.rusk>	PriorityQueue	struct PriorityQueue<T, F>
+api-stdlib-0eada5f3801f6966	public	extern function	<stdlib/string/suffix-array.rusk>	lcp_array	extern fn lcp_array(text: Str, suffixes: Vec<Int>) -> Vec<Int>
+api-stdlib-0eed6c8afe4f5324	public	function	<stdlib/data_structures/rollback-unionfind.rusk>	size	fn size(uf: readonly RollbackUnionFind, vertex: Int) -> Int
+api-stdlib-0f0d35abc11eb933	internal	extern function	<stdlib/data_structures/ordered.rusk>	__iter_next__	extern fn __iter_next__<K>(it: MultiSetIter<K>) -> K
+api-stdlib-0f157885c613625b	public	extern type	<stdlib/iter/adapters.rusk>	ReverseRangeIter	extern type ReverseRangeIter
+api-stdlib-0f3d5b5541021f98	internal	extern function	<stdlib/derive/aggregates.rusk>	product_write_body	extern fn product_write_body<T>(value: T) -> Unit
+api-stdlib-0f48ba9cc1e2af55	public	function	<stdlib/core/objects.rusk>	copy	fn copy<T>(value: T) -> T
+api-stdlib-0f4a68c4b6e973f5	public	variant	<stdlib/collections/option_type.rusk>	Option::None	None
+api-stdlib-100a40f0f14fd6ad	public	function	<stdlib/data_structures/priority-queue.rusk>	is_empty	fn is_empty<T, F>(queue: PriorityQueue<T,  F>) -> Bool
+api-stdlib-101a40289dd9696a	public	field	<stdlib/data_structures/fenwick-tree.rusk>	FenwickTree.zero	zero: T
+api-stdlib-107c79873fc45bef	internal	extern function	<stdlib/collections/hash.rusk>	__assign__	extern fn __assign__<K, V>(target: Dict<K,  V>, source: Dict<K,  V>) -> Unit
+api-stdlib-1088536204321535	internal	extern function	<stdlib/math/modint.rusk>	__mul__	extern fn __mul__<M: Int>(a: ModInt<M>, b: Int) -> ModInt<M>
+api-stdlib-108d3c675b75c624	internal	extern function	<stdlib/math/big-int.rusk>	__bool__	extern fn __bool__(a: BigInt) -> Bool
+api-stdlib-10cc2c5273fd3888	public	function	<stdlib/data_structures/persistent-segtree.rusk>	prod	fn prod<T, Op>(tree: PersistentSegTree<T,  Op>, left: Int, right: Int) -> T
+api-stdlib-10f799c9e34aae00	internal	function	<stdlib/algorithms/permutation.rusk>	__permutation_less__	fn __permutation_less__<T, F>(values: Vec<T>, left: Int, right: Int, compare: F) -> Bool
+api-stdlib-117d7f80c5c4a438	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_extended_sequences__	extern symbol __runtime_extended_sequences__
+api-stdlib-11b60667f652a854	internal	function	<stdlib/graph/graph.rusk>	__graph_add_edge__	fn __graph_add_edge__(graph: Graph, from: Int, to: Int, weight: Int, directed: Bool) -> Unit
+api-stdlib-11bb966542f0ac01	public	extern type	<stdlib/core/int128.rusk>	Int128	extern type Int128
+api-stdlib-11f7fe0f63d9612d	public	function	<stdlib/data_structures/sum-segtree.rusk>	prod	fn prod<T>(seg: SumSegTree<T>, left: Int, right: Int) -> T
+api-stdlib-124044f64ffb507e	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__ne__	extern fn __ne__(a: BitVec, b: BitVec) -> Bool
+api-stdlib-12689954f9d93ab8	internal	extern function	<stdlib/iter/range.rusk>	__range__	extern fn __range__(start: Int, end: Int) -> Range
+api-stdlib-12779d9467cc13f1	public	function	<stdlib/collections/slice.rusk>	readonly_slice	fn readonly_slice<T>(owner: Deque<T>) -> readonly Slice<Deque<T>, T>
+api-stdlib-12928db6fd84a25e	public	extern type	<stdlib/data_structures/array.rusk>	Array	extern type<T, N: Int> Array
+api-stdlib-129402cf03a1bb74	public	extern function	<stdlib/collections/sequence_order.rusk>	sequence_element_less	extern fn sequence_element_less<T>(a: T, b: T) -> Bool
+api-stdlib-129c90662ece4907	internal	extern function	<stdlib/core/int128.rusk>	__read__	extern fn __read__() -> Int128
+api-stdlib-12a975101ad5c1f9	public	function	<stdlib/data_structures/int-segtree.rusk>	get	fn get<T, F>(seg: ValueSegTree<T,  F>, position: Int) -> T
+api-stdlib-12b3c8ee79b24adf	public	field	<stdlib/data_structures/prefix-sum-2d.rusk>	Imos2D.width	width: Int
+api-stdlib-12cdc4b6bf9a989e	public	function	<stdlib/data_structures/int-segtree.rusk>	SegTree	fn SegTree<T, F>(values: ValueArray<T>, identity: T, operation: F) -> ValueSegTree<T, F>
+api-stdlib-12d1844d5a6dd8e6	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__shl__	extern fn __shl__<N: Int>(a: Bits<N>, n: Int) -> Bits<N>
+api-stdlib-12f3212e136c1fce	public	function	<stdlib/core/metadata.rusk>	compiler_modified	fn compiler_modified() -> Option<Bool>
+api-stdlib-12fdf2f80d5b4e0f	public	function	<stdlib/data_structures/potentialized-unionfind.rusk>	PotentializedUnionFind	fn PotentializedUnionFind<T, Combine, Inverse>(n: Int, identity: T, combine: Combine, inverse: Inverse) -> PotentializedUnionFind<T, Combine, Inverse>
+api-stdlib-130676dddf0c2fec	public	extern function	<stdlib/collections/option.rusk>	is_none	extern fn is_none<T>(x: Option<T>) -> Bool
+api-stdlib-130bceef2ee7219f	public	function	<stdlib/data_structures/counter.rusk>	dec	fn dec<K>(counter: Counter<K>, key: K) -> Unit
+api-stdlib-1346c23a472c7227	public	field	<stdlib/data_structures/segtree.rusk>	SegTree.values	values: Vec<T>
+api-stdlib-136d357ff3a94ba7	public	extern function	<stdlib/core/metadata.rusk>	compiler_version	extern fn compiler_version() -> Str
+api-stdlib-13e213eed70aef1c	public	extern type	<stdlib/data_structures/ordered.rusk>	OrderedSetIter	extern type<K> OrderedSetIter
+api-stdlib-143149f4e60b2d31	internal	extern function	<stdlib/collections/hash.rusk>	__iter_has_next__	extern fn __iter_has_next__<K>(it: Iter<Set<K>>) -> Bool
+api-stdlib-143eaac2ce94c3d4	public	function	<stdlib/data_structures/persistent-segtree.rusk>	updated	fn updated<T, Op>(tree: PersistentSegTree<T,  Op>, index: Int, value: T) -> PersistentSegTree<T, Op>
+api-stdlib-14460794b02656c6	internal	extern function	<stdlib/derive/aggregates.rusk>	product_greater_equal_body	extern fn product_greater_equal_body<T>(a: T, b: T) -> Bool
+api-stdlib-1456d5db499f7047	internal	extern function	<stdlib/math/big-int.rusk>	__neg__	extern fn __neg__(a: BigInt) -> BigInt
+api-stdlib-14ba185d602e6c56	public	function	<stdlib/graph/rooted-tree.rusk>	postorder	fn postorder(tree: RootedTree) -> Vec<Int>
+api-stdlib-153f55bf8001ccf8	internal	function	<stdlib/math/modint.rusk>	__div__	fn __div__<M: Int>(a: ModInt<M>, b: Int) -> ModInt<M>
+api-stdlib-15432d3725a038d3	public	extern function	<stdlib/core/float.rusk>	round	extern fn round(x: Float) -> Float
+api-stdlib-156e9807eb223dee	public	extern function	<stdlib/data_structures/ordered.rusk>	lower_bound	extern fn lower_bound<K>(a: MultiSet<K>, key: K) -> Option<K>
+api-stdlib-1588f8eadae5e868	internal	extern function	<stdlib/collections/vec.rusk>	__ge__	extern fn __ge__<T>(a: Vec<T>, b: Vec<T>) -> Bool
+api-stdlib-15a77fa23934ea4c	public	function	<stdlib/math/big-int.rusk>	max	fn max(a: BigInt, b: BigInt) -> BigInt
+api-stdlib-15b25e0aeeda3233	internal	extern function	<stdlib/math/big-int.rusk>	__shr__	extern fn __shr__(a: BigInt, n: Int) -> BigInt
+api-stdlib-15ddc795bb8d1ea6	public	field	<stdlib/algorithms/permutation.rusk>	Permutations.busy	busy: Bool
+api-stdlib-15fab48c7f8391ca	public	function	<stdlib/data_structures/lazy-segtree.rusk>	LazySegTree	fn LazySegTree<S, F, Op, Map, Compose>(values: Vec<S>, identity: S, identity_action: F, operation: Op, mapping: Map, composition: Compose) -> LazySegTree<S, F, Op, Map, Compose>
+api-stdlib-163357de28e4da8c	public	field	<stdlib/graph/tree.rusk>	Tree.graph	graph: Graph
+api-stdlib-1665d8c5d1531ef2	public	field	<stdlib/graph/shortest-path.rusk>	ShortestPaths.predecessors	predecessors: IntArray
+api-stdlib-16dd7bca47a10059	internal	extern function	<stdlib/data_structures/array.rusk>	__copy__	extern fn __copy__<T, N: Int>(it: ArrayIter<T,  N>) -> ArrayIter<T, N>
+api-stdlib-16e480bd31a567bc	public	function	<stdlib/algorithms/permutation.rusk>	prev_permutation	fn prev_permutation<T>(values: Vec<T>) -> Bool
+api-stdlib-170c9742544bf755	internal	extern function	<stdlib/math/big-int.rusk>	__shl__	extern fn __shl__(a: BigInt, n: Int) -> BigInt
+api-stdlib-176735746fb6fe18	public	extern function	<stdlib/data_structures/ordered.rusk>	first	extern fn first<K, V>(a: OrderedDict<K,  V>) -> Option<K>
+api-stdlib-178170fb0d3e173d	internal	extern function	<stdlib/core/objects.rusk>	__assign__	extern fn __assign__(x: Char, y: Char) -> Unit
+api-stdlib-17cbe0c36bd8fd25	internal	extern function	<stdlib/iter/adapters.rusk>	__iter_next__	extern fn __iter_next__(it: ReverseRangeIter) -> Int
+api-stdlib-1855fdf605f3e68d	public	extern function	<stdlib/core/float.rusk>	is_finite	extern fn is_finite(x: Float) -> Bool
+api-stdlib-185f2a0c6164c102	public	field	<stdlib/graph/tree-queries.rusk>	Lca.root_distances	root_distances: Vec<Int128>
+api-stdlib-18629e15ee75b2c9	public	field	<stdlib/data_structures/int-segtree.rusk>	ValueSegTree.length	length: Int
+api-stdlib-1885b69286fbaf4d	public	extern function	<stdlib/collections/int-array.rusk>	pop_back	extern fn pop_back(a: IntArray) -> Int
+api-stdlib-1897e50e1241d610	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	ValueLazySegTree.values	values: ValueArray<S>
+api-stdlib-18cd0b7b1b9fe67b	internal	extern function	<stdlib/iter/range.rusk>	__copy__	extern fn __copy__(it: SteppedRangeIter) -> SteppedRangeIter
+api-stdlib-192e523b981b5dcb	internal	extern function	<stdlib/collections/vec.rusk>	__gt__	extern fn __gt__<T>(a: Vec<T>, b: Vec<T>) -> Bool
+api-stdlib-19439ee40d05ac3f	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__shl__	extern fn __shl__(a: BitVec, n: Int) -> BitVec
+api-stdlib-1989f1128157fa34	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__bitxor__	extern fn __bitxor__<N: Int>(a: Bits<N>, b: Bits<N>) -> Bits<N>
+api-stdlib-199b37e18461acf2	internal	extern function	<stdlib/core/int128.rusk>	__ge__	extern fn __ge__(a: Int128, b: Int128) -> Bool
+api-stdlib-19bcbd38c5037dc8	internal	extern function	<stdlib/math/big-int.rusk>	__bitor__	extern fn __bitor__(a: BigInt, b: BigInt) -> BigInt
+api-stdlib-1a3b984c9e9a4205	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	ValueLazySegTree.size	size: Int
+api-stdlib-1a5d809bdc44bec7	public	extern function	<stdlib/core/checks.rusk>	assert	extern fn assert(condition: Bool) -> Unit
+api-stdlib-1a8213f8bffccabc	public	extern function	<stdlib/data_structures/ordered.rusk>	MultiSet	extern fn MultiSet<K>() -> MultiSet<K>
+api-stdlib-1a96d35d1b2f5abc	public	function	<stdlib/data_structures/lazy-segtree.rusk>	apply_range	fn apply_range<S, F, Op, Map, Compose>(seg: LazySegTree<S,  F,  Op,  Map,  Compose>, left: Int, right: Int, action: F) -> Unit
+api-stdlib-1aa2de3f9249ad51	internal	extern function	<stdlib/core/float.rusk>	__ne__	extern fn __ne__(a: Float, b: Float) -> Bool
+api-stdlib-1aca53d2f641f98a	public	function	<stdlib/collections/slice.rusk>	slice	fn slice<S, T>(view: Slice<S,  T>, left: Int, right: Int) -> Slice<S, T>
+api-stdlib-1aec28a39c40556e	internal	extern function	<stdlib/core/objects.rusk>	__copy__	extern fn __copy__(x: Unit) -> Unit
+api-stdlib-1b014f11165722c8	internal	extern function	<stdlib/math/modint.rusk>	__eq__	extern fn __eq__<M: Int>(a: ModInt<M>, b: ModInt<M>) -> Bool
+api-stdlib-1b10504a396d68d5	public	extern function	<stdlib/data_structures/deque.rusk>	push_back	extern fn push_back<T>(a: Deque<T>, value: T) -> Unit
+api-stdlib-1b18014b697e5a4b	public	extern function	<stdlib/algorithms/aggregate.rusk>	argmin	extern fn argmin<S, I, T>(source: S) -> Option<Int>
+api-stdlib-1b61d2fdc3354ba8	public	extern function	<stdlib/data_structures/ordered.rusk>	OrderedSet	extern fn OrderedSet<K>() -> OrderedSet<K>
+api-stdlib-1b77371322eb09a9	public	extern function	<stdlib/core/int128.rusk>	Int128	extern fn Int128(x: Bool) -> Int128
+api-stdlib-1b7e78f07bb2bf7b	public	struct	<stdlib/data_structures/potentialized-unionfind.rusk>	PotentializedUnionFind	struct PotentializedUnionFind<T, Combine, Inverse>
+api-stdlib-1bc4cfdebe794a49	internal	extern function	<stdlib/collections/vec.rusk>	__not__	extern fn __not__<T>(a: Vec<T>) -> Bool
+api-stdlib-1bef8c2df4f59604	public	function	<stdlib/data_structures/counter.rusk>	get	fn get<K>(counter: Counter<K>, key: K) -> Int
+api-stdlib-1bfd667913c489a3	public	extern function	<stdlib/core/constructors.rusk>	Str	extern fn Str(a: Vec<Char>) -> Str
+api-stdlib-1c0911c38f3083de	internal	function	<stdlib/graph/general-graph.rusk>	__graph_adjacency__	fn __graph_adjacency__(n: Int, edges: Vec<Tuple<Int,  Int>>, reverse: Bool) -> Vec<Vec<Int>>
+api-stdlib-1c189c3af3ee52bd	public	function	<stdlib/data_structures/rollback-unionfind.rusk>	unite	fn unite(uf: RollbackUnionFind, u: Int, v: Int) -> Bool
+api-stdlib-1c453ed05006ad5b	internal	extern function	<stdlib/core/comparison.rusk>	__lt__	extern fn __lt__(a: Int, b: Int) -> Bool
+api-stdlib-1c5a14f2a544b2ff	public	field	<stdlib/graph/rooted-tree.rusk>	RootedTree.exit_order	exit_order: Vec<Int>
+api-stdlib-1c9082fa9f47eed7	internal	extern function	<stdlib/math/big-int.rusk>	__read__	extern fn __read__() -> BigInt
+api-stdlib-1c997bc3c0607b66	internal	function	<stdlib/core/minmax.rusk>	__max__	fn __max__<T>(a: T, b: T) -> T
+api-stdlib-1ce3234992f55b01	public	field	<stdlib/graph/rooted-tree.rusk>	RootedTree.entry_order	entry_order: Vec<Int>
+api-stdlib-1d09797f7d1baef4	public	field	<stdlib/data_structures/sum-segtree.rusk>	SumSegTree.zero	zero: T
+api-stdlib-1d1a3be6d6d2ff54	internal	function	<stdlib/data_structures/persistent-segtree.rusk>	__copy__	fn __copy__<T, Op>(tree: PersistentSegTree<T,  Op>) -> PersistentSegTree<T, Op>
+api-stdlib-1d2600cb4f7d9833	internal	function	<stdlib/graph/tree-queries.rusk>	__tree_walk__	fn __tree_walk__(tree: Tree, source: Int, weighted: Bool, restore: Bool) -> Tuple<Int, ShortestPaths>
+api-stdlib-1d35e29170a1f48f	public	extern function	<stdlib/core/conversion.rusk>	Char	extern fn Char(x: Bool) -> Char
+api-stdlib-1dccc60a541de852	public	function	<stdlib/data_structures/compress.rusk>	ids	fn ids<T>(table: Compress<T>, values: Vec<T>) -> Vec<Int>
+api-stdlib-1df8636295c9c67b	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_collections__	extern symbol __runtime_collections__
+api-stdlib-1f28daf1ea83ae53	public	extern function	<stdlib/data_structures/ordered.rusk>	insert	extern fn insert<K>(a: OrderedSet<K>, key: K) -> Bool
+api-stdlib-1f3407381aacf7f2	public	struct	<stdlib/data_structures/rollback-unionfind.rusk>	RollbackUnionFind	struct RollbackUnionFind
+api-stdlib-1f47c4147778203d	public	extern function	<stdlib/collections/int-array.rusk>	push_back	extern fn push_back(a: IntArray, value: Int) -> Unit
+api-stdlib-1f6f5fb80a2b8148	internal	extern function	<stdlib/collections/int-array.rusk>	__hash__	extern fn __hash__(a: IntArray) -> Int
+api-stdlib-203a87add5c9edbb	internal	extern function	<stdlib/collections/option.rusk>	__coalesce_test__	extern fn __coalesce_test__<T>(x: Option<T>) -> Bool
+api-stdlib-2098b1fe3db1b543	public	extern function	<stdlib/iter/adapters.rusk>	reversed	extern fn reversed<T>(source: Vec<T>) -> ReverseVecIter<T>
+api-stdlib-213737ad0309e9e1	public	function	<stdlib/data_structures/int-segtree.rusk>	set	fn set<F>(seg: IntSegTree<F>, position: Int, value: Int) -> Unit
+api-stdlib-216367a5541ceac3	public	extern function	<stdlib/algorithms/aggregate.rusk>	max_by_comp	extern fn max_by_comp<S, I, T, F>(source: S, compare: F) -> Option<T>
+api-stdlib-21711dd2752c8ffa	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_hash_collections__	extern symbol __runtime_hash_collections__
+api-stdlib-217a4d8a2f6440fa	public	extern type	<stdlib/data_structures/ordered.rusk>	MultiSet	extern type<K> MultiSet
+api-stdlib-217f43b80e92afdb	public	function	<stdlib/data_structures/rollback-unionfind.rusk>	RollbackUnionFind	fn RollbackUnionFind(n: Int) -> RollbackUnionFind
+api-stdlib-21ae8d616a44d986	public	function	<stdlib/collections/slice.rusk>	readonly_slice	fn readonly_slice<S, T>(view: Slice<S,  T>) -> readonly Slice<S, T>
+api-stdlib-21ba9b6d9bdb605d	public	field	<stdlib/data_structures/priority-queue.rusk>	PriorityQueue.compare	compare: F
+api-stdlib-21c1ef73d82d6d41	public	extern function	<stdlib/data_structures/deque.rusk>	back	extern fn back<T>(a: Deque<T>) -> T
+api-stdlib-21ce0a74542f59bb	internal	extern function	<stdlib/collections/hash.rusk>	__copy__	extern fn __copy__<K, V>(x: Dict<K,  V>) -> Dict<K, V>
+api-stdlib-223537a0f71c474f	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_base__	extern symbol __runtime_base__
+api-stdlib-223c9c907a60c0d4	internal	extern function	<stdlib/iter/adapters.rusk>	__iter_next__	extern fn __iter_next__<I, J, A, B>(it: Zipped<I,  J,  A,  B>) -> Tuple<A, B>
+api-stdlib-22782b81d66192a4	internal	extern function	<stdlib/collections/vec.rusk>	__lt__	extern fn __lt__<T>(a: Vec<T>, b: Vec<T>) -> Bool
+api-stdlib-228cb558b7d42ad3	internal	function	<stdlib/data_structures/int-lazy-segtree.rusk>	__value_lazy_prod_reference__	fn __value_lazy_prod_reference__<S, Tree>(seg: Tree, left: Int, right: Int) -> S
+api-stdlib-22d5b3d3a3572d15	internal	extern function	<stdlib/core/integer.rusk>	__sub__	extern fn __sub__(a: Int, b: Int) -> Int
+api-stdlib-2308c28967bfcdd0	public	function	<stdlib/graph/rooted-tree.rusk>	RootedTree	fn RootedTree(n: Int, edges: Vec<Tuple<Int,  Int>>, root: Int) -> RootedTree
+api-stdlib-23656ba55820b670	public	variant	<stdlib/collections/option_type.rusk>	Option::Some	Some(T)
+api-stdlib-2423a6689635a1dc	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_numeric_ops__	extern symbol __runtime_numeric_ops__
+api-stdlib-2461feab6e04bdf5	public	enum	<stdlib/core/ordering.rusk>	Ordering	enum Ordering
+api-stdlib-2463014e1f242154	internal	extern function	<stdlib/derive/aggregates.rusk>	aggregate_hash_body	extern fn aggregate_hash_body<T>(value: T) -> Int
+api-stdlib-248ddb2128096e42	public	function	<stdlib/math/prime-sieve.rusk>	is_prime	fn is_prime(sieve: PrimeSieve, n: Int) -> Bool
+api-stdlib-24932e0735aedbfe	public	function	<stdlib/data_structures/int-segtree.rusk>	min_left	fn min_left<F, P>(seg: IntSegTree<F>, right: Int, predicate: P) -> Int
+api-stdlib-255355c96788f44d	public	extern type	<stdlib/collections/vec.rusk>	Iter	extern type<T> Iter<Vec<T>>
+api-stdlib-25707da56cdb59ba	public	type alias	<stdlib/collections/int-array.rusk>	IntArray	type IntArray = ValueArray<Int>
+api-stdlib-26480065aac824d2	public	field	<stdlib/data_structures/lazy-segtree.rusk>	LazySegTree.operation	operation: Op
+api-stdlib-26e3750e6ea205fe	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__bitor__	extern fn __bitor__(a: BitVec, b: BitVec) -> BitVec
+api-stdlib-271b4c444c71effb	internal	extern function	<stdlib/collections/int-array.rusk>	__iter__	extern fn __iter__(it: IntArrayIter) -> IntArrayIter
+api-stdlib-27436da57d0c5f8a	internal	function	<stdlib/math/number-theory.rusk>	__extended_gcd__	fn __extended_gcd__(a: Int128, b: Int128) -> Tuple<Int128, Int128, Int128>
+api-stdlib-275982436abed3e2	internal	extern function	<stdlib/core/int128.rusk>	__lt__	extern fn __lt__(a: Int128, b: Int128) -> Bool
+api-stdlib-27ee84b8bdc5559e	internal	extern function	<stdlib/core/comparison.rusk>	__le__	extern fn __le__(a: Str, b: Str) -> Bool
+api-stdlib-27fc8dccefdc3900	public	extern function	<stdlib/core/float.rusk>	Float	extern fn Float(x: Int) -> Float
+api-stdlib-28210e601e03f9ca	public	function	<stdlib/graph/general-graph.rusk>	topological_sort	fn topological_sort(n: Int, edges: Vec<Tuple<Int,  Int>>) -> Option<Vec<Int>>
+api-stdlib-284fedb0d08a47f5	internal	extern function	<stdlib/iter/adapters.rusk>	__iter__	extern fn __iter__<T>(it: ReverseVecIter<T>) -> ReverseVecIter<T>
+api-stdlib-28cd13ebd40c11b0	internal	extern function	<stdlib/math/big-int.rusk>	__imul__	extern fn __imul__(a: BigInt, b: BigInt) -> Unit
+api-stdlib-28ed827ed36adcda	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	ValueLazySegTree.identity	identity: S
+api-stdlib-2907e68949262cb8	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__assign__	extern fn __assign__(a: BitVecIter, b: BitVecIter) -> Unit
+api-stdlib-290dc711d39a9d54	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	ValueLazySegTree.has_lazy	has_lazy: ValueArray<Bool>
+api-stdlib-29ca9191d6af6b5e	public	extern function	<stdlib/data_structures/ordered.rusk>	last	extern fn last<K>(a: MultiSet<K>) -> Option<K>
+api-stdlib-29e42a5558a91d8f	public	extern function	<stdlib/collections/hash.rusk>	len	extern fn len<K>(x: Set<K>) -> Int
+api-stdlib-2a861880fd037108	public	extern function	<stdlib/algorithms/aggregate.rusk>	min	extern fn min<S, I, T>(source: S) -> Option<T>
+api-stdlib-2ac1e2d046765e40	internal	function	<stdlib/core/ordering.rusk>	__ordering_gt__	fn __ordering_gt__<A, B>(a: A, b: B) -> Bool
+api-stdlib-2af97cca4f850cbd	internal	extern function	<stdlib/collections/vec.rusk>	__read__	extern fn __read__<T>(count: Int) -> Vec<T>
+api-stdlib-2b3770a55b187e61	public	extern function	<stdlib/data_structures/compress.rusk>	len	extern fn len<T>(table: Compress<T>) -> Int
+api-stdlib-2b55bf63794e7384	public	field	<stdlib/data_structures/counter.rusk>	Counter.frequency	frequency: OrderedSet<Tuple<Int, K>>
+api-stdlib-2b7fbeb36473678d	public	function	<stdlib/data_structures/ordered.rusk>	keys	fn keys<K>(a: OrderedSet<K>) -> Vec<K>
+api-stdlib-2c43896a3c5b2ecb	internal	extern function	<stdlib/iter/adapters.rusk>	__iter__	extern fn __iter__<I, J, A, B>(it: Zipped<I,  J,  A,  B>) -> Zipped<I, J, A, B>
+api-stdlib-2c5d77478e162269	public	function	<stdlib/algorithms/permutation.rusk>	prev_permutation_by_comp	fn prev_permutation_by_comp<T, F>(values: Vec<T>, compare: F) -> Bool
+api-stdlib-2c8ca52626e358a9	public	function	<stdlib/data_structures/fenwick-tree.rusk>	FenwickTree	fn FenwickTree<T>(values: Vec<T>, zero: T) -> FenwickTree<T>
+api-stdlib-2c955b22b824c216	public	extern function	<stdlib/data_structures/ordered.rusk>	last	extern fn last<K, V>(a: OrderedDict<K,  V>) -> Option<K>
+api-stdlib-2cd61308decee940	internal	extern function	<stdlib/core/int128.rusk>	__not__	extern fn __not__(x: Int128) -> Bool
+api-stdlib-2cdda30d23b5eabe	public	function	<stdlib/data_structures/segtree.rusk>	prod	fn prod<T, F>(seg: SegTree<T,  F>, left: Int, right: Int) -> T
+api-stdlib-2ce692e00b1d3dee	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__bitor__	extern fn __bitor__<N: Int>(a: Bits<N>, b: Bits<N>) -> Bits<N>
+api-stdlib-2d0499f0df63e456	internal	function	<stdlib/core/ordering.rusk>	__cmp__	fn __cmp__(a: Ordering, b: Ordering) -> Ordering
+api-stdlib-2d1d8e6b9c95e4b9	public	extern function	<stdlib/data_structures/bit-vector.rusk>	all	extern fn all<N: Int>(a: Bits<N>) -> Bool
+api-stdlib-2d385f198d7437c4	internal	extern function	<stdlib/iter/adapters.rusk>	__copy__	extern fn __copy__(it: ReverseStrIter) -> ReverseStrIter
+api-stdlib-2d5a00133e6f25a9	internal	extern function	<stdlib/math/modint.rusk>	__sub__	extern fn __sub__<M: Int>(a: ModInt<M>, b: Int) -> ModInt<M>
+api-stdlib-2d77e5f3f5c5f073	public	extern function	<stdlib/collections/value-array.rusk>	len	extern fn len<T>(a: ValueArray<T>) -> Int
+api-stdlib-2d84e3bdd65ee765	public	extern function	<stdlib/collections/int-array.rusk>	set	extern fn set(a: IntArray, i: Int, value: Int) -> Unit
+api-stdlib-2d90309949a8f059	public	field	<stdlib/data_structures/persistent-segtree.rusk>	PersistentSegTree.length	length: Int
+api-stdlib-2dd1106c9cf04cbf	internal	extern function	<stdlib/math/big-int.rusk>	__add__	extern fn __add__(a: BigInt, b: BigInt) -> BigInt
+api-stdlib-2de366f9e6aef702	public	extern function	<stdlib/data_structures/bit-vector.rusk>	get	extern fn get<N: Int>(a: Bits<N>, i: Int) -> Bool
+api-stdlib-2de48f64853080d2	internal	extern function	<stdlib/data_structures/ordered.rusk>	__iter__	extern fn __iter__<K, V>(it: OrderedDictIter<K,  V>) -> OrderedDictIter<K, V>
+api-stdlib-2dec588cd736f730	public	function	<stdlib/data_structures/mex-update.rusk>	MexUpdate	fn MexUpdate(values: Vec<Int>) -> MexUpdate
+api-stdlib-2e3fa8b3662c5002	public	function	<stdlib/data_structures/int-segtree.rusk>	get	fn get<F>(seg: IntSegTree<F>, position: Int) -> Int
+api-stdlib-2e8c63ee0ccf4dc9	public	field	<stdlib/graph/shortest-path.rusk>	ShortestPaths.lengths	lengths: Vec<Int128>
+api-stdlib-2ef803a9197a428b	internal	extern function	<stdlib/core/metadata.rusk>	__compiler_modified__	extern fn __compiler_modified__() -> Bool
+api-stdlib-2efcebb53c5a07d6	public	function	<stdlib/data_structures/prefix-sum-2d.rusk>	build	fn build<T>(table: Imos2D<T>) -> Vec<Vec<T>>
+api-stdlib-2f3668a58653091f	internal	extern function	<stdlib/math/big-int.rusk>	__lt__	extern fn __lt__(a: BigInt, b: BigInt) -> Bool
+api-stdlib-2f44060e615647a9	internal	extern function	<stdlib/core/integer.rusk>	__pos__	extern fn __pos__(x: Int) -> Int
+api-stdlib-2f8a6040ea1032d7	public	extern function	<stdlib/core/float.rusk>	Str	extern fn Str(x: Float) -> Str
+api-stdlib-2fa835f2d865a2d7	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__getitem__	extern fn __getitem__<N: Int>(a: Bits<N>, i: Int) -> readonly Bool
+api-stdlib-2fb958c47a304ebe	public	extern function	<stdlib/data_structures/ordered.rusk>	len	extern fn len<K, V>(a: OrderedDict<K,  V>) -> Int
+api-stdlib-3003078055a0ad06	internal	extern function	<stdlib/core/objects.rusk>	__copy__	extern fn __copy__(x: Str) -> Str
+api-stdlib-30356c42903d46f5	public	function	<stdlib/graph/graph.rusk>	Graph	fn Graph(n: Int) -> Graph
+api-stdlib-30b5fe94c17e6b88	public	field	<stdlib/data_structures/int-segtree.rusk>	IntSegTree.size	size: Int
+api-stdlib-30cab89a843ece98	public	extern function	<stdlib/collections/vec.rusk>	Bool	extern fn Bool<T>(a: Vec<T>) -> Bool
+api-stdlib-30f2646d2948f06e	public	extern function	<stdlib/math/modint.rusk>	ModInt	extern fn ModInt<M: Int>(value: Int) -> ModInt<M>
+api-stdlib-310cc930e8ebe3bc	public	extern function	<stdlib/data_structures/compress.rusk>	id	extern fn id<T>(table: Compress<T>, key: T) -> Int
+api-stdlib-3122052074c5f054	public	function	<stdlib/math/prime-sieve.rusk>	divisors	fn divisors(sieve: PrimeSieve, n: Int) -> Vec<Int>
+api-stdlib-31508a43acdae3dd	public	extern function	<stdlib/algorithms/selection.rusk>	set_union	extern fn set_union<T>(left: Vec<T>, right: Vec<T>) -> Vec<T>
+api-stdlib-3185004fe7213a16	public	extern function	<stdlib/core/constructors.rusk>	Str	extern fn Str() -> Str
+api-stdlib-31865e02f70ba63d	internal	extern function	<stdlib/iter/adapters.rusk>	__iter__	extern fn __iter__(it: ReverseRangeIter) -> ReverseRangeIter
+api-stdlib-31924118e32685e5	public	extern function	<stdlib/core/float.rusk>	Float	extern fn Float(x: Float) -> Float
+api-stdlib-31a733d3c11989e1	public	extern function	<stdlib/collections/option.rusk>	try_read	extern fn try_read<T>() -> Option<T>
+api-stdlib-31b3554fccdc1bc3	internal	extern function	<stdlib/core/numeric_ops.rusk>	__shl__	extern fn __shl__(x: Int128, amount: Int) -> Int128
+api-stdlib-31ba509a46830e02	public	extern function	<stdlib/data_structures/deque.rusk>	get	extern fn get<T>(a: Deque<T>, i: Int) -> T
+api-stdlib-31ee341c746bbf48	public	function	<stdlib/collections/slice.rusk>	slice	fn slice(owner: IntArray, left: Int, right: Int) -> Slice<IntArray, Int>
+api-stdlib-320b780f44095bbf	internal	extern function	<stdlib/data_structures/ordered.rusk>	__copy__	extern fn __copy__<K>(a: MultiSet<K>) -> MultiSet<K>
+api-stdlib-321223572454808a	public	extern function	<stdlib/collections/int-array.rusk>	IntArray	extern fn IntArray() -> IntArray
+api-stdlib-32494b1f2c173c1f	public	function	<stdlib/math/numeric.rusk>	adjacent_difference	fn adjacent_difference<T>(values: Vec<T>) -> Vec<T>
+api-stdlib-32ae885c4f1e2c50	public	extern function	<stdlib/data_structures/ordered.rusk>	erase	extern fn erase<K>(a: OrderedSet<K>, key: K) -> Bool
+api-stdlib-333d5a63f66202fd	public	extern function	<stdlib/data_structures/ordered.rusk>	upper_bound	extern fn upper_bound<K>(a: OrderedSet<K>, key: K) -> Option<K>
+api-stdlib-33442122f2ae20f3	internal	extern function	<stdlib/collections/string.rusk>	__add__	extern fn __add__(c: Char, n: Int) -> Char
+api-stdlib-340b5da587eccbf8	internal	extern function	<stdlib/core/int128.rusk>	__bitxor__	extern fn __bitxor__(a: Int128, b: Int128) -> Int128
+api-stdlib-34174869234b1656	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__copy__	extern fn __copy__(a: BitVec) -> BitVec
+api-stdlib-34313eb6ca7f9573	internal	function	<stdlib/math/big-int.rusk>	__cmp__	fn __cmp__(a: BigInt, b: BigInt) -> Ordering
+api-stdlib-34a8570f4f765a7d	public	field	<stdlib/data_structures/unionfind.rusk>	UnionFind.parents	parents: Vec<Int>
+api-stdlib-34f42f83f9491936	public	field	<stdlib/collections/slice.rusk>	SliceIter.index	index: Int
+api-stdlib-3583dfab0df178ab	internal	function	<stdlib/graph/graph.rusk>	__graph_endpoints__	fn __graph_endpoints__(graph: Graph, undirected_only: Bool) -> Vec<Tuple<Int, Int>>
+api-stdlib-374ee97b0ef1fe99	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__copy__	extern fn __copy__<N: Int>(a: Bits<N>) -> Bits<N>
+api-stdlib-37babca9dc4ab92a	public	field	<stdlib/data_structures/lazy-segtree.rusk>	LazySegTree.size	size: Int
+api-stdlib-37dff3050e04ab95	internal	extern function	<stdlib/iter/adapters.rusk>	__iter_next__	extern fn __iter_next__<T>(it: ReverseVecIter<T>) -> T
+api-stdlib-37e38a17479db418	public	extern function	<stdlib/data_structures/bit-vector.rusk>	count	extern fn count<N: Int>(a: Bits<N>) -> Int
+api-stdlib-380302a4da4dba8e	internal	extern function	<stdlib/iter/lazy.rusk>	__iter_next__	extern fn __iter_next__<I, F, T, R>(it: Mapped<I,  F,  T,  R>) -> R
+api-stdlib-381d0d1203fd7599	public	function	<stdlib/core/ordering.rusk>	is_less	fn is_less(order: Ordering) -> Bool
+api-stdlib-381dbd21b17314e3	internal	extern function	<stdlib/data_structures/array.rusk>	__copy__	extern fn __copy__<T, N: Int>(a: Array<T,  N>) -> Array<T, N>
+api-stdlib-38e756292e25f551	internal	extern function	<stdlib/collections/vec.rusk>	__copy__	extern fn __copy__<T>(it: Iter<Vec<T>>) -> Iter<Vec<T>>
+api-stdlib-390ef414e7608569	internal	extern function	<stdlib/derive/aggregates.rusk>	product_equal_body	extern fn product_equal_body<T>(a: T, b: T) -> Bool
+api-stdlib-39eed9d87e4b3296	public	extern function	<stdlib/collections/value-array.rusk>	ValueArray	extern fn ValueArray<T>() -> ValueArray<T>
+api-stdlib-39f3b5275c9de16a	internal	extern function	<stdlib/iter/range.rusk>	__iter__	extern fn __iter__(it: SteppedRangeIter) -> SteppedRangeIter
+api-stdlib-3a150b1d0773a6a0	public	function	<stdlib/data_structures/lazy-segtree.rusk>	get	fn get<S, F, Op, Map, Compose>(seg: LazySegTree<S,  F,  Op,  Map,  Compose>, position: Int) -> S
+api-stdlib-3a3c60324f0a58a1	internal	extern function	<stdlib/data_structures/deque.rusk>	__iter_has_next__	extern fn __iter_has_next__<T>(it: DequeIter<T>) -> Bool
+api-stdlib-3a50f87fbae512d7	public	extern function	<stdlib/collections/vec.rusk>	clear	extern fn clear<T>(a: Vec<T>) -> Unit
+api-stdlib-3a5b6e2d3dd56e89	public	extern function	<stdlib/iter/lazy.rusk>	map	extern fn map<S, F, I, T, R>(source: S, callback: F) -> Mapped<I, F, T, R>
+api-stdlib-3a7abe82dcb76202	public	extern type	<stdlib/collections/value-array.rusk>	ValueArrayIter	extern type<T> ValueArrayIter
+api-stdlib-3ab9143fc2daa472	internal	extern function	<stdlib/core/numeric_ops.rusk>	__pow__	extern fn __pow__(x: Int, amount: Int) -> Int
+api-stdlib-3afb065fde133efb	internal	extern function	<stdlib/core/float.rusk>	__assign__	extern fn __assign__(x: Float, value: Float) -> Unit
+api-stdlib-3b22ede84b59b18f	public	extern function	<stdlib/core/conversion.rusk>	Char	extern fn Char(x: Char) -> Char
+api-stdlib-3b3388941364de31	internal	extern function	<stdlib/collections/vec.rusk>	__iter_has_next__	extern fn __iter_has_next__<T>(it: Iter<Vec<T>>) -> Bool
+api-stdlib-3b40237f018c0440	public	extern type	<stdlib/data_structures/ordered.rusk>	OrderedDictIter	extern type<K, V> OrderedDictIter
+api-stdlib-3b499c195425c948	public	extern function	<stdlib/data_structures/bit-vector.rusk>	BitVec	extern fn BitVec() -> BitVec
+api-stdlib-3bbc16fd30b58648	public	function	<stdlib/graph/rooted-tree.rusk>	parent	fn parent(tree: RootedTree, vertex: Int) -> Option<Int>
+api-stdlib-3bbd67a60e3d7555	public	field	<stdlib/data_structures/int-segtree.rusk>	IntSegTree.values	values: ValueArray<Int>
+api-stdlib-3c18bbf74b093f29	internal	function	<stdlib/math/modint.rusk>	__ne__	fn __ne__<M: Int>(a: ModInt<M>, b: ModInt<M>) -> Bool
+api-stdlib-3c3717c861aab5f0	internal	extern function	<stdlib/core/bitwise.rusk>	__bitxor__	extern fn __bitxor__(a: Int, b: Int) -> Int
+api-stdlib-3c61c0739dffebe8	public	field	<stdlib/graph/rooted-tree.rusk>	RootedTree.child_lists	child_lists: Vec<Vec<Int>>
+api-stdlib-3c62c4d0f51b07cf	public	extern function	<stdlib/data_structures/ordered.rusk>	clear	extern fn clear<K, V>(a: OrderedDict<K,  V>) -> Unit
+api-stdlib-3ca1a35fe2714223	internal	extern function	<stdlib/core/ordering.rusk>	product_ordering_body	extern fn product_ordering_body<T>(a: T, b: T) -> Ordering
+api-stdlib-3d23bf57a723a73c	public	function	<stdlib/collections/slice.rusk>	len	fn len<S, T>(view: Slice<S,  T>) -> Int
+api-stdlib-3d86286118e5ed6c	internal	extern function	<stdlib/core/float.rusk>	__sub__	extern fn __sub__(a: Float, b: Float) -> Float
+api-stdlib-3db9d81e252c4efa	public	extern function	<stdlib/iter/adapters.rusk>	zip	extern fn zip<S, U, I, J, A, B>(left: S, right: U) -> Zipped<I, J, A, B>
+api-stdlib-3dd2ecd0fd53cfb6	public	field	<stdlib/math/prime-sieve.rusk>	PrimeSieve.smallest_prime	smallest_prime: IntArray
+api-stdlib-3dddc6edb7a35a78	internal	extern function	<stdlib/core/integer.rusk>	__add__	extern fn __add__(a: Int, b: Int) -> Int
+api-stdlib-3df3a60611dc71fb	internal	function	<stdlib/collections/slice.rusk>	__iter__	fn __iter__<S, T>(it: SliceIter<S,  T>) -> SliceIter<S, T>
+api-stdlib-3e4e89d4af5b89f0	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_compress__	extern symbol __runtime_compress__
+api-stdlib-3e54b7e7d306ab00	internal	extern function	<stdlib/core/int128.rusk>	__write__	extern fn __write__(x: Int128) -> Unit
+api-stdlib-3e635a9206bff02a	public	function	<stdlib/string/z-algorithm.rusk>	z_algorithm	fn z_algorithm(s: Str) -> Vec<Int>
+api-stdlib-3e708c030cb42538	internal	extern function	<stdlib/core/int128.rusk>	__eq__	extern fn __eq__(a: Int128, b: Int128) -> Bool
+api-stdlib-3e874940cc591aeb	public	function	<stdlib/data_structures/int-segtree.rusk>	prod	fn prod<T, F>(seg: ValueSegTree<T,  F>, left: Int, right: Int) -> T
+api-stdlib-3edd2486dbd28392	internal	extern function	<stdlib/collections/vec.rusk>	__iter__	extern fn __iter__<T>(a: Vec<T>) -> Iter<Vec<T>>
+api-stdlib-3eee04c0d17a665c	public	extern function	<stdlib/data_structures/ordered.rusk>	first	extern fn first<K>(a: MultiSet<K>) -> Option<K>
+api-stdlib-3fa56d6267ab7b3d	internal	extern function	<stdlib/core/hashing.rusk>	__hash__	extern fn __hash__(value: Char) -> Int
+api-stdlib-3fe091b45fd0c343	public	extern function	<stdlib/core/conversion.rusk>	Str	extern fn Str(x: Bool) -> Str
+api-stdlib-3fe4469dbcd131ae	public	function	<stdlib/data_structures/int-segtree.rusk>	min_left	fn min_left<T, F, P>(seg: ValueSegTree<T,  F>, right: Int, predicate: P) -> Int
+api-stdlib-3ffe289c86f33636	internal	extern function	<stdlib/collections/hash.rusk>	__not__	extern fn __not__<K, V>(x: Dict<K,  V>) -> Bool
+api-stdlib-401df920ae288d8f	internal	extern function	<stdlib/data_structures/deque.rusk>	__copy__	extern fn __copy__<T>(a: Deque<T>) -> Deque<T>
+api-stdlib-403cbcc5885dc6eb	internal	extern function	<stdlib/collections/hash.rusk>	__bool__	extern fn __bool__<K, V>(x: Dict<K,  V>) -> Bool
+api-stdlib-4060361f17118164	public	extern function	<stdlib/data_structures/ordered.rusk>	OrderedDict	extern fn OrderedDict<K, V>() -> OrderedDict<K, V>
+api-stdlib-4069171b1c2ffa41	internal	function	<stdlib/data_structures/int-lazy-segtree.rusk>	__value_lazy_segtree_push__	fn __value_lazy_segtree_push__<Tree>(seg: Tree, node: Int, segment_length: Int) -> Unit
+api-stdlib-406da5beeae9d981	internal	extern function	<stdlib/collections/int-array.rusk>	__read__	extern fn __read__(n: Int) -> IntArray
+api-stdlib-40ab7587e4ffafe8	public	enum	<stdlib/data_structures/potentialized-unionfind.rusk>	PotentialMerge	enum PotentialMerge
+api-stdlib-413f2fa41b7e2b67	internal	extern function	<stdlib/core/int128.rusk>	__bool__	extern fn __bool__(x: Int128) -> Bool
+api-stdlib-41ad0773e652e923	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__write__	extern fn __write__<N: Int>(a: Bits<N>) -> Unit
+api-stdlib-41da679bcd0978b3	internal	function	<stdlib/data_structures/prefix-sum-2d.rusk>	__accumulate_grid__	fn __accumulate_grid__<T>(grid: Vec<Vec<T>>, zero: T) -> Unit
+api-stdlib-41f98108acc0ba0d	public	function	<stdlib/math/modint.rusk>	ModInt1000000007	fn ModInt1000000007() -> ModInt1000000007
+api-stdlib-421511ba232ff446	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_token_io__	extern symbol __runtime_token_io__
+api-stdlib-421e84b6b87761ff	internal	extern function	<stdlib/collections/value-array.rusk>	__iter_next__	extern fn __iter_next__<T>(it: ValueArrayIter<T>) -> T
+api-stdlib-42434e8711d8f892	internal	extern function	<stdlib/core/objects.rusk>	__copy__	extern fn __copy__(x: Char) -> Char
+api-stdlib-4249c99c82ec8123	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	IntLazySegTree.identity_action	identity_action: Int
+api-stdlib-4253ee357636be3d	public	function	<stdlib/data_structures/priority-queue.rusk>	len	fn len<T, F>(queue: PriorityQueue<T,  F>) -> Int
+api-stdlib-42572ba52d114a86	public	extern function	<stdlib/algorithms/aggregate.rusk>	sum	extern fn sum<S, I, T>(source: S, initial: T) -> T
+api-stdlib-426c4135be27827b	internal	function	<stdlib/collections/hash.rusk>	__hash_key__	fn __hash_key__<T>(value: T) -> Int
+api-stdlib-42930cf7c6551425	public	extern function	<stdlib/core/float.rusk>	is_inf	extern fn is_inf(x: Float) -> Bool
+api-stdlib-42bccc8ed479645c	public	field	<stdlib/data_structures/lazy-segtree.rusk>	LazySegTree.lazy	lazy: Vec<F>
+api-stdlib-42de16f3b3c2ce07	internal	function	<stdlib/data_structures/lazy-segtree.rusk>	__lazy_segtree_apply_range__	fn __lazy_segtree_apply_range__<S, F, Op, Map, Compose>(seg: LazySegTree<S,  F,  Op,  Map,  Compose>, node: Int, node_left: Int, node_right: Int, left: Int, right: Int, action: F) -> Unit
+api-stdlib-42edc754194f4edc	internal	extern function	<stdlib/math/big-int.rusk>	__ne__	extern fn __ne__(a: BigInt, b: BigInt) -> Bool
+api-stdlib-434dff306b1d0eeb	public	extern function	<stdlib/iter/lazy.rusk>	filter	extern fn filter<S, F, I, T>(source: S, callback: F) -> Filtered<I, F, T>
+api-stdlib-435d74b78ae14ffd	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	IntLazySegTree.operation	operation: Op
+api-stdlib-4373dd73156d3d53	internal	function	<stdlib/collections/slice.rusk>	__getitem__	fn __getitem__<S, T>(view: Slice<S,  T>, position: Int) -> T
+api-stdlib-437f17bafec50173	internal	extern function	<stdlib/data_structures/deque.rusk>	__assign__	extern fn __assign__<T>(a: DequeIter<T>, b: DequeIter<T>) -> Unit
+api-stdlib-439f4e1a81e4d507	internal	extern function	<stdlib/collections/hash.rusk>	__iter__	extern fn __iter__<K>(it: Iter<Set<K>>) -> Iter<Set<K>>
+api-stdlib-43cb730686d84dd1	public	function	<stdlib/data_structures/int-lazy-segtree.rusk>	LazySegTree	fn LazySegTree<S, F, Op, Map, Compose>(values: ValueArray<S>, identity: S, identity_action: F, operation: Op, mapping: Map, composition: Compose) -> ValueLazySegTree<S, F, Op, Map, Compose>
+api-stdlib-4452b1f367f91b4a	internal	extern function	<stdlib/math/big-int.rusk>	__imod__	extern fn __imod__(a: BigInt, b: BigInt) -> Unit
+api-stdlib-448697601b61bed8	public	extern type	<stdlib/collections/value-array.rusk>	ValueArray	extern type<T> ValueArray
+api-stdlib-44a288e50661b1ff	internal	function	<stdlib/algorithms/permutation.rusk>	__iter__	fn __iter__<T>(it: Permutations<T>) -> Permutations<T>
+api-stdlib-44a7a6e18ed4d29e	public	extern function	<stdlib/data_structures/ordered.rusk>	is_empty	extern fn is_empty<K>(a: MultiSet<K>) -> Bool
+api-stdlib-44a862ee05823e94	public	extern function	<stdlib/data_structures/deque.rusk>	len	extern fn len<T>(a: Deque<T>) -> Int
+api-stdlib-44a9f92434dafb5c	public	extern type	<stdlib/core/types.rusk>	Unit	extern type Unit
+api-stdlib-44f16d7c78a943d4	public	function	<stdlib/algorithms/inversion-number.rusk>	inversion_number	fn inversion_number<T>(values: Vec<T>) -> Int128
+api-stdlib-45a3ee73df8dee29	public	variant	<stdlib/data_structures/potentialized-unionfind.rusk>	PotentialMerge::AlreadyConsistent	AlreadyConsistent
+api-stdlib-45f069236a7e6cd6	public	function	<stdlib/graph/graph.rusk>	is_empty	fn is_empty(graph: Graph) -> Bool
+api-stdlib-46406bef99a5f752	public	extern function	<stdlib/algorithms/sort.rusk>	sort_by_comp	extern fn sort_by_comp<T, F>(source: Vec<T>, callback: F) -> Unit
+api-stdlib-478d49e5b783444a	internal	extern function	<stdlib/math/big-int.rusk>	__gt__	extern fn __gt__(a: BigInt, b: BigInt) -> Bool
+api-stdlib-4797688faa18c5fd	internal	extern function	<stdlib/iter/lazy.rusk>	__iter_has_next__	extern fn __iter_has_next__<I, F, T, R>(it: Mapped<I,  F,  T,  R>) -> Bool
+api-stdlib-47ce9c96f88e7308	public	field	<stdlib/data_structures/int-segtree.rusk>	ValueSegTree.size	size: Int
+api-stdlib-47d5c60cabba4f57	internal	extern function	<stdlib/core/objects.rusk>	__assign__	extern fn __assign__(x: Str, y: Str) -> Unit
+api-stdlib-47f5cff557846709	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	IntLazySegTree.size	size: Int
+api-stdlib-4816c0dbdfc84968	public	function	<stdlib/data_structures/lazy-segtree.rusk>	prod	fn prod<S, F, Op, Map, Compose>(seg: LazySegTree<S,  F,  Op,  Map,  Compose>, left: Int, right: Int) -> S
+api-stdlib-48308f0769ec6dbd	public	function	<stdlib/math/modint.rusk>	pow	fn pow<M: Int>(x: ModInt<M>, exponent: Int) -> ModInt<M>
+api-stdlib-484bb129c05893d7	internal	extern function	<stdlib/data_structures/persistent-segtree.rusk>	__persistent_segtree_value__	extern fn __persistent_segtree_value__<T>(node: PersistentSegTreeNode<T>) -> T
+api-stdlib-48686c6c209a675e	public	function	<stdlib/math/big-int-conversion.rusk>	lcm	fn lcm(a: Int128, b: Int128) -> Int128
+api-stdlib-48928efa14a640fe	internal	extern function	<stdlib/collections/int-array.rusk>	__copy__	extern fn __copy__(it: IntArrayIter) -> IntArrayIter
+api-stdlib-48f5dae7f0e0d952	public	type alias	<stdlib/math/modint.rusk>	ModInt1000000007	type ModInt1000000007 = ModInt<1000000007>
+api-stdlib-4950e9f2aecc0d5e	public	function	<stdlib/graph/graph.rusk>	add_directed_edge	fn add_directed_edge(graph: Graph, from: Int, to: Int, weight: Int) -> Unit
+api-stdlib-49837983efc6c09b	public	extern function	<stdlib/math/big-int.rusk>	BigInt	extern fn BigInt(x: Str) -> BigInt
+api-stdlib-49c7e109677ee8f9	public	extern function	<stdlib/collections/hash.rusk>	Set	extern fn Set<K>() -> Set<K>
+api-stdlib-49d4d8e401218189	internal	extern function	<stdlib/core/comparison.rusk>	__eq__	extern fn __eq__(a: Bool, b: Bool) -> Bool
+api-stdlib-49e13b269f93d62e	public	extern function	<stdlib/core/ordering.rusk>	total_less	extern fn total_less(a: Float, b: Float) -> Bool
+api-stdlib-4a17a1e01a84b215	internal	function	<stdlib/data_structures/priority-queue.rusk>	__priority_queue_sift_down__	fn __priority_queue_sift_down__<T, F>(queue: PriorityQueue<T,  F>, position: Int) -> Unit
+api-stdlib-4a69603d485fef6a	internal	function	<stdlib/data_structures/prefix-sum-2d.rusk>	__check_rectangle__	fn __check_rectangle__(height: Int, width: Int, top: Int, left: Int, bottom: Int, right: Int) -> Unit
+api-stdlib-4a848cc433d4c673	internal	extern function	<stdlib/math/modint.rusk>	__assign__	extern fn __assign__<M: Int>(a: ModInt<M>, b: ModInt<M>) -> Unit
+api-stdlib-4a8d5abf8a545fe4	public	function	<stdlib/collections/slice.rusk>	slice	fn slice<T>(owner: Vec<T>) -> Slice<Vec<T>, T>
+api-stdlib-4ad26a7e5412b114	internal	extern function	<stdlib/iter/adapters.rusk>	__enumerate__	extern fn __enumerate__<S, I, T>(source: S, start: Int) -> Enumerated<I, T>
+api-stdlib-4ad6351ccdcbf286	public	struct	<stdlib/data_structures/sum-segtree.rusk>	SumSegTree	struct SumSegTree<T>
+api-stdlib-4b05efe096325804	public	struct	<stdlib/data_structures/int-segtree.rusk>	IntSegTree	struct IntSegTree<F>
+api-stdlib-4b214c91b28d5209	public	function	<stdlib/data_structures/counter.rusk>	mode	fn mode<K>(counter: Counter<K>) -> Option<Tuple<K, Int>>
+api-stdlib-4b5a2e8dbb4455b9	internal	extern function	<stdlib/iter/range.rusk>	__iter__	extern fn __iter__(r: Range) -> RangeIter
+api-stdlib-4b61be9d9e838efb	internal	extern function	<stdlib/core/int128.rusk>	__gt__	extern fn __gt__(a: Int128, b: Int128) -> Bool
+api-stdlib-4b6c30e1b6ed599b	public	extern function	<stdlib/core/float.rusk>	Int	extern fn Int(x: Float) -> Int
+api-stdlib-4bb45eba30fac791	internal	extern function	<stdlib/core/float.rusk>	__div__	extern fn __div__(a: Float, b: Float) -> Float
+api-stdlib-4be3c1da7f08e07e	internal	extern function	<stdlib/derive/aggregates.rusk>	aggregate_copy_body	extern fn aggregate_copy_body<T>(value: T) -> T
+api-stdlib-4c417cf520bd4912	public	field	<stdlib/data_structures/segtree.rusk>	SegTree.operation	operation: F
+api-stdlib-4c8ab3a2811d1311	public	extern function	<stdlib/algorithms/selection.rusk>	partition	extern fn partition<T, F>(a: Vec<T>, predicate: F) -> Int
+api-stdlib-4ca725a810764a18	internal	function	<stdlib/graph/graph.rusk>	__read__	fn __read__(n: Int, m: Int, padding: Int, weighted: Bool, directed: Bool) -> Graph
+api-stdlib-4cd540de485a9bed	internal	function	<stdlib/core/ordering.rusk>	__ordering_ge__	fn __ordering_ge__<A, B>(a: A, b: B) -> Bool
+api-stdlib-4d3037688350613d	public	field	<stdlib/data_structures/segtree.rusk>	SegTree.identity	identity: T
+api-stdlib-4d89f9c9099ca181	internal	extern function	<stdlib/math/modint.rusk>	__sub__	extern fn __sub__<M: Int>(a: Int, b: ModInt<M>) -> ModInt<M>
+api-stdlib-4d9cad175833aa6d	public	function	<stdlib/math/prime.rusk>	is_prime	fn is_prime(value: Int) -> Bool
+api-stdlib-4dd81e8dd0876725	internal	extern function	<stdlib/collections/hash.rusk>	__setitem__	extern fn __setitem__<K, V>(x: Dict<K,  V>, key: K, value: V) -> V
+api-stdlib-4df7374f45163c08	internal	extern function	<stdlib/core/float.rusk>	__eq__	extern fn __eq__(a: Float, b: Float) -> Bool
+api-stdlib-4e02724ef1b4b161	internal	extern function	<stdlib/data_structures/array.rusk>	__assign__	extern fn __assign__<T, N: Int>(a: ArrayIter<T,  N>, b: ArrayIter<T,  N>) -> Unit
+api-stdlib-4e12ab48bc67f08c	public	extern function	<stdlib/core/constructors.rusk>	Char	extern fn Char() -> Char
+api-stdlib-4ec861e8faa78539	public	extern function	<stdlib/collections/option.rusk>	None	extern fn None<T>() -> Option<T>
+api-stdlib-4ef6475bb604523c	internal	function	<stdlib/collections/slice.rusk>	__setitem__	fn __setitem__<S, T>(view: Slice<S,  T>, position: Int, value: T) -> T
+api-stdlib-4f641d0e599a6c39	public	extern function	<stdlib/data_structures/deque.rusk>	pop_back	extern fn pop_back<T>(a: Deque<T>) -> T
+api-stdlib-4fa940392c6284d2	public	field	<stdlib/graph/graph.rusk>	Graph.adjacency	adjacency: Vec<Vec<Tuple<Int, Int>>>
+api-stdlib-4fc7fc2c0ef54273	internal	extern function	<stdlib/data_structures/ordered.rusk>	__copy__	extern fn __copy__<K>(a: OrderedSet<K>) -> OrderedSet<K>
+api-stdlib-5012da00a040cbbf	internal	extern function	<stdlib/math/big-int.rusk>	__copy__	extern fn __copy__(x: BigInt) -> BigInt
+api-stdlib-50203847d0e85d91	internal	extern function	<stdlib/collections/vec.rusk>	__ne__	extern fn __ne__<T>(a: Vec<T>, b: Vec<T>) -> Bool
+api-stdlib-502b8e6cd72004a2	public	extern type	<stdlib/iter/lazy.rusk>	Filtered	extern type<I, F, T> Filtered
+api-stdlib-50f08c3e8e0b9382	public	extern function	<stdlib/collections/hash.rusk>	keys	extern fn keys<K>(x: Set<K>) -> Vec<K>
+api-stdlib-50f2afe2f483979f	internal	extern function	<stdlib/data_structures/compress.rusk>	__getitem__	extern fn __getitem__<T>(table: Compress<T>, index: Int) -> T
+api-stdlib-511c3f20f953990c	internal	extern function	<stdlib/math/big-int.rusk>	__isub__	extern fn __isub__(a: BigInt, b: BigInt) -> Unit
+api-stdlib-515455b7f5d8dc30	public	extern function	<stdlib/algorithms/search.rusk>	first_true	extern fn first_true<F>(left: Int, right: Int, predicate: F) -> Int
+api-stdlib-51ce28f08d974259	public	extern function	<stdlib/math/big-int.rusk>	BigInt	extern fn BigInt(x: Int) -> BigInt
+api-stdlib-51fe75b9522b5f94	public	extern function	<stdlib/collections/int-array.rusk>	IntArray	extern fn IntArray(a: Vec<Int>) -> IntArray
+api-stdlib-522c3a8ca66f27c8	internal	extern function	<stdlib/core/float.rusk>	__copy__	extern fn __copy__(x: Float) -> Float
+api-stdlib-52530f995dc13440	public	extern function	<stdlib/collections/option.rusk>	Option	extern fn Option<T>() -> Option<T>
+api-stdlib-5254fe0d45755508	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	ValueLazySegTree.length	length: Int
+api-stdlib-526d25ce509eaea6	public	extern function	<stdlib/collections/vec.rusk>	bisect_right	extern fn bisect_right<T>(a: Vec<T>, x: T) -> Int
+api-stdlib-529040998afcf2eb	internal	extern function	<stdlib/core/logic.rusk>	__not__	extern fn __not__(x: Int) -> Bool
+api-stdlib-52d92d9166eebb69	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__iter_has_next__	extern fn __iter_has_next__<N: Int>(it: BitsIter<N>) -> Bool
+api-stdlib-530998bb3152d58b	public	variant	<stdlib/data_structures/potentialized-unionfind.rusk>	PotentialMerge::Merged	Merged
+api-stdlib-53f6866ec26d87e9	public	extern function	<stdlib/core/float.rusk>	Float	extern fn Float() -> Float
+api-stdlib-543b1fef51832e6a	internal	extern function	<stdlib/core/comparison.rusk>	__le__	extern fn __le__(a: Int, b: Int) -> Bool
+api-stdlib-54814524ae8e179b	public	extern function	<stdlib/data_structures/ordered.rusk>	clear	extern fn clear<K>(a: MultiSet<K>) -> Unit
+api-stdlib-54ab1095175c58ae	public	struct	<stdlib/data_structures/lazy-segtree.rusk>	LazySegTree	struct LazySegTree<S, F, Op, Map, Compose>
+api-stdlib-553e5b8be3592ed8	public	extern function	<stdlib/data_structures/deque.rusk>	Deque	extern fn Deque<T>(a: Vec<T>) -> Deque<T>
+api-stdlib-559edaa84201a972	public	struct	<stdlib/data_structures/fenwick-tree.rusk>	FenwickTree	struct FenwickTree<T>
+api-stdlib-561369225b47b292	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_int_lazy_segtree__	extern symbol __runtime_int_lazy_segtree__
+api-stdlib-5633bc0567ffce18	public	field	<stdlib/data_structures/persistent-segtree.rusk>	PersistentSegTree.operation	operation: Op
+api-stdlib-56411025f91ab2cf	public	extern function	<stdlib/data_structures/deque.rusk>	Deque	extern fn Deque<T>() -> Deque<T>
+api-stdlib-565a9d5172f17967	public	extern function	<stdlib/iter/adapters.rusk>	reversed	extern fn reversed(source: Range) -> ReverseRangeIter
+api-stdlib-56642878dc4d98a6	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_int128__	extern symbol __runtime_int128__
+api-stdlib-568820126965e78a	public	extern type	<stdlib/data_structures/ordered.rusk>	OrderedDict	extern type<K, V> OrderedDict
+api-stdlib-568dfbbb861c9e07	public	extern function	<stdlib/data_structures/ordered.rusk>	get	extern fn get<K, V>(a: OrderedDict<K,  V>, key: K) -> Option<V>
+api-stdlib-56972506aca005f7	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_modint__	extern symbol __runtime_modint__
+api-stdlib-56a9bf8efb9ad792	public	field	<stdlib/data_structures/persistent-segtree.rusk>	PersistentSegTree.root	root: PersistentSegTreeNode<T>
+api-stdlib-56e7e8d3d459fb9d	internal	function	<stdlib/collections/slice.rusk>	__iter__	fn __iter__<S, T>(view: Slice<S,  T>) -> SliceIter<S, T>
+api-stdlib-574356836f13c96f	public	field	<stdlib/graph/graph.rusk>	Graph.has_negative_weight	has_negative_weight: Bool
+api-stdlib-575b4bed70811945	public	struct	<stdlib/algorithms/permutation.rusk>	Permutations	struct Permutations<T>
+api-stdlib-579d21285f22b54d	public	function	<stdlib/math/modint.rusk>	ModInt998244353	fn ModInt998244353() -> ModInt998244353
+api-stdlib-57bbb5ff915adef6	internal	extern function	<stdlib/iter/lazy.rusk>	__iter__	extern fn __iter__<I, F, T>(it: Filtered<I,  F,  T>) -> Filtered<I, F, T>
+api-stdlib-586c178ae23a29fb	internal	extern function	<stdlib/collections/hash.rusk>	__bool__	extern fn __bool__<K>(x: Set<K>) -> Bool
+api-stdlib-589bb13c1800ec29	public	function	<stdlib/core/ordering.rusk>	total_cmp	fn total_cmp(a: Float, b: Float) -> Ordering
+api-stdlib-5914342e01115430	internal	extern function	<stdlib/collections/vec.rusk>	__iter_next__	extern fn __iter_next__<T>(it: Iter<Vec<T>>) -> T
+api-stdlib-5939cb8b94071e95	internal	extern function	<stdlib/data_structures/deque.rusk>	__getitem__	extern fn __getitem__<T>(a: Deque<T>, i: Int) -> T
+api-stdlib-59b6c7507e180e98	internal	function	<stdlib/algorithms/permutation.rusk>	__copy__	fn __copy__<T>(it: Permutations<T>) -> Permutations<T>
+api-stdlib-59c279ccebfb8566	internal	extern function	<stdlib/core/hashing.rusk>	__hash__	extern fn __hash__<T>(value: Option<T>) -> Int
+api-stdlib-59d621dcaf612227	public	extern function	<stdlib/data_structures/deque.rusk>	front	extern fn front<T>(a: Deque<T>) -> T
+api-stdlib-5a12345443201dcc	public	function	<stdlib/data_structures/priority-queue.rusk>	push	fn push<T, F>(queue: PriorityQueue<T,  F>, value: T) -> Unit
+api-stdlib-5a13d8c7a2e2689b	internal	extern function	<stdlib/core/comparison.rusk>	__ge__	extern fn __ge__(a: Int, b: Int) -> Bool
+api-stdlib-5a58b5fc15370a44	public	struct	<stdlib/data_structures/int-lazy-segtree.rusk>	IntLazySegTree	struct IntLazySegTree<Op, Map, Compose>
+api-stdlib-5a68e330a420c1b0	internal	function	<stdlib/math/modint.rusk>	__div__	fn __div__<M: Int>(a: Int, b: ModInt<M>) -> ModInt<M>
+api-stdlib-5a913b97179478ba	internal	extern function	<stdlib/math/big-int.rusk>	__mod__	extern fn __mod__(a: BigInt, b: BigInt) -> BigInt
+api-stdlib-5b87523eeac7e36d	public	extern function	<stdlib/algorithms/selection.rusk>	merge_sorted	extern fn merge_sorted<T>(left: Vec<T>, right: Vec<T>) -> Vec<T>
+api-stdlib-5b8e39a221838fde	public	function	<stdlib/data_structures/prefix-sum-2d.rusk>	Imos2D	fn Imos2D(height: Int, width: Int) -> Imos2D<Int>
+api-stdlib-5b9bcd4f1c5e627e	public	field	<stdlib/algorithms/permutation.rusk>	Permutations.available	available: Bool
+api-stdlib-5baffa7ac01d6346	internal	extern function	<stdlib/data_structures/persistent-segtree.rusk>	__persistent_segtree_right__	extern fn __persistent_segtree_right__<T>(node: PersistentSegTreeNode<T>) -> PersistentSegTreeNode<T>
+api-stdlib-5cc3fb9ac3a726cd	public	field	<stdlib/data_structures/sum-segtree.rusk>	SumSegTree.length	length: Int
+api-stdlib-5d486234e45eebcc	public	extern function	<stdlib/collections/string.rusk>	len	extern fn len(s: Str) -> Int
+api-stdlib-5d813ba5a4278e7a	public	extern function	<stdlib/data_structures/ordered.rusk>	is_empty	extern fn is_empty<K>(a: OrderedSet<K>) -> Bool
+api-stdlib-5dbf27d4e0967736	internal	function	<stdlib/data_structures/int-segtree.rusk>	__value_segtree_set__	fn __value_segtree_set__<Tree, T>(seg: Tree, position: Int, value: T) -> Unit
+api-stdlib-5de1281108864080	public	extern function	<stdlib/algorithms/aggregate.rusk>	argmax_by_comp	extern fn argmax_by_comp<S, I, T, F>(source: S, compare: F) -> Option<Int>
+api-stdlib-5de94d62ac1488f2	public	function	<stdlib/algorithms/permutation.rusk>	permutations	fn permutations<T>(values: Vec<T>) -> Permutations<T>
+api-stdlib-5e10a08a6587d8f8	public	extern function	<stdlib/data_structures/bit-vector.rusk>	len	extern fn len<N: Int>(a: Bits<N>) -> Int
+api-stdlib-5e3bf9fa40fb05f1	internal	extern function	<stdlib/iter/lazy.rusk>	__copy__	extern fn __copy__<I, F, T, R>(it: Mapped<I,  F,  T,  R>) -> Mapped<I, F, T, R>
+api-stdlib-5e71dbe134c30eaa	internal	extern function	<stdlib/core/objects.rusk>	__copy__	extern fn __copy__(x: Int) -> Int
+api-stdlib-5e97e204559489a6	internal	extern function	<stdlib/collections/hash.rusk>	__not__	extern fn __not__<K>(x: Set<K>) -> Bool
+api-stdlib-5e9ea46e1f7eb5bf	public	function	<stdlib/data_structures/unionfind.rusk>	same	fn same(uf: UnionFind, u: Int, v: Int) -> Bool
+api-stdlib-5ec60a7d3a6ab27d	internal	extern function	<stdlib/core/comparison.rusk>	__eq__	extern fn __eq__(a: Int, b: Int) -> Bool
+api-stdlib-5f2a82e607f7d63f	public	extern function	<stdlib/data_structures/ordered.rusk>	clear	extern fn clear<K>(a: OrderedSet<K>) -> Unit
+api-stdlib-5f724aff2ab965b3	public	extern function	<stdlib/string/suffix-array.rusk>	lcp_array	extern fn lcp_array(values: Vec<Int>, suffixes: Vec<Int>) -> Vec<Int>
+api-stdlib-600b15dc0cf9a80d	public	extern function	<stdlib/algorithms/aggregate.rusk>	min_by_comp	extern fn min_by_comp<S, I, T, F>(source: S, compare: F) -> Option<T>
+api-stdlib-6044da9407cc1d68	public	field	<stdlib/data_structures/int-segtree.rusk>	ValueSegTree.identity	identity: T
+api-stdlib-607883bc77961c4b	public	struct	<stdlib/math/prime-sieve.rusk>	PrimeSieve	struct PrimeSieve
+api-stdlib-608b0015f0bfd39a	public	extern type	<stdlib/core/types.rusk>	Bool	extern type Bool
+api-stdlib-60b31d1bdef7002a	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_float__	extern symbol __runtime_float__
+api-stdlib-60d92dd40c9249c1	public	extern type	<stdlib/data_structures/compress.rusk>	Compress	extern type<T> Compress
+api-stdlib-61620d9a90456a9f	internal	function	<stdlib/graph/tree-queries.rusk>	__tree_diameter__	fn __tree_diameter__(tree: Tree, weighted: Bool, restore: Bool) -> Tuple<Int, ShortestPaths>
+api-stdlib-616bb329c623a4ab	internal	extern function	<stdlib/data_structures/deque.rusk>	__assign__	extern fn __assign__<T>(a: Deque<T>, b: Deque<T>) -> Unit
+api-stdlib-61848a505987007f	internal	extern function	<stdlib/collections/hash.rusk>	__iter_next__	extern fn __iter_next__<K, V>(it: Iter<Dict<K,  V>>) -> Tuple<K, V>
+api-stdlib-61a02e69b0316ee6	public	field	<stdlib/data_structures/prefix-sum-2d.rusk>	Imos2D.zero	zero: T
+api-stdlib-61eefbdca6ae0e1e	internal	function	<stdlib/data_structures/int-segtree.rusk>	__build_value_segtree__	fn __build_value_segtree__<T, F>(values: ValueArray<T>, identity: T, operation: F) -> Tuple<Int, ValueArray<T>>
+api-stdlib-620be69f41ef373a	public	extern function	<stdlib/core/constructors.rusk>	Int	extern fn Int() -> Int
+api-stdlib-62a2e10a0e5da493	public	extern type	<stdlib/iter/adapters.rusk>	Enumerated	extern type<I, T> Enumerated
+api-stdlib-62b5e88d366d97b9	public	function	<stdlib/graph/grid-graph.rusk>	grid_shortest_path	fn grid_shortest_path(grid: Vec<Str>, h: Int, w: Int) -> Int
+api-stdlib-62bae9ca497e98f8	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__shr__	extern fn __shr__<N: Int>(a: Bits<N>, n: Int) -> Bits<N>
+api-stdlib-62ddc8ad8193f6de	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__copy__	extern fn __copy__(it: BitVecIter) -> BitVecIter
+api-stdlib-63bfb776d7ec5406	internal	function	<stdlib/data_structures/persistent-segtree.rusk>	__persistent_segtree_build__	fn __persistent_segtree_build__<T, Op>(values: Vec<T>, start: Int, end: Int, identity: T, operation: Op) -> PersistentSegTreeNode<T>
+api-stdlib-63dcfefdf36693b3	public	struct	<stdlib/graph/rooted-tree.rusk>	RootedTree	struct RootedTree
+api-stdlib-64253ddb52d64752	internal	extern function	<stdlib/derive/aggregates.rusk>	sum_copy_body	extern fn sum_copy_body<T>(value: T) -> T
+api-stdlib-642ea46f0e046764	public	extern function	<stdlib/iter/adapters.rusk>	enumerate	extern fn enumerate<S, I, T>(source: S, start: Int) -> Enumerated<I, T>
+api-stdlib-648e7605ff1aeb57	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	ValueLazySegTree.lazy	lazy: ValueArray<F>
+api-stdlib-64d38ec63e3510be	internal	extern function	<stdlib/core/objects.rusk>	__copy__	extern fn __copy__(x: Bool) -> Bool
+api-stdlib-64db0be7467c2dde	public	function	<stdlib/math/numeric.rusk>	inner_product	fn inner_product<T>(left: Vec<T>, right: Vec<T>, initial: T) -> T
+api-stdlib-64fd18c170bd750c	public	extern function	<stdlib/core/conversion.rusk>	Bool	extern fn Bool(x: Int) -> Bool
+api-stdlib-6520c849466b4d3f	public	field	<stdlib/math/combinatorics.rusk>	Combinations.inverse_factorials	inverse_factorials: Vec<ModInt<P>>
+api-stdlib-652929492b056270	public	struct	<stdlib/data_structures/prefix-sum-2d.rusk>	Imos2D	struct Imos2D<T>
+api-stdlib-6544610ce32823f6	public	extern function	<stdlib/algorithms/aggregate.rusk>	max	extern fn max<S, I, T>(source: S) -> Option<T>
+api-stdlib-657f1056618d72a2	public	struct	<stdlib/math/combinatorics.rusk>	Combinations	struct Combinations<P: Int>
+api-stdlib-65b8415212a5348b	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__iter__	extern fn __iter__(it: BitVecIter) -> BitVecIter
+api-stdlib-65c35e7e65716f26	public	function	<stdlib/data_structures/mex-update.rusk>	MexUpdate	fn MexUpdate(n: Int) -> MexUpdate
+api-stdlib-65f043e3c64524cf	public	function	<stdlib/dp/longest-increasing-subsequence.rusk>	longest_increasing_subsequence_lengths	fn longest_increasing_subsequence_lengths<T>(values: Vec<T>, *, strict: Bool = true) -> Vec<Int>
+api-stdlib-6609cdceba3d81c0	public	extern function	<stdlib/collections/vec.rusk>	push_back	extern fn push_back<T>(a: Vec<T>, x: T) -> Unit
+api-stdlib-6613bee379e9067e	public	extern function	<stdlib/collections/value-array.rusk>	push_back	extern fn push_back<T>(a: ValueArray<T>, value: T) -> Unit
+api-stdlib-661ba012f18089e3	internal	extern function	<stdlib/core/float.rusk>	__gt__	extern fn __gt__(a: Float, b: Float) -> Bool
+api-stdlib-6663e645144de399	internal	extern function	<stdlib/collections/string.rusk>	__iadd__	extern fn __iadd__(a: Str, b: Str) -> Unit
+api-stdlib-668047e86ee8fb7e	internal	function	<stdlib/core/ordering.rusk>	__cmp__	fn __cmp__(a: Int, b: Int) -> Ordering
+api-stdlib-668dad351d29f09b	public	function	<stdlib/data_structures/int-lazy-segtree.rusk>	get	fn get<S, F, Op, Map, Compose>(seg: ValueLazySegTree<S,  F,  Op,  Map,  Compose>, position: Int) -> S
+api-stdlib-672195e5d38ac15f	public	struct	<stdlib/graph/tree-queries.rusk>	Lca	struct Lca
+api-stdlib-6798e910323f0feb	internal	extern function	<stdlib/core/numeric_ops.rusk>	__pow__	extern fn __pow__(base: Float, exponent: Float) -> Float
+api-stdlib-67a8a40bba458d9d	internal	extern function	<stdlib/iter/lazy.rusk>	__copy__	extern fn __copy__<I, F, T>(it: Filtered<I,  F,  T>) -> Filtered<I, F, T>
+api-stdlib-67c562f64b2458b9	public	extern function	<stdlib/data_structures/bit-vector.rusk>	set	extern fn set(a: BitVec, i: Int, value: Bool) -> Unit
+api-stdlib-683c143596326dd3	public	extern type	<stdlib/data_structures/deque.rusk>	Deque	extern type<T> Deque
+api-stdlib-685730633a5187da	public	function	<stdlib/data_structures/counter.rusk>	dec	fn dec<K>(counter: Counter<K>, key: K, amount: Int) -> Unit
+api-stdlib-685da8abf7446e5d	internal	extern function	<stdlib/data_structures/ordered.rusk>	__assign__	extern fn __assign__<K, V>(a: OrderedDict<K,  V>, b: OrderedDict<K,  V>) -> Unit
+api-stdlib-687428b8bfdeadea	public	function	<stdlib/data_structures/counter.rusk>	upper_bound	fn upper_bound<K>(counter: Counter<K>, key: K) -> Option<K>
+api-stdlib-68b058147d5b8f2d	public	function	<stdlib/data_structures/mex-update.rusk>	mex	fn mex(table: MexUpdate) -> Int
+api-stdlib-6902b268b3c7f37f	public	function	<stdlib/algorithms/permutation.rusk>	argsort	fn argsort<T>(values: Vec<T>) -> Vec<Int>
+api-stdlib-695921dcf814cf75	internal	extern function	<stdlib/core/objects.rusk>	__write__	extern fn __write__(x: Int) -> Unit
+api-stdlib-696146ec49fd4734	public	extern function	<stdlib/data_structures/bit-vector.rusk>	count	extern fn count(a: BitVec) -> Int
+api-stdlib-69adba0542b473c0	internal	extern function	<stdlib/iter/adapters.rusk>	__iter_has_next__	extern fn __iter_has_next__<I, T>(it: Enumerated<I,  T>) -> Bool
+api-stdlib-69c3300d1cc5a9b9	internal	extern function	<stdlib/iter/range.rusk>	__iter_next__	extern fn __iter_next__(it: SteppedRangeIter) -> Int
+api-stdlib-69d4fd455ea08f7c	public	field	<stdlib/collections/slice.rusk>	Slice.version	version: Int
+api-stdlib-69ebd3f7ce7e1eac	public	extern function	<stdlib/algorithms/vector_sum.rusk>	sum	extern fn sum(a: Vec<Int>, initial: Int) -> Int
+api-stdlib-6a351baeba7d762c	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_basic_collections__	extern symbol __runtime_basic_collections__
+api-stdlib-6b073c47f132ba7a	public	struct	<stdlib/data_structures/mex-update.rusk>	MexUpdate	struct MexUpdate
+api-stdlib-6b8b10bba9c71f51	public	extern function	<stdlib/math/big-int.rusk>	Int	extern fn Int(x: BigInt) -> Int
+api-stdlib-6c2dffe217ffa0df	internal	extern function	<stdlib/data_structures/ordered.rusk>	__iter_next__	extern fn __iter_next__<K>(it: OrderedSetIter<K>) -> K
+api-stdlib-6c4c6b2a89d7a657	public	function	<stdlib/data_structures/int-lazy-segtree.rusk>	get	fn get<Op, Map, Compose>(seg: IntLazySegTree<Op,  Map,  Compose>, position: Int) -> Int
+api-stdlib-6c5ee818d2eb9b59	public	extern function	<stdlib/string/suffix-array.rusk>	suffix_array	extern fn suffix_array(values: Vec<Int>) -> Vec<Int>
+api-stdlib-6c914a3106a32e9e	internal	function	<stdlib/core/ordering.rusk>	__cmp__	fn __cmp__(a: Int128, b: Int128) -> Ordering
+api-stdlib-6cadb9a45a0b2003	public	extern function	<stdlib/core/conversion.rusk>	Int	extern fn Int(x: Char) -> Int
+api-stdlib-6cbcf8a66350a719	internal	function	<stdlib/data_structures/int-segtree.rusk>	__value_segtree_prod__	fn __value_segtree_prod__<T, Tree>(seg: Tree, left: Int, right: Int) -> T
+api-stdlib-6cc358d113663122	public	extern function	<stdlib/collections/hash.rusk>	contains	extern fn contains<K>(x: Set<K>, key: K) -> Bool
+api-stdlib-6ce442b972532e46	public	field	<stdlib/data_structures/potentialized-unionfind.rusk>	PotentializedUnionFind.combine	combine: Combine
+api-stdlib-6cf82f183fe4f864	public	extern function	<stdlib/algorithms/aggregate.rusk>	sum	extern fn sum<S, I, T>(source: S) -> T
+api-stdlib-6d5ec45da739eb21	internal	extern function	<stdlib/collections/int-array.rusk>	__getitem__	extern fn __getitem__(a: IntArray, i: Int) -> readonly Int
+api-stdlib-6d70b26f68c4f0ab	public	extern function	<stdlib/core/int128.rusk>	Int128	extern fn Int128(text: Str) -> Int128
+api-stdlib-6d727f9249ca431e	public	extern function	<stdlib/data_structures/int-lazy-segtree.rusk>	set	extern fn set<Op, Map, Compose>(seg: IntLazySegTree<Op,  Map,  Compose>, position: Int, value: Int) -> Unit
+api-stdlib-6db64d89543d18ad	public	extern function	<stdlib/collections/hash.rusk>	is_empty	extern fn is_empty<K, V>(x: Dict<K,  V>) -> Bool
+api-stdlib-6de266d7be44dc46	internal	extern function	<stdlib/math/modint.rusk>	__mul__	extern fn __mul__<M: Int>(a: ModInt<M>, b: ModInt<M>) -> ModInt<M>
+api-stdlib-6dee9093abd91964	public	extern function	<stdlib/string/suffix-array.rusk>	suffix_array	extern fn suffix_array(text: Str) -> Vec<Int>
+api-stdlib-6e28887b10432f99	internal	extern function	<stdlib/core/int128.rusk>	__ne__	extern fn __ne__(a: Int128, b: Int128) -> Bool
+api-stdlib-6e3509a1fb1576c3	internal	function	<stdlib/data_structures/int-lazy-segtree.rusk>	__int_lazy_set_reference__	fn __int_lazy_set_reference__<Op, Map, Compose>(seg: IntLazySegTree<Op,  Map,  Compose>, position: Int, value: Int) -> Unit
+api-stdlib-6f032a77c172df9d	internal	extern function	<stdlib/collections/slice.rusk>	__sequence_version__	extern fn __sequence_version__<T, N: Int>(a: Array<T,  N>) -> Int
+api-stdlib-6f36dc8a0aaf076f	public	struct	<stdlib/data_structures/unionfind.rusk>	UnionFind	struct UnionFind
+api-stdlib-6f73a4ee1229f966	internal	extern function	<stdlib/data_structures/ordered.rusk>	__iter__	extern fn __iter__<K>(it: MultiSetIter<K>) -> MultiSetIter<K>
+api-stdlib-70c415a180b956d8	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__iter_next__	extern fn __iter_next__<N: Int>(it: BitsIter<N>) -> Bool
+api-stdlib-711971b12a907ef0	internal	extern function	<stdlib/core/bitwise.rusk>	__bitand__	extern fn __bitand__(a: Int, b: Int) -> Int
+api-stdlib-71485b2c44db4c19	public	function	<stdlib/math/modint.rusk>	ModInt1000000007	fn ModInt1000000007(value: Int) -> ModInt1000000007
+api-stdlib-7171ce4de3800f58	internal	function	<stdlib/data_structures/int-lazy-segtree.rusk>	__value_lazy_segtree_apply_node__	fn __value_lazy_segtree_apply_node__<Tree, F>(seg: Tree, node: Int, action: F, segment_length: Int) -> Unit
+api-stdlib-717e17a495f44fe3	internal	extern function	<stdlib/collections/int-array.rusk>	__setitem__	extern fn __setitem__(a: IntArray, i: Int, value: Int) -> Int
+api-stdlib-7197c344d89b813e	public	function	<stdlib/graph/tree.rusk>	neighbors	fn neighbors(tree: Tree, vertex: Int) -> Vec<Tuple<Int, Int>>
+api-stdlib-71cf3669a78d3e45	public	function	<stdlib/graph/tree-queries.rusk>	ancestor	fn ancestor(table: Lca, vertex: Int, steps: Int) -> Option<Int>
+api-stdlib-725091e070cd5833	internal	extern function	<stdlib/data_structures/ordered.rusk>	__assign__	extern fn __assign__<K>(a: OrderedSet<K>, b: OrderedSet<K>) -> Unit
+api-stdlib-72b1bfc30ffcf362	public	extern function	<stdlib/collections/value-array.rusk>	ValueArray	extern fn ValueArray<T>(n: Int, value: T) -> ValueArray<T>
+api-stdlib-72b5015098749a57	internal	extern function	<stdlib/io/input.rusk>	__read__	extern fn __read__() -> Str
+api-stdlib-72c17c40e0532701	internal	extern function	<stdlib/iter/adapters.rusk>	__iter_has_next__	extern fn __iter_has_next__(it: ReverseRangeIter) -> Bool
+api-stdlib-72e303a86109843e	public	extern function	<stdlib/core/conversion.rusk>	Str	extern fn Str(x: Str) -> Str
+api-stdlib-733dba9bd1048b5f	internal	function	<stdlib/data_structures/int-segtree.rusk>	__value_segtree_get__	fn __value_segtree_get__<T, Tree>(seg: Tree, position: Int) -> T
+api-stdlib-73536855df2c739e	internal	extern function	<stdlib/data_structures/deque.rusk>	__setitem__	extern fn __setitem__<T>(a: Deque<T>, i: Int, value: T) -> T
+api-stdlib-735e6b01d6ea02f7	internal	function	<stdlib/algorithms/permutation.rusk>	__iter_has_next__	fn __iter_has_next__<T>(it: Permutations<T>) -> Bool
+api-stdlib-737464de299c04de	internal	extern function	<stdlib/core/comparison.rusk>	__gt__	extern fn __gt__(a: Str, b: Str) -> Bool
+api-stdlib-738cc20a85049de0	public	extern function	<stdlib/collections/hash.rusk>	clear	extern fn clear<K>(x: Set<K>) -> Unit
+api-stdlib-73a8eccaa77af418	public	function	<stdlib/graph/general-graph.rusk>	strongly_connected_components	fn strongly_connected_components(n: Int, edges: Vec<Tuple<Int,  Int>>) -> Vec<Vec<Int>>
+api-stdlib-73b8927f3316ab05	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	ValueLazySegTree.mapping	mapping: Map
+api-stdlib-73cf1434821d17d8	public	function	<stdlib/collections/value-array.rusk>	ValueArray	fn ValueArray(values: Vec<Int>) -> ValueArray<Int>
+api-stdlib-73d5f5c9cbdbb0f8	public	extern type	<stdlib/collections/int-array.rusk>	IntArrayIter	extern type IntArrayIter
+api-stdlib-74066936c46cc300	public	extern function	<stdlib/collections/value-array.rusk>	pop_back	extern fn pop_back<T>(a: ValueArray<T>) -> T
+api-stdlib-741a7f0855678992	public	extern function	<stdlib/math/big-int.rusk>	BigInt	extern fn BigInt() -> BigInt
+api-stdlib-74731034f3bfd65a	public	function	<stdlib/math/prime-sieve.rusk>	PrimeSieve	fn PrimeSieve(limit: Int) -> PrimeSieve
+api-stdlib-74a32267f26b41dc	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__bitxor__	extern fn __bitxor__(a: BitVec, b: BitVec) -> BitVec
+api-stdlib-74aae9942a974168	public	function	<stdlib/algorithms/scalar.rusk>	min	fn min(a: Int, b: Int) -> Int
+api-stdlib-74c76bdf7101edff	public	function	<stdlib/data_structures/int-lazy-segtree.rusk>	apply_range	fn apply_range<S, F, Op, Map, Compose>(seg: ValueLazySegTree<S,  F,  Op,  Map,  Compose>, left: Int, right: Int, action: F) -> Unit
+api-stdlib-751c5360808c4f12	internal	function	<stdlib/core/ordering.rusk>	__cmp__	fn __cmp__(a: Str, b: Str) -> Ordering
+api-stdlib-7549e3de6a6f8bcc	internal	function	<stdlib/collections/slice.rusk>	__iter_next__	fn __iter_next__<S, T>(it: SliceIter<S,  T>) -> T
+api-stdlib-75628c542ba78671	public	function	<stdlib/graph/shortest-path.rusk>	distances	fn distances(paths: ShortestPaths) -> Vec<Option<Int128>>
+api-stdlib-756c329884196cb7	internal	extern function	<stdlib/collections/vec.rusk>	__le__	extern fn __le__<T>(a: Vec<T>, b: Vec<T>) -> Bool
+api-stdlib-75ae2d1fed01129d	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	IntLazySegTree.has_lazy	has_lazy: BitVec
+api-stdlib-75e015b1c966c943	internal	extern function	<stdlib/derive/aggregates.rusk>	aggregate_assign_body	extern fn aggregate_assign_body<T>(target: T, source: T) -> Unit
+api-stdlib-760080b10b88a19d	public	extern function	<stdlib/data_structures/bit-vector.rusk>	flip	extern fn flip<N: Int>(a: Bits<N>, i: Int) -> Unit
+api-stdlib-76027883f0f10025	internal	extern function	<stdlib/collections/value-array.rusk>	__iter__	extern fn __iter__<T>(a: ValueArray<T>) -> ValueArrayIter<T>
+api-stdlib-760557297d089743	internal	extern function	<stdlib/core/objects.rusk>	__write__	extern fn __write__(x: Str) -> Unit
+api-stdlib-764d1d0f2d84d7b2	internal	extern function	<stdlib/core/float.rusk>	__ge__	extern fn __ge__(a: Float, b: Float) -> Bool
+api-stdlib-76850d61ed30694b	public	function	<stdlib/graph/graph.rusk>	edges	fn edges(graph: Graph) -> Vec<Tuple<Int, Int, Int, Bool>>
+api-stdlib-76ab6d984814c69d	internal	extern function	<stdlib/data_structures/ordered.rusk>	__iter_next__	extern fn __iter_next__<K, V>(it: OrderedDictIter<K,  V>) -> Tuple<K, V>
+api-stdlib-76bf6ee9c1840d14	public	function	<stdlib/graph/shortest-path.rusk>	distance	fn distance(paths: ShortestPaths, target: Int) -> Option<Int128>
+api-stdlib-772308e4564dc948	internal	extern function	<stdlib/collections/option.rusk>	__unwrap__	extern fn __unwrap__<T>(x: Option<T>) -> T
+api-stdlib-774b0e0fdb46fc29	public	extern function	<stdlib/algorithms/aggregate.rusk>	argmax	extern fn argmax<S, I, T>(source: S) -> Option<Int>
+api-stdlib-778cc551b6ff8ec1	public	function	<stdlib/data_structures/int-lazy-segtree.rusk>	prod	fn prod<S, F, Op, Map, Compose>(seg: ValueLazySegTree<S,  F,  Op,  Map,  Compose>, left: Int, right: Int) -> S
+api-stdlib-77c2482d5b60f240	internal	extern function	<stdlib/math/modint.rusk>	__copy__	extern fn __copy__<M: Int>(x: ModInt<M>) -> ModInt<M>
+api-stdlib-77efb512e2bfb9d0	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__bitand__	extern fn __bitand__(a: BitVec, b: BitVec) -> BitVec
+api-stdlib-781a99f1b7998947	internal	extern function	<stdlib/collections/vec.rusk>	__assign__	extern fn __assign__<T>(a: Vec<T>, b: Vec<T>) -> Unit
+api-stdlib-7830e878652e1ea0	public	function	<stdlib/data_structures/int-segtree.rusk>	set	fn set<T, F>(seg: ValueSegTree<T,  F>, position: Int, value: T) -> Unit
+api-stdlib-784e8a0d9a5e430b	internal	function	<stdlib/collections/slice.rusk>	__iter_has_next__	fn __iter_has_next__<S, T>(it: SliceIter<S,  T>) -> Bool
+api-stdlib-7872c48de21acce6	internal	extern function	<stdlib/core/comparison.rusk>	__bool__	extern fn __bool__(x: Char) -> Bool
+api-stdlib-78889cad9040a129	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__assign__	extern fn __assign__<N: Int>(a: Bits<N>, b: Bits<N>) -> Unit
+api-stdlib-788ab805fe0b4dce	internal	function	<stdlib/graph/graph.rusk>	__read__	fn __read__(n: Int, m: Int, padding: Int, weighted: Bool) -> Graph
+api-stdlib-7928355925293496	public	function	<stdlib/math/modular-arithmetic.rusk>	pow_mod	fn pow_mod(a: Int, n: Int, modulus: Int) -> Int
+api-stdlib-79abb919b290df93	public	extern function	<stdlib/data_structures/ordered.rusk>	erase_all	extern fn erase_all<K>(a: MultiSet<K>, key: K) -> Int
+api-stdlib-79d209086a0d4818	internal	extern function	<stdlib/core/int128.rusk>	__bitand__	extern fn __bitand__(a: Int128, b: Int128) -> Int128
+api-stdlib-79f836e10f7e217c	public	function	<stdlib/graph/rooted-tree.rusk>	children	fn children(tree: RootedTree, vertex: Int) -> Vec<Int>
+api-stdlib-7a5bad7fe38c5de1	public	function	<stdlib/collections/slice.rusk>	readonly_slice	fn readonly_slice<T>(owner: Vec<T>) -> readonly Slice<Vec<T>, T>
+api-stdlib-7a7276bf0b3a7f94	internal	extern function	<stdlib/iter/lazy.rusk>	__assign__	extern fn __assign__<I, F, T, R>(target: Mapped<I,  F,  T,  R>, source: Mapped<I,  F,  T,  R>) -> Unit
+api-stdlib-7ac4248ba66e039a	internal	function	<stdlib/data_structures/lazy-segtree.rusk>	__lazy_segtree_set__	fn __lazy_segtree_set__<S, F, Op, Map, Compose>(seg: LazySegTree<S,  F,  Op,  Map,  Compose>, node: Int, node_left: Int, node_right: Int, position: Int, value: S) -> Unit
+api-stdlib-7afa839da246556a	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_enums__	extern symbol __runtime_enums__
+api-stdlib-7b78c3a029cd8a27	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__ne__	extern fn __ne__<N: Int>(a: Bits<N>, b: Bits<N>) -> Bool
+api-stdlib-7ba8b30d26f8aecd	public	extern function	<stdlib/algorithms/sequence.rusk>	scan	extern fn scan<S, A, F, I, T>(source: S, seed: A, callback: F) -> Vec<A>
+api-stdlib-7c33cd72690db7d4	public	function	<stdlib/data_structures/potentialized-unionfind.rusk>	same	fn same<T, Combine, Inverse>(uf: PotentializedUnionFind<T,  Combine,  Inverse>, u: Int, v: Int) -> Bool
+api-stdlib-7c46a0c399b4a78c	internal	extern function	<stdlib/iter/adapters.rusk>	__copy__	extern fn __copy__<I, J, A, B>(it: Zipped<I,  J,  A,  B>) -> Zipped<I, J, A, B>
+api-stdlib-7c6534e5bc6fd8de	public	function	<stdlib/math/numeric.rusk>	partial_sum	fn partial_sum<T>(values: Vec<T>) -> Vec<T>
+api-stdlib-7c85baf9519e3f0b	public	function	<stdlib/data_structures/lazy-segtree.rusk>	set	fn set<S, F, Op, Map, Compose>(seg: LazySegTree<S,  F,  Op,  Map,  Compose>, position: Int, value: S) -> Unit
+api-stdlib-7ca2958aceef0a71	public	variant	<stdlib/core/ordering.rusk>	Ordering::Less	Less
+api-stdlib-7cb480c5e0429986	public	extern type	<stdlib/data_structures/ordered.rusk>	OrderedSet	extern type<K> OrderedSet
+api-stdlib-7cb6f45ae8995038	public	extern function	<stdlib/data_structures/ordered.rusk>	first	extern fn first<K>(a: OrderedSet<K>) -> Option<K>
+api-stdlib-7d5fad73d132dae4	public	function	<stdlib/math/big-int-conversion.rusk>	gcd	fn gcd(a: Int128, b: Int128) -> Int128
+api-stdlib-7da961096c56bcec	internal	function	<stdlib/data_structures/lazy-segtree.rusk>	__lazy_segtree_push__	fn __lazy_segtree_push__<S, F, Op, Map, Compose>(seg: LazySegTree<S,  F,  Op,  Map,  Compose>, node: Int, segment_length: Int) -> Unit
+api-stdlib-7e19a1d4e9c8c0bd	internal	function	<stdlib/graph/tree-queries.rusk>	__tree_lift__	fn __tree_lift__(table: Lca, vertex: Int, steps: Int) -> Int
+api-stdlib-7e8d39fc6b01e11e	internal	extern function	<stdlib/collections/vec.rusk>	__cmp__	extern fn __cmp__<T>(a: Vec<T>, b: Vec<T>) -> Ordering
+api-stdlib-7ec53730285a868b	public	function	<stdlib/core/metadata.rusk>	compiler_revision	fn compiler_revision() -> Option<Str>
+api-stdlib-7ecc4f9951afd5ee	public	extern function	<stdlib/collections/vec.rusk>	sort	extern fn sort<T>(a: Vec<T>) -> Unit
+api-stdlib-7ed4f227c34ac80c	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	IntLazySegTree.length	length: Int
+api-stdlib-7f11f95512b21739	internal	extern function	<stdlib/core/int128.rusk>	__assign__	extern fn __assign__(x: Int128, value: Int128) -> Unit
+api-stdlib-7f2da32c737b9950	public	field	<stdlib/collections/slice.rusk>	Slice.start	start: Int
+api-stdlib-7f3abf72afe2e661	public	extern function	<stdlib/core/int128.rusk>	Int128	extern fn Int128(x: Float) -> Int128
+api-stdlib-7f9197fff5ec4182	internal	extern function	<stdlib/collections/string.rusk>	__sub__	extern fn __sub__(a: Char, b: Char) -> Int
+api-stdlib-8037822f8eff8e56	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_lazy_iterators__	extern symbol __runtime_lazy_iterators__
+api-stdlib-806ee6f8d2deaeff	public	extern function	<stdlib/data_structures/ordered.rusk>	contains	extern fn contains<K>(a: OrderedSet<K>, key: K) -> Bool
+api-stdlib-8085d17829f08cca	internal	function	<stdlib/data_structures/persistent-segtree.rusk>	__persistent_segtree_prod__	fn __persistent_segtree_prod__<T, Op>(node: PersistentSegTreeNode<T>, start: Int, end: Int, left: Int, right: Int, identity: T, operation: Op) -> T
+api-stdlib-80a422fd485584ed	public	extern function	<stdlib/collections/int-array.rusk>	reverse	extern fn reverse(a: IntArray) -> Unit
+api-stdlib-80b2eb3e31fbdff0	public	extern type	<stdlib/data_structures/ordered.rusk>	MultiSetIter	extern type<K> MultiSetIter
+api-stdlib-80fea79671af4a6d	public	function	<stdlib/graph/shortest-path.rusk>	shortest_path_dijkstra	fn shortest_path_dijkstra(graph: Graph, source: Int) -> ShortestPaths
+api-stdlib-8196974c1202291c	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__assign__	extern fn __assign__(a: BitVec, b: BitVec) -> Unit
+api-stdlib-81c249fbd839ce01	public	extern function	<stdlib/collections/value-array.rusk>	is_empty	extern fn is_empty<T>(a: ValueArray<T>) -> Bool
+api-stdlib-820ac7c186aa238a	public	field	<stdlib/data_structures/lazy-segtree.rusk>	LazySegTree.composition	composition: Compose
+api-stdlib-8270924033e75315	public	function	<stdlib/graph/general-graph.rusk>	topological_sort	fn topological_sort(graph: Graph) -> Option<Vec<Int>>
+api-stdlib-8279b08336d36bbc	public	struct	<stdlib/graph/graph.rusk>	Graph	struct Graph
+api-stdlib-82a920c39692ac8a	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_aggregation__	extern symbol __runtime_aggregation__
+api-stdlib-82b3ee1202cf0192	public	function	<stdlib/data_structures/sum-segtree.rusk>	SumSegTree	fn SumSegTree<T>(values: Vec<T>, zero: T) -> SumSegTree<T>
+api-stdlib-82c8c239aaa14a48	public	function	<stdlib/math/modint.rusk>	inv	fn inv<M: Int>(x: ModInt<M>) -> ModInt<M>
+api-stdlib-8359fc47166fb2d5	internal	extern function	<stdlib/math/modint.rusk>	__neg__	extern fn __neg__<M: Int>(x: ModInt<M>) -> ModInt<M>
+api-stdlib-83aca6a02d64049c	internal	extern function	<stdlib/data_structures/ordered.rusk>	__iter__	extern fn __iter__<K>(a: MultiSet<K>) -> MultiSetIter<K>
+api-stdlib-83ce6be81605c4aa	internal	extern function	<stdlib/core/comparison.rusk>	__gt__	extern fn __gt__(a: Int, b: Int) -> Bool
+api-stdlib-8415674832f9d25a	public	function	<stdlib/graph/graph.rusk>	edge_count	fn edge_count(graph: Graph) -> Int
+api-stdlib-84206dd78222f108	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__bitnot__	extern fn __bitnot__<N: Int>(a: Bits<N>) -> Bits<N>
+api-stdlib-846e2d106d1c722b	public	function	<stdlib/core/int128.rusk>	abs	fn abs(x: Int128) -> Int128
+api-stdlib-8510a83f6123232f	public	function	<stdlib/data_structures/segtree.rusk>	min_left	fn min_left<T, F, P>(seg: SegTree<T,  F>, right: Int, predicate: P) -> Int
+api-stdlib-8556e7bbf165051e	internal	extern function	<stdlib/collections/int-array.rusk>	__iter_next__	extern fn __iter_next__(it: IntArrayIter) -> Int
+api-stdlib-85687bcc40004fdf	internal	function	<stdlib/collections/slice.rusk>	__slice_validate__	fn __slice_validate__<S, T>(view: Slice<S,  T>) -> Unit
+api-stdlib-85a2fecf811b8e43	internal	extern function	<stdlib/math/big-int.rusk>	__div__	extern fn __div__(a: BigInt, b: BigInt) -> BigInt
+api-stdlib-85ac81dbfdd6d9f7	public	extern function	<stdlib/data_structures/bit-vector.rusk>	Bits	extern fn Bits<N: Int>(text: Str) -> Bits<N>
+api-stdlib-860fe7acd91a9a84	internal	extern function	<stdlib/iter/adapters.rusk>	__iter_next__	extern fn __iter_next__<I, T>(it: Enumerated<I,  T>) -> Tuple<Int, T>
+api-stdlib-864c657ce49bd34b	public	function	<stdlib/math/numeric.rusk>	lcm	fn lcm(a: BigInt, b: BigInt) -> BigInt
+api-stdlib-864ec73a0bc93117	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__write__	extern fn __write__(a: BitVec) -> Unit
+api-stdlib-86d099ed12e20443	public	extern function	<stdlib/collections/hash.rusk>	values	extern fn values<K, V>(x: Dict<K,  V>) -> Vec<V>
+api-stdlib-86f66c5716ee59dd	public	extern function	<stdlib/data_structures/ordered.rusk>	insert	extern fn insert<K>(a: MultiSet<K>, key: K) -> Unit
+api-stdlib-86ff118238de8385	public	extern function	<stdlib/math/big-int.rusk>	Str	extern fn Str(x: BigInt) -> Str
+api-stdlib-8739337cf283735f	internal	extern function	<stdlib/collections/vec.rusk>	__copy__	extern fn __copy__<T>(a: Vec<T>) -> Vec<T>
+api-stdlib-8751d624962de444	public	function	<stdlib/graph/tree-queries.rusk>	tree_diameter_path	fn tree_diameter_path(tree: Tree, *, weighted: Bool = true) -> Tuple<Int128, Vec<Int>>
+api-stdlib-875d8b618530bda1	public	extern type	<stdlib/collections/vec.rusk>	Vec	extern type<T> Vec
+api-stdlib-87e32e7bd08b9393	public	extern function	<stdlib/collections/vec.rusk>	pop_back	extern fn pop_back<T>(a: Vec<T>) -> T
+api-stdlib-8816a0f945954d15	public	field	<stdlib/data_structures/rollback-unionfind.rusk>	RollbackUnionFindChange.child	child: Int
+api-stdlib-8825b3bb46d91da4	internal	extern function	<stdlib/core/comparison.rusk>	__ne__	extern fn __ne__(a: Bool, b: Bool) -> Bool
+api-stdlib-88432eae0dfe41fa	public	extern function	<stdlib/collections/vec.rusk>	len	extern fn len<T>(a: Vec<T>) -> Int
+api-stdlib-8854860381bccd8b	public	function	<stdlib/algorithms/permutation.rusk>	inverse_permutation	fn inverse_permutation(p: Vec<Int>) -> Vec<Int>
+api-stdlib-88619ce4f3238f48	internal	function	<stdlib/collections/value-array.rusk>	__getitem__	fn __getitem__<T>(a: ValueArray<T>, i: Int) -> readonly T
+api-stdlib-886538484522d43a	internal	function	<stdlib/core/ordering.rusk>	__eq__	fn __eq__(a: Ordering, b: Ordering) -> Bool
+api-stdlib-8921f755e1d9556d	internal	extern function	<stdlib/iter/range.rusk>	__iter_has_next__	extern fn __iter_has_next__(it: SteppedRangeIter) -> Bool
+api-stdlib-898d6e1f9a4b627e	internal	function	<stdlib/dp/longest-increasing-subsequence.rusk>	__lis_tails__	fn __lis_tails__<T>(values: Vec<T>, strict: Bool, ends: IntArray, parents: IntArray) -> IntArray
+api-stdlib-89f7c79b9f747694	internal	extern function	<stdlib/iter/range.rusk>	__iter__	extern fn __iter__(source: SteppedRange) -> SteppedRangeIter
+api-stdlib-8a166dcf0393053f	public	extern type	<stdlib/collections/hash.rusk>	Iter	extern type<K, V> Iter<Dict<K, V>>
+api-stdlib-8a825b85eae465c0	public	function	<stdlib/data_structures/unionfind.rusk>	UnionFind	fn UnionFind(n: Int) -> UnionFind
+api-stdlib-8aa18cd27def3ea5	internal	function	<stdlib/math/modint.rusk>	__pow__	fn __pow__<M: Int>(x: ModInt<M>, exponent: Int) -> ModInt<M>
+api-stdlib-8b03984fab214759	public	extern function	<stdlib/collections/vec.rusk>	contains	extern fn contains<T>(a: Vec<T>, x: T) -> Bool
+api-stdlib-8b09ef7002435fca	public	struct	<stdlib/data_structures/counter.rusk>	Counter	struct Counter<K>
+api-stdlib-8b3b0982463727cc	public	extern function	<stdlib/data_structures/deque.rusk>	is_empty	extern fn is_empty<T>(a: Deque<T>) -> Bool
+api-stdlib-8b4b4b3e85608efe	internal	extern function	<stdlib/iter/range.rusk>	__iter_has_next__	extern fn __iter_has_next__(it: RangeIter) -> Bool
+api-stdlib-8b50ebf2245502c5	public	extern function	<stdlib/data_structures/array.rusk>	len	extern fn len<T, N: Int>(a: Array<T,  N>) -> Int
+api-stdlib-8b672e76c41bde20	internal	function	<stdlib/graph/general-graph.rusk>	__graph_distance_before__	fn __graph_distance_before__(a: Tuple<Int128,  Int>, b: Tuple<Int128,  Int>) -> Bool
+api-stdlib-8bbfd53c785bbb2d	public	function	<stdlib/data_structures/segtree.rusk>	set	fn set<T, F>(seg: SegTree<T,  F>, position: Int, value: T) -> Unit
+api-stdlib-8bfca954a787c14d	public	extern function	<stdlib/core/float.rusk>	floor	extern fn floor(x: Float) -> Float
+api-stdlib-8c34d0c033221ea7	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_stepped_range__	extern symbol __runtime_stepped_range__
+api-stdlib-8c4b8255299db2f1	public	extern type	<stdlib/core/types.rusk>	Int	extern type Int
+api-stdlib-8c6ffd8cd41edb5c	public	function	<stdlib/data_structures/int-segtree.rusk>	SegTree	fn SegTree<F>(values: ValueArray<Int>, identity: Int, operation: F) -> IntSegTree<F>
+api-stdlib-8d3b3c8d0d607f8a	public	extern function	<stdlib/collections/string.rusk>	is_empty	extern fn is_empty(s: Str) -> Bool
+api-stdlib-8e02c89e74c996a2	public	function	<stdlib/data_structures/int-segtree.rusk>	max_right	fn max_right<F, P>(seg: IntSegTree<F>, left: Int, predicate: P) -> Int
+api-stdlib-8e47f99e844cd7f8	public	extern function	<stdlib/io/input.rusk>	read_line	extern fn read_line() -> Str
+api-stdlib-8e548e721eb4619a	internal	extern function	<stdlib/core/comparison.rusk>	__le__	extern fn __le__(a: Char, b: Char) -> Bool
+api-stdlib-8e89230511950304	public	function	<stdlib/dp/longest-increasing-subsequence.rusk>	longest_increasing_subsequence_restore	fn longest_increasing_subsequence_restore<T>(values: Vec<T>, *, strict: Bool = true) -> Vec<Int>
+api-stdlib-8e8b47c701869be6	public	function	<stdlib/data_structures/unionfind.rusk>	unite	fn unite(uf: UnionFind, u: Int, v: Int) -> Bool
+api-stdlib-8e9094af3c349058	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__iter_next__	extern fn __iter_next__(it: BitVecIter) -> Bool
+api-stdlib-8e98bc957220ee7f	public	field	<stdlib/data_structures/prefix-sum-2d.rusk>	Imos2D.deltas	deltas: Vec<Vec<T>>
+api-stdlib-8ec3bdef1243dd0f	public	extern type	<stdlib/iter/range.rusk>	SteppedRangeIter	extern type SteppedRangeIter
+api-stdlib-8ef0eb027998d8a1	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_suffix_array__	extern symbol __runtime_suffix_array__
+api-stdlib-8f3059789992766b	internal	extern function	<stdlib/collections/hash.rusk>	__copy__	extern fn __copy__<K>(x: Set<K>) -> Set<K>
+api-stdlib-8fe75fb20a0cb5e1	public	field	<stdlib/data_structures/rollback-unionfind.rusk>	RollbackUnionFindChange.child_size	child_size: Int
+api-stdlib-8ffcc74d3b6b7365	internal	extern function	<stdlib/collections/string.rusk>	__add__	extern fn __add__(a: Str, b: Str) -> Str
+api-stdlib-900f7b80dc6bc4ed	internal	extern function	<stdlib/math/big-int.rusk>	__write__	extern fn __write__(a: BigInt) -> Unit
+api-stdlib-901b5d59bdbf760a	internal	extern function	<stdlib/algorithms/aggregate.rusk>	__aggregation_seed__	extern fn __aggregation_seed__<T>(value: T) -> T
+api-stdlib-901c586c4d8dd734	public	function	<stdlib/data_structures/priority-queue.rusk>	PriorityQueue	fn PriorityQueue<T, F>(values: Vec<T>, compare: F) -> PriorityQueue<T, F>
+api-stdlib-902efd2376588fd1	public	extern function	<stdlib/core/int128.rusk>	Int128	extern fn Int128() -> Int128
+api-stdlib-90476ef4c1231764	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_persistent_segment_tree__	extern symbol __runtime_persistent_segment_tree__
+api-stdlib-90c677f1a0860f91	public	function	<stdlib/algorithms/permutation.rusk>	next_permutation_by_comp	fn next_permutation_by_comp<T, F>(values: Vec<T>, compare: F) -> Bool
+api-stdlib-90ea2f3a745fa96a	public	extern function	<stdlib/collections/int-array.rusk>	clear	extern fn clear(a: IntArray) -> Unit
+api-stdlib-91453efbdc75ef75	internal	extern function	<stdlib/data_structures/array.rusk>	__iter_next__	extern fn __iter_next__<T, N: Int>(it: ArrayIter<T,  N>) -> T
+api-stdlib-918ba00baaa6eb57	public	extern function	<stdlib/data_structures/bit-vector.rusk>	set	extern fn set<N: Int>(a: Bits<N>, i: Int, value: Bool) -> Unit
+api-stdlib-925d39176b209c33	public	extern function	<stdlib/core/float.rusk>	abs	extern fn abs(x: Float) -> Float
+api-stdlib-92e652f7dfc87f85	public	extern type	<stdlib/collections/hash.rusk>	Iter	extern type<K> Iter<Set<K>>
+api-stdlib-92f801992ea7c9a0	public	function	<stdlib/math/combinatorics.rusk>	Combinations	fn Combinations<P: Int>(limit: Int) -> Combinations<P>
+api-stdlib-9316c06182daf767	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__bitnot__	extern fn __bitnot__(a: BitVec) -> BitVec
+api-stdlib-932e0bccea580aae	public	extern type	<stdlib/data_structures/persistent-segtree.rusk>	PersistentSegTreeNode	extern type<T> PersistentSegTreeNode
+api-stdlib-933be5d10b36b77a	public	extern function	<stdlib/data_structures/ordered.rusk>	lower_bound	extern fn lower_bound<K, V>(a: OrderedDict<K,  V>, key: K) -> Option<K>
+api-stdlib-93b9c8bf55f9edf3	internal	extern function	<stdlib/math/big-int.rusk>	__pos__	extern fn __pos__(a: BigInt) -> BigInt
+api-stdlib-94227da654cf54c7	public	extern function	<stdlib/algorithms/selection.rusk>	unique	extern fn unique<T>(a: Vec<T>) -> Int
+api-stdlib-9449e6fc14895bd0	public	extern function	<stdlib/collections/hash.rusk>	values	extern fn values<K>(x: Set<K>) -> Vec<K>
+api-stdlib-944cf27f800682b4	public	field	<stdlib/data_structures/fenwick-tree.rusk>	FenwickTree.tree	tree: Vec<T>
+api-stdlib-945228064909381a	public	extern function	<stdlib/collections/hash.rusk>	set	extern fn set<K, V>(x: Dict<K,  V>, key: K, value: V) -> Unit
+api-stdlib-946431afb8541e38	public	struct	<stdlib/graph/shortest-path.rusk>	ShortestPaths	struct ShortestPaths
+api-stdlib-946dcb4207233722	public	function	<stdlib/math/number-theory.rusk>	isqrt	fn isqrt(n: Int) -> Int
+api-stdlib-94fd1cae51044474	public	function	<stdlib/data_structures/int-segtree.rusk>	max_right	fn max_right<T, F, P>(seg: ValueSegTree<T,  F>, left: Int, predicate: P) -> Int
+api-stdlib-95550293d5a5597e	public	extern function	<stdlib/data_structures/ordered.rusk>	len	extern fn len<K>(a: OrderedSet<K>) -> Int
+api-stdlib-9564e541da1b6c40	internal	extern function	<stdlib/data_structures/compress.rusk>	__copy__	extern fn __copy__<T>(table: Compress<T>) -> Compress<T>
+api-stdlib-95b89db3e1edaed1	internal	extern function	<stdlib/core/int128.rusk>	__neg__	extern fn __neg__(x: Int128) -> Int128
+api-stdlib-95dd8a5f35d2263e	public	field	<stdlib/data_structures/potentialized-unionfind.rusk>	PotentializedUnionFind.identity	identity: T
+api-stdlib-95e87e8227810284	internal	extern function	<stdlib/derive/aggregates.rusk>	product_less_body	extern fn product_less_body<T>(a: T, b: T) -> Bool
+api-stdlib-95f8d5b4f12efa7e	internal	function	<stdlib/core/ordering.rusk>	__cmp__	fn __cmp__(a: Char, b: Char) -> Ordering
+api-stdlib-960260e8ae7ac92d	public	function	<stdlib/math/numeric.rusk>	gcd	fn gcd(a: BigInt, b: BigInt) -> BigInt
+api-stdlib-96429a12a093aa8f	public	extern function	<stdlib/algorithms/sequence.rusk>	to_vec	extern fn to_vec<S, I, T>(source: S) -> Vec<T>
+api-stdlib-9673b21bebd1d796	internal	function	<stdlib/collections/slice.rusk>	__slice_index__	fn __slice_index__<S, T>(view: Slice<S,  T>, position: Int) -> Int
+api-stdlib-9683ca284a8b6cbb	public	extern type	<stdlib/data_structures/bit-vector.rusk>	BitVec	extern type BitVec
+api-stdlib-96ccdd0821118d0f	public	function	<stdlib/graph/rerooting-dp.rusk>	rerooting_dp_with_edges	fn rerooting_dp_with_edges<E, V, Merge, Along, AtVertex>(tree: Tree, identity: E, initial: V, merge: Merge, along: Along, at_vertex: AtVertex) -> Tuple<Vec<V>, Vec<Tuple<Int, Int, V, V>>>
+api-stdlib-97e07a7d90662419	public	struct	<stdlib/data_structures/segtree.rusk>	SegTree	struct SegTree<T, F>
+api-stdlib-97fb8751c35f3745	internal	extern function	<stdlib/collections/hash.rusk>	__iter__	extern fn __iter__<K, V>(owner: Dict<K,  V>) -> Iter<Dict<K, V>>
+api-stdlib-980e88bb246eeb34	public	extern function	<stdlib/iter/range.rusk>	reversed	extern fn reversed(source: SteppedRange) -> SteppedRangeIter
+api-stdlib-9810d6e50623c7d5	internal	extern function	<stdlib/math/big-int.rusk>	__bitnot__	extern fn __bitnot__(a: BigInt) -> BigInt
+api-stdlib-985123a2a45783d1	public	function	<stdlib/graph/rooted-tree.rusk>	RootedTree	fn RootedTree(graph: Graph, root: Int) -> RootedTree
+api-stdlib-989768b20acc2bb6	public	function	<stdlib/graph/rooted-tree.rusk>	depth	fn depth(tree: RootedTree, vertex: Int) -> Int
+api-stdlib-98ccd5018e9c9213	public	extern type	<stdlib/data_structures/bit-vector.rusk>	BitsIter	extern type<N: Int> BitsIter<N>
+api-stdlib-9942d74cdf48025b	public	extern function	<stdlib/math/numeric.rusk>	lcm	extern fn lcm(a: Int, b: Int) -> Int
+api-stdlib-99862386b77c0e36	public	struct	<stdlib/data_structures/rollback-unionfind.rusk>	RollbackUnionFindChange	struct RollbackUnionFindChange
+api-stdlib-99e051f1ba60b5ef	internal	extern function	<stdlib/data_structures/persistent-segtree.rusk>	__persistent_segtree_leaf__	extern fn __persistent_segtree_leaf__<T>(value: T) -> PersistentSegTreeNode<T>
+api-stdlib-9a4c230ae39fc5bd	internal	function	<stdlib/data_structures/potentialized-unionfind.rusk>	__potential_find__	fn __potential_find__<T, Combine, Inverse>(uf: PotentializedUnionFind<T,  Combine,  Inverse>, vertex: Int) -> Tuple<Int, T>
+api-stdlib-9a73ca08a2ad2b1a	internal	extern function	<stdlib/collections/option.rusk>	__not__	extern fn __not__<T>(x: Option<T>) -> Bool
+api-stdlib-9a8320b9e884ae02	public	function	<stdlib/core/ordering.rusk>	is_greater	fn is_greater(order: Ordering) -> Bool
+api-stdlib-9ab0858e9846fb00	internal	extern function	<stdlib/core/int128.rusk>	__sub__	extern fn __sub__(a: Int128, b: Int128) -> Int128
+api-stdlib-9af2805e28e3e2b2	public	extern function	<stdlib/data_structures/array.rusk>	Array	extern fn Array<T, N: Int>(value: T) -> Array<T, N>
+api-stdlib-9af8313138470744	internal	extern function	<stdlib/iter/adapters.rusk>	__copy__	extern fn __copy__(it: ReverseRangeIter) -> ReverseRangeIter
+api-stdlib-9aff96f320b4757a	public	extern function	<stdlib/core/conversion.rusk>	Int	extern fn Int(x: Str) -> Int
+api-stdlib-9b3dd1c5dbb34681	public	function	<stdlib/collections/slice.rusk>	slice	fn slice(owner: IntArray) -> Slice<IntArray, Int>
+api-stdlib-9b5f1c235eacad16	public	extern function	<stdlib/iter/range.rusk>	step_by	extern fn step_by(source: Range, step: Int) -> SteppedRange
+api-stdlib-9b91cd13fcfc789c	internal	extern function	<stdlib/iter/adapters.rusk>	__iter_has_next__	extern fn __iter_has_next__<T>(it: ReverseVecIter<T>) -> Bool
+api-stdlib-9c02a8ccee600b85	internal	extern function	<stdlib/core/objects.rusk>	__flush__	extern fn __flush__() -> Unit
+api-stdlib-9c29eefd7bcb3b55	internal	extern function	<stdlib/math/big-int-conversion.rusk>	__not__	extern fn __not__(x: BigInt) -> Bool
+api-stdlib-9c30c223b86368eb	public	extern function	<stdlib/collections/int-array.rusk>	IntArray	extern fn IntArray(n: Int, value: Int) -> IntArray
+api-stdlib-9d2782a755fed6a3	public	extern function	<stdlib/data_structures/compress.rusk>	bisect_left	extern fn bisect_left<T>(table: Compress<T>, key: T) -> Int
+api-stdlib-9d284cc71803ef36	public	extern function	<stdlib/math/big-int-conversion.rusk>	Bool	extern fn Bool(x: BigInt) -> Bool
+api-stdlib-9d39a62c3f733c50	public	extern function	<stdlib/data_structures/ordered.rusk>	erase	extern fn erase<K, V>(a: OrderedDict<K,  V>, key: K) -> Bool
+api-stdlib-9d40fb4ad60ef37e	public	function	<stdlib/algorithms/scalar.rusk>	max	fn max(a: Int, b: Int) -> Int
+api-stdlib-9d605a75ba0697f7	internal	function	<stdlib/data_structures/int-lazy-segtree.rusk>	__value_lazy_segtree_prod__	fn __value_lazy_segtree_prod__<S, Tree>(seg: Tree, node: Int, node_left: Int, node_right: Int, left: Int, right: Int) -> S
+api-stdlib-9d8c04dbc4bb1879	internal	function	<stdlib/core/ordering.rusk>	__ordering_rank__	fn __ordering_rank__(order: Ordering) -> Int
+api-stdlib-9d9a303adebbb503	internal	function	<stdlib/data_structures/ordered.rusk>	__ordered_less__	fn __ordered_less__<K>(a: K, b: K) -> Bool
+api-stdlib-9dfdac36534d1571	internal	extern function	<stdlib/derive/aggregates.rusk>	product_less_equal_body	extern fn product_less_equal_body<T>(a: T, b: T) -> Bool
+api-stdlib-9e0e28095e213f0e	public	function	<stdlib/data_structures/int-lazy-segtree.rusk>	set	fn set<S, F, Op, Map, Compose>(seg: ValueLazySegTree<S,  F,  Op,  Map,  Compose>, position: Int, value: S) -> Unit
+api-stdlib-9e4618d687dabbfe	public	extern function	<stdlib/core/conversion.rusk>	Bool	extern fn Bool(x: Str) -> Bool
+api-stdlib-9e6c474c00d52831	public	extern type	<stdlib/math/big-int.rusk>	BigInt	extern type BigInt
+api-stdlib-9e956566124f7773	public	extern function	<stdlib/data_structures/ordered.rusk>	contains	extern fn contains<K>(a: MultiSet<K>, key: K) -> Bool
+api-stdlib-9ece1358ea1755f6	public	extern function	<stdlib/math/number-theory.rusk>	ceil_div	extern fn ceil_div(a: Int, b: Int) -> Int
+api-stdlib-9f17aee30088afa6	internal	extern function	<stdlib/collections/option.rusk>	__coalesce_value__	extern fn __coalesce_value__<T>(x: Option<T>) -> T
+api-stdlib-9f19088244f03bec	public	extern function	<stdlib/collections/option.rusk>	Some	extern fn Some<T>(value: T) -> Option<T>
+api-stdlib-9fa3e3376cd6d8b3	public	extern function	<stdlib/collections/vec.rusk>	sorted	extern fn sorted<T>(a: Vec<T>) -> Vec<T>
+api-stdlib-9fe3e069f1341e86	public	extern function	<stdlib/data_structures/bit-vector.rusk>	Str	extern fn Str<N: Int>(a: Bits<N>) -> Str
+api-stdlib-a005df1c5489af61	public	extern function	<stdlib/collections/hash.rusk>	erase	extern fn erase<K>(x: Set<K>, key: K) -> Bool
+api-stdlib-a0d4da1181c6f6b5	public	extern function	<stdlib/algorithms/selection.rusk>	nth_element	extern fn nth_element<T>(a: Vec<T>, n: Int) -> Unit
+api-stdlib-a0f07b6e7b80317a	public	field	<stdlib/data_structures/mex-update.rusk>	MexUpdate.missing	missing: OrderedSet<Int>
+api-stdlib-a1495e8f749ab33f	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__eq__	extern fn __eq__(a: BitVec, b: BitVec) -> Bool
+api-stdlib-a16ab9a9a265562e	internal	extern function	<stdlib/collections/vec.rusk>	__vec_new__	extern fn __vec_new__<T>() -> Vec<T>
+api-stdlib-a1fbff0e10959e4d	internal	function	<stdlib/graph/graph.rusk>	__graph_edge_at__	fn __graph_edge_at__(graph: Graph, i: Int) -> Tuple<Int, Int, Int, Bool>
+api-stdlib-a22d5c6d8c2b9dc8	public	extern function	<stdlib/data_structures/ordered.rusk>	count	extern fn count<K>(a: OrderedSet<K>, key: K) -> Int
+api-stdlib-a24449013e270737	public	field	<stdlib/data_structures/potentialized-unionfind.rusk>	PotentializedUnionFind.weights	weights: Vec<T>
+api-stdlib-a259672681219ac3	public	extern function	<stdlib/collections/int-array.rusk>	sort	extern fn sort(a: IntArray) -> Unit
+api-stdlib-a29fd687160c2b90	internal	extern function	<stdlib/data_structures/deque.rusk>	__iter__	extern fn __iter__<T>(a: Deque<T>) -> DequeIter<T>
+api-stdlib-a2c2cfaea9e7b308	internal	extern function	<stdlib/math/big-int.rusk>	__mul__	extern fn __mul__(a: BigInt, b: BigInt) -> BigInt
+api-stdlib-a2f5eeafa6657ce0	public	function	<stdlib/collections/slice.rusk>	is_empty	fn is_empty<S, T>(view: Slice<S,  T>) -> Bool
+api-stdlib-a307684d5b699a08	internal	function	<stdlib/graph/tree.rusk>	__tree_from_graph__	fn __tree_from_graph__(graph: Graph) -> Tree
+api-stdlib-a371d4006c9f3117	public	function	<stdlib/data_structures/unionfind.rusk>	leader	fn leader(uf: UnionFind, vertex: Int) -> Int
+api-stdlib-a3933fdc50db7daa	public	function	<stdlib/collections/slice.rusk>	readonly_slice	fn readonly_slice(owner: IntArray) -> readonly Slice<IntArray, Int>
+api-stdlib-a3bfa36d33a83cd0	public	extern function	<stdlib/collections/hash.rusk>	get	extern fn get<K, V>(x: Dict<K,  V>, key: K) -> Option<V>
+api-stdlib-a4174e6d4d405357	public	extern function	<stdlib/core/int128.rusk>	Int	extern fn Int(x: Int128) -> Int
+api-stdlib-a431f71b1d8828ce	public	function	<stdlib/data_structures/potentialized-unionfind.rusk>	diff	fn diff<T, Combine, Inverse>(uf: PotentializedUnionFind<T,  Combine,  Inverse>, u: Int, v: Int) -> Option<T>
+api-stdlib-a442195141749806	public	variant	<stdlib/data_structures/potentialized-unionfind.rusk>	PotentialMerge::Contradiction	Contradiction
+api-stdlib-a4d4e07de422a14f	internal	extern function	<stdlib/math/big-int.rusk>	__hash__	extern fn __hash__(a: BigInt) -> Int
+api-stdlib-a51c441ef4f452ce	public	function	<stdlib/data_structures/prefix-sum-2d.rusk>	PrefixSum2D	fn PrefixSum2D<T>(values: Vec<Vec<T>>, zero: T) -> PrefixSum2D<T>
+api-stdlib-a5699a0a1b527e49	public	field	<stdlib/data_structures/int-segtree.rusk>	IntSegTree.operation	operation: F
+api-stdlib-a5ada499c00f79ff	public	field	<stdlib/data_structures/rollback-unionfind.rusk>	RollbackUnionFindChange.root_size	root_size: Int
+api-stdlib-a5d3b0d2ff18f8d1	public	extern function	<stdlib/algorithms/selection.rusk>	set_intersection	extern fn set_intersection<T>(left: Vec<T>, right: Vec<T>) -> Vec<T>
+api-stdlib-a5dad4bc23d912a9	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	IntLazySegTree.mapping	mapping: Map
+api-stdlib-a5e0a327e763976a	public	struct	<stdlib/graph/tree.rusk>	Tree	struct Tree
+api-stdlib-a6546327c55499b4	internal	extern function	<stdlib/data_structures/ordered.rusk>	__setitem__	extern fn __setitem__<K, V>(a: OrderedDict<K,  V>, key: K, value: V) -> V
+api-stdlib-a688b2dbaa2ca68b	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__getitem__	extern fn __getitem__(a: BitVec, i: Int) -> readonly Bool
+api-stdlib-a693f3cd193eb958	internal	extern function	<stdlib/derive/aggregates.rusk>	dimensions_read_body	extern fn dimensions_read_body<T>() -> Vec<T>
+api-stdlib-a6b994d07cdd3eed	public	extern function	<stdlib/math/big-int.rusk>	BigInt	extern fn BigInt(x: BigInt) -> BigInt
+api-stdlib-a6e81d76a7fb2f2d	public	function	<stdlib/data_structures/fenwick-tree.rusk>	prod	fn prod<T>(fw: FenwickTree<T>, left: Int, right: Int) -> T
+api-stdlib-a7c125bebd51c750	internal	extern function	<stdlib/core/objects.rusk>	__write__	extern fn __write__(x: Bool) -> Unit
+api-stdlib-a80b1b35303b3979	internal	extern function	<stdlib/core/hashing.rusk>	__hash__	extern fn __hash__(value: Bool) -> Int
+api-stdlib-a81b605982c16793	internal	extern function	<stdlib/core/comparison.rusk>	__lt__	extern fn __lt__(a: Char, b: Char) -> Bool
+api-stdlib-a82d077a99e82858	internal	extern function	<stdlib/iter/adapters.rusk>	__iter__	extern fn __iter__<I, T>(it: Enumerated<I,  T>) -> Enumerated<I, T>
+api-stdlib-a8390c48109aabe2	internal	extern function	<stdlib/data_structures/deque.rusk>	__iter__	extern fn __iter__<T>(it: DequeIter<T>) -> DequeIter<T>
+api-stdlib-a85d4458753bb105	public	extern function	<stdlib/collections/hash.rusk>	Dict	extern fn Dict<K, V>() -> Dict<K, V>
+api-stdlib-a871014739215101	public	extern function	<stdlib/math/numeric.rusk>	gcd	extern fn gcd(a: Int, b: Int) -> Int
+api-stdlib-a88813a608408291	public	extern type	<stdlib/iter/adapters.rusk>	ReverseStrIter	extern type ReverseStrIter
+api-stdlib-a89a8305934b2a6a	internal	extern function	<stdlib/core/ordering.rusk>	__total_less__	extern fn __total_less__<T>(a: T, b: T) -> Bool
+api-stdlib-a8d1f148e8771714	internal	extern function	<stdlib/core/int128.rusk>	__bitor__	extern fn __bitor__(a: Int128, b: Int128) -> Int128
+api-stdlib-a919a20eb56db121	internal	extern function	<stdlib/math/big-int.rusk>	__eq__	extern fn __eq__(a: BigInt, b: BigInt) -> Bool
+api-stdlib-a94f36c5854fcb15	public	extern function	<stdlib/data_structures/deque.rusk>	clear	extern fn clear<T>(a: Deque<T>) -> Unit
+api-stdlib-a95c3f07d7d627da	internal	extern function	<stdlib/core/comparison.rusk>	__gt__	extern fn __gt__(a: Char, b: Char) -> Bool
+api-stdlib-a96514b7de737d3d	internal	function	<stdlib/graph/tree.rusk>	__read__	fn __read__(n: Int, *, padding: Int = …, weighted: Bool = false) -> Tree
+api-stdlib-a96c6bc63c266c63	internal	extern function	<stdlib/core/objects.rusk>	__assign__	extern fn __assign__(x: Int, y: Int) -> Unit
+api-stdlib-a99c7b74062ded03	internal	extern function	<stdlib/data_structures/ordered.rusk>	__copy__	extern fn __copy__<K, V>(a: OrderedDict<K,  V>) -> OrderedDict<K, V>
+api-stdlib-a9a75f8eabef1968	internal	extern function	<stdlib/math/modint.rusk>	__add__	extern fn __add__<M: Int>(a: ModInt<M>, b: Int) -> ModInt<M>
+api-stdlib-a9f3dd66d524e5f3	public	function	<stdlib/graph/shortest-path.rusk>	bfs	fn bfs(graph: Graph, source: Int) -> ShortestPaths
+api-stdlib-aa0aac5fcb05231e	public	extern function	<stdlib/algorithms/selection.rusk>	rotate	extern fn rotate<T>(a: Vec<T>, middle: Int) -> Unit
+api-stdlib-ab05d3ce33b17660	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_big_int__	extern symbol __runtime_big_int__
+api-stdlib-ab237e02e523ae6a	public	extern type	<stdlib/collections/hash.rusk>	Dict	extern type<K, V> Dict
+api-stdlib-ababf05d2ee5005c	internal	extern function	<stdlib/core/comparison.rusk>	__ne__	extern fn __ne__(a: Int, b: Int) -> Bool
+api-stdlib-abb51914cef41d7c	internal	extern function	<stdlib/iter/adapters.rusk>	__iter_next__	extern fn __iter_next__(it: ReverseStrIter) -> Char
+api-stdlib-abe6b6806e04313b	public	field	<stdlib/algorithms/permutation.rusk>	Permutations.values	values: Vec<T>
+api-stdlib-abeb7593a9e17f51	internal	function	<stdlib/graph/graph.rusk>	__read__	fn __read__(n: Int, m: Int, *, padding: Int = …, weighted: Bool = false, directed: Bool = false) -> Graph
+api-stdlib-abef61c3d870bcfa	internal	extern function	<stdlib/math/modint.rusk>	__write__	extern fn __write__<M: Int>(x: ModInt<M>) -> Unit
+api-stdlib-abf225d88cd248a5	public	struct	<stdlib/data_structures/int-lazy-segtree.rusk>	ValueLazySegTree	struct ValueLazySegTree<S, F, Op, Map, Compose>
+api-stdlib-abfad2337cc48122	public	extern function	<stdlib/collections/option.rusk>	is_some	extern fn is_some<T>(x: Option<T>) -> Bool
+api-stdlib-ac420ac9489e7d13	public	field	<stdlib/collections/slice.rusk>	Slice.owner	owner: S
+api-stdlib-ac6ede8d8248fbb5	public	extern function	<stdlib/data_structures/bit-vector.rusk>	all	extern fn all(a: BitVec) -> Bool
+api-stdlib-accca97e60865b8a	public	extern function	<stdlib/algorithms/aggregate.rusk>	argmin_by_comp	extern fn argmin_by_comp<S, I, T, F>(source: S, compare: F) -> Option<Int>
+api-stdlib-ad214dd98316164a	public	function	<stdlib/math/big-int.rusk>	min	fn min(a: BigInt, b: BigInt) -> BigInt
+api-stdlib-ad6609f37640bcac	public	field	<stdlib/math/combinatorics.rusk>	Combinations.factorials	factorials: Vec<ModInt<P>>
+api-stdlib-ad7a2d877da39423	internal	extern function	<stdlib/data_structures/ordered.rusk>	__assign__	extern fn __assign__<K>(a: MultiSet<K>, b: MultiSet<K>) -> Unit
+api-stdlib-adb57a9e13f37c40	public	extern function	<stdlib/core/float.rusk>	ceil	extern fn ceil(x: Float) -> Float
+api-stdlib-adeb71aeb8557126	internal	extern function	<stdlib/iter/lazy.rusk>	__iter__	extern fn __iter__<I, F, T, R>(it: Mapped<I,  F,  T,  R>) -> Mapped<I, F, T, R>
+api-stdlib-adfee851cea13922	internal	extern function	<stdlib/collections/int-array.rusk>	__ne__	extern fn __ne__(a: IntArray, b: IntArray) -> Bool
+api-stdlib-ae248651484c2664	public	function	<stdlib/collections/slice.rusk>	slice	fn slice<T>(owner: Deque<T>) -> Slice<Deque<T>, T>
+api-stdlib-ae4d69232015d1d8	public	extern function	<stdlib/data_structures/ordered.rusk>	count	extern fn count<K>(a: MultiSet<K>, key: K) -> Int
+api-stdlib-ae80c64ff3ac6e4a	public	function	<stdlib/data_structures/rollback-unionfind.rusk>	snapshot	fn snapshot(uf: readonly RollbackUnionFind) -> Int
+api-stdlib-ae9873928b9086ea	public	function	<stdlib/collections/slice.rusk>	get	fn get<S, T>(view: Slice<S,  T>, position: Int) -> T
+api-stdlib-aec8e278d40e6269	public	function	<stdlib/graph/rooted-tree.rusk>	preorder	fn preorder(tree: RootedTree) -> Vec<Int>
+api-stdlib-aeef2f6faab0bae4	internal	function	<stdlib/collections/slice.rusk>	__copy__	fn __copy__<S, T>(view: Slice<S,  T>) -> Slice<S, T>
+api-stdlib-af4bcf35aa436e19	internal	extern function	<stdlib/core/float.rusk>	__read__	extern fn __read__() -> Float
+api-stdlib-af52cd73566cda03	internal	extern function	<stdlib/collections/string.rusk>	__getitem__	extern fn __getitem__(s: Str, i: Int) -> Char
+api-stdlib-af97f3a819af6b57	public	function	<stdlib/data_structures/fenwick-tree.rusk>	prefix_prod	fn prefix_prod<T>(fw: FenwickTree<T>, end: Int) -> T
+api-stdlib-afc49359fe3a5932	internal	extern function	<stdlib/core/comparison.rusk>	__bool__	extern fn __bool__(x: Bool) -> Bool
+api-stdlib-b00fa79ca90987db	public	field	<stdlib/graph/graph.rusk>	Graph.registered_edges	registered_edges: IntArray
+api-stdlib-b03c7d9915544c1a	internal	extern function	<stdlib/io/input.rusk>	__read__	extern fn __read__() -> Char
+api-stdlib-b0981bf49d1f6b8b	public	function	<stdlib/graph/graph.rusk>	add_directed_edge	fn add_directed_edge(graph: Graph, from: Int, to: Int) -> Unit
+api-stdlib-b09c074e3a0ec44d	public	extern function	<stdlib/collections/hash.rusk>	is_empty	extern fn is_empty<K>(x: Set<K>) -> Bool
+api-stdlib-b12d0742834e0d67	public	extern type	<stdlib/core/float.rusk>	Float	extern type Float
+api-stdlib-b1840ee54a7af97c	internal	function	<stdlib/graph/general-graph.rusk>	__dijkstra_rows__	fn __dijkstra_rows__(rows: Vec<Vec<Tuple<Int,  Int>>>, source: Int, restore: Bool) -> ShortestPaths
+api-stdlib-b18b8fc200dff600	internal	function	<stdlib/core/minmax.rusk>	__min__	fn __min__<T>(a: T, b: T) -> T
+api-stdlib-b1acfce7bb1ce803	internal	extern function	<stdlib/core/int128.rusk>	__div__	extern fn __div__(a: Int128, b: Int128) -> Int128
+api-stdlib-b1ea44a8fa5b9714	public	extern function	<stdlib/data_structures/bit-vector.rusk>	len	extern fn len(a: BitVec) -> Int
+api-stdlib-b1ea46d99ae57c9f	internal	extern function	<stdlib/derive/aggregates.rusk>	sum_assign_body	extern fn sum_assign_body<T>(target: T, source: T) -> Unit
+api-stdlib-b1ed6dfbc14796bb	internal	extern function	<stdlib/core/comparison.rusk>	__bool__	extern fn __bool__(x: Int) -> Bool
+api-stdlib-b2da50c52c6f4672	public	extern function	<stdlib/collections/hash.rusk>	contains	extern fn contains<K, V>(x: Dict<K,  V>, key: K) -> Bool
+api-stdlib-b3212b35374d52dd	internal	function	<stdlib/data_structures/lazy-segtree.rusk>	__lazy_segtree_apply_node__	fn __lazy_segtree_apply_node__<S, F, Op, Map, Compose>(seg: LazySegTree<S,  F,  Op,  Map,  Compose>, node: Int, action: F, segment_length: Int) -> Unit
+api-stdlib-b35af51d500c5ddc	public	field	<stdlib/data_structures/counter.rusk>	Counter.counts	counts: OrderedDict<K, Int>
+api-stdlib-b3716aa324cbe676	public	extern function	<stdlib/collections/int-array.rusk>	resize	extern fn resize(a: IntArray, n: Int, value: Int) -> Unit
+api-stdlib-b3aebefd6a043aab	internal	extern function	<stdlib/collections/hash.rusk>	__assign__	extern fn __assign__<K>(target: Set<K>, source: Set<K>) -> Unit
+api-stdlib-b43c90736d07a178	public	function	<stdlib/core/ordering.rusk>	is_equal	fn is_equal(order: Ordering) -> Bool
+api-stdlib-b46fe01fe95c97d1	internal	extern function	<stdlib/data_structures/array.rusk>	__assign__	extern fn __assign__<T, N: Int>(a: Array<T,  N>, b: Array<T,  N>) -> Unit
+api-stdlib-b4b8577e797aa168	internal	function	<stdlib/collections/slice.rusk>	__copy__	fn __copy__<S, T>(it: SliceIter<S,  T>) -> SliceIter<S, T>
+api-stdlib-b4e4d6fc7438ca3e	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__setitem__	extern fn __setitem__(a: BitVec, i: Int, value: Bool) -> Bool
+api-stdlib-b4ea684963f3f4bd	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__runtime_iter_adapters__	extern symbol __runtime_iter_adapters__
+api-stdlib-b50f94db579ab2ea	public	extern function	<stdlib/data_structures/array.rusk>	Array	extern fn Array<T, N: Int>(a: Vec<T>) -> Array<T, N>
+api-stdlib-b53abf1ce3cd2b6c	public	field	<stdlib/data_structures/potentialized-unionfind.rusk>	PotentializedUnionFind.inverse	inverse: Inverse
+api-stdlib-b53c37979e9a29a8	public	field	<stdlib/data_structures/mex-update.rusk>	MexUpdate.counts	counts: IntArray
+api-stdlib-b56c25d0ae1bb19e	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__eq__	extern fn __eq__<N: Int>(a: Bits<N>, b: Bits<N>) -> Bool
+api-stdlib-b5d0ca114e369d04	public	struct	<stdlib/collections/slice.rusk>	Slice	struct Slice<S, T>
+api-stdlib-b617eda1696070f1	public	struct	<stdlib/data_structures/persistent-segtree.rusk>	PersistentSegTree	struct PersistentSegTree<T, Op>
+api-stdlib-b6d60fbb8bc519f3	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__iter__	extern fn __iter__(a: BitVec) -> BitVecIter
+api-stdlib-b6ff61bb1bb7c6c0	internal	function	<stdlib/data_structures/int-segtree.rusk>	__value_segtree_max_right__	fn __value_segtree_max_right__<Tree, P>(seg: Tree, left: Int, predicate: P) -> Int
+api-stdlib-b73be6837bdd4631	public	extern function	<stdlib/collections/hash.rusk>	erase	extern fn erase<K, V>(x: Dict<K,  V>, key: K) -> Bool
+api-stdlib-b741d40539a0b6a7	public	field	<stdlib/graph/rooted-tree.rusk>	RootedTree.depths	depths: IntArray
+api-stdlib-b76f4a47b7f94799	internal	extern function	<stdlib/iter/adapters.rusk>	__iter__	extern fn __iter__(it: ReverseStrIter) -> ReverseStrIter
+api-stdlib-b78dfeae24c24e9a	public	extern function	<stdlib/core/constructors.rusk>	Char	extern fn Char(s: Str) -> Char
+api-stdlib-b7ccafa3c9c906b4	internal	extern function	<stdlib/collections/value-array.rusk>	__assign__	extern fn __assign__<T>(a: ValueArray<T>, b: ValueArray<T>) -> Unit
+api-stdlib-b7f6dea7b6351330	public	function	<stdlib/dp/longest-common-subsequence.rusk>	longest_common_subsequence	fn longest_common_subsequence(x: Str, y: Str) -> Int
+api-stdlib-b87b70dd2b896228	public	function	<stdlib/data_structures/sum-segtree.rusk>	set	fn set<T>(seg: SumSegTree<T>, position: Int, value: T) -> Unit
+api-stdlib-b89d635d50aeb4d2	public	extern function	<stdlib/collections/hash.rusk>	insert	extern fn insert<K>(x: Set<K>, key: K) -> Bool
+api-stdlib-b8b5d3120b2ef636	internal	function	<stdlib/core/ordering.rusk>	__cmp__	fn __cmp__(a: Bool, b: Bool) -> Ordering
+api-stdlib-b95c435661afe9d1	internal	extern function	<stdlib/core/float.rusk>	__add__	extern fn __add__(a: Float, b: Float) -> Float
+api-stdlib-b986ec33ec558da4	public	type alias	<stdlib/math/modint.rusk>	ModInt998244353	type ModInt998244353 = ModInt<998244353>
+api-stdlib-b9d257a75f1ef0c0	internal	extern function	<stdlib/collections/vec.rusk>	__bool__	extern fn __bool__<T>(a: Vec<T>) -> Bool
+api-stdlib-b9e52b57b2f368c7	internal	extern function	<stdlib/algorithms/permutation.rusk>	__sequence_version__	extern fn __sequence_version__<T>(values: Vec<T>) -> Int
+api-stdlib-b9f6404850b0ad5d	internal	function	<stdlib/graph/general-graph.rusk>	__graph_check_vertex__	fn __graph_check_vertex__(n: Int, vertex: Int) -> Unit
+api-stdlib-ba05948e2a58a8e0	public	extern function	<stdlib/collections/hash.rusk>	clear	extern fn clear<K, V>(x: Dict<K,  V>) -> Unit
+api-stdlib-ba0a87d17bcec357	internal	extern function	<stdlib/collections/vec.rusk>	__getitem__	extern fn __getitem__<T>(a: Vec<T>, i: Int) -> T
+api-stdlib-ba8c7fdaa529c950	public	extern function	<stdlib/data_structures/bit-vector.rusk>	none	extern fn none(a: BitVec) -> Bool
+api-stdlib-bae1cb63ee12e301	public	function	<stdlib/graph/tree-queries.rusk>	tree_diameter	fn tree_diameter(tree: Tree, *, weighted: Bool = true) -> Int128
+api-stdlib-bb284cdd9c941cd2	public	extern type	<stdlib/core/types.rusk>	Char	extern type Char
+api-stdlib-bb73c7d4cd82a7fe	internal	extern function	<stdlib/core/hashing.rusk>	__hash__	extern fn __hash__(value: Int) -> Int
+api-stdlib-bc23deddbaa19017	internal	extern function	<stdlib/data_structures/compress.rusk>	__assign__	extern fn __assign__<T>(table: Compress<T>, source: Compress<T>) -> Unit
+api-stdlib-bccca2afb64b54bb	public	function	<stdlib/data_structures/counter.rusk>	is_empty	fn is_empty<K>(counter: Counter<K>) -> Bool
+api-stdlib-bcee55657558f80c	internal	function	<stdlib/data_structures/int-segtree.rusk>	__value_segtree_min_left__	fn __value_segtree_min_left__<Tree, P>(seg: Tree, right: Int, predicate: P) -> Int
+api-stdlib-bd8ff66311ca60fa	public	extern function	<stdlib/collections/vec.rusk>	is_empty	extern fn is_empty<T>(a: Vec<T>) -> Bool
+api-stdlib-bd96052a44a2399a	public	function	<stdlib/data_structures/potentialized-unionfind.rusk>	leader	fn leader<T, Combine, Inverse>(uf: PotentializedUnionFind<T,  Combine,  Inverse>, vertex: Int) -> Int
+api-stdlib-bdbb3225f575b467	internal	extern function	<stdlib/data_structures/ordered.rusk>	__iter_has_next__	extern fn __iter_has_next__<K, V>(it: OrderedDictIter<K,  V>) -> Bool
+api-stdlib-bde0e07a9df24fba	public	extern type	<stdlib/iter/lazy.rusk>	Mapped	extern type<I, F, T, R> Mapped
+api-stdlib-bdf0a2dd8ce19323	internal	function	<stdlib/core/ordering.rusk>	__ne__	fn __ne__(a: Ordering, b: Ordering) -> Bool
+api-stdlib-be0986ff8f1bf01c	internal	extern function	<stdlib/collections/int-array.rusk>	__write__	extern fn __write__(a: IntArray) -> Unit
+api-stdlib-be95c985ed35bf51	public	function	<stdlib/graph/shortest-path.rusk>	zero_one_bfs	fn zero_one_bfs(graph: Graph, source: Int) -> ShortestPaths
+api-stdlib-bebdfc2f20406d67	internal	extern function	<stdlib/core/numeric_ops.rusk>	__shl__	extern fn __shl__(x: Int, amount: Int) -> Int
+api-stdlib-bed16ea1c7d39a7c	public	extern function	<stdlib/data_structures/bit-vector.rusk>	any	extern fn any(a: BitVec) -> Bool
+api-stdlib-bef06d911a181680	internal	function	<stdlib/data_structures/int-lazy-segtree.rusk>	__value_lazy_set_reference__	fn __value_lazy_set_reference__<Tree, S>(seg: Tree, position: Int, value: S) -> Unit
+api-stdlib-bf789ab47b4f9348	public	function	<stdlib/graph/graph.rusk>	neighbors	fn neighbors(graph: Graph, vertex: Int) -> Vec<Tuple<Int, Int>>
+api-stdlib-bf945e72fede557a	public	function	<stdlib/data_structures/rollback-unionfind.rusk>	same	fn same(uf: readonly RollbackUnionFind, u: Int, v: Int) -> Bool
+api-stdlib-bff145ea6385702e	internal	extern function	<stdlib/core/numeric_ops.rusk>	__pow__	extern fn __pow__(x: Int128, amount: Int) -> Int128
+api-stdlib-bffe6302824abce7	public	extern function	<stdlib/algorithms/sequence.rusk>	all	extern fn all<S, F, I, T>(source: S, predicate: F) -> Bool
+api-stdlib-c07253cf9611ec1f	public	field	<stdlib/data_structures/lazy-segtree.rusk>	LazySegTree.identity_action	identity_action: F
+api-stdlib-c089e7a48fe434a7	public	extern function	<stdlib/algorithms/selection.rusk>	set_difference	extern fn set_difference<T>(left: Vec<T>, right: Vec<T>) -> Vec<T>
+api-stdlib-c0ed8140e309ba74	public	struct	<stdlib/data_structures/int-segtree.rusk>	ValueSegTree	struct ValueSegTree<T, F>
+api-stdlib-c0faa3a40a7eb556	public	struct	<stdlib/collections/slice.rusk>	SliceIter	struct SliceIter<S, T>
+api-stdlib-c1272b34ab8f793d	public	extern function	<stdlib/data_structures/ordered.rusk>	upper_bound	extern fn upper_bound<K, V>(a: OrderedDict<K,  V>, key: K) -> Option<K>
+api-stdlib-c1348d3271f95a87	public	field	<stdlib/data_structures/lazy-segtree.rusk>	LazySegTree.has_lazy	has_lazy: Vec<Bool>
+api-stdlib-c1d5b10098b7a590	internal	extern function	<stdlib/collections/int-array.rusk>	__iter_has_next__	extern fn __iter_has_next__(it: IntArrayIter) -> Bool
+api-stdlib-c22283ea2f6d199f	public	extern function	<stdlib/data_structures/deque.rusk>	pop_front	extern fn pop_front<T>(a: Deque<T>) -> T
+api-stdlib-c26c0867725b6fb2	internal	extern function	<stdlib/core/bitwise.rusk>	__bitor__	extern fn __bitor__(a: Int, b: Int) -> Int
+api-stdlib-c28cd55937a08b04	internal	function	<stdlib/algorithms/permutation.rusk>	__iter_next__	fn __iter_next__<T>(it: Permutations<T>) -> Vec<T>
+api-stdlib-c2912f7e5e7750ef	public	extern type	<stdlib/core/types.rusk>	Str	extern type Str
+api-stdlib-c2af58d59c55804f	public	extern function	<stdlib/core/int128.rusk>	Float	extern fn Float(x: Int128) -> Float
+api-stdlib-c2c7778c413cea3c	internal	function	<stdlib/core/ordering.rusk>	__ordering_le__	fn __ordering_le__<A, B>(a: A, b: B) -> Bool
+api-stdlib-c397c7bb8ef880c9	public	field	<stdlib/data_structures/int-segtree.rusk>	ValueSegTree.operation	operation: F
+api-stdlib-c41cc6d951b337f7	public	function	<stdlib/data_structures/counter.rusk>	inc	fn inc<K>(counter: Counter<K>, key: K) -> Unit
+api-stdlib-c487ca55d73f7427	public	function	<stdlib/data_structures/prefix-sum-2d.rusk>	Imos2D	fn Imos2D<T>(height: Int, width: Int, zero: T) -> Imos2D<T>
+api-stdlib-c4d0dd61fecfd75b	public	extern function	<stdlib/data_structures/array.rusk>	get	extern fn get<T, N: Int>(a: Array<T,  N>, i: Int) -> T
+api-stdlib-c50157894c89ab4e	internal	extern function	<stdlib/data_structures/array.rusk>	__iter__	extern fn __iter__<T, N: Int>(a: Array<T,  N>) -> ArrayIter<T, N>
+api-stdlib-c55abf6183ea42b6	internal	extern function	<stdlib/core/int128.rusk>	__mod__	extern fn __mod__(a: Int128, b: Int128) -> Int128
+api-stdlib-c561f20cde846adf	public	function	<stdlib/data_structures/fenwick-tree.rusk>	apply	fn apply<T>(fw: FenwickTree<T>, position: Int, delta: T) -> Unit
+api-stdlib-c5c3cb162c009986	public	function	<stdlib/data_structures/array.rusk>	set	fn set<T, N: Int>(a: Array<T,  N>, i: Int, value: T) -> Unit
+api-stdlib-c617922ec9c5d159	public	extern function	<stdlib/data_structures/deque.rusk>	push_front	extern fn push_front<T>(a: Deque<T>, value: T) -> Unit
+api-stdlib-c63418e0e0f4b8a9	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__assign__	extern fn __assign__<N: Int>(a: BitsIter<N>, b: BitsIter<N>) -> Unit
+api-stdlib-c68df349f5b98eb7	internal	extern function	<stdlib/collections/slice.rusk>	__sequence_version__	extern fn __sequence_version__(a: IntArray) -> Int
+api-stdlib-c6e52f11e0ce43c3	public	extern function	<stdlib/iter/adapters.rusk>	reversed	extern fn reversed(source: Str) -> ReverseStrIter
+api-stdlib-c72837bc0d76775e	internal	extern function	<stdlib/core/hashing.rusk>	__hash__	extern fn __hash__<T>(values: Vec<T>) -> Int
+api-stdlib-c7b61357b9711001	public	extern type	<stdlib/data_structures/bit-vector.rusk>	BitVecIter	extern type BitVecIter
+api-stdlib-c7c2fa3f89335652	public	variant	<stdlib/core/ordering.rusk>	Ordering::Equal	Equal
+api-stdlib-c82d061a224417bd	internal	extern function	<stdlib/iter/adapters.rusk>	__iter__	extern fn __iter__<T>(it: Iter<Vec<T>>) -> Iter<Vec<T>>
+api-stdlib-c892132612a1970e	internal	extern function	<stdlib/math/big-int.rusk>	__assign__	extern fn __assign__(a: BigInt, b: BigInt) -> Unit
+api-stdlib-c8a059c3f3f80951	public	extern function	<stdlib/iter/adapters.rusk>	enumerate	extern fn enumerate<S, I, T>(source: S, *, start: Int = 0) -> Enumerated<I, T>
+api-stdlib-c906d0f71f8e3392	public	function	<stdlib/data_structures/counter.rusk>	set	fn set<K>(counter: Counter<K>, key: K, amount: Int) -> Unit
+api-stdlib-c90bb74b16c5504f	public	extern function	<stdlib/collections/hash.rusk>	len	extern fn len<K, V>(x: Dict<K,  V>) -> Int
+api-stdlib-c93555126c21ffd4	public	extern type	<stdlib/data_structures/array.rusk>	ArrayIter	extern type<T, N: Int> ArrayIter<T, N>
+api-stdlib-c93929504792f27a	internal	extern function	<stdlib/iter/adapters.rusk>	__copy__	extern fn __copy__<T>(it: ReverseVecIter<T>) -> ReverseVecIter<T>
+api-stdlib-c9eb040529c5a737	public	function	<stdlib/data_structures/counter.rusk>	lower_bound	fn lower_bound<K>(counter: Counter<K>, key: K) -> Option<K>
+api-stdlib-ca15889ae906a2d1	public	function	<stdlib/core/hashing.rusk>	hash	fn hash<T>(value: T) -> Int
+api-stdlib-ca1ec61f3a2a42dd	public	extern function	<stdlib/data_structures/int-lazy-segtree.rusk>	prod	extern fn prod<Op, Map, Compose>(seg: IntLazySegTree<Op,  Map,  Compose>, left: Int, right: Int) -> Int
+api-stdlib-ca20ec7ea75e1cce	public	function	<stdlib/math/number-theory.rusk>	extended_gcd	fn extended_gcd(a: Int, b: Int) -> Tuple<Int128, Int128, Int128>
+api-stdlib-ca394e501f4ca369	public	field	<stdlib/collections/slice.rusk>	SliceIter.view	view: Slice<S, T>
+api-stdlib-ca557c90b79cb59a	public	extern function	<stdlib/core/int128.rusk>	Int128	extern fn Int128(x: Int) -> Int128
+api-stdlib-ca7498396d808504	public	extern function	<stdlib/data_structures/bit-vector.rusk>	get	extern fn get(a: BitVec, i: Int) -> Bool
+api-stdlib-cafeba29435088d8	public	extern function	<stdlib/data_structures/ordered.rusk>	count	extern fn count<K, V>(a: OrderedDict<K,  V>, key: K) -> Int
+api-stdlib-cba1f5f9d11dbc56	internal	extern function	<stdlib/data_structures/ordered.rusk>	__iter__	extern fn __iter__<K>(it: OrderedSetIter<K>) -> OrderedSetIter<K>
+api-stdlib-cba83417ab9e1ca6	public	extern function	<stdlib/data_structures/bit-vector.rusk>	BitVec	extern fn BitVec(text: Str) -> BitVec
+api-stdlib-cbb5caa1b7d5a794	public	extern function	<stdlib/data_structures/int-lazy-segtree.rusk>	apply_range	extern fn apply_range<Op, Map, Compose>(seg: IntLazySegTree<Op,  Map,  Compose>, left: Int, right: Int, action: Int) -> Unit
+api-stdlib-cbbb2f4075ce4b14	internal	function	<stdlib/data_structures/int-lazy-segtree.rusk>	__value_lazy_segtree_apply_range__	fn __value_lazy_segtree_apply_range__<Tree, F>(seg: Tree, node: Int, node_left: Int, node_right: Int, left: Int, right: Int, action: F) -> Unit
+api-stdlib-cc1164f569c39ace	public	field	<stdlib/data_structures/sum-segtree.rusk>	SumSegTree.tree	tree: Vec<T>
+api-stdlib-cc28494a37816cce	public	extern function	<stdlib/collections/value-array.rusk>	set	extern fn set<T>(a: ValueArray<T>, i: Int, value: T) -> Unit
+api-stdlib-cc294bd20f993c35	public	field	<stdlib/data_structures/lazy-segtree.rusk>	LazySegTree.identity	identity: S
+api-stdlib-cc4845f215edc281	public	function	<stdlib/graph/general-graph.rusk>	strongly_connected_components	fn strongly_connected_components(graph: Graph) -> Vec<Vec<Int>>
+api-stdlib-cc587dba326fdb18	internal	extern function	<stdlib/derive/aggregates.rusk>	sum_hash_body	extern fn sum_hash_body<T>(value: T) -> Int
+api-stdlib-cca463828239d699	internal	extern function	<stdlib/data_structures/ordered.rusk>	__getitem__	extern fn __getitem__<K, V>(a: OrderedDict<K,  V>, key: K) -> V
+api-stdlib-cd4c02c3861c97ce	public	extern type	<stdlib/iter/adapters.rusk>	Zipped	extern type<I, J, A, B> Zipped
+api-stdlib-cd6d8d03289896a3	internal	extern function	<stdlib/data_structures/ordered.rusk>	__iter_has_next__	extern fn __iter_has_next__<K>(it: OrderedSetIter<K>) -> Bool
+api-stdlib-cdb6ee0a54663e13	internal	extern function	<stdlib/core/int128.rusk>	__add__	extern fn __add__(a: Int128, b: Int128) -> Int128
+api-stdlib-cdbc239954f1dd44	internal	extern function	<stdlib/core/comparison.rusk>	__ne__	extern fn __ne__(a: Char, b: Char) -> Bool
+api-stdlib-ceb660919e3591eb	internal	extern function	<stdlib/math/big-int.rusk>	__ge__	extern fn __ge__(a: BigInt, b: BigInt) -> Bool
+api-stdlib-cef72db4f9a6901c	public	function	<stdlib/graph/graph.rusk>	add_edge	fn add_edge(graph: Graph, from: Int, to: Int) -> Unit
+api-stdlib-cf7ef46c7bd4f4f5	public	function	<stdlib/data_structures/ordered.rusk>	keys	fn keys<K>(a: MultiSet<K>) -> Vec<K>
+api-stdlib-cfbafc45ebb5af03	public	struct	<stdlib/data_structures/prefix-sum-2d.rusk>	PrefixSum2D	struct PrefixSum2D<T>
+api-stdlib-cfd68a7f30c14d34	public	function	<stdlib/collections/slice.rusk>	readonly_slice	fn readonly_slice<T, N: Int>(owner: Array<T,  N>) -> readonly Slice<Array<T, N>, T>
+api-stdlib-cfd735d229a21f79	internal	extern function	<stdlib/core/integer.rusk>	__neg__	extern fn __neg__(x: Int) -> Int
+api-stdlib-cfdc7d97f50dd0fa	internal	extern function	<stdlib/data_structures/array.rusk>	__iter_has_next__	extern fn __iter_has_next__<T, N: Int>(it: ArrayIter<T,  N>) -> Bool
+api-stdlib-d0556fc8d36e8647	public	function	<stdlib/graph/rerooting-dp.rusk>	rerooting_dp	fn rerooting_dp<E, V, Merge, Along, AtVertex>(tree: Tree, identity: E, initial: V, merge: Merge, along: Along, at_vertex: AtVertex) -> Vec<V>
+api-stdlib-d0e43a1de808c93f	public	field	<stdlib/data_structures/int-segtree.rusk>	IntSegTree.identity	identity: Int
+api-stdlib-d0f9060475e4d1e0	internal	function	<stdlib/data_structures/int-lazy-segtree.rusk>	__value_lazy_apply_range_reference__	fn __value_lazy_apply_range_reference__<Tree, F>(seg: Tree, left: Int, right: Int, action: F) -> Unit
+api-stdlib-d117bc6cdcb40ea3	internal	extern function	<stdlib/collections/int-array.rusk>	__eq__	extern fn __eq__(a: IntArray, b: IntArray) -> Bool
+api-stdlib-d1390588aed7023f	public	extern function	<stdlib/algorithms/selection.rusk>	set_symmetric_difference	extern fn set_symmetric_difference<T>(left: Vec<T>, right: Vec<T>) -> Vec<T>
+api-stdlib-d1422f2d7f276845	internal	function	<stdlib/data_structures/lazy-segtree.rusk>	__lazy_segtree_prod__	fn __lazy_segtree_prod__<S, F, Op, Map, Compose>(seg: LazySegTree<S,  F,  Op,  Map,  Compose>, node: Int, node_left: Int, node_right: Int, left: Int, right: Int) -> S
+api-stdlib-d189d7e11c8d529f	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__hash__	extern fn __hash__<N: Int>(a: Bits<N>) -> Int
+api-stdlib-d1eec936bfb77e13	internal	extern function	<stdlib/data_structures/array.rusk>	__setitem__	extern fn __setitem__<T, N: Int>(a: Array<T,  N>, i: Int, value: T) -> T
+api-stdlib-d2539cebb08e23c3	public	function	<stdlib/math/number-theory.rusk>	crt	fn crt(congruences: Vec<Tuple<Int,  Int>>) -> Option<Tuple<Int, Int>>
+api-stdlib-d25dd5c572439c2c	public	function	<stdlib/data_structures/prefix-sum-2d.rusk>	PrefixSum2D	fn PrefixSum2D(values: Vec<Vec<Int>>) -> PrefixSum2D<Int>
+api-stdlib-d2a11cb68bd03c97	public	function	<stdlib/dp/longest-increasing-subsequence.rusk>	longest_increasing_subsequence	fn longest_increasing_subsequence<T>(values: Vec<T>, *, strict: Bool = true) -> Int
+api-stdlib-d2d3d9f0219fbcb1	internal	extern function	<stdlib/core/comparison.rusk>	__eq__	extern fn __eq__(a: Str, b: Str) -> Bool
+api-stdlib-d31b2bc14ab91f52	public	function	<stdlib/data_structures/counter.rusk>	inc	fn inc<K>(counter: Counter<K>, key: K, amount: Int) -> Unit
+api-stdlib-d325c8a2817d5023	internal	function	<stdlib/graph/graph.rusk>	__read__	fn __read__(n: Int, m: Int, padding: Int) -> Graph
+api-stdlib-d4862f90806b2562	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__iter__	extern fn __iter__<N: Int>(it: BitsIter<N>) -> BitsIter<N>
+api-stdlib-d4a5ad8a9b094bf8	public	extern type	<stdlib/iter/range.rusk>	Range	extern type Range
+api-stdlib-d4a9eabe30f8f741	internal	function	<stdlib/math/modint.rusk>	__unwrap__	fn __unwrap__<M: Int>(x: ModInt<M>) -> Int
+api-stdlib-d5063bf464489451	public	function	<stdlib/graph/shortest-path.rusk>	path	fn path(paths: ShortestPaths, target: Int) -> Option<Vec<Int>>
+api-stdlib-d508b5af26d2320d	internal	function	<stdlib/graph/rerooting-dp.rusk>	__rerooting_dp__	fn __rerooting_dp__<E, V, Merge, Along, AtVertex>(tree: Tree, identity: E, initial: V, merge: Merge, along: Along, at_vertex: AtVertex, restore: Bool) -> Tuple<Vec<V>, Vec<Tuple<Int, Int, V, V>>>
+api-stdlib-d5592e19bc415407	public	extern function	<stdlib/core/conversion.rusk>	Str	extern fn Str(x: Char) -> Str
+api-stdlib-d565a5eda87b0f21	public	function	<stdlib/collections/slice.rusk>	slice	fn slice<T>(owner: Vec<T>, left: Int, right: Int) -> Slice<Vec<T>, T>
+api-stdlib-d5b0aa70a3f22f8a	public	function	<stdlib/graph/tree-queries.rusk>	Lca	fn Lca(tree: RootedTree) -> Lca
+api-stdlib-d5c1adc6cc265d62	internal	extern function	<stdlib/core/float.rusk>	__lt__	extern fn __lt__(a: Float, b: Float) -> Bool
+api-stdlib-d5dcf422e64381d6	public	extern function	<stdlib/collections/string.rusk>	contains	extern fn contains(s: Str, needle: Char) -> Bool
+api-stdlib-d5e83ef49ef5a770	public	field	<stdlib/data_structures/counter.rusk>	Counter.total_count	total_count: Int
+api-stdlib-d614a51565bb2287	public	extern type	<stdlib/data_structures/bit-vector.rusk>	Bits	extern type<N: Int> Bits
+api-stdlib-d67d407c62719cd6	internal	extern function	<stdlib/iter/lazy.rusk>	__assign__	extern fn __assign__<I, F, T>(target: Filtered<I,  F,  T>, source: Filtered<I,  F,  T>) -> Unit
+api-stdlib-d6efef05edab7fd6	public	extern function	<stdlib/data_structures/bit-vector.rusk>	BitVec	extern fn BitVec(n: Int, value: Bool) -> BitVec
+api-stdlib-d73a9c8b066dd29e	public	field	<stdlib/data_structures/priority-queue.rusk>	PriorityQueue.values	values: Vec<T>
+api-stdlib-d84975f1607a80ef	internal	extern function	<stdlib/core/numeric_ops.rusk>	__bitnot__	extern fn __bitnot__(x: Int128) -> Int128
+api-stdlib-d84f52bcf9770c73	internal	extern function	<stdlib/core/float.rusk>	__le__	extern fn __le__(a: Float, b: Float) -> Bool
+api-stdlib-d86bf68b6c14eff0	public	function	<stdlib/graph/graph.rusk>	len	fn len(graph: Graph) -> Int
+api-stdlib-d8b2164f90e8a726	public	extern function	<stdlib/collections/value-array.rusk>	ValueArray	extern fn ValueArray<T>(values: Vec<T>) -> ValueArray<T>
+api-stdlib-d8be9f2800ff6185	public	extern function	<stdlib/core/float.rusk>	format_fixed	extern fn format_fixed(x: Float, digits: Int) -> Str
+api-stdlib-d8c2fea13ffc5f07	internal	function	<stdlib/math/modint.rusk>	__div__	fn __div__<M: Int>(a: ModInt<M>, b: ModInt<M>) -> ModInt<M>
+api-stdlib-d8c97d12e980e6d5	internal	extern function	<stdlib/data_structures/ordered.rusk>	__copy__	extern fn __copy__<K>(it: OrderedSetIter<K>) -> OrderedSetIter<K>
+api-stdlib-d8cfbb73dc5d8e42	public	function	<stdlib/graph/tree-queries.rusk>	Lca	fn Lca(tree: Tree, root: Int) -> Lca
+api-stdlib-d9466085b3463d4e	public	extern function	<stdlib/data_structures/ordered.rusk>	len	extern fn len<K>(a: MultiSet<K>) -> Int
+api-stdlib-d9577fef4921c8ee	public	extern function	<stdlib/data_structures/ordered.rusk>	last	extern fn last<K>(a: OrderedSet<K>) -> Option<K>
+api-stdlib-d9687b6d40d395a0	internal	function	<stdlib/data_structures/int-lazy-segtree.rusk>	__value_lazy_segtree_set__	fn __value_lazy_segtree_set__<Tree, S>(seg: Tree, node: Int, node_left: Int, node_right: Int, position: Int, value: S) -> Unit
+api-stdlib-d99244a2fb4d196a	public	function	<stdlib/data_structures/int-segtree.rusk>	prod	fn prod<F>(seg: IntSegTree<F>, left: Int, right: Int) -> Int
+api-stdlib-d9991c853d63f482	public	extern function	<stdlib/data_structures/bit-vector.rusk>	Str	extern fn Str(a: BitVec) -> Str
+api-stdlib-da0675f5371d90d7	public	field	<stdlib/data_structures/lazy-segtree.rusk>	LazySegTree.values	values: Vec<S>
+api-stdlib-da3cf4b134209c03	public	function	<stdlib/math/prime-sieve.rusk>	factorize	fn factorize(sieve: PrimeSieve, n: Int) -> Vec<Tuple<Int, Int>>
+api-stdlib-da6f3844f263379a	public	function	<stdlib/graph/tree.rusk>	Tree	fn Tree(graph: Graph) -> Tree
+api-stdlib-da869c3fc0f32b0d	public	extern type	<stdlib/iter/range.rusk>	SteppedRange	extern type SteppedRange
+api-stdlib-daf98cbd45995f77	public	function	<stdlib/graph/tree-queries.rusk>	lca	fn lca(table: Lca, u: Int, v: Int) -> Int
+api-stdlib-db3dca4f297ef95d	public	function	<stdlib/math/big-int.rusk>	abs	fn abs(a: BigInt) -> BigInt
+api-stdlib-db4f8105c18cb9b0	public	function	<stdlib/math/combinatorics.rusk>	permute	fn permute<P: Int>(table: Combinations<P>, n: Int, k: Int) -> ModInt<P>
+api-stdlib-dbd3eac7d73dff49	public	field	<stdlib/data_structures/int-segtree.rusk>	IntSegTree.length	length: Int
+api-stdlib-dbda51480def6a29	internal	function	<stdlib/collections/value-array.rusk>	__setitem__	fn __setitem__<T>(a: ValueArray<T>, i: Int, value: T) -> T
+api-stdlib-dbe69f695d02ca49	internal	extern function	<stdlib/core/objects.rusk>	__assign__	extern fn __assign__(x: Bool, y: Bool) -> Unit
+api-stdlib-dc2002d9b5b49c01	internal	extern function	<stdlib/collections/vec.rusk>	__write__	extern fn __write__<T>(a: Vec<T>) -> Unit
+api-stdlib-dc2b21739e24d49c	internal	extern function	<stdlib/iter/adapters.rusk>	__iter_has_next__	extern fn __iter_has_next__<I, J, A, B>(it: Zipped<I,  J,  A,  B>) -> Bool
+api-stdlib-dc4138c170d2f912	public	function	<stdlib/data_structures/priority-queue.rusk>	top	fn top<T, F>(queue: PriorityQueue<T,  F>) -> T
+api-stdlib-dc5e724980330734	internal	function	<stdlib/math/number-theory.rusk>	__positive_remainder__	fn __positive_remainder__(a: Int128, modulus: Int128) -> Int128
+api-stdlib-dc6b79a7bb4ad74f	public	function	<stdlib/collections/slice.rusk>	slice	fn slice<T, N: Int>(owner: Array<T,  N>) -> Slice<Array<T, N>, T>
+api-stdlib-dc78f51ae78fae93	public	extern function	<stdlib/collections/hash.rusk>	hash_default_value	extern fn hash_default_value<V>() -> V
+api-stdlib-dd3bde2403100ed8	public	function	<stdlib/collections/slice.rusk>	slice	fn slice<T, N: Int>(owner: Array<T,  N>, left: Int, right: Int) -> Slice<Array<T, N>, T>
+api-stdlib-dd4b146d6f848dc9	internal	extern function	<stdlib/data_structures/deque.rusk>	__copy__	extern fn __copy__<T>(it: DequeIter<T>) -> DequeIter<T>
+api-stdlib-dd96c0bf8054808d	internal	extern function	<stdlib/derive/aggregates.rusk>	sum_equal_body	extern fn sum_equal_body<T>(a: T, b: T) -> Bool
+api-stdlib-ddb885ca06efb6c0	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__bitand__	extern fn __bitand__<N: Int>(a: Bits<N>, b: Bits<N>) -> Bits<N>
+api-stdlib-de07446b4aabe994	internal	extern function	<stdlib/math/big-int.rusk>	__sub__	extern fn __sub__(a: BigInt, b: BigInt) -> BigInt
+api-stdlib-de2787a49039da66	public	extern function	<stdlib/math/big-int-conversion.rusk>	Int128	extern fn Int128(x: BigInt) -> Int128
+api-stdlib-deb4f28451926808	public	function	<stdlib/data_structures/counter.rusk>	Counter	fn Counter<K>(values: Vec<K>) -> Counter<K>
+api-stdlib-df157c613221876f	public	extern function	<stdlib/collections/int-array.rusk>	is_empty	extern fn is_empty(a: IntArray) -> Bool
+api-stdlib-df2d32c1f75461df	public	extern function	<stdlib/core/int128.rusk>	Bool	extern fn Bool(x: Int128) -> Bool
+api-stdlib-df47af0127132441	internal	extern function	<stdlib/core/float.rusk>	__pos__	extern fn __pos__(x: Float) -> Float
+api-stdlib-df739336eaee1166	public	function	<stdlib/data_structures/potentialized-unionfind.rusk>	size	fn size<T, Combine, Inverse>(uf: PotentializedUnionFind<T,  Combine,  Inverse>, vertex: Int) -> Int
+api-stdlib-dfddc707177d116c	public	extern type	<stdlib/iter/adapters.rusk>	ReverseVecIter	extern type<T> ReverseVecIter
+api-stdlib-e01e1c1be289025d	public	function	<stdlib/algorithms/permutation.rusk>	reverse_range	fn reverse_range<T>(values: Vec<T>, left: Int, right: Int) -> Unit
+api-stdlib-e02aabaaf0c0c4a7	public	extern function	<stdlib/collections/string.rusk>	push_back	extern fn push_back(s: Str, c: Char) -> Unit
+api-stdlib-e0866a1b369f0548	public	extern type	<stdlib/math/modint.rusk>	ModInt	extern type<M: Int> ModInt
+api-stdlib-e08693871e6ce0f9	public	extern function	<stdlib/collections/string.rusk>	contains	extern fn contains(s: Str, needle: Str) -> Bool
+api-stdlib-e0a87f9bcb895a8f	public	extern function	<stdlib/core/int128.rusk>	Str	extern fn Str(x: Int128) -> Str
+api-stdlib-e0d1a9dc82fc5c32	public	function	<stdlib/data_structures/rollback-unionfind.rusk>	rollback	fn rollback(uf: RollbackUnionFind, checkpoint: Int) -> Unit
+api-stdlib-e108850ae2716d8e	public	field	<stdlib/data_structures/rollback-unionfind.rusk>	RollbackUnionFind.parents	parents: Vec<Int>
+api-stdlib-e14192e0263751e8	internal	extern function	<stdlib/core/comparison.rusk>	__ne__	extern fn __ne__(a: Str, b: Str) -> Bool
+api-stdlib-e156abd479bc8ae0	internal	extern function	<stdlib/math/modint.rusk>	__add__	extern fn __add__<M: Int>(a: Int, b: ModInt<M>) -> ModInt<M>
+api-stdlib-e1b57ad18ce50065	public	function	<stdlib/data_structures/segtree.rusk>	SegTree	fn SegTree<T, F>(values: Vec<T>, identity: T, operation: F) -> SegTree<T, F>
+api-stdlib-e1baa8f164fc796f	internal	function	<stdlib/core/minmax.rusk>	__imax__	fn __imax__<T>(a: T, b: T) -> Unit
+api-stdlib-e31746ed0bf8e999	public	field	<stdlib/data_structures/potentialized-unionfind.rusk>	PotentializedUnionFind.parents	parents: IntArray
+api-stdlib-e31a168b35928cea	internal	extern function	<stdlib/collections/vec.rusk>	__eq__	extern fn __eq__<T>(a: Vec<T>, b: Vec<T>) -> Bool
+api-stdlib-e3460d2c17cbb0b0	public	extern function	<stdlib/core/bitwise.rusk>	trailing_zeros	extern fn trailing_zeros(x: Int) -> Int
+api-stdlib-e41e925a4be9328a	public	extern function	<stdlib/data_structures/ordered.rusk>	lower_bound	extern fn lower_bound<K>(a: OrderedSet<K>, key: K) -> Option<K>
+api-stdlib-e42e9cca79c04cd6	public	function	<stdlib/graph/tree.rusk>	len	fn len(tree: Tree) -> Int
+api-stdlib-e49efd27b62ce503	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	IntLazySegTree.composition	composition: Compose
+api-stdlib-e4db97ec4f821290	internal	extern function	<stdlib/data_structures/array.rusk>	__iter__	extern fn __iter__<T, N: Int>(it: ArrayIter<T,  N>) -> ArrayIter<T, N>
+api-stdlib-e4e48e8a1b3a5348	public	extern type	<stdlib/collections/hash.rusk>	Set	extern type<K> Set
+api-stdlib-e5384f7061dd023b	public	extern function	<stdlib/core/conversion.rusk>	Int	extern fn Int(x: Bool) -> Int
+api-stdlib-e54348fcea9e6ecf	public	extern function	<stdlib/algorithms/sort.rusk>	sort_by_key	extern fn sort_by_key<T, F, K>(source: Vec<T>, callback: F) -> Unit
+api-stdlib-e5539ec841506cdc	internal	extern function	<stdlib/collections/int-array.rusk>	__assign__	extern fn __assign__(a: IntArray, b: IntArray) -> Unit
+api-stdlib-e5951080f660f83e	public	function	<stdlib/collections/slice.rusk>	copy_to_vec	fn copy_to_vec<S, T>(view: Slice<S,  T>) -> Vec<T>
+api-stdlib-e598a423d2d942fd	public	function	<stdlib/data_structures/potentialized-unionfind.rusk>	unite	fn unite<T, Combine, Inverse>(uf: PotentializedUnionFind<T,  Combine,  Inverse>, u: Int, v: Int, delta: T) -> Bool
+api-stdlib-e5b16ea4e3860fb0	public	function	<stdlib/graph/general-graph.rusk>	dijkstra	fn dijkstra(graph: Graph, source: Int) -> Vec<Option<Int128>>
+api-stdlib-e5f64ec8b1488c9f	internal	extern function	<stdlib/core/numeric_ops.rusk>	__bitnot__	extern fn __bitnot__(x: Int) -> Int
+api-stdlib-e79d6b547131aeb1	internal	extern function	<stdlib/data_structures/ordered.rusk>	__copy__	extern fn __copy__<K, V>(it: OrderedDictIter<K,  V>) -> OrderedDictIter<K, V>
+api-stdlib-e7af63aee43c0e04	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__iter__	extern fn __iter__<N: Int>(a: Bits<N>) -> BitsIter<N>
+api-stdlib-e7becf24a1f77547	public	extern function	<stdlib/core/float.rusk>	is_nan	extern fn is_nan(x: Float) -> Bool
+api-stdlib-e7cf3ef161fc0911	public	extern function	<stdlib/algorithms/vector_sum.rusk>	sum	extern fn sum(a: Vec<Int>) -> Int
+api-stdlib-e7f2accf4fcdb7a2	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	IntLazySegTree.identity	identity: Int
+api-stdlib-e82d883ee9dc0d0c	public	extern function	<stdlib/core/metadata.rusk>	compiler_source_url	extern fn compiler_source_url() -> Str
+api-stdlib-e84d0d3720256d56	internal	extern function	<stdlib/collections/hash.rusk>	__copy__	extern fn __copy__<K, V>(it: Iter<Dict<K,  V>>) -> Iter<Dict<K, V>>
+api-stdlib-e85066b428cd39ad	internal	extern function	<stdlib/collections/hash.rusk>	__iter__	extern fn __iter__<K, V>(it: Iter<Dict<K,  V>>) -> Iter<Dict<K, V>>
+api-stdlib-e855c302c3959a6e	internal	extern function	<stdlib/math/big-int.rusk>	__pow__	extern fn __pow__(a: BigInt, n: Int) -> BigInt
+api-stdlib-e8c8126d4ac1f5e4	public	field	<stdlib/data_structures/int-segtree.rusk>	ValueSegTree.values	values: ValueArray<T>
+api-stdlib-e8ca78cd20db86a7	public	extern function	<stdlib/collections/value-array.rusk>	get	extern fn get<T>(a: ValueArray<T>, i: Int) -> T
+api-stdlib-e97620cfdb92edb9	public	field	<stdlib/graph/tree-queries.rusk>	Lca.depths	depths: IntArray
+api-stdlib-e98a08aa732ee9bb	internal	extern function	<stdlib/math/big-int.rusk>	__iadd__	extern fn __iadd__(a: BigInt, b: BigInt) -> Unit
+api-stdlib-e9c0b230b305873c	internal	extern function	<stdlib/core/objects.rusk>	__write__	extern fn __write__(x: Char) -> Unit
+api-stdlib-e9d5eff2ebf1d2a9	public	function	<stdlib/data_structures/compress.rusk>	is_empty	fn is_empty<T>(table: Compress<T>) -> Bool
+api-stdlib-e9dcd9980d9fb360	public	variant	<stdlib/core/ordering.rusk>	Ordering::Greater	Greater
+api-stdlib-ea0aef6cf167bdab	internal	extern function	<stdlib/iter/adapters.rusk>	__iter__	extern fn __iter__(it: RangeIter) -> RangeIter
+api-stdlib-ea121b2847ee270e	public	extern function	<stdlib/data_structures/bit-vector.rusk>	none	extern fn none<N: Int>(a: Bits<N>) -> Bool
+api-stdlib-ea2f13e2044c65f1	public	extern function	<stdlib/data_structures/bit-vector.rusk>	flip	extern fn flip(a: BitVec, i: Int) -> Unit
+api-stdlib-ea40b694775bc4e9	internal	extern function	<stdlib/data_structures/persistent-segtree.rusk>	__persistent_segtree_left__	extern fn __persistent_segtree_left__<T>(node: PersistentSegTreeNode<T>) -> PersistentSegTreeNode<T>
+api-stdlib-eac694d6ba6d13e2	internal	extern function	<stdlib/core/logic.rusk>	__not__	extern fn __not__(x: Bool) -> Bool
+api-stdlib-eaf43b7bc78e3166	public	function	<stdlib/algorithms/find.rusk>	find	fn find<T>(a: Vec<T>, value: T) -> Option<Int>
+api-stdlib-eb9a9db22548a5f5	public	function	<stdlib/graph/rooted-tree.rusk>	RootedTree	fn RootedTree(tree: Tree, root: Int) -> RootedTree
+api-stdlib-ebb18d37ce3b3532	internal	extern function	<stdlib/core/metadata.rusk>	__compiler_revision__	extern fn __compiler_revision__() -> Str
+api-stdlib-ebc8fa2c90c893cc	internal	function	<stdlib/collections/hash.rusk>	__equal_key__	fn __equal_key__<T>(left: T, right: T) -> Bool
+api-stdlib-ebd0da675756b639	public	function	<stdlib/graph/tree-queries.rusk>	distance	fn distance(table: Lca, u: Int, v: Int) -> Int128
+api-stdlib-ebfe7d93165a1017	public	function	<stdlib/data_structures/prefix-sum-2d.rusk>	add	fn add<T>(table: Imos2D<T>, top: Int, left: Int, bottom: Int, right: Int, value: T) -> Unit
+api-stdlib-ecacbf1ce398a977	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__copy__	extern fn __copy__<N: Int>(it: BitsIter<N>) -> BitsIter<N>
+api-stdlib-ecd6e14021744e49	public	function	<stdlib/data_structures/deque.rusk>	set	fn set<T>(a: Deque<T>, i: Int, value: T) -> Unit
+api-stdlib-ecf2d3b62270ed13	internal	extern function	<stdlib/collections/vec.rusk>	__vec_repeat__	extern fn __vec_repeat__<T>(initial: T, count: Int) -> Vec<T>
+api-stdlib-ed7ac2713a24aa7d	public	function	<stdlib/graph/general-graph.rusk>	minimum_spanning_forest	fn minimum_spanning_forest(n: Int, edges: Vec<Tuple<Int,  Int,  Int>>) -> Tuple<Int128, Vec<Int>>
+api-stdlib-eda65f7d779a3011	internal	extern function	<stdlib/core/float.rusk>	__neg__	extern fn __neg__(x: Float) -> Float
+api-stdlib-ede77363ab995b8d	public	extern function	<stdlib/math/modint.rusk>	value	extern fn value<M: Int>(x: ModInt<M>) -> Int
+api-stdlib-eea7197c1317c810	internal	extern function	<stdlib/collections/vec.rusk>	__iadd__	extern fn __iadd__<T>(a: Vec<T>, b: Vec<T>) -> Unit
+api-stdlib-ef80716657167e5f	public	extern function	<stdlib/data_structures/ordered.rusk>	contains	extern fn contains<K, V>(a: OrderedDict<K,  V>, key: K) -> Bool
+api-stdlib-ef94ba649009fcd5	internal	extern function	<stdlib/core/objects.rusk>	__assign__	extern fn __assign__(x: Unit, y: Unit) -> Unit
+api-stdlib-efc92a04ef57d9b5	internal	function	<stdlib/data_structures/persistent-segtree.rusk>	__persistent_segtree_update__	fn __persistent_segtree_update__<T, Op>(node: PersistentSegTreeNode<T>, start: Int, end: Int, index: Int, value: T, operation: Op) -> PersistentSegTreeNode<T>
+api-stdlib-effb207ccd3efdc0	internal	function	<stdlib/data_structures/int-lazy-segtree.rusk>	__int_lazy_prod_reference__	fn __int_lazy_prod_reference__<Op, Map, Compose>(seg: IntLazySegTree<Op,  Map,  Compose>, left: Int, right: Int) -> Int
+api-stdlib-f0048b0755226379	internal	function	<stdlib/core/ordering.rusk>	__ordering_lt__	fn __ordering_lt__<A, B>(a: A, b: B) -> Bool
+api-stdlib-f01395f0381e8e18	public	extern function	<stdlib/core/conversion.rusk>	Str	extern fn Str(x: Int) -> Str
+api-stdlib-f03a8951c26d8617	internal	function	<stdlib/data_structures/int-lazy-segtree.rusk>	__int_lazy_apply_range_reference__	fn __int_lazy_apply_range_reference__<Op, Map, Compose>(seg: IntLazySegTree<Op,  Map,  Compose>, left: Int, right: Int, action: Int) -> Unit
+api-stdlib-f042c01dd786d369	public	extern function	<stdlib/collections/int-array.rusk>	len	extern fn len(a: IntArray) -> Int
+api-stdlib-f0865b8304a98472	public	extern function	<stdlib/data_structures/bit-vector.rusk>	any	extern fn any<N: Int>(a: Bits<N>) -> Bool
+api-stdlib-f09f337599c13937	public	function	<stdlib/graph/general-graph.rusk>	minimum_spanning_forest	fn minimum_spanning_forest(graph: Graph) -> Tuple<Int128, Vec<Int>>
+api-stdlib-f0c04ec48aaa2f88	internal	extern function	<stdlib/core/hashing.rusk>	__hash__	extern fn __hash__(value: Str) -> Int
+api-stdlib-f0cd7f8e9b098720	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	IntLazySegTree.values	values: ValueArray<Int>
+api-stdlib-f0e5654b4fcb5d69	internal	extern function	<stdlib/core/comparison.rusk>	__bool__	extern fn __bool__(x: Str) -> Bool
+api-stdlib-f15c0d22a6f378e5	public	function	<stdlib/data_structures/segtree.rusk>	max_right	fn max_right<T, F, P>(seg: SegTree<T,  F>, left: Int, predicate: P) -> Int
+api-stdlib-f1847bda8a137405	public	function	<stdlib/data_structures/ordered.rusk>	keys	fn keys<K, V>(a: OrderedDict<K,  V>) -> Vec<K>
+api-stdlib-f185fc0579960db0	internal	extern function	<stdlib/collections/hash.rusk>	__getitem__	extern fn __getitem__<K, V>(x: Dict<K,  V>, key: K) -> V
+api-stdlib-f18811f5c468a996	public	extern function	<stdlib/collections/int-array.rusk>	get	extern fn get(a: IntArray, i: Int) -> Int
+api-stdlib-f1d9daf94d3e6db8	public	field	<stdlib/data_structures/persistent-segtree.rusk>	PersistentSegTree.identity	identity: T
+api-stdlib-f1eff49f953accfe	public	extern function	<stdlib/data_structures/compress.rusk>	bisect_right	extern fn bisect_right<T>(table: Compress<T>, key: T) -> Int
+api-stdlib-f1fc65cf29d02713	internal	extern function	<stdlib/derive/aggregates.rusk>	product_not_equal_body	extern fn product_not_equal_body<T>(a: T, b: T) -> Bool
+api-stdlib-f227c3a3891b2dd9	internal	extern function	<stdlib/io/input.rusk>	__read__	extern fn __read__() -> Int
+api-stdlib-f22fbce4820b5f3c	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	IntLazySegTree.lazy	lazy: ValueArray<Int>
+api-stdlib-f24f17d6ae116ecc	public	extern function	<stdlib/core/conversion.rusk>	Char	extern fn Char(x: Int) -> Char
+api-stdlib-f25cb0cc5a4ada7a	internal	extern function	<stdlib/math/modint.rusk>	__sub__	extern fn __sub__<M: Int>(a: ModInt<M>, b: ModInt<M>) -> ModInt<M>
+api-stdlib-f25cecb892fb9d23	public	extern function	<stdlib/data_structures/compress.rusk>	Compress	extern fn Compress<T>(values: Vec<T>) -> Compress<T>
+api-stdlib-f2d9e77437222e6d	public	extern function	<stdlib/data_structures/ordered.rusk>	upper_bound	extern fn upper_bound<K>(a: MultiSet<K>, key: K) -> Option<K>
+api-stdlib-f2e65015bf8530c6	public	function	<stdlib/data_structures/segtree.rusk>	get	fn get<T, F>(seg: SegTree<T,  F>, position: Int) -> T
+api-stdlib-f2f34c1b8a574bd3	public	function	<stdlib/core/ordering.rusk>	Str	fn Str(order: Ordering) -> Str
+api-stdlib-f322228aedcbd20e	public	field	<stdlib/graph/tree-queries.rusk>	Lca.jumps	jumps: Vec<IntArray>
+api-stdlib-f32ad2e8dc0f53e3	internal	extern function	<stdlib/collections/hash.rusk>	__iter__	extern fn __iter__<K>(owner: Set<K>) -> Iter<Set<K>>
+api-stdlib-f355b2f65d7e8786	public	function	<stdlib/data_structures/int-lazy-segtree.rusk>	LazySegTree	fn LazySegTree<Op, Map, Compose>(values: ValueArray<Int>, identity: Int, identity_action: Int, operation: Op, mapping: Map, composition: Compose) -> IntLazySegTree<Op, Map, Compose>
+api-stdlib-f393376b54aedfba	internal	extern function	<stdlib/collections/int-array.rusk>	__copy__	extern fn __copy__(a: IntArray) -> IntArray
+api-stdlib-f3b0bf3c28bd67c2	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	ValueLazySegTree.identity_action	identity_action: F
+api-stdlib-f3bae0173e4de7b4	public	function	<stdlib/algorithms/permutation.rusk>	next_permutation	fn next_permutation<T>(values: Vec<T>) -> Bool
+api-stdlib-f3bfa8dad306f9af	internal	extern function	<stdlib/collections/slice.rusk>	__sequence_version__	extern fn __sequence_version__<T>(a: Deque<T>) -> Int
+api-stdlib-f3e9679cba1ebe71	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	ValueLazySegTree.operation	operation: Op
+api-stdlib-f3f5158570b6c6f4	public	field	<stdlib/data_structures/rollback-unionfind.rusk>	RollbackUnionFind.history	history: Vec<RollbackUnionFindChange>
+api-stdlib-f3fbb4a8ffc00a30	public	enum	<stdlib/collections/option_type.rusk>	Option	enum Option<T>
+api-stdlib-f3ff44ab0056430d	public	function	<stdlib/graph/tree.rusk>	Tree	fn Tree(n: Int, edges: Vec<Tuple<Int,  Int>>) -> Tree
+api-stdlib-f4014acaae5dea36	internal	extern function	<stdlib/collections/value-array.rusk>	__copy__	extern fn __copy__<T>(a: ValueArray<T>) -> ValueArray<T>
+api-stdlib-f483e02ba2943e12	public	extern function	<stdlib/core/bitwise.rusk>	popcount	extern fn popcount(x: Int) -> Int
+api-stdlib-f4a45359bc050c4b	internal	extern function	<stdlib/core/int128.rusk>	__le__	extern fn __le__(a: Int128, b: Int128) -> Bool
+api-stdlib-f5551e26ca631fa7	internal	extern function	<stdlib/core/comparison.rusk>	__lt__	extern fn __lt__(a: Str, b: Str) -> Bool
+api-stdlib-f55cc521f508eb93	public	function	<stdlib/data_structures/potentialized-unionfind.rusk>	constrain	fn constrain<T, Combine, Inverse>(uf: PotentializedUnionFind<T,  Combine,  Inverse>, u: Int, v: Int, delta: T) -> PotentialMerge
+api-stdlib-f56a9482a5068b25	public	function	<stdlib/collections/slice.rusk>	slice	fn slice<T>(owner: Deque<T>, left: Int, right: Int) -> Slice<Deque<T>, T>
+api-stdlib-f5a46748dc3e5b39	public	field	<stdlib/data_structures/prefix-sum-2d.rusk>	PrefixSum2D.sums	sums: Vec<Vec<T>>
+api-stdlib-f5d266449ede7d1b	public	extern function	<stdlib/data_structures/ordered.rusk>	erase_one	extern fn erase_one<K>(a: MultiSet<K>, key: K) -> Bool
+api-stdlib-f5f5e9de170b51bd	public	extern function	<stdlib/data_structures/array.rusk>	is_empty	extern fn is_empty<T, N: Int>(a: Array<T,  N>) -> Bool
+api-stdlib-f64841be9b0d2ddf	public	extern function	<stdlib/core/float.rusk>	Float	extern fn Float(text: Str) -> Float
+api-stdlib-f674bd55ef569656	internal	extern function	<stdlib/collections/string.rusk>	__sub__	extern fn __sub__(c: Char, n: Int) -> Char
+api-stdlib-f68a99703c9868f7	internal	extern function	<stdlib/derive/aggregates.rusk>	product_greater_body	extern fn product_greater_body<T>(a: T, b: T) -> Bool
+api-stdlib-f69ce0f2e933576d	internal	extern function	<stdlib/data_structures/ordered.rusk>	__copy__	extern fn __copy__<K>(it: MultiSetIter<K>) -> MultiSetIter<K>
+api-stdlib-f6a0f9b75debff40	public	function	<stdlib/data_structures/rollback-unionfind.rusk>	leader	fn leader(uf: readonly RollbackUnionFind, vertex: Int) -> Int
+api-stdlib-f6cb383bcd7bcf8e	internal	extern symbol	<stdlib/runtime/prelude.rusk>	__core__	extern symbol __core__
+api-stdlib-f6f55bbf4e8b99e4	internal	extern function	<stdlib/core/int128.rusk>	__copy__	extern fn __copy__(x: Int128) -> Int128
+api-stdlib-f713e196b57c78b8	public	function	<stdlib/data_structures/persistent-segtree.rusk>	PersistentSegTree	fn PersistentSegTree<T, Op>(values: Vec<T>, identity: T, operation: Op) -> PersistentSegTree<T, Op>
+api-stdlib-f738283eb233a080	internal	function	<stdlib/core/ordering.rusk>	__cmp_relations__	fn __cmp_relations__<T>(a: T, b: T) -> Ordering
+api-stdlib-f7715690def5cfdf	public	function	<stdlib/data_structures/prefix-sum-2d.rusk>	prod	fn prod<T>(table: PrefixSum2D<T>, top: Int, left: Int, bottom: Int, right: Int) -> T
+api-stdlib-f7759f86e6be153a	internal	extern function	<stdlib/iter/range.rusk>	__iter_next__	extern fn __iter_next__(it: RangeIter) -> Int
+api-stdlib-f78cdc384beb9870	internal	extern function	<stdlib/derive/aggregates.rusk>	product_read_body	extern fn product_read_body<T>() -> T
+api-stdlib-f7e68d98a4c5e6d7	internal	function	<stdlib/graph/general-graph.rusk>	__graph_edge_order__	fn __graph_edge_order__(a: Tuple<Int,  Int>, b: Tuple<Int,  Int>) -> Bool
+api-stdlib-f81c8220346cf5a3	public	extern function	<stdlib/core/conversion.rusk>	Bool	extern fn Bool(x: Bool) -> Bool
+api-stdlib-f86fee17e67d57a6	public	extern function	<stdlib/data_structures/bit-vector.rusk>	Bits	extern fn Bits<N: Int>(value: Bool) -> Bits<N>
+api-stdlib-f8addb891b33f6f3	internal	extern function	<stdlib/collections/hash.rusk>	__iter_has_next__	extern fn __iter_has_next__<K, V>(it: Iter<Dict<K,  V>>) -> Bool
+api-stdlib-f8c8dea89cf1b100	internal	extern function	<stdlib/core/float.rusk>	__write__	extern fn __write__(x: Float) -> Unit
+api-stdlib-f8f24c2d97140397	internal	extern function	<stdlib/iter/adapters.rusk>	__copy__	extern fn __copy__<I, T>(it: Enumerated<I,  T>) -> Enumerated<I, T>
+api-stdlib-f913d5ade3bb54ec	public	function	<stdlib/data_structures/counter.rusk>	total	fn total<K>(counter: Counter<K>) -> Int
+api-stdlib-f949e1f7bdd998b6	internal	function	<stdlib/data_structures/persistent-segtree.rusk>	__persistent_segtree_branch__	fn __persistent_segtree_branch__<T, Op>(left: PersistentSegTreeNode<T>, right: PersistentSegTreeNode<T>, operation: Op) -> PersistentSegTreeNode<T>
+api-stdlib-f981cdbee97a1be8	internal	extern function	<stdlib/collections/int-array.rusk>	__assign__	extern fn __assign__(a: IntArrayIter, b: IntArrayIter) -> Unit
+api-stdlib-f9b2866da92ec64b	public	function	<stdlib/data_structures/counter.rusk>	Counter	fn Counter<K>() -> Counter<K>
+api-stdlib-f9d59788850c2fcc	internal	extern function	<stdlib/core/int128.rusk>	__mul__	extern fn __mul__(a: Int128, b: Int128) -> Int128
+api-stdlib-f9d6e7490c9a137a	internal	extern function	<stdlib/math/big-int.rusk>	__bitxor__	extern fn __bitxor__(a: BigInt, b: BigInt) -> BigInt
+api-stdlib-fa9335230b91d7f9	internal	extern function	<stdlib/core/integer.rusk>	__mul__	extern fn __mul__(a: Int, b: Int) -> Int
+api-stdlib-faa9dd33fbe6346b	public	extern function	<stdlib/data_structures/ordered.rusk>	set	extern fn set<K, V>(a: OrderedDict<K,  V>, key: K, value: V) -> Unit
+api-stdlib-fad7ae7c33717460	public	field	<stdlib/data_structures/segtree.rusk>	SegTree.length	length: Int
+api-stdlib-fad7bde43dca9bd9	internal	extern function	<stdlib/core/logic.rusk>	__not__	extern fn __not__(x: Str) -> Bool
+api-stdlib-faee2e472689fb35	public	extern function	<stdlib/math/big-int-conversion.rusk>	BigInt	extern fn BigInt(x: Int128) -> BigInt
+api-stdlib-fb275a1e09ec0760	public	extern function	<stdlib/collections/value-array.rusk>	clear	extern fn clear<T>(a: ValueArray<T>) -> Unit
+api-stdlib-fb2a932ff73ac5b6	internal	extern function	<stdlib/core/logic.rusk>	__not__	extern fn __not__(x: Char) -> Bool
+api-stdlib-fb3735d2df9ebb7f	public	field	<stdlib/data_structures/int-lazy-segtree.rusk>	ValueLazySegTree.composition	composition: Compose
+api-stdlib-fb7b9345ce2e34fe	internal	extern function	<stdlib/iter/lazy.rusk>	__iter_next__	extern fn __iter_next__<I, F, T>(it: Filtered<I,  F,  T>) -> T
+api-stdlib-fb924fd045706070	internal	extern function	<stdlib/data_structures/persistent-segtree.rusk>	__persistent_segtree_node__	extern fn __persistent_segtree_node__<T>(value: T, left: PersistentSegTreeNode<T>, right: PersistentSegTreeNode<T>) -> PersistentSegTreeNode<T>
+api-stdlib-fb98f7d73a2735bf	internal	extern function	<stdlib/iter/range.rusk>	__copy__	extern fn __copy__(it: RangeIter) -> RangeIter
+api-stdlib-fbb453bcc62779ca	public	extern function	<stdlib/math/modint.rusk>	ModInt	extern fn ModInt<M: Int>() -> ModInt<M>
+api-stdlib-fbe394c1f3a061da	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__setitem__	extern fn __setitem__<N: Int>(a: Bits<N>, i: Int, value: Bool) -> Bool
+api-stdlib-fc3a43f193cf6e54	internal	function	<stdlib/core/ordering.rusk>	__write__	fn __write__(order: Ordering) -> Unit
+api-stdlib-fcb64ca2013d0789	internal	function	<stdlib/core/minmax.rusk>	__imin__	fn __imin__<T>(a: T, b: T) -> Unit
+api-stdlib-fcc193272e845827	public	extern function	<stdlib/core/int128.rusk>	Int128	extern fn Int128(x: Int128) -> Int128
+api-stdlib-fce875950d6f6962	public	extern type	<stdlib/iter/range.rusk>	RangeIter	extern type RangeIter
+api-stdlib-fd7ae7c0b04d0dd0	internal	extern function	<stdlib/core/float.rusk>	__mul__	extern fn __mul__(a: Float, b: Float) -> Float
+api-stdlib-fd86fa28772a2184	public	field	<stdlib/data_structures/lazy-segtree.rusk>	LazySegTree.mapping	mapping: Map
+api-stdlib-fe48586eabbc9157	internal	extern function	<stdlib/iter/adapters.rusk>	__iter_has_next__	extern fn __iter_has_next__(it: ReverseStrIter) -> Bool
+api-stdlib-fe48fa23aedde10e	public	function	<stdlib/collections/value-array.rusk>	ValueArray	fn ValueArray(n: Int, value: Int) -> ValueArray<Int>
+api-stdlib-fe9fb1f3d21d956e	internal	extern function	<stdlib/math/big-int.rusk>	__le__	extern fn __le__(a: BigInt, b: BigInt) -> Bool
+api-stdlib-ff496537476d8e3e	public	function	<stdlib/data_structures/counter.rusk>	most_common	fn most_common<K>(counter: Counter<K>) -> Vec<Tuple<K, Int>>
+api-stdlib-ff61119b2f473567	internal	extern function	<stdlib/data_structures/ordered.rusk>	__iter_has_next__	extern fn __iter_has_next__<K>(it: MultiSetIter<K>) -> Bool
+api-stdlib-ffbdabc2a236bd97	internal	extern function	<stdlib/data_structures/bit-vector.rusk>	__iter_has_next__	extern fn __iter_has_next__(it: BitVecIter) -> Bool
+api-stdlib-ffbec9f4dafb632d	public	function	<stdlib/math/combinatorics.rusk>	choose	fn choose<P: Int>(table: Combinations<P>, n: Int, k: Int) -> ModInt<P>
