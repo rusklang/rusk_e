@@ -69,6 +69,30 @@
         "tests/cases/dijkstra/main.rusk",
         "verification/library_checker/shortest_path.test.rusk"
       ]
+    },
+    "api-stdlib-945228064909381a": {
+      "status": "partial",
+      "note": "int_dict_set で Int キーと値を登録・更新できる。型引数を取る Dict と旧版の共有ハンドルは未対応。",
+      "tests": [
+        "tests/cases/int_dictionary/main.rusk",
+        "verification/library_checker/associative_array.test.rusk"
+      ]
+    },
+    "api-stdlib-a3bfa36d33a83cd0": {
+      "status": "partial",
+      "note": "int_dict_get_or で Int の値を取得し、未登録時の値を指定できる。Option<T> の戻り値と型引数は未対応。",
+      "tests": [
+        "tests/cases/int_dictionary/main.rusk",
+        "verification/library_checker/associative_array.test.rusk"
+      ]
+    },
+    "api-stdlib-a85d4458753bb105": {
+      "status": "partial",
+      "note": "空の整数配列と根の -1 を使って整数辞書を作る。Dict<K, V> のコンストラクターと共有ハンドルは未対応。",
+      "tests": [
+        "tests/cases/int_dictionary/main.rusk",
+        "verification/library_checker/associative_array.test.rusk"
+      ]
     }
   },
   "verification": {
@@ -197,6 +221,22 @@
       "note": "ε 版で公式チェッカーの全 16 ケースが通過。共通の木探索順を使用する全方位 DP。",
       "tests": [
         "verification/library_checker/tree_path_composite_sum.test.rusk",
+        "tests/library_checker.py"
+      ]
+    },
+    "verification/library_checker/associative_array.test.rusk": {
+      "status": "equivalent",
+      "note": "ε 版で公式チェッカーの全 20 ケースが通過。圧縮二分トライの整数辞書を使用。",
+      "tests": [
+        "verification/library_checker/associative_array.test.rusk",
+        "tests/library_checker.py"
+      ]
+    },
+    "verification/library_checker/unionfind_with_potential_non_commutative_group.test.rusk": {
+      "status": "equivalent",
+      "note": "ε 版で公式チェッカーの全 18 ケースが通過。行列積の順序を保つ重み付き Union-Find を解答内に実装。",
+      "tests": [
+        "verification/library_checker/unionfind_with_potential_non_commutative_group.test.rusk",
         "tests/library_checker.py"
       ]
     }

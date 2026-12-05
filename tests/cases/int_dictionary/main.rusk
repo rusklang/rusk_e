@@ -1,0 +1,19 @@
+include "../../../lib/collections/int-dictionary.rusk";
+
+let nodes = [];
+let root = -1;
+wt int_dict_get_or(nodes, root, -1, 42);
+int_dict_set(nodes, root, 9223372036854775807, 10);
+int_dict_set(nodes, root, -9223372036854775808, 20);
+int_dict_set(nodes, root, -1, 30);
+int_dict_set(nodes, root, 0, -1);
+int_dict_set(nodes, root, 4294967296, 40);
+int_dict_set(nodes, root, -4294967296, 50);
+int_dict_set(nodes, root, 9223372036854775807, 60);
+wt int_dict_get_or(nodes, root, 9223372036854775807, 0);
+wt int_dict_get_or(nodes, root, -9223372036854775808, 0);
+wt int_dict_get_or(nodes, root, -1, 0);
+wt int_dict_get_or(nodes, root, 0, 0);
+wt int_dict_get_or(nodes, root, 4294967296, 0);
+wt int_dict_get_or(nodes, root, -4294967296, 0);
+wt int_dict_get_or(nodes, root, -4294967295, 7);

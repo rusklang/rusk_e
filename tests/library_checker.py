@@ -1,5 +1,6 @@
 """Run epsilon solutions against generated Library Checker cases and checkers."""
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -10,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent.parent
 SOLUTIONS = ROOT / "verification/library_checker"
+INVENTORY = ROOT / "compatibility/0.1.1/verification.tsv"
 URI_PREFIX = "// verification-helper: PROBLEM https://judge.yosupo.jp/problem/"
 
 
@@ -50,6 +52,24 @@ def problem_for(source):
     if first_line == problem or not re.fullmatch(r"[a-z0-9_]+", problem):
         raise RuntimeError(f"{source}: invalid Library Checker problem directive")
     return problem
+
+
+def check_reference_coverage(solutions):
+    available = {source.relative_to(ROOT).as_posix(): problem_for(source) for source in solutions}
+    with INVENTORY.open(newline="", encoding="utf-8") as inventory:
+        required = {
+            entry["source"]: entry["problem"].rsplit("/", 1)[-1]
+            for entry in csv.DictReader(inventory, delimiter="\t")
+            if entry["group"] == "library_checker"
+        }
+    if not required:
+        raise RuntimeError(f"{INVENTORY}: missing Library Checker entries")
+    missing = sorted(required.keys() - available.keys())
+    mismatched = sorted(
+        path for path in required.keys() & available.keys() if required[path] != available[path]
+    )
+    if missing or mismatched:
+        raise RuntimeError(f"Library Checker coverage: missing={missing}, mismatched problem IDs={mismatched}")
 
 
 def build(rusk, source, program, backend):
@@ -109,6 +129,8 @@ def main():
     if not args.list_problems and args.problems is None:
         parser.error("--problems is required when running solutions")
     try:
+        if not args.solutions:
+            check_reference_coverage(solutions)
         if args.list_problems:
             print("\n".join(sorted({problem_for(source) for source in solutions})))
         else:

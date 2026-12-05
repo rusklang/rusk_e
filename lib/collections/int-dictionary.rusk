@@ -1,0 +1,68 @@
+// The dictionary is a compressed binary trie. A node uses three Int slots:
+// [bit, left, right] for a branch, or [-1, key, value] for a leaf.
+fn int_dict_child(node: Int, bit: Int, key: Int) -> Int {
+    return node + 1 + ((key >> bit) & 1);
+}
+
+fn int_dict_leaf(ref nodes: Vec<Int>, root: Int, key: Int) -> Int {
+    let node = root;
+    while nodes[node] >= 0 {
+        node = nodes[int_dict_child(node, nodes[node], key)];
+    }
+    return node;
+}
+
+fn int_dict_get_or(ref nodes: Vec<Int>, root: Int, key: Int, fallback: Int) -> Int {
+    if root < 0 { return fallback; }
+    let leaf = int_dict_leaf(nodes, root, key);
+    return if nodes[leaf + 1] == key { nodes[leaf + 2] } else { fallback };
+}
+
+fn int_dict_insert_leaf(ref nodes: Vec<Int>, key: Int, value: Int) -> Int {
+    let leaf = nodes.len();
+    nodes.push(-1);
+    nodes.push(key);
+    nodes.push(value);
+    return leaf;
+}
+
+fn int_dict_set(ref nodes: Vec<Int>, ref root: Int, key: Int, value: Int) {
+    if root < 0 {
+        root = int_dict_insert_leaf(nodes, key, value);
+        return;
+    }
+
+    let found = int_dict_leaf(nodes, root, key);
+    let difference = nodes[found + 1] ^ key;
+    if difference == 0 {
+        nodes[found + 2] = value;
+        return;
+    }
+
+    // Find the highest bit at which the keys differ, including the sign bit.
+    let bit = 0;
+    let upper = 64;
+    while bit + 1 < upper {
+        let middle = (bit + upper) / 2;
+        if (difference >> middle) != 0 { bit = middle; } else { upper = middle; }
+    }
+
+    let node = root;
+    let link = -1;
+    while nodes[node] > bit {
+        link = int_dict_child(node, nodes[node], key);
+        node = nodes[link];
+    }
+
+    let new_leaf = int_dict_insert_leaf(nodes, key, value);
+    let branch = nodes.len();
+    nodes.push(bit);
+    if (key >> bit) & 1 {
+        nodes.push(node);
+        nodes.push(new_leaf);
+    } else {
+        nodes.push(new_leaf);
+        nodes.push(node);
+    }
+    if link < 0 { root = branch; } else { nodes[link] = branch; }
+}

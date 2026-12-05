@@ -208,7 +208,9 @@ RUSK_LEGACY=/path/to/rusk-0.1.1 target/release/rusk --compat=0.1 compile main.ru
 
 `lib/graph/tree-queries.rusk` は整数配列の隣接リストで、根付き木の探索、最小共通祖先、祖先や経路上の頂点への移動を提供します。経路の範囲を外れる移動は `-1` を返します。`lib/graph/dijkstra.rusk` の `dijkstra_int` は、同じ隣接リストで非負の辺重みを扱い、距離と直前の頂点を参照引数に書き込みます。到達不能な頂点は `-1` です。距離の加算が `Int` の範囲を超えると実行時エラーになります。
 
-[Library Checker の解答](verification/library_checker/) は ε の実行ファイルを公式チェッカーで検証します。CI と同じジェネレーターのリビジョンは `5994acc0f088a2fe84e8cc854a671053a9bfbaf6` です。生成済みの入力・正解・チェッカーを含むチェックアウトを `--problems` に渡します。
+`lib/collections/int-dictionary.rusk` は整数キーと整数値の辞書です。空の配列 `nodes` と根の変数 `root = -1` を用意し、`int_dict_set(nodes, root, key, value)` で登録・更新、`int_dict_get_or(nodes, root, key, fallback)` で取得します。
+
+[Library Checker の解答](verification/library_checker/) は ε の実行ファイルを公式チェッカーで検証します。引数で解答を指定しない場合は、旧版の台帳にある全 18 解答が揃っていることも検査します。CI と同じジェネレーターのリビジョンは `5994acc0f088a2fe84e8cc854a671053a9bfbaf6` です。生成済みの入力・正解・チェッカーを含むチェックアウトを `--problems` に渡します。
 
 ```sh
 cargo build --release --locked
