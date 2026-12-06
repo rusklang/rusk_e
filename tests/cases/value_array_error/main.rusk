@@ -1,0 +1,4 @@
+in i: Int;
+let a = IntArray([10, 20]);
+a.set(i, 30);
+wt a.get(i);

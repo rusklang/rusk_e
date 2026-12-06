@@ -1,0 +1,40 @@
+// The single-Vec constructor copies the elements into packed storage.
+fn ValueArray<T>() -> ValueArray<T> { return ValueArray::<T>([]); }
+fn ValueArray<T>(n: Int, value: T) -> ValueArray<T> {
+    return ValueArray::<T>([value; n]);
+}
+
+fn IntArray() -> IntArray { return ValueArray::<Int>(); }
+fn IntArray(n: Int, value: Int) -> IntArray { return ValueArray(n, value); }
+fn IntArray(values: Vec<Int>) -> IntArray { return ValueArray(values); }
+
+fn clear<T>(ref a: ValueArray<T>) { a = ValueArray::<T>(); }
+fn clear<T>(ref a: Vec<T>) { a = []; }
+
+fn resize(ref a: IntArray, n: Int, value: Int) {
+    if n == a.len() { return; }
+    let result = IntArray(n, value);
+    rep i, min(n, a.len()) { result.set(i, a[i]); }
+    a = result;
+}
+
+fn sort(ref a: IntArray) {
+    let values = a.to_vec();
+    sort(values);
+    a = IntArray(values);
+}
+
+fn reverse(ref a: IntArray) {
+    rep i, a.len() / 2 {
+        let j = a.len() - 1 - i;
+        let held = a[i];
+        a.set(i, a[j]);
+        a.set(j, held);
+    }
+}
+
+fn sum(a: IntArray) -> Int {
+    let total = 0;
+    for x in a { total += x; }
+    return total;
+}

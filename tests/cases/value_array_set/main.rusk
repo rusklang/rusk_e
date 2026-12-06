@@ -1,0 +1,8 @@
+fn grow(ref a: IntArray) -> Int { a.push_back(3); return 9; }
+let a = IntArray([1, 2]);
+a.set(-1, grow(a));
+wt a;
+let outer = ValueArray([[5]]);
+let detached = outer.get(0);
+detached[0] = 8;
+wt outer[0], detached;

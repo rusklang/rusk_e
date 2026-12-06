@@ -1,33 +1,14 @@
 // verification-helper: PROBLEM https://judge.yosupo.jp/problem/point_add_range_sum
-fn prefix(ref tree: Vec<Int>, end: Int) -> Int {
-    let cursor = end;
-    let result = 0;
-    while cursor > 0 {
-        result += tree[cursor - 1];
-        cursor -= cursor & -cursor;
-    }
-    return result;
-}
-
-fn add(ref tree: Vec<Int>, at: Int, value: Int) {
-    let cursor = at + 1;
-    while cursor <= tree.len() {
-        tree[cursor - 1] += value;
-        cursor += cursor & -cursor;
-    }
-}
+include "../../lib/collections/fenwick.rusk";
 
 in n: Int, q: Int;
 in tree(n): Vec<Int>;
-for i in 1..(n + 1) {
-    let next = i + (i & -i);
-    if next <= n { tree[next - 1] += tree[i - 1]; }
-}
+fenwick_build(tree);
 for i in 0..q {
     in kind: Int, a: Int, b: Int;
     if kind == 0 {
-        add(tree, a, b);
+        fenwick_add(tree, a, b);
     } else {
-        wt prefix(tree, b) - prefix(tree, a);
+        wt fenwick_prefix(tree, b) - fenwick_prefix(tree, a);
     }
 }

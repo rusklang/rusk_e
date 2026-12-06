@@ -47,6 +47,12 @@ pub(crate) enum Statement {
         position: Position,
         value: Value,
     },
+    SetElement {
+        vector: LocalId,
+        index: Value,
+        value: Value,
+        position: Position,
+    },
     SetIndex {
         vector: LocalId,
         indices: Vec<(Position, Value)>,

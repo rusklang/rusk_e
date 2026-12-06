@@ -4,6 +4,7 @@ mod functions;
 mod generics;
 mod matches;
 mod patterns;
+mod value_arrays;
 use patterns::{lower_pattern, lower_test};
 
 use self::functions::{Signatures, collect_signatures, lower_functions};
@@ -240,6 +241,12 @@ fn lower_block<'ast>(
                 let mut element = locals[vector.0].clone();
                 let mut path = Vec::new();
                 for (position, index) in indices {
+                    if matches!(element, Type::ValueArray(_)) {
+                        return Err(position.diagnostic(
+                            sources,
+                            "ValueArray indexing returns a readonly copy; use set",
+                        ));
+                    }
                     element = element.sequence_element().ok_or_else(|| {
                         error(sources, name, "indexed assignment requires a vector or Str")
                     })?;
@@ -282,12 +289,12 @@ fn lower_block<'ast>(
                         (locals[local.0].clone(), Some(local))
                     };
                     let position = input.name.position;
-                    if ty.contains_option() {
+                    if !ty.supports_io() {
                         return Err(
                             position.diagnostic(sources, format!("no input reader for {ty:?}"))
                         );
                     }
-                    let depth = ty.vector_depth();
+                    let depth = ty.input_depth();
                     if input.lengths.len() != depth {
                         if input.lengths.is_empty() {
                             return Err(error(
@@ -377,12 +384,7 @@ fn lower_block<'ast>(
             ast::Statement::Call(call) => {
                 match lower_call(call, bindings, locals, context, None)? {
                     ResolvedCall::BuiltinValue(value) => Statement::Discard(value),
-                    ResolvedCall::Assert(value) => Statement::Assert(value, call.name.position),
-                    ResolvedCall::Push { vector, value } => Statement::Push {
-                        vector,
-                        value,
-                        position: call.name.position,
-                    },
+                    ResolvedCall::Statement(statement) => *statement,
                     ResolvedCall::Function { call, .. } => Statement::Call(call),
                 }
             }
@@ -392,7 +394,7 @@ fn lower_block<'ast>(
                     .map(|expression| {
                         let value = lower_expression(expression, bindings, locals, context)?;
                         let ty = value.ty(locals);
-                        if ty.contains_option() {
+                        if !ty.supports_io() {
                             return Err(expression
                                 .position()
                                 .diagnostic(sources, format!("no output writer for {ty:?}")));
@@ -603,7 +605,7 @@ fn truth(value: Value, locals: &[Type]) -> Value {
             Type::Bool => return value,
             Type::Int => Value::Int(0),
             Type::Char => Value::Char(0),
-            Type::Vector(_) | Type::Option(_) | Type::Str => {
+            Type::Vector(_) | Type::ValueArray(_) | Type::Option(_) | Type::Str => {
                 return Value::Compare {
                     op: ComparisonOp::NotEqual,
                     rest: Vec::new(),
@@ -847,7 +849,7 @@ fn lower_expected(
         ast::Expression::Call(expression) => {
             match lower_call(expression, bindings, locals, context, expected)? {
                 ResolvedCall::BuiltinValue(value) => Ok(value),
-                ResolvedCall::Assert(_) | ResolvedCall::Push { .. } => Err(error(
+                ResolvedCall::Statement(_) => Err(error(
                     sources,
                     &expression.name,
                     format!("'{}' does not return a value", expression.name.text),

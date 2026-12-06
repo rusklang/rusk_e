@@ -24,7 +24,9 @@ impl hir::Type {
             Self::Char => Type::Char,
             Self::Bool => Type::Bool,
             Self::Str => Type::Str,
-            Self::Vector(child) | Self::Option(child) => Type::vector_of(child.storage()),
+            Self::Vector(child) | Self::ValueArray(child) | Self::Option(child) => {
+                Type::vector_of(child.storage())
+            }
         }
     }
 }
@@ -224,6 +226,22 @@ impl FunctionLowering {
                         })
                         .collect::<Vec<_>>();
                     self.read_vector(LocalId(destination.0), &lengths, *position);
+                }
+                hir::Statement::SetElement {
+                    vector,
+                    index,
+                    value,
+                    position,
+                } => {
+                    let raw = self.value_before(index, value);
+                    let item = self.value(value);
+                    let path = Operand::Local(LocalId(vector.0)).into();
+                    let index = self.checked_index(&path, raw, *position);
+                    self.operations.push(Operation::VectorStore {
+                        vector: path,
+                        index,
+                        value: item,
+                    });
                 }
                 hir::Statement::Write(values, mode) => {
                     for (index, value) in values.iter().enumerate() {
@@ -478,6 +496,7 @@ impl FunctionLowering {
             } => {
                 let value = self.value(value);
                 match (value.ty(&self.locals), result.storage()) {
+                    (from, to) if from == to => self.snapshot(value),
                     (Type::Str, Type::Char) => {
                         let length = self.vector_length(value);
                         let invalid =

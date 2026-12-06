@@ -892,6 +892,30 @@ mod tests {
     }
 
     #[test]
+    fn checks_value_array_types_and_readonly_indices() {
+        for (source, message) in [
+            ("let a = IntArray(); a[0] = 2;", "readonly copy"),
+            (
+                r#"let values = ValueArray(["a"]); values[0] = "b";"#,
+                "readonly copy",
+            ),
+            ("let a = ValueArray([[1]]); a[0][0] += 3;", "readonly copy"),
+            ("let a: Vec<Int> = IntArray();", "expected Vec<Int>"),
+            ("let a: IntArray = [];", "expected ValueArray<Int>"),
+            (
+                "let a = IntArray(); a.set(0, false);",
+                "wrong ValueArray element type",
+            ),
+            ("wt IntArray([1]).get(false);", "expected Int index"),
+            ("in a(2): ValueArray<Str>;", "no input reader"),
+            ("wt ValueArray([false]);", "no output writer"),
+        ] {
+            let error = transpile(source, Path::new("example.rusk")).unwrap_err();
+            assert!(error.contains(message), "{source}: {error}");
+        }
+    }
+
+    #[test]
     fn diagnoses_invalid_array_operations() {
         let path = Path::new("example.rusk");
         for (source, diagnostic) in [

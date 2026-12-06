@@ -1,0 +1,39 @@
+in numbers(4): IntArray;
+let same: ValueArray<Int> = numbers;
+let vec = numbers.to_vec();
+let held = numbers[-1];
+numbers.set(-1, 9);
+numbers.sort();
+wt numbers, same, vec, held;
+numbers.reverse();
+wt numbers, numbers.sum(), numbers.get(1);
+numbers.resize(6, -7);
+wt numbers;
+numbers.resize(2, 0);
+wt numbers.pop_back(), numbers.len();
+numbers.clear();
+wt numbers.is_empty();
+numbers.push_back(12);
+wt numbers;
+fn kind(a: IntArray) -> Int { return 1; }
+fn kind(a: Vec<Int>) -> Int { return 2; }
+wt kind(same), kind(vec), IntArray().is_empty(), IntArray(3, 8);
+let row = ["a", "b"];
+let rows = ValueArray(2, row);
+row[0] = "outside";
+let found = rows.get(0);
+found[0] = "detached";
+wt rows[0], rows[-1], row, found;
+rows.set(0, ["changed"]);
+wt rows.pop_back(), rows[0];
+let blank = ValueArray::<Str>();
+blank.push_back("word");
+for text in blank { wt text; }
+blank.clear();
+wt blank.len();
+let xs = [7, 8];
+let packed = ValueArray(xs);
+xs[0] = 20;
+wt packed, xs;
+vec.clear();
+wt vec.is_empty(), blank.is_empty(), ValueArray(2, 4);

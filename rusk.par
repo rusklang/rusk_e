@@ -39,7 +39,7 @@ TypeColon: ':';
 TypeArrow: '->';
 TypeName: ContainerType | Identifier;
 ContainerType: ContainerName TypeOpen TypeName TypeClose;
-ContainerName: <TYPE>/(Vec|Option)/ ?= /[^A-Za-z0-9_]/;
+ContainerName: <TYPE>/(Vec|ValueArray|Option)/ ?= /[^A-Za-z0-9_]/;
 TypeOpen: <TYPE, TYPE_LIST>'<';
 TypeClose: <TYPE, TYPE_LIST>'>';
 

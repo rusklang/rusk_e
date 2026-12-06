@@ -10,8 +10,7 @@ use std::collections::{HashMap, HashSet};
 
 pub(super) enum ResolvedCall {
     BuiltinValue(Value),
-    Assert(Value),
-    Push { vector: LocalId, value: Value },
+    Statement(Box<super::Statement>),
     Function { call: Call, result: Option<Type> },
 }
 
@@ -76,6 +75,20 @@ pub(super) fn lower_call(
             }
         }
     }
+    let packed_hint = explicit.first().cloned().or_else(|| match &expected {
+        Some(Type::ValueArray(t)) => Some(t.as_ref().clone()),
+        _ => None,
+    });
+    if name.text == "ValueArray" && arguments.len() == 1 && hints[0].is_none() {
+        hints[0] = packed_hint.clone().map(Type::vector_of);
+    }
+    if name.text == "set"
+        && arguments.len() == 3
+        && hints[2].is_none()
+        && let Some(Type::ValueArray(element)) = &known[0]
+    {
+        hints[2] = Some(element.as_ref().clone());
+    }
     let option_constructor = matches!(name.text.as_str(), "Some" | "None" | "Option" | "try_read");
     let element_hint = explicit
         .first()
@@ -126,6 +139,30 @@ pub(super) fn lower_call(
         return bind_call(expression, &signature, values, locals, sources);
     }
 
+    if name.text == "ValueArray" && values.len() == 1 && explicit.len() <= 1 {
+        return super::value_arrays::from_vector(
+            name,
+            values.pop().unwrap(),
+            packed_hint,
+            locals,
+            sources,
+        )
+        .map(ResolvedCall::BuiltinValue);
+    }
+    if let Some(Type::ValueArray(element)) = values.first().map(|v| v.ty(locals))
+        && matches!(name.text.as_str(), "to_vec" | "get" | "set")
+    {
+        if !explicit.is_empty() && explicit.as_slice() != std::slice::from_ref(element.as_ref()) {
+            return Err(error(sources, name, "incorrect ValueArray element type"));
+        }
+        return super::value_arrays::method(
+            expression,
+            values,
+            element.as_ref().clone(),
+            locals,
+            sources,
+        );
+    }
     if option_constructor {
         if explicit.len() > 1 || arguments.len() != usize::from(name.text == "Some") {
             return Err(error(
@@ -152,7 +189,10 @@ pub(super) fn lower_call(
         }
         let position = name.position;
         let result = if name.text == "try_read" {
-            if matches!(element, Type::Option(_) | Type::Vector(_)) {
+            if matches!(
+                element,
+                Type::Option(_) | Type::Vector(_) | Type::ValueArray(_)
+            ) {
                 return Err(error(
                     sources,
                     name,
@@ -208,7 +248,11 @@ pub(super) fn lower_call(
         if let ([element], Some(first), true) =
             (explicit.as_slice(), values.first_mut(), is_vec_builtin)
         {
-            let vector = Type::vector_of(element.clone());
+            let vector = if matches!(first.ty(locals), Type::ValueArray(_)) {
+                Type::value_array_of(element.clone())
+            } else {
+                Type::vector_of(element.clone())
+            };
             first.infer_vector_type(vector.clone());
             if first.ty(locals) != vector {
                 return Err(error(
@@ -339,7 +383,10 @@ pub(super) fn lower_call(
                 sources,
                 "'assert' expects Bool",
             )?;
-            return Ok(ResolvedCall::Assert(condition));
+            return Ok(ResolvedCall::Statement(Box::new(super::Statement::Assert(
+                condition,
+                name.position,
+            ))));
         }
         ("assert", _) => return Err(error(sources, name, "'assert' expects one argument")),
         ("read_line", []) => {
@@ -363,7 +410,7 @@ pub(super) fn lower_call(
                 value.infer_vector_type(Type::vector_of(Type::Char));
             }
             let source = value.ty(locals);
-            if matches!(source, Type::Option(_)) {
+            if matches!(source, Type::Option(_) | Type::ValueArray(_)) {
                 return Err(error(
                     sources,
                     name,
@@ -429,7 +476,11 @@ pub(super) fn lower_call(
                 sources,
                 &format!("expected {ty:?}"),
             )?;
-            return Ok(ResolvedCall::Push { vector, value });
+            return Ok(ResolvedCall::Statement(Box::new(super::Statement::Push {
+                vector,
+                value,
+                position: name.position,
+            })));
         }
         ("pop" | "pop_back", [target]) => {
             let vector = sequence_target(target, bindings, locals, context, false)?;
@@ -569,7 +620,9 @@ fn sequence_target(
         return Err(target.position().diagnostic(context.sources, message));
     };
     let local = resolve(name, bindings, context.sources)?;
-    if locals[local.0].is_vector() || (allow_string && locals[local.0] == Type::Str) {
+    if matches!(locals[local.0], Type::Vector(_) | Type::ValueArray(_))
+        || (allow_string && locals[local.0] == Type::Str)
+    {
         Ok(local)
     } else {
         Err(error(context.sources, name, message))

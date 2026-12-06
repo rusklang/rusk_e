@@ -987,6 +987,242 @@
         "tests/cases/explicit_copy/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "api-stdlib-1885b69286fbaf4d": {
+      "status": "partial",
+      "note": "末尾から要素を取り出す。 0.2 の変更対象は変数で、引数の共有には ref を使う。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-1f47c4147778203d": {
+      "status": "partial",
+      "note": "末尾に要素をコピーして追加する。 0.2 の変更対象は変数で、引数の共有には ref を使う。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-25707da56cdb59ba": {
+      "status": "equivalent",
+      "note": "IntArray と ValueArray<Int> は同じ型。Vec<Int> とはオーバーロードで区別する。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-2d77e5f3f5c5f073": {
+      "status": "equivalent",
+      "note": "要素数と空判定を旧版と同じソースで照合。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-2d84e3bdd65ee765": {
+      "status": "partial",
+      "note": "引数を評価した後、負の添字を正規化して要素のコピーを格納する。 0.2 の変更対象は変数で、引数の共有には ref を使う。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk",
+        "tests/cases/value_array_error/main.rusk",
+        "tests/cases/value_array_set/main.rusk"
+      ]
+    },
+    "api-stdlib-321223572454808a": {
+      "status": "equivalent",
+      "note": "空の配列を構築し、要素数または空判定を照合。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-39eed9d87e4b3296": {
+      "status": "equivalent",
+      "note": "空の配列を構築し、要素数または空判定を照合。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-448697601b61bed8": {
+      "status": "partial",
+      "note": "独立した要素のコピー、型引数、入れ子配列、負の添字、反復を移植。独自の __copy__ を持つ要素と名前付きイテレーターは未対応。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-51fe75b9522b5f94": {
+      "status": "equivalent",
+      "note": "Vec から作成後に元の配列を変更して独立性を検証。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-6613bee379e9067e": {
+      "status": "partial",
+      "note": "末尾に要素をコピーして追加する。 0.2 の変更対象は変数で、引数の共有には ref を使う。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-72b1bfc30ffcf362": {
+      "status": "partial",
+      "note": "指定した長さの配列に初期値の独立したコピーを格納する。長さ異常の診断位置は未照合。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-73cf1434821d17d8": {
+      "status": "equivalent",
+      "note": "Vec から作成後に元の配列を変更して独立性を検証。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-74066936c46cc300": {
+      "status": "partial",
+      "note": "末尾から要素を取り出す。 0.2 の変更対象は変数で、引数の共有には ref を使う。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-80a422fd485584ed": {
+      "status": "partial",
+      "note": "Int の要素を逆順に並べる。 0.2 の変更対象は変数で、引数の共有には ref を使う。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-81c249fbd839ce01": {
+      "status": "equivalent",
+      "note": "要素数と空判定を旧版と同じソースで照合。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-90ea2f3a745fa96a": {
+      "status": "partial",
+      "note": "全要素を削除する。 0.2 の変更対象は変数で、引数の共有には ref を使う。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-9c30c223b86368eb": {
+      "status": "partial",
+      "note": "指定した長さの配列に初期値の独立したコピーを格納する。長さ異常の診断位置は未照合。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-a259672681219ac3": {
+      "status": "partial",
+      "note": "Int の昇順に並べ替える。 0.2 の変更対象は変数で、引数の共有には ref を使う。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-b3716aa324cbe676": {
+      "status": "partial",
+      "note": "拡大時の埋め値と縮小後の要素を確認。 0.2 の変更対象は変数で、引数の共有には ref を使う。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-cc28494a37816cce": {
+      "status": "partial",
+      "note": "引数を評価した後、負の添字を正規化して要素のコピーを格納する。 0.2 の変更対象は変数で、引数の共有には ref を使う。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk",
+        "tests/cases/value_array_error/main.rusk",
+        "tests/cases/value_array_set/main.rusk"
+      ]
+    },
+    "api-stdlib-d8b2164f90e8a726": {
+      "status": "partial",
+      "note": "Vec から作成後に元の配列を変更して独立性を検証。 要素型が独自に定義する __copy__ は未対応。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-df157c613221876f": {
+      "status": "equivalent",
+      "note": "要素数と空判定を旧版と同じソースで照合。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-e8ca78cd20db86a7": {
+      "status": "partial",
+      "note": "添字で取得した値はコピー。添字と要素型を検査する。 独自の __copy__ を持つ要素は未対応。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk",
+        "tests/cases/value_array_set/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-f042c01dd786d369": {
+      "status": "equivalent",
+      "note": "要素数と空判定を旧版と同じソースで照合。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-f18811f5c468a996": {
+      "status": "partial",
+      "note": "添字で取得した値はコピー。添字と要素型を検査する。 範囲外での旧版との診断文の一致は未検証。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk",
+        "tests/cases/value_array_set/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-fb275a1e09ec0760": {
+      "status": "partial",
+      "note": "全要素を削除する。 0.2 の変更対象は変数で、引数の共有には ref を使う。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-fe48fa23aedde10e": {
+      "status": "partial",
+      "note": "指定した長さの配列に初期値の独立したコピーを格納する。長さ異常の診断位置は未照合。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-3a50f87fbae512d7": {
+      "status": "partial",
+      "note": "Vec の全要素を削除して空になることを旧版と照合。引数の共有には ref を使う。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk"
+      ]
+    },
+    "api-stdlib-2c8ca52626e358a9": {
+      "status": "partial",
+      "note": "初期配列からの線形時間構築を整数用の Fenwick 木で検証。旧版の型付き FenwickTree<T> とメソッド呼び出しは未移植。",
+      "tests": [
+        "verification/library_checker/point_add_range_sum.test.rusk",
+        "examples/atcoder/abc/abc294/abc294_g.rusk"
+      ]
+    },
+    "api-stdlib-af97f3a819af6b57": {
+      "status": "partial",
+      "note": "半開区間の累積和を整数用の Fenwick 木で検証。旧版の型付き FenwickTree<T> とメソッド呼び出しは未移植。",
+      "tests": [
+        "verification/library_checker/point_add_range_sum.test.rusk",
+        "examples/atcoder/abc/abc294/abc294_g.rusk"
+      ]
+    },
+    "api-stdlib-c561f20cde846adf": {
+      "status": "partial",
+      "note": "一点加算を整数用の Fenwick 木で検証。旧版の型付き FenwickTree<T> とメソッド呼び出しは未移植。",
+      "tests": [
+        "verification/library_checker/point_add_range_sum.test.rusk",
+        "examples/atcoder/abc/abc294/abc294_g.rusk"
+      ]
+    },
+    "api-stdlib-a6e81d76a7fb2f2d": {
+      "status": "partial",
+      "note": "累積和の差による区間和を整数用の Fenwick 木で検証。旧版の型付き FenwickTree<T> とメソッド呼び出しは未移植。",
+      "tests": [
+        "verification/library_checker/point_add_range_sum.test.rusk",
+        "examples/atcoder/abc/abc294/abc294_g.rusk"
+      ]
     }
   },
   "verification": {
@@ -2340,14 +2576,15 @@
     },
     "tests/standard_expansion.rs": {
       "status": "partial",
-      "note": "selection_sorted_sets_and_numeric_algorithms_match_expected_results の選択・集合演算と数値列操作を移植し、重複・空入力・境界位置のケースを追加。述語付き partition など他の回帰項目は残る。 接尾辞配列と不正なLCP引数を移植。",
+      "note": "selection_sorted_sets_and_numeric_algorithms_match_expected_results の選択・集合演算と数値列操作を移植し、重複・空入力・境界位置のケースを追加。述語付き partition など他の回帰項目は残る。 接尾辞配列と不正なLCP引数を移植。 IntArray の入出力、総和、要素の値読み出しも照合。",
       "tests": [
         "tests/cases/selection/main.rusk",
         "tests/cases/numeric_sequences/main.rusk",
         "tests/cases/selection_errors/main.rusk",
         "tests/verify.py",
         "tests/cases/suffix_array/main.rusk",
-        "tests/cases/lcp_errors/main.rusk"
+        "tests/cases/lcp_errors/main.rusk",
+        "tests/cases/value_arrays/main.rusk"
       ]
     },
     "tests/data_structures.rs": {
@@ -2499,6 +2736,23 @@
       "tests": [
         "verification/aoj/itp1_3_c_patterns.test.rusk",
         "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc294/abc294_g.rusk": {
+      "status": "partial",
+      "note": "IntArray を使う辺更新と木の距離照会を移植し、公式4サンプルを検証。RootedTree・Lca・FenwickTree の旧 API は配列と関数に移行。",
+      "tests": [
+        "examples/atcoder/abc/abc294/abc294_g.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "tests/value_array.rs": {
+      "status": "partial",
+      "note": "読み取り専用の添字とコピー、IntArray の別名を検証。レコード要素、独自コピー、値配列を受け取る区間木は未移植。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk",
+        "tests/cases/value_array_set/main.rusk",
+        "src/compiler.rs"
       ]
     }
   },
@@ -3236,6 +3490,14 @@
         "tests/cases/ref_migration/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "docs/library/extended.md:27": {
+      "status": "partial",
+      "note": "ValueArray<T> と IntArray の構築・取得・更新・コピーを検証。BitVec、Bits は未移植。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk",
+        "tests/cases/value_array_set/main.rusk"
+      ]
     }
   },
   "regressions": {
@@ -3449,6 +3711,37 @@
       "tests": [
         "tests/cases/ref_migration/v0.1/main.rusk",
         "tests/cases/ref_migration/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/value_array.rs::value_array_indices_return_readonly_copies": {
+      "status": "equivalent",
+      "note": "ValueArray<Str> の添字への通常代入を readonly 診断で拒否する。旧版の変数宣言を 0.2 の let に移した。",
+      "tests": [
+        "src/compiler.rs"
+      ]
+    },
+    "tests/value_array.rs::value_arrays_copy_items_and_intarray_is_a_compatible_alias": {
+      "status": "partial",
+      "note": "IntArray の型別名と負の添字、入れ子の配列要素を取り出した後の独立性を検証。レコード、旧版の共有代入は未移植。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk",
+        "tests/cases/value_array_set/main.rusk"
+      ]
+    },
+    "tests/standard_expansion.rs::packed_arrays_and_bits_have_value_reads_and_independent_copies": {
+      "status": "partial",
+      "note": "IntArray の取得、コピー、ソート、総和を照合。BitVec、Bits と map の経路は未移植。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/standard_expansion.rs::bigint_and_packed_integer_input_use_standard_io": {
+      "status": "partial",
+      "note": "IntArray の入力と空白区切りの出力、総和を照合。BigInt の入出力は未移植。",
+      "tests": [
+        "tests/cases/value_arrays/main.rusk",
         "tests/verify.py"
       ]
     }

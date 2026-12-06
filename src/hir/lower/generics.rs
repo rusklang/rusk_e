@@ -11,6 +11,7 @@ pub(super) type TypeBindings<'a> = HashMap<&'a str, Type>;
 fn builtin_type(name: &str) -> Option<Type> {
     match name {
         "Int" => Some(Type::Int),
+        "IntArray" => Some(Type::value_array_of(Type::Int)),
         "Char" => Some(Type::Char),
         "Bool" => Some(Type::Bool),
         "Str" => Some(Type::Str),
@@ -25,11 +26,7 @@ pub(super) fn resolve_type(
 ) -> Result<Type, String> {
     if let Some(element) = &ty.argument {
         let item = resolve_type(element, bindings, sources)?;
-        return Ok(if ty.name.text == "Option" {
-            Type::option_of(item)
-        } else {
-            Type::vector_of(item)
-        });
+        return Ok(Layer::named(&ty.name.text).wrap(item));
     }
     bindings
         .get(ty.name.text.as_str())
@@ -47,13 +44,23 @@ pub(super) fn resolve_type(
 #[derive(Clone, Copy)]
 pub(super) enum Layer {
     Vector,
+    ValueArray,
     Option,
 }
 
 impl Layer {
+    fn named(name: &str) -> Self {
+        match name {
+            "Option" => Self::Option,
+            "Vec" => Self::Vector,
+            "ValueArray" => Self::ValueArray,
+            _ => unreachable!("grammar accepted unknown container"),
+        }
+    }
     fn wrap(self, inner: Type) -> Type {
         match self {
             Self::Vector => Type::vector_of(inner),
+            Self::ValueArray => Type::value_array_of(inner),
             Self::Option => Type::option_of(inner),
         }
     }
@@ -61,6 +68,7 @@ impl Layer {
         match self {
             Self::Vector if ty.is_vector() => ty.sequence_element(),
             Self::Option => ty.option_element(),
+            Self::ValueArray if matches!(ty, Type::ValueArray(_)) => ty.sequence_element(),
             _ => None,
         }
     }
@@ -80,11 +88,7 @@ impl Pattern {
     ) -> Result<Self, String> {
         let mut layers = Vec::new();
         while let Some(inner) = &ty.argument {
-            layers.push(if ty.name.text == "Option" {
-                Layer::Option
-            } else {
-                Layer::Vector
-            });
+            layers.push(Layer::named(&ty.name.text));
             ty = inner;
         }
         if let Some(index) = params.iter().position(|p| p.text == ty.name.text) {
