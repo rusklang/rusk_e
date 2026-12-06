@@ -26,7 +26,10 @@ Bindings: TypedBinding { ',' TypedBinding };
 TypedBinding: [ RefKeyword ] Identifier@name TypeColon TypeName@ty;
 TypeColon: ':';
 TypeArrow: '->';
-TypeName: Identifier [ TypeOpen TypeName TypeClose ];
+TypeName: NamedType | TupleType;
+NamedType: Identifier [ TypeOpen TypeList TypeClose ];
+TypeList: TypeName { ListComma TypeName };
+TupleType: '(' TypeName ListComma TypeList ')';
 TypeOpen: '<';
 // A closing angle may also be the first byte of >>, >= or >>=.
 TypeClose: RightAngle | JointRight;
@@ -39,6 +42,7 @@ Statement
     | EnumDeclaration
     | TypeAlias
     | Declaration
+    | TupleAssignment
     | PlaceStatement
     | CallStatement
     | Input
@@ -65,6 +69,10 @@ TypeAlias: TypeKeyword Identifier@name '=' TypeName@target ';';
 Declaration: LetKeyword Pattern [ Annotation ] '=' Expression DeclarationEnd ';';
 DeclarationEnd: [ ElseKeyword Block ];
 Annotation: TypeColon TypeName;
+TupleAssignment: TuplePlaces '=' Expression ';';
+TuplePlaces: '(' AssignmentPlace ListComma AssignmentPlace { ListComma AssignmentPlace } ')';
+AssignmentPlace: NamedPlace | TuplePlaces;
+NamedPlace: Identifier { PlaceStep };
 PlaceStatement: Identifier { PlaceStep } PlaceAction ';';
 PlaceAction: AssignValue | MethodCall;
 AssignValue: AssignmentOperator Expression;
@@ -89,7 +97,8 @@ PatternCondition: LetPattern '=' Expression PatternGuard;
 LetPattern: LetKeyword Pattern;
 Pattern: PatternAtom { '|' PatternAtom };
 PatternAtom: VariantValue | NamedPattern | Literal | NegativePattern | GroupedPattern;
-GroupedPattern: '(' Pattern ')';
+GroupedPattern: '(' Pattern [ PatternTail ] ')';
+PatternTail: ListComma Pattern { ListComma Pattern };
 NamedPattern: Identifier [ PayloadPattern ];
 PayloadPattern: '(' Pattern ')';
 NegativePattern: '-' IntLiteral;
@@ -106,7 +115,8 @@ DoEnd: LoopElse | ';';
 WhileStatement: WhileKeyword Condition@condition Block@body [ LoopElse ];
 LoopStatement: LoopKeyword Block;
 ForStatement: ForKeyword ForHead Block@body [ LoopElse ];
-ForHead: NamedFor | PatternFor;
+ForHead: NamedFor | PatternFor | TupleFor;
+TupleFor: '(' Pattern PatternTail ')' InputKeyword ForSource;
 NamedFor: Identifier@name InputKeyword ForSource;
 PatternFor: LetPattern InputKeyword ForSource PatternGuard;
 RepStatement: RepHead Block@body [ LoopElse ];
@@ -211,7 +221,7 @@ VectorElements: Expression [ VectorTail ];
 VectorTail: RepeatElements | MoreElements;
 RepeatElements: ';' Expression;
 MoreElements: ',' Expression { ',' Expression };
-Parenthesized: '(' Expression ')';
+Parenthesized: '(' Expression [ ListComma Arguments ] ')';
 IfExpression
     : IfKeyword@keyword Condition@condition ValueBlock@then_value
       ElseKeyword ElseValue

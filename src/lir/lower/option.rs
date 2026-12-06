@@ -5,7 +5,7 @@ use crate::{
     source::Position,
 };
 
-impl FunctionLowering {
+impl FunctionLowering<'_> {
     pub(super) fn store_option(
         &mut self,
         dest: LocalId,

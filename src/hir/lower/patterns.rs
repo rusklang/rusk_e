@@ -120,6 +120,46 @@ fn resolve_with_slots<'ast>(
     context: &Lowering<'_, '_>,
 ) -> Result<Pattern, String> {
     match pattern {
+        ast::Pattern::Tuple(items) => {
+            let Type::Tuple(types) = ty else {
+                return Err(pattern
+                    .position()
+                    .diagnostic(context.sources, "tuple pattern requires a tuple"));
+            };
+            if items.len() != types.len() {
+                return Err(pattern.position().diagnostic(
+                    context.sources,
+                    "tuple pattern has the wrong number of elements",
+                ));
+            }
+            let mut fields = Vec::new();
+            let start = introduced.len();
+            for (p, ty) in items.iter().zip(types.iter()) {
+                fields.push((
+                    ty.clone(),
+                    resolve_with_slots(
+                        p,
+                        ty.clone(),
+                        bindings,
+                        introduced,
+                        slots,
+                        locals,
+                        context,
+                    )?,
+                ));
+            }
+            let mut names = std::collections::HashSet::new();
+            for b in &introduced[start..] {
+                if !names.insert(b.local.0) {
+                    return Err(error(
+                        context.sources,
+                        b.name,
+                        format!("duplicate variable '{}'", b.name.text),
+                    ));
+                }
+            }
+            Ok(Pattern::Tuple(fields))
+        }
         ast::Pattern::Or(items) => {
             let mut coverage = Coverage::default();
             let mut alternatives = Vec::with_capacity(items.len());

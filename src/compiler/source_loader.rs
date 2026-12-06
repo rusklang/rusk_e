@@ -26,6 +26,7 @@ pub(super) fn load(source: &str, path: &Path) -> Result<Loaded, String> {
             sources: SourceFiles::default(),
             dependencies: Vec::new(),
         },
+        tuple_arities: Default::default(),
         explicit_modules: HashSet::new(),
         active: Vec::new(),
         finished: HashSet::new(),
@@ -36,11 +37,13 @@ pub(super) fn load(source: &str, path: &Path) -> Result<Loaded, String> {
         &mut loader.loaded.ast,
         &mut loader.loaded.sources,
         &loader.explicit_modules,
+        loader.tuple_arities,
     )?;
     Ok(loader.loaded)
 }
 
 struct Loader {
+    tuple_arities: std::collections::BTreeSet<usize>,
     loaded: Loaded,
     explicit_modules: HashSet<&'static str>,
     active: Vec<PathBuf>,
@@ -75,6 +78,7 @@ impl Loader {
             }
             self.loaded.ast.interactive = true;
         }
+        self.tuple_arities.extend(unit.tuple_arities);
         for item in unit.items {
             match item {
                 ast::Item::Include(path) => self.include(&path)?,

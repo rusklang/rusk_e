@@ -15,7 +15,7 @@ pub(super) enum ShiftDirection {
     Right,
 }
 
-impl FunctionLowering {
+impl FunctionLowering<'_> {
     pub(super) fn extend_to_int(&mut self, value: Operand) -> Operand {
         if value.ty(&self.locals) == Type::Int {
             return value;

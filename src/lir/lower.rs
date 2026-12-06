@@ -16,25 +16,52 @@ use super::{
 };
 use crate::hir;
 
-impl hir::Type {
-    // At the LIR boundary an option owns a zero- or one-element sequence.
-    fn storage(&self) -> Type {
-        match self {
-            Self::Record { id, .. } => Type::Record(*id),
-            Self::Enum(_) | Self::Int => Type::Int,
-            Self::Char => Type::Char,
-            Self::Bool => Type::Bool,
-            Self::Str => Type::Str,
-            Self::Vector(child) | Self::ValueArray(child) | Self::Option(child) => {
-                Type::vector_of(child.storage())
+#[derive(Default)]
+struct TupleLayouts {
+    ids: std::collections::HashMap<Vec<Type>, usize>,
+    fields: Vec<Vec<Type>>,
+}
+
+struct Storage {
+    nominal_count: usize,
+    tuples: std::cell::RefCell<TupleLayouts>,
+}
+
+impl Storage {
+    fn ty(&self, ty: &hir::Type) -> Type {
+        use hir::Type as H;
+        match ty {
+            H::Tuple(items) => {
+                let fields: Vec<_> = items.iter().map(|t| self.ty(t)).collect();
+                let mut tuples = self.tuples.borrow_mut();
+                if let Some(id) = tuples.ids.get(&fields) {
+                    return Type::Record(*id);
+                }
+                let id = self.nominal_count + tuples.fields.len();
+                tuples.ids.insert(fields.clone(), id);
+                tuples.fields.push(fields);
+                Type::Record(id)
+            }
+            H::Record { id, .. } => Type::Record(*id),
+            H::Enum(_) | H::Int => Type::Int,
+            H::Char => Type::Char,
+            H::Bool => Type::Bool,
+            H::Str => Type::Str,
+            H::Vector(child) | H::ValueArray(child) | H::Option(child) => {
+                Type::vector_of(self.ty(child))
             }
         }
     }
 }
 
 pub(crate) fn lower(hir: &hir::Program) -> Program {
+    let storage = Storage {
+        nominal_count: hir.records.len(),
+        tuples: Default::default(),
+    };
     let integer_output = FunctionId(hir.functions.len());
     let (entry, mut needs_integer_output) = lower_body(
+        &storage,
         &hir.locals,
         &hir.statements,
         &[],
@@ -45,10 +72,11 @@ pub(crate) fn lower(hir: &hir::Program) -> Program {
     let mut functions = Vec::with_capacity(hir.functions.len());
     for function in &hir.functions {
         let (function, writes_integer) = lower_body(
+            &storage,
             &function.locals,
             &function.statements,
             &function.ref_parameters,
-            function.result.as_ref().map(hir::Type::storage),
+            function.result.as_ref().map(|t| storage.ty(t)),
             integer_output,
             hir.interactive,
         );
@@ -70,7 +98,11 @@ pub(crate) fn lower(hir: &hir::Program) -> Program {
         if records.contains_key(&id) {
             continue;
         }
-        let fields: Vec<_> = hir.records[id].iter().map(|(_, ty)| ty.storage()).collect();
+        let fields = if let Some(fields) = hir.records.get(id) {
+            fields.iter().map(|(_, t)| storage.ty(t)).collect()
+        } else {
+            storage.tuples.borrow().fields[id - storage.nominal_count].clone()
+        };
         pending.extend(
             fields
                 .iter()
@@ -86,6 +118,7 @@ pub(crate) fn lower(hir: &hir::Program) -> Program {
 }
 
 fn lower_body(
+    storage: &Storage,
     locals: &[hir::Type],
     statements: &[hir::Statement],
     ref_parameters: &[bool],
@@ -94,9 +127,10 @@ fn lower_body(
     interactive: bool,
 ) -> (Function, bool) {
     let mut body = FunctionLowering {
+        storage,
         interactive,
         named_locals: locals.len(),
-        locals: locals.iter().map(hir::Type::storage).collect(),
+        locals: locals.iter().map(|t| storage.ty(t)).collect(),
         blocks: vec![None],
         active_block: BlockId(0),
         loops: Vec::new(),
@@ -126,7 +160,8 @@ fn lower_body(
     )
 }
 
-struct FunctionLowering {
+struct FunctionLowering<'a> {
+    storage: &'a Storage,
     interactive: bool,
     named_locals: usize,
     locals: Vec<Type>,
@@ -138,7 +173,7 @@ struct FunctionLowering {
     needs_integer_output: bool,
 }
 
-impl FunctionLowering {
+impl FunctionLowering<'_> {
     fn local(&mut self, ty: Type) -> LocalId {
         let local = LocalId(self.locals.len());
         self.locals.push(ty);
@@ -258,9 +293,12 @@ impl FunctionLowering {
                     value,
                     position,
                 } => {
+                    let path = self.place_path(vector.root, &vector.path);
                     let raw = self.value_before(index, value);
                     let item = self.value(value);
-                    let path = Operand::Local(LocalId(vector.0)).into();
+                    if index.may_write(vector.root) || value.may_write(vector.root) {
+                        self.recheck_path(&path, &vector.path);
+                    }
                     let index = self.checked_index(&path, raw, *position);
                     self.operations.push(Operation::VectorStore {
                         vector: path,
@@ -440,7 +478,7 @@ impl FunctionLowering {
     fn value(&mut self, value: &hir::Value) -> Operand {
         match value {
             hir::Value::Match { branches, result } => {
-                let destination = self.local(result.storage());
+                let destination = self.local(self.storage.ty(result));
                 self.match_arms(branches, |this, body| {
                     let value = this.value(body);
                     this.operations
@@ -466,7 +504,7 @@ impl FunctionLowering {
                 position,
             } => {
                 let payload = value.as_ref().map(|v| self.value(v));
-                let dest = self.local(Type::vector_of(element.storage()));
+                let dest = self.local(Type::vector_of(self.storage.ty(element)));
                 self.store_option(dest, payload, *position);
                 Operand::Local(dest)
             }
@@ -483,13 +521,13 @@ impl FunctionLowering {
                 option,
                 fallback,
                 element,
-            } => self.coalesce(option, fallback, element.storage()),
+            } => self.coalesce(option, fallback, self.storage.ty(element)),
             hir::Value::Matches { subject, pattern } => {
                 let subject = self.value(subject);
                 self.match_pattern(subject, pattern)
             }
             hir::Value::TryRead { element, position } => {
-                self.try_read(element.storage(), *position)
+                self.try_read(self.storage.ty(element), *position)
             }
             hir::Value::ReadLine(position) => {
                 let destination = self.local(Type::Str);
@@ -506,26 +544,26 @@ impl FunctionLowering {
                 then_value,
                 else_value,
                 result,
-            } => self.if_expression(condition, then_value, else_value, result.storage()),
+            } => self.if_expression(condition, then_value, else_value, self.storage.ty(result)),
             hir::Value::Vector {
                 ty,
                 position,
                 elements,
                 ..
-            } => self.vector_literal(ty.storage(), elements, *position),
+            } => self.vector_literal(self.storage.ty(ty), elements, *position),
             hir::Value::RepeatVector {
                 ty,
                 position,
                 value,
                 length,
-            } => self.repeat_vector(ty.storage(), value, length, *position),
+            } => self.repeat_vector(self.storage.ty(ty), value, length, *position),
             hir::Value::Record { ty, fields } => {
                 let mut placed = vec![Operand::Int(0); fields.len()];
                 for (index, field) in fields {
                     let operand = self.value(field);
                     placed[*index] = self.snapshot(operand);
                 }
-                let destination = self.local(ty.storage());
+                let destination = self.local(self.storage.ty(ty));
                 self.operations.push(Operation::Record {
                     destination,
                     fields: placed,
@@ -538,7 +576,7 @@ impl FunctionLowering {
                 ty,
             } => {
                 let record = self.index_path(receiver);
-                self.field_load(record, *index, ty.storage())
+                self.field_load(record, *index, self.storage.ty(ty))
             }
             hir::Value::Index { .. } => self.indexed_value(value),
             hir::Value::Contains { sequence, needle } => {
@@ -555,7 +593,7 @@ impl FunctionLowering {
                 self.vector_pop(path, *position)
             }
             hir::Value::Call { call, result } => {
-                let destination = self.local(result.storage());
+                let destination = self.local(self.storage.ty(result));
                 self.call(call, Some(destination));
                 Operand::Local(destination)
             }
@@ -571,7 +609,7 @@ impl FunctionLowering {
                 position,
             } => {
                 let value = self.value(value);
-                match (value.ty(&self.locals), result.storage()) {
+                match (value.ty(&self.locals), self.storage.ty(result)) {
                     (from, to) if from == to => self.snapshot(value),
                     (Type::Str, Type::Char) => {
                         let length = self.vector_length(value);
@@ -730,7 +768,7 @@ impl FunctionLowering {
                     .operations
                     .push(Operation::Write(CharOperand::Local(local))),
                 Type::Bool => self.write_bool(value),
-                Type::Record(_) => unreachable!("custom record writer resolved in HIR"),
+                Type::Record(_) => unreachable!("aggregate writer resolved in HIR"),
                 Type::Vector { .. } => self.write_vector(value),
                 Type::Str => self.write_string(value),
             },

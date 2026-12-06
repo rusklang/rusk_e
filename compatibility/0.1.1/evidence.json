@@ -406,51 +406,57 @@
       ]
     },
     "api-stdlib-607883bc77961c4b": {
-      "status": "partial",
-      "note": "構造体は Vec<Int> の最小素因数表で代替。 0〜256の各入力と範囲外を旧版と照合。",
+      "status": "migration",
+      "note": "標準の PrimeSieve に IntArray の最小素因数表を保持。素数判定、素因数・指数のタプル配列、昇順の約数を旧版と照合。コピー宣言は表も複製し、問い合わせ先の篩は ref に渡すため変数に束縛する。",
       "tests": [
-        "tests/cases/prime_sieve/main.rusk",
-        "tests/verify.py"
+        "tests/cases/prime_sieve_api/main.rusk",
+        "tests/verify.py",
+        "examples/atcoder/abc/abc177/abc177_e.rusk"
       ]
     },
     "api-stdlib-3dd2ecd0fd53cfb6": {
-      "status": "partial",
-      "note": "表はフィールド経由でなく Vec<Int> の添字で参照。 0〜256の各入力と範囲外を旧版と照合。",
+      "status": "migration",
+      "note": "標準の PrimeSieve に IntArray の最小素因数表を保持。素数判定、素因数・指数のタプル配列、昇順の約数を旧版と照合。コピー宣言は表も複製し、問い合わせ先の篩は ref に渡すため変数に束縛する。",
       "tests": [
-        "tests/cases/prime_sieve/main.rusk",
-        "tests/verify.py"
+        "tests/cases/prime_sieve_api/main.rusk",
+        "tests/verify.py",
+        "examples/atcoder/abc/abc177/abc177_e.rusk"
       ]
     },
     "api-stdlib-74731034f3bfd65a": {
-      "status": "partial",
-      "note": "smallest_prime_factors(limit) で上限を含む最小素因数表を構築。 0〜256の各入力と範囲外を旧版と照合。",
+      "status": "migration",
+      "note": "標準の PrimeSieve に IntArray の最小素因数表を保持。素数判定、素因数・指数のタプル配列、昇順の約数を旧版と照合。コピー宣言は表も複製し、問い合わせ先の篩は ref に渡すため変数に束縛する。",
       "tests": [
-        "tests/cases/prime_sieve/main.rusk",
-        "tests/verify.py"
+        "tests/cases/prime_sieve_api/main.rusk",
+        "tests/verify.py",
+        "examples/atcoder/abc/abc177/abc177_e.rusk"
       ]
     },
     "api-stdlib-248ddb2128096e42": {
-      "status": "partial",
-      "note": "sieve_is_prime(table, n) へ移行。 0〜256の各入力と範囲外を旧版と照合。",
+      "status": "migration",
+      "note": "標準の PrimeSieve に IntArray の最小素因数表を保持。素数判定、素因数・指数のタプル配列、昇順の約数を旧版と照合。コピー宣言は表も複製し、問い合わせ先の篩は ref に渡すため変数に束縛する。",
       "tests": [
-        "tests/cases/prime_sieve/main.rusk",
-        "tests/verify.py"
+        "tests/cases/prime_sieve_api/main.rusk",
+        "tests/verify.py",
+        "examples/atcoder/abc/abc177/abc177_e.rusk"
       ]
     },
     "api-stdlib-da3cf4b134209c03": {
-      "status": "partial",
-      "note": "prime_factorization は素数と指数を交互に格納した Vec<Int> を返す。 0〜256の各入力と範囲外を旧版と照合。",
+      "status": "migration",
+      "note": "標準の PrimeSieve に IntArray の最小素因数表を保持。素数判定、素因数・指数のタプル配列、昇順の約数を旧版と照合。コピー宣言は表も複製し、問い合わせ先の篩は ref に渡すため変数に束縛する。",
       "tests": [
-        "tests/cases/prime_sieve/main.rusk",
-        "tests/verify.py"
+        "tests/cases/prime_sieve_api/main.rusk",
+        "tests/verify.py",
+        "examples/atcoder/abc/abc177/abc177_e.rusk"
       ]
     },
     "api-stdlib-3122052074c5f054": {
-      "status": "partial",
-      "note": "divisors は最小素因数表を引数に取り昇順の約数を返す。 0〜256の各入力と範囲外を旧版と照合。",
+      "status": "migration",
+      "note": "標準の PrimeSieve に IntArray の最小素因数表を保持。素数判定、素因数・指数のタプル配列、昇順の約数を旧版と照合。コピー宣言は表も複製し、問い合わせ先の篩は ref に渡すため変数に束縛する。",
       "tests": [
-        "tests/cases/prime_sieve/main.rusk",
-        "tests/verify.py"
+        "tests/cases/prime_sieve_api/main.rusk",
+        "tests/verify.py",
+        "examples/atcoder/abc/abc177/abc177_e.rusk"
       ]
     },
     "api-stdlib-1a5d809bdc44bec7": {
@@ -4076,6 +4082,16 @@
         "tests/cases/rollback_errors/main.rusk",
         "lib/data_structures/rollback-unionfind.rusk"
       ]
+    },
+    "docs/reference/records.md:47": {
+      "status": "partial",
+      "note": "2要素以上の構造的なタプル型、添字、入れ子の分解宣言と反復、ジェネリックな戻り値、比較・ソート・入出力を検証。分解は値コピー。分解代入文は右辺を先にコピーする。旧版の共有と代入結果を使う式は未対応。",
+      "tests": [
+        "tests/cases/tuples/main.rusk",
+        "tests/cases/tuple_input/main.rusk",
+        "tests/cases/tuple_iteration_copy/main.rusk",
+        "src/compiler.rs"
+      ]
     }
   },
   "regressions": {
@@ -4448,6 +4464,15 @@
       "note": "空の RollbackUnionFind に対する不正なチェックポイントと頂点を、標準ライブラリのソース位置付き異常終了まで照合。その他の構造の異常系は未移植。",
       "tests": [
         "tests/cases/rollback_errors/main.rusk"
+      ]
+    },
+    "tests/tuples.rs::tuples_work_in_arrays_comparisons_and_for_patterns": {
+      "status": "migration",
+      "note": "旧テストのソート、分解反復、更新、入れ子の出力を照合。反復変数を変更しても元の配列を更新しないため、両版の期待値を個別に検査する。",
+      "tests": [
+        "tests/cases/tuple_iteration_copy/main.rusk",
+        "tests/cases/tuple_iteration_copy/v0.1/default.out",
+        "tests/verify.py"
       ]
     }
   }

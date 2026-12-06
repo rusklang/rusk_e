@@ -9,7 +9,7 @@ pub(super) struct LoopTargets {
     pub(super) break_target: Option<BlockId>,
 }
 
-impl FunctionLowering {
+impl FunctionLowering<'_> {
     // The result indicates whether there is a block that can accept the next statement.
     pub(super) fn while_statement(
         &mut self,

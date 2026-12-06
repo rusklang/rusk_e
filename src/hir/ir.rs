@@ -88,7 +88,7 @@ pub(crate) enum Statement {
         value: Value,
     },
     SetElement {
-        vector: LocalId,
+        vector: SequenceTarget,
         index: Value,
         value: Value,
         position: Position,
@@ -161,6 +161,7 @@ pub(crate) enum Argument {
 }
 
 pub(crate) enum Pattern {
+    Tuple(Vec<(Type, Pattern)>),
     Or(Vec<Pattern>),
     Bind(LocalId),
     Wildcard,
@@ -173,6 +174,7 @@ impl Pattern {
     fn binds(&self, local: LocalId) -> bool {
         match self {
             Self::Bind(id) => *id == local,
+            Self::Tuple(items) => items.iter().any(|(_, item)| item.binds(local)),
             Self::Or(items) => items.iter().any(|item| item.binds(local)),
             Self::Some(inner) => inner.binds(local),
             _ => false,

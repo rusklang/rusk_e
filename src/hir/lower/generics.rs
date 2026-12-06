@@ -44,9 +44,18 @@ pub(super) fn resolve_type(
     bindings: &TypeBindings<'_>,
     sources: &SourceFiles,
 ) -> Result<Type, String> {
-    if let Some(element) = &ty.argument {
-        let item = resolve_type(element, bindings, sources)?;
-        return Ok(Layer::of(&ty.name, sources)?.wrap(item));
+    if ty.name.text == "Tuple" {
+        require_tuple(ty, sources)?;
+        let items = ty
+            .arguments
+            .iter()
+            .map(|item| resolve_type(item, bindings, sources))
+            .collect::<Result<Vec<_>, _>>()?;
+        return Ok(Type::Tuple(items.into()));
+    }
+    if let Some(first) = ty.arguments.first() {
+        let layer = unary_layer(ty, sources)?;
+        return Ok(layer.wrap(resolve_type(first, bindings, sources)?));
     }
     bindings
         .get(ty.name.text.as_str())
@@ -60,6 +69,29 @@ pub(super) fn resolve_type(
                 format!("unknown type '{}'", ty.name.text),
             )
         })
+}
+
+fn require_tuple(ty: &ast::TypeName, sources: &SourceFiles) -> Result<(), String> {
+    if ty.arguments.len() < 2 {
+        return Err(error(
+            sources,
+            &ty.name,
+            "Tuple requires at least two element types",
+        ));
+    }
+    Ok(())
+}
+
+fn unary_layer(ty: &ast::TypeName, sources: &SourceFiles) -> Result<Layer, String> {
+    let layer = Layer::of(&ty.name, sources)?;
+    if ty.arguments.len() != 1 {
+        return Err(error(
+            sources,
+            &ty.name,
+            format!("{} expects one type argument", ty.name.text),
+        ));
+    }
+    Ok(layer)
 }
 
 #[derive(Clone, Copy)]
@@ -102,7 +134,14 @@ impl Layer {
 #[derive(Clone)]
 pub(super) enum Pattern {
     Concrete(Type),
-    Parameter { index: usize, layers: Vec<Layer> },
+    Parameter {
+        index: usize,
+        layers: Vec<Layer>,
+    },
+    Tuple {
+        fields: Vec<Pattern>,
+        layers: Vec<Layer>,
+    },
 }
 
 impl Pattern {
@@ -113,9 +152,23 @@ impl Pattern {
         sources: &SourceFiles,
     ) -> Result<Self, String> {
         let mut layers = Vec::new();
-        while let Some(inner) = &ty.argument {
-            layers.push(Layer::of(&ty.name, sources)?);
+        while ty.name.text != "Tuple"
+            && let Some(inner) = ty.arguments.first()
+        {
+            layers.push(unary_layer(ty, sources)?);
             ty = inner;
+        }
+        if ty.name.text == "Tuple" {
+            require_tuple(ty, sources)?;
+            let fields = ty
+                .arguments
+                .iter()
+                .map(|t| Self::parse(t, params, aliases, sources))
+                .collect::<Result<Vec<_>, _>>()?;
+            let tuple = Self::Tuple { fields, layers };
+            return Ok(tuple
+                .substitute(&vec![None; params.len()])
+                .map_or(tuple, Self::Concrete));
         }
         if let Some(index) = params.iter().position(|p| p.text == ty.name.text) {
             return Ok(Self::Parameter { index, layers });
@@ -140,6 +193,18 @@ impl Pattern {
     pub(super) fn substitute(&self, types: &[Option<Type>]) -> Option<Type> {
         match self {
             Self::Concrete(ty) => Some(ty.clone()),
+            Self::Tuple { fields, layers } => {
+                let items = fields
+                    .iter()
+                    .map(|p| p.substitute(types))
+                    .collect::<Option<Vec<_>>>()?;
+                Some(
+                    layers
+                        .iter()
+                        .rev()
+                        .fold(Type::Tuple(items.into()), |t, l| l.wrap(t)),
+                )
+            }
             Self::Parameter { index, layers } => Some(
                 layers
                     .iter()
@@ -150,8 +215,9 @@ impl Pattern {
     }
 
     fn infer(&self, mut actual: Type, types: &mut [Option<Type>]) -> bool {
-        let Self::Parameter { index, layers } = self else {
-            return true;
+        let layers = match self {
+            Self::Concrete(_) => return true,
+            Self::Tuple { layers, .. } | Self::Parameter { layers, .. } => layers,
         };
         for layer in layers {
             let Some(inner) = layer.inner(actual) else {
@@ -159,7 +225,22 @@ impl Pattern {
             };
             actual = inner;
         }
-        types[*index].get_or_insert_with(|| actual.clone()) == &actual
+        match self {
+            Self::Parameter { index, .. } => {
+                types[*index].get_or_insert_with(|| actual.clone()) == &actual
+            }
+            Self::Tuple { fields, .. } => match actual {
+                Type::Tuple(items) => {
+                    fields.len() == items.len()
+                        && fields
+                            .iter()
+                            .zip(items.iter())
+                            .all(|(p, t)| p.infer(t.clone(), types))
+                }
+                _ => false,
+            },
+            Self::Concrete(_) => unreachable!(),
+        }
     }
 }
 
@@ -231,7 +312,7 @@ impl<'ast> Declaration<'ast> {
         let result = function.result.as_ref().map(parse).transpose()?;
         let rank = parameters
             .iter()
-            .filter(|(p, _)| matches!(p, Pattern::Parameter { .. }))
+            .filter(|(p, _)| !matches!(p, Pattern::Concrete(_)))
             .count();
         Ok(Self {
             function,
@@ -303,8 +384,7 @@ impl<'ast> Declaration<'ast> {
                 return None;
             }
         }
-        if let (Some(pattern @ Pattern::Parameter { .. }), Some(expected)) =
-            (self.result.as_ref(), expected)
+        if let (Some(pattern), Some(expected)) = (self.result.as_ref(), expected)
             && !pattern.infer(expected, &mut types)
         {
             return None;

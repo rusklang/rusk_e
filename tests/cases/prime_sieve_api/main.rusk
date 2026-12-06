@@ -1,0 +1,7 @@
+let sieve = PrimeSieve(72);
+wt sieve.smallest_prime[49], sieve.is_prime(0), sieve.is_prime(71);
+wt sieve.factorize(1).len(), sieve.factorize(72);
+wt sieve.divisors(1), sieve.divisors(12);
+let changed = sieve;
+changed.smallest_prime.set(49, 49);
+wt changed.is_prime(49), sieve.is_prime(49);

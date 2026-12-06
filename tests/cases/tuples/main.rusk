@@ -1,0 +1,48 @@
+type Row = (Key, Vec<Str>);
+type Key = Int;
+fn transpose<A,B>(p: Tuple<A,B>) -> (B,A) { return (p[1],p[0]); }
+fn first<A,B>(rows: Vec<(A,B)>) -> A { return rows[0][0]; }
+fn advance(ref n: Int) -> Int { n += 1; return n; }
+fn change(ref row: Row) { row[1].push("tail"); row[0] += 1; }
+let n = 0;
+wt (advance(n), (advance(n), advance(n)));
+let row: Row = (7, []);
+row[1].push("head");
+let rows = [row];
+change(row);
+rows[0][1][0][0] = 'H';
+let (number, words) = row;
+words[0][0] = 'x';
+wt row, rows[0], words;
+wt first(rows), transpose(("swapped", 12));
+for (k, v) in rows { wt k, v; }
+let (flag, (_, last)) = (true, (3, "end"));
+wt flag, last, row != rows[0], rows == [rows[0]];
+fn classify(x: (Bool, Option<Int>)) -> Int {
+    return match x {
+        (true, Some(0 | 1)) => 1,
+        (true, Some(_)) => 2,
+        (_, None) => 3,
+        (false, Some(_)) => 4,
+    };
+}
+wt classify((true, Some(0))), classify((true, Some(5))), classify((false,None::<Int>())), classify((false,Some(9)));
+struct Digit { value: Int; }
+fn __eq__(a: Digit, b: Digit) -> Bool { return a.value % 10 == b.value % 10; }
+fn __lt__(a: Digit, b: Digit) -> Bool { return a.value % 10 < b.value % 10; }
+fn __write__(a: Digit) { wr a.value % 10; }
+let a = Digit {value: 13};
+let b = Digit {value: 3};
+wt (a, "x") == (b, "x"), [(a,b)], (a,2) < (b,3);
+let pairs = [(2,"b"), (1,"z"), (1,"a")];
+sort(pairs);
+wt pairs, (1,2,3) <=> (1,2,3);
+let x = 1; let y = 2;
+(x, y) = (y, x);
+wt x, y;
+let arr = [7, 8];
+(x, (arr[0], _)) = (arr[0], (x, 9));
+wt x, arr;
+fn tracked(ref x: Int) -> (Int, Int) { x += 1; return (x, x + 1); }
+(x, arr[x - 2]) = tracked(y);
+wt x, arr, y;

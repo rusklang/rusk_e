@@ -1,0 +1,10 @@
+let pairs = [(2,"b"),(1,"z"),(1,"a")];
+pairs.sort();
+wt pairs;
+for (number,word) in pairs { number += 10; wt number,word; }
+wt pairs[0], pairs[1] > pairs[0];
+let detached = pairs;
+detached[0][0] = 99;
+wt pairs[0], detached[0];
+let nested = ((1,2),[3,4]);
+wt nested,copy(nested)==nested;

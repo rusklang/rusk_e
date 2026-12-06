@@ -1,3 +1,4 @@
+mod product;
 use super::{
     Lowering, lower_condition, lower_expected, lower_expression, patterns::resolve_pattern,
 };
@@ -7,7 +8,7 @@ use crate::{
 };
 use std::collections::{HashMap, HashSet};
 
-#[derive(Hash, PartialEq, Eq)]
+#[derive(Clone, Hash, PartialEq, Eq)]
 enum Literal {
     Variant(usize),
     Int(i64),
@@ -24,6 +25,7 @@ pub(super) struct Coverage {
     none: bool,
     some: Option<Box<Self>>,
     literals: HashSet<Literal>,
+    products: Vec<Vec<product::Cell>>,
 }
 
 impl Coverage {
@@ -32,6 +34,12 @@ impl Coverage {
             return None;
         }
         match ty {
+            Type::Tuple(items) => product::useful(
+                &self.products,
+                &vec![product::Cell::Any; items.len()],
+                items,
+            )
+            .then(|| "_".into()),
             Type::Enum(kind) => kind
                 .variants
                 .iter()
@@ -59,6 +67,22 @@ impl Coverage {
             return false;
         }
         match pattern {
+            Pattern::Tuple(fields) => {
+                let Type::Tuple(items) = ty else {
+                    unreachable!()
+                };
+                let row: Vec<_> = fields
+                    .iter()
+                    .map(|(_, p)| product::Cell::from_pattern(p))
+                    .collect();
+                if !product::useful(&self.products, &row, items) {
+                    return false;
+                }
+                if !guarded {
+                    self.products.push(row);
+                }
+                true
+            }
             Pattern::Or(items) => {
                 let mut useful = false;
                 for item in items {
@@ -101,6 +125,12 @@ impl Coverage {
             }
         }
     }
+}
+
+pub(super) fn irrefutable(pattern: &Pattern, ty: &Type) -> bool {
+    let mut coverage = Coverage::default();
+    coverage.admit(pattern, ty, false);
+    coverage.missing(ty).is_none()
 }
 
 pub(super) fn lower_match<'ast, B, T>(

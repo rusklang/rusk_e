@@ -1,4 +1,4 @@
-include "../algorithms/int-order.rusk";
+// The vector-table entry points also serve programs written for early ε versions.
 
 fn smallest_prime_factors(limit: Int) -> Vec<Int> {
     assert(limit >= 0);
@@ -51,6 +51,48 @@ fn divisors(ref smallest: Vec<Int>, n: Int) -> Vec<Int> {
         for e in 0..exponent {
             power *= prime;
             for j in 0..count { result.push(result[j] * power); }
+        }
+    }
+    sort(result);
+    return result;
+}
+
+/// 上限までの最小素因数を格納する線形篩です。
+struct PrimeSieve { smallest_prime: IntArray; }
+
+fn PrimeSieve(limit: Int) -> PrimeSieve {
+    return PrimeSieve { smallest_prime: IntArray(smallest_prime_factors(limit)) };
+}
+
+fn is_prime(ref sieve: PrimeSieve, n: Int) -> Bool {
+    assert(0 <= n && n < sieve.smallest_prime.len());
+    return n >= 2 && sieve.smallest_prime[n] == n;
+}
+
+/// 素因数と指数の組を素数の昇順で返します。
+fn factorize(ref sieve: PrimeSieve, n: Int) -> Vec<(Int, Int)> {
+    assert(1 <= n && n < sieve.smallest_prime.len());
+    let factors: Vec<(Int, Int)> = [];
+    while n > 1 {
+        let prime = sieve.smallest_prime[n];
+        let exponent = 0;
+        while n % prime == 0 {
+            n /= prime;
+            exponent += 1;
+        }
+        factors.push((prime, exponent));
+    }
+    return factors;
+}
+
+fn divisors(ref sieve: PrimeSieve, n: Int) -> Vec<Int> {
+    let result = [1];
+    for (prime, exponent) in sieve.factorize(n) {
+        let count = result.len();
+        let power = 1;
+        rep exponent {
+            power *= prime;
+            rep j, count { result.push(result[j] * power); }
         }
     }
     sort(result);

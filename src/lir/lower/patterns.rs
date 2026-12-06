@@ -4,7 +4,7 @@ use crate::{
     lir::{BinaryOp, LocalId, Operand, Operation, Terminator, Type},
 };
 
-impl FunctionLowering {
+impl FunctionLowering<'_> {
     pub(super) fn match_arms<T>(
         &mut self,
         branches: &hir::Match<T>,
@@ -67,6 +67,24 @@ impl FunctionLowering {
                 }
                 self.start_block(done);
                 Operand::Local(result)
+            }
+            hir::Pattern::Tuple(items) => {
+                let mut matched = Operand::Bool(true);
+                for (i, (ty, pattern)) in items.iter().enumerate() {
+                    if matches!(pattern, hir::Pattern::Wildcard) {
+                        continue;
+                    }
+                    let field = self.field_load(subject.into(), i, self.storage.ty(ty));
+                    let test = self.match_pattern(field, pattern);
+                    matched = if matches!(matched, Operand::Bool(true)) {
+                        test
+                    } else if matches!(test, Operand::Bool(true)) {
+                        matched
+                    } else {
+                        self.binary(BinaryOp::BoolAnd, matched, test, Type::Bool)
+                    };
+                }
+                matched
             }
             hir::Pattern::Bind(id) => {
                 self.operations.push(Operation::Assign {

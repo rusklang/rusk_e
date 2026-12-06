@@ -1,3 +1,4 @@
+mod tuples;
 use crate::{
     source::SourceFiles,
     syntax::{self, ast},
@@ -54,6 +55,7 @@ const MODULES: &[Module] = &[
         "advance_permutation"
     ),
     module!("math/number-theory.rusk"),
+    module!("math/prime-sieve.rusk"),
     module!("dp/longest-increasing-subsequence.rusk", "lis_tails"),
     module!("string/z-algorithm.rusk"),
     module!(
@@ -74,6 +76,7 @@ pub(super) fn append(
     program: &mut ast::Program,
     sources: &mut SourceFiles,
     explicit: &HashSet<&'static str>,
+    mut tuple_arities: std::collections::BTreeSet<usize>,
 ) -> Result<(), String> {
     for module in MODULES {
         if explicit.contains(module.path) {
@@ -82,6 +85,7 @@ pub(super) fn append(
         let file = sources.add(module.path.into());
         let cst = syntax::parse_cst(module.source, sources.path(file))?;
         let unit = ast::lower(&cst, file, sources)?;
+        tuple_arities.extend(unit.tuple_arities);
         for item in unit.items {
             if let ast::Item::Statement(ast::Statement::TypeDeclaration(alias)) = item {
                 program.type_declarations.push(alias);
@@ -98,6 +102,18 @@ pub(super) fn append(
             } else {
                 ast::FunctionOrigin::Library
             };
+            program.functions.push(function);
+        }
+    }
+    for arity in tuple_arities {
+        let file = sources.add(format!("<stdlib/derive/tuple-{arity}.rusk>").into());
+        let source = tuples::declarations(arity);
+        let cst = syntax::parse_cst(&source, sources.path(file))?;
+        for item in ast::lower(&cst, file, sources)?.items {
+            let ast::Item::Function(mut function) = item else {
+                unreachable!()
+            };
+            function.origin = ast::FunctionOrigin::Derived;
             program.functions.push(function);
         }
     }

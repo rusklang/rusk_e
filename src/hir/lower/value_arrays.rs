@@ -34,8 +34,9 @@ pub(super) fn method(
     values: Vec<Value>,
     element: Type,
     locals: &[Type],
-    sources: &SourceFiles,
+    context: &super::Lowering<'_, '_>,
 ) -> Result<ResolvedCall, String> {
+    let sources = context.sources;
     let name = &expression.name;
     let position = name.position;
     let mut args = values.into_iter();
@@ -66,9 +67,8 @@ pub(super) fn method(
         "expected Int index",
     )?;
     if let Some(mut item) = args.next() {
-        let Value::Local(vector) = array else {
-            return Err(error(sources, name, "set requires a ValueArray variable"));
-        };
+        let vector =
+            super::calls::sequence_target(&expression.arguments[0], array, locals, context, false)?;
         item.infer_vector_type(element.clone());
         let value = require_type(
             item,

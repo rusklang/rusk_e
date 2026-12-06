@@ -18,7 +18,7 @@ pub(super) fn scope<'ast>(
     let mut ordered = Vec::new();
     for declaration in declarations {
         let name = declaration.name.text.as_str();
-        if matches!(name, "Vec" | "ValueArray" | "Option")
+        if matches!(name, "Tuple" | "Vec" | "ValueArray" | "Option")
             || builtin_type(name).is_some()
             || !names.insert(name)
         {
@@ -76,29 +76,31 @@ pub(super) fn scope<'ast>(
             }
         }
     }
-    // Every supported type has at most one element type. Follow its innermost
-    // name to resolve forward references without recursion through alias chains.
+    // Resolve forward references in every component before constructing an alias.
+    let mut visiting = HashSet::new();
     for alias in ordered {
-        let mut next = alias;
-        let mut path = Vec::new();
-        let mut visiting = HashSet::new();
-        while !types.contains_key(next.0.text.as_str()) {
-            if !visiting.insert(next.0.text.as_str()) {
-                return Err(error(sources, next.0, "cyclic type alias"));
+        let mut pending = vec![(alias, false)];
+        while let Some(((name, target), finish)) = pending.pop() {
+            if types.contains_key(name.text.as_str()) {
+                continue;
             }
-            path.push(next);
-            let mut leaf = next.1;
-            while let Some(element) = &leaf.argument {
-                leaf = element;
+            if finish {
+                let ty = resolve_type(target, &types, sources)?;
+                types.insert(name.text.as_str(), TypeBinding::Declared(ty));
+                visiting.remove(name.text.as_str());
+                continue;
             }
-            match aliases.get(leaf.name.text.as_str()) {
-                Some(alias) => next = *alias,
-                None => break,
+            if !visiting.insert(name.text.as_str()) {
+                return Err(error(sources, name, "cyclic type alias"));
             }
-        }
-        for (name, target) in path.into_iter().rev() {
-            let target = resolve_type(target, &types, sources)?;
-            types.insert(name.text.as_str(), TypeBinding::Declared(target));
+            pending.push(((name, target), true));
+            let mut components = vec![target];
+            while let Some(component) = components.pop() {
+                if let Some(alias) = aliases.get(component.name.text.as_str()) {
+                    pending.push((*alias, false));
+                }
+                components.extend(&component.arguments);
+            }
         }
     }
     for (id, fields) in structs {

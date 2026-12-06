@@ -112,6 +112,19 @@ wt label;
 
 配列の要素には `Int`、`Bool`、`Char`、`Str`、構造体、配列、`Option<T>` を使えます。`[1, 2, 3]` は要素を順に並べ、`[false; n]` は同じ値で指定個数の要素を初期化します。`let flags: Vec<Bool> = [];` のように型を指定して空の配列を作れます。空配列は代入先・仮引数・戻り値や同じ式の他の配列から要素型を決定し、手がかりのない `let xs = [];` は従来どおり `Vec<Int>` になります。
 
+タプルには2個以上の値をまとめられます。型は `(Int, Str)` または `Tuple<Int, Str>` と書きます。添字は範囲内の非負整数リテラルです。各要素はコピーされ、分解した変数を更新しても元のタプルは変化しません。比較は要素ごとの演算に従い、出力時は各要素を空白で区切ります。
+
+```rusk
+let rows = [(2, "b"), (1, "a")];
+rows.sort();
+for (key, word) in rows { wt key, word; }
+let (key, word) = rows[0];
+rows[0][1] = "updated";
+wt word, rows[0][1];  // a updated
+```
+
+`in rows(n): Vec<(Int, Str)>;` は各組を左から順に読み取ります。入れ子のタプル、`rd`、`try_read::<(Int, Str)>()` にも対応します。分解代入文 `(a, b) = (b, a);` は右辺を一度評価してコピーし、各代入先を左から更新します。入力時のユーザー定義リーダーは未対応です。
+
 構造体はフィールドの型を宣言し、初期化時にすべてのフィールドを名前で指定します。初期化式は記述順に評価します。構造体を代入したり通常の引数に渡したりすると、入れ子の構造体や配列もコピーします。呼び出し元の値を変更する関数には `ref` を付けます。
 
 ```rusk
@@ -339,6 +352,8 @@ RUSK_LEGACY=/path/to/rusk-0.1.1 target/release/rusk --compat=0.1 compile main.ru
 `pow_mod(a, n, m)` は非負の指数と正の法に対して `a` の `n` 乗の非負剰余を返します。中間の積が `Int` に収まらない場合も計算できます。
 
 `longest_common_subsequence(x, y)` は2つの文字列の最長共通部分列の長さを返します。`grid_shortest_path(grid, h, w)` は長さ `w` の文字列 `h` 行を受け取り、上下左右に移動して左上から右下までにかかる最少歩数を返します。`#` は壁で、到達不能なら `-1` です。行数と列数は正で、全行が指定した幅であることを検査します。
+
+標準の `let sieve = PrimeSieve(limit);` は上限を含む最小素因数表を `IntArray` に格納します。`sieve.is_prime(n)` は定数時間で判定し、`sieve.factorize(72)` は `[(2, 3), (3, 2)]`、`sieve.divisors(12)` は `[1, 2, 3, 4, 6, 12]` を返します。3つの問い合わせは篩を `ref` で受け取るため、先に変数に束縛します。
 
 `lib/math/prime-sieve.rusk` の `smallest_prime_factors(limit)` は、上限を含む最小素因数の表を `Vec<Int>` で返します。表を作った後は `sieve_is_prime(table, n)` で定数時間の素数判定ができます。`prime_factorization(table, n)` は素数と指数を交互に並べます。たとえば 72 の結果は `[2, 3, 3, 2]` です。`divisors(table, n)` は正の約数を昇順に返します。
 

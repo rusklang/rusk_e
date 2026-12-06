@@ -6,7 +6,7 @@ use crate::{
     source::Position,
 };
 
-impl FunctionLowering {
+impl FunctionLowering<'_> {
     pub(super) fn vector_allocate(
         &mut self,
         destination: LocalId,
@@ -297,7 +297,7 @@ impl FunctionLowering {
                     index,
                     ty,
                 } => {
-                    steps.push(Step::Field(*index, ty.storage()));
+                    steps.push(Step::Field(*index, self.storage.ty(ty)));
                     base = receiver;
                 }
                 _ => break,
@@ -375,7 +375,7 @@ impl FunctionLowering {
                 }
                 hir::Projection::Field { index, ty } => PathStep::Field {
                     index: *index,
-                    ty: ty.storage(),
+                    ty: self.storage.ty(ty),
                 },
             };
             path.indices.push(step);

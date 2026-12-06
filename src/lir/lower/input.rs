@@ -4,14 +4,30 @@ use crate::{
     source::Position,
 };
 
-impl FunctionLowering {
+impl FunctionLowering<'_> {
     pub(super) fn read_scalar(&mut self, destination: LocalId, position: Position) {
         match self.locals[destination.0] {
             Type::Int => self.read_integer(destination, position),
             Type::Char => self.read_char(destination, position),
             Type::Bool => self.read_bool(destination, position),
             Type::Str => self.read_string(destination, position, false),
-            _ => unreachable!("expected scalar input"),
+            Type::Record(id) => {
+                let types =
+                    self.storage.tuples.borrow().fields[id - self.storage.nominal_count].clone();
+                let fields = types
+                    .into_iter()
+                    .map(|ty| {
+                        let slot = self.local(ty);
+                        self.read_scalar(slot, position);
+                        Operand::Local(slot)
+                    })
+                    .collect();
+                self.operations.push(Operation::Record {
+                    destination,
+                    fields,
+                });
+            }
+            _ => unreachable!("expected token-readable value"),
         }
     }
 

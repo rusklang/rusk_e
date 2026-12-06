@@ -192,13 +192,36 @@ fn lower_block<'ast>(
                         ));
                     }
                 }
-                if let Some((position, failure)) = failure {
+                if failure.is_some() || matches!(pattern, ast::Pattern::Tuple(_)) {
                     let (test, names) =
                         patterns::match_subject(pattern, value, bindings, locals, context)?;
-                    let failure = lower_block(failure, bindings, locals, context)?;
-                    if super::flow(&failure).next {
-                        return Err(position.diagnostic(sources, "let ... else block must exit"));
-                    }
+                    let failure = if let Some((position, failure)) = failure {
+                        let block = lower_block(failure, bindings, locals, context)?;
+                        if super::flow(&block).next {
+                            return Err(
+                                position.diagnostic(sources, "let ... else block must exit")
+                            );
+                        }
+                        block
+                    } else {
+                        let Value::Matches {
+                            pattern: typed,
+                            subject,
+                        } = &test
+                        else {
+                            unreachable!()
+                        };
+                        if !matches::irrefutable(typed, &subject.ty(locals)) {
+                            return Err(pattern.position().diagnostic(
+                                sources,
+                                "refutable declaration pattern requires else",
+                            ));
+                        }
+                        for b in &names {
+                            check_new_binding(b.name, bindings, sources)?;
+                        }
+                        Vec::new()
+                    };
                     for binding in names {
                         let name = binding.name.text.as_str();
                         if declared.contains_key(name) {
@@ -287,6 +310,12 @@ fn lower_block<'ast>(
                         path.push(super::Projection::Field { index, ty });
                         continue;
                     };
+                    if let Type::Tuple(items) = &element {
+                        let (index, ty) = tuple_index(items, index, sources)?;
+                        element = ty.clone();
+                        path.push(super::Projection::Field { index, ty });
+                        continue;
+                    }
                     if matches!(element, Type::ValueArray(_)) {
                         return Err(position.diagnostic(
                             sources,
@@ -340,7 +369,7 @@ fn lower_block<'ast>(
                         (locals[local.0].clone(), Some(local))
                     };
                     let position = input.name.position;
-                    if !ty.supports_io() {
+                    if !ty.supports_input() {
                         return Err(
                             position.diagnostic(sources, format!("no input reader for {ty:?}"))
                         );
@@ -654,6 +683,9 @@ fn truth(
         Value::Int(value) => return Ok(Value::Bool(value != 0)),
         Value::Char(value) => return Ok(Value::Bool(value != 0)),
         _ => match value.ty(locals) {
+            Type::Tuple(_) => {
+                return Err(position.diagnostic(sources, "no truth conversion for tuple"));
+            }
             Type::Record { name, .. } => {
                 return Err(position.diagnostic(sources, format!("no truth conversion for {name}")));
             }
@@ -701,6 +733,24 @@ fn lower_integer_op(op: ast::IntegerOp) -> IntegerOp {
     }
 }
 
+fn tuple_index(
+    items: &[Type],
+    expr: &ast::Expression,
+    sources: &SourceFiles,
+) -> Result<(usize, Type), String> {
+    let ast::Expression::Int(token) = expr else {
+        return Err(expr
+            .position()
+            .diagnostic(sources, "tuple index must be a nonnegative integer literal"));
+    };
+    token
+        .text
+        .parse::<usize>()
+        .ok()
+        .and_then(|i| items.get(i).map(|ty| (i, ty.clone())))
+        .ok_or_else(|| error(sources, token, "tuple index out of range"))
+}
+
 fn lower_expression(
     expression: &ast::Expression,
     bindings: &HashMap<&str, LocalId>,
@@ -721,6 +771,27 @@ fn lower_expected(
     match expression {
         ast::Expression::Match(m) => {
             matches::lower_match_value(m, bindings, locals, context, expected)
+        }
+        ast::Expression::Tuple { elements, .. } => {
+            let expected_fields = match &expected {
+                Some(Type::Tuple(items)) => Some(items),
+                _ => None,
+            };
+            let mut fields = Vec::new();
+            let mut types = Vec::new();
+            for (i, expr) in elements.iter().enumerate() {
+                let hint = expected_fields.and_then(|items| items.get(i)).cloned();
+                let mut value = lower_expected(expr, bindings, locals, context, hint.clone())?;
+                if let Some(hint) = hint {
+                    value.infer_vector_type(hint);
+                }
+                types.push(value.ty(locals));
+                fields.push((i, value));
+            }
+            Ok(Value::Record {
+                ty: Type::Tuple(types.into()),
+                fields,
+            })
         }
         ast::Expression::Record { name, fields } => {
             records::construct(name, fields, bindings, locals, context)
@@ -893,6 +964,14 @@ fn lower_expected(
             index,
         } => {
             let operand = lower_expression(vector, bindings, locals, context)?;
+            if let Type::Tuple(items) = operand.ty(locals) {
+                let (index, ty) = tuple_index(&items, index, sources)?;
+                return Ok(Value::Field {
+                    receiver: Box::new(operand),
+                    index,
+                    ty,
+                });
+            }
             let element = operand.ty(locals).sequence_element().ok_or_else(|| {
                 vector
                     .position()

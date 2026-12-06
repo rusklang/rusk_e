@@ -448,6 +448,37 @@ mod tests {
     }
 
     #[test]
+    fn checks_tuple_types_indices_bindings_and_product_coverage() {
+        for (source, message) in [
+            ("let x=(1,2); wt x[2];", "tuple index out of range"),
+            (
+                "let x=(1,2); let i=1; x[i]=3;",
+                "nonnegative integer literal",
+            ),
+            ("let x=(1,2); wt x[-1];", "nonnegative integer literal"),
+            ("let (x,x)=(1,1);", "duplicate variable"),
+            ("let (x,y,z)=(1,2);", "wrong number"),
+            ("let (x,y)=1;", "requires a tuple"),
+            ("let (x,0)=(1,2);", "requires else"),
+            ("let x:(Int,Str)=(1,2);", "expected (Int, Str)"),
+            ("type A=(Int,B); type B=Vec<A>;", "cyclic type alias"),
+            ("type A=Tuple<Int>;", "at least two"),
+            ("type A=Vec<Int,Bool>;", "one type argument"),
+            (
+                "match (true,true) { (true,_) => {} (_,false) => {} }",
+                "non-exhaustive",
+            ),
+            (
+                "match (true,true) { (true,_) => {} (false,_) => {} (_,true) => {} }",
+                "unreachable match arm",
+            ),
+        ] {
+            let error = transpile(source, Path::new("tuple.rusk")).unwrap_err();
+            assert!(error.contains(message), "{source}: {error}");
+        }
+    }
+
+    #[test]
     fn checks_match_coverage_scope_and_result_types() {
         for (source, message) in [
             ("wt match true { true => 1, };", "missing: false"),

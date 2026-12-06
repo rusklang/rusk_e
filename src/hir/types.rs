@@ -9,6 +9,7 @@ pub(crate) struct EnumType {
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub(crate) enum Type {
+    Tuple(Rc<[Type]>),
     Enum(Rc<EnumType>),
     Record { id: usize, name: Rc<str> },
     Int,
@@ -49,20 +50,35 @@ impl Type {
     }
     pub(crate) fn supports_order(&self, ordering: &Type) -> bool {
         match self {
-            Self::Record { .. } | Self::Option(_) => false,
+            Self::Tuple(_) | Self::Record { .. } | Self::Option(_) => false,
             Self::Enum(_) => self == ordering,
             Self::Vector(child) | Self::ValueArray(child) => child.supports_order(ordering),
             _ => true,
         }
     }
-    pub(crate) fn supports_io(&self) -> bool {
+    pub(crate) fn has_builtin_writer(&self) -> bool {
         match self {
-            Self::Record { .. } | Self::Option(_) | Self::Enum(_) => false,
+            Self::Tuple(_) | Self::Record { .. } | Self::Option(_) | Self::Enum(_) => false,
             Self::ValueArray(t) => **t == Self::Int,
-            Self::Vector(t) => t.supports_io(),
+            Self::Vector(t) => t.has_builtin_writer(),
             _ => true,
         }
     }
+    pub(crate) fn token_readable(&self) -> bool {
+        match self {
+            Self::Tuple(items) => items.iter().all(Self::token_readable),
+            Self::Int | Self::Bool | Self::Char | Self::Str => true,
+            _ => false,
+        }
+    }
+    pub(crate) fn supports_input(&self) -> bool {
+        match self {
+            Self::Vector(item) => item.supports_input(),
+            Self::ValueArray(item) => **item == Self::Int,
+            _ => self.token_readable(),
+        }
+    }
+
     pub(crate) fn input_depth(&self) -> usize {
         match self {
             Self::Vector(t) | Self::ValueArray(t) => 1 + t.input_depth(),
@@ -83,6 +99,16 @@ impl fmt::Debug for Type {
             Self::Vector(t) => write!(f, "Vec<{t:?}>"),
             Self::Option(t) => write!(f, "Option<{t:?}>"),
             Self::ValueArray(t) => write!(f, "ValueArray<{t:?}>"),
+            Self::Tuple(items) => {
+                f.write_str("(")?;
+                for (i, t) in items.iter().enumerate() {
+                    if i != 0 {
+                        f.write_str(", ")?;
+                    }
+                    write!(f, "{t:?}")?;
+                }
+                f.write_str(")")
+            }
             Self::Record { name, .. } => f.write_str(name),
             Self::Enum(kind) => f.write_str(&kind.name),
             Self::Int => f.write_str("Int"),

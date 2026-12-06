@@ -4,7 +4,7 @@ use crate::{
     source::Position,
 };
 
-impl FunctionLowering {
+impl FunctionLowering<'_> {
     pub(super) fn parse_decimal(&mut self, text: Operand, position: Position) -> Operand {
         let invalid = || RuntimeError::InvalidOrOutOfRangeConversion(position);
         let length = self.vector_length(text);

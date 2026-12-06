@@ -1,0 +1,5 @@
+type Entry = (Int, (Str, Bool));
+in n: Int, entries(n): Vec<Entry>;
+for (key, (word, flag)) in entries { wt key, word, flag; }
+let next = try_read::<(Char, Int)>();
+if let Some((c, k)) = next { wt c, k; }

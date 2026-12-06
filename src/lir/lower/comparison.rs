@@ -7,7 +7,7 @@ use crate::{
     },
 };
 
-impl FunctionLowering {
+impl FunctionLowering<'_> {
     pub(super) fn comparison_chain(
         &mut self,
         left: &Value,

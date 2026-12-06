@@ -139,7 +139,7 @@ pub(super) fn lower_call(
     if name.text == "__write__"
         && explicit.is_empty()
         && values.len() == 1
-        && values[0].ty(locals).supports_io()
+        && values[0].ty(locals).has_builtin_writer()
     {
         let output = crate::hir::OutputValue {
             value: values.pop().unwrap(),
@@ -172,7 +172,7 @@ pub(super) fn lower_call(
             values,
             element.as_ref().clone(),
             locals,
-            sources,
+            context,
         );
     }
     if option_constructor {
@@ -201,14 +201,7 @@ pub(super) fn lower_call(
         }
         let position = name.position;
         let result = if name.text == "try_read" {
-            if matches!(
-                element,
-                Type::Record { .. }
-                    | Type::Enum(_)
-                    | Type::Option(_)
-                    | Type::Vector(_)
-                    | Type::ValueArray(_)
-            ) {
+            if !element.token_readable() {
                 return Err(error(
                     sources,
                     name,
@@ -432,7 +425,11 @@ pub(super) fn lower_call(
             let source = value.ty(locals);
             if matches!(
                 source,
-                Type::Record { .. } | Type::Enum(_) | Type::Option(_) | Type::ValueArray(_)
+                Type::Tuple(_)
+                    | Type::Record { .. }
+                    | Type::Enum(_)
+                    | Type::Option(_)
+                    | Type::ValueArray(_)
             ) {
                 return Err(error(
                     sources,
@@ -566,7 +563,7 @@ pub(super) fn output_value(
 ) -> Result<crate::hir::OutputValue, String> {
     use crate::hir::OutputValue;
     let ty = value.ty(locals);
-    if ty.supports_io() {
+    if ty.has_builtin_writer() {
         return Ok(OutputValue {
             value,
             writer: None,
@@ -632,6 +629,12 @@ pub(super) fn resolve_overload(
                 .map(|types| (decl, types))
         })
         .collect::<Vec<_>>();
+    if matches
+        .iter()
+        .any(|(d, _)| d.function.origin != ast::FunctionOrigin::Derived)
+    {
+        matches.retain(|(d, _)| d.function.origin != ast::FunctionOrigin::Derived);
+    }
     if let Some(rank) = matches.iter().map(|(d, _)| d.rank).min() {
         matches.retain(|(d, _)| d.rank == rank);
         if matches.len() > 1 {
@@ -748,7 +751,7 @@ pub(super) fn reference_argument(
     Ok(*local)
 }
 
-fn sequence_target(
+pub(super) fn sequence_target(
     target: &ast::Expression,
     mut value: Value,
     locals: &[Type],
@@ -773,7 +776,8 @@ fn sequence_target(
             (
                 ast::Expression::Field {
                     receiver: parent, ..
-                },
+                }
+                | ast::Expression::Index { vector: parent, .. },
                 Value::Field {
                     receiver,
                     index,

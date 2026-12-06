@@ -5,6 +5,7 @@ use crate::source::Position;
 pub(crate) use lower::lower;
 
 pub(crate) struct File {
+    pub(crate) tuple_arities: std::collections::BTreeSet<usize>,
     pub(crate) interactive: Option<Position>,
     pub(crate) items: Vec<Item>,
 }
@@ -27,6 +28,7 @@ pub(crate) enum FunctionOrigin {
     User,
     Library,
     LibraryPrivate,
+    Derived,
 }
 
 pub(crate) struct Function {
@@ -132,6 +134,7 @@ pub(crate) struct GuardedPattern {
 }
 
 pub(crate) enum Pattern {
+    Tuple(Vec<Pattern>),
     Or(Vec<Pattern>),
     Named(Lexeme, Option<Box<Pattern>>),
     Literal(Expression),
@@ -140,7 +143,7 @@ pub(crate) enum Pattern {
 impl Pattern {
     pub(crate) fn position(&self) -> Position {
         match self {
-            Self::Or(items) => items[0].position(),
+            Self::Or(items) | Self::Tuple(items) => items[0].position(),
             Self::Named(name, _) => name.position,
             Self::Literal(value) => value.position(),
         }
@@ -176,7 +179,7 @@ pub(crate) struct InputBinding {
 
 pub(crate) struct TypeName {
     pub(crate) name: Lexeme,
-    pub(crate) argument: Option<Box<TypeName>>,
+    pub(crate) arguments: Vec<TypeName>,
 }
 
 pub(crate) struct Call {
@@ -187,6 +190,10 @@ pub(crate) struct Call {
 
 pub(crate) enum Expression {
     Match(Match<Expression>),
+    Tuple {
+        position: Position,
+        elements: Vec<Expression>,
+    },
     Int(Lexeme),
     Char(Lexeme),
     Str(Lexeme),
@@ -270,6 +277,7 @@ impl Expression {
                 token.position
             }
             Self::Bool { position, .. }
+            | Self::Tuple { position, .. }
             | Self::Vector { position, .. }
             | Self::RepeatVector { position, .. }
             | Self::Unwrap { position, .. }

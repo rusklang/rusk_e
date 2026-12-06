@@ -22,12 +22,18 @@ use parol_runtime::{ToSpan, Token};
 use std::iter;
 
 pub(crate) fn lower(cst: &Cst<'_>, file: SourceId, sources: &SourceFiles) -> Result<File, String> {
-    Lowering { cst, file }.lower_file(sources)
+    Lowering {
+        cst,
+        file,
+        tuple_arities: Default::default(),
+    }
+    .lower_file(sources)
 }
 
 struct Lowering<'tree, 'source> {
     cst: &'tree Cst<'source>,
     file: SourceId,
+    tuple_arities: std::cell::RefCell<std::collections::BTreeSet<usize>>,
 }
 
 impl Lowering<'_, '_> {
@@ -48,7 +54,11 @@ impl Lowering<'_, '_> {
                 }
             })
             .collect();
-        Ok(File { interactive, items })
+        Ok(File {
+            interactive,
+            items,
+            tuple_arities: self.tuple_arities.take(),
+        })
     }
 
     fn interactive_directive(&self, sources: &SourceFiles) -> Result<Option<Position>, String> {
@@ -146,6 +156,77 @@ impl Lowering<'_, '_> {
         }
     }
 
+    fn projection(&self, step: &PlaceStep<'_>) -> super::Projection {
+        match step {
+            PlaceStep::Index(p) => super::Projection::Index(
+                self.position(&p.index.l_bracket),
+                self.lower_expression(&p.index.expression),
+            ),
+            PlaceStep::Field(p) => {
+                super::Projection::Field(self.lexeme(&p.field.identifier.identifier))
+            }
+        }
+    }
+
+    // A single destructuring declaration snapshots the entire RHS. Its bindings
+    // cannot collide with source identifiers. Evaluate each target only when
+    // its assignment is reached, as for an ordinary field or subscript store.
+    fn assignment_pattern(
+        &self,
+        places: &crate::syntax::parser::rusk_grammar_trait::TuplePlaces<'_>,
+        writes: &mut Vec<Statement>,
+    ) -> super::Pattern {
+        use crate::syntax::parser::rusk_grammar_trait::AssignmentPlace;
+        let fields = [
+            places.assignment_place.as_ref(),
+            places.assignment_place0.as_ref(),
+        ]
+        .into_iter()
+        .chain(
+            places
+                .tuple_places_list
+                .iter()
+                .map(|p| p.assignment_place.as_ref()),
+        )
+        .map(|place| match place {
+            AssignmentPlace::TuplePlaces(p) => self.assignment_pattern(&p.tuple_places, writes),
+            AssignmentPlace::NamedPlace(p) => {
+                let p = &p.named_place;
+                let name = self.lexeme(&p.identifier.identifier);
+                if name.text == "_" && p.named_place_list.is_empty() {
+                    return super::Pattern::Named(name, None);
+                }
+                let temporary = || Lexeme {
+                    text: format!("$tuple{}", writes.len()),
+                    position: name.position,
+                };
+                let binding = super::Pattern::Named(temporary(), None);
+                let value = Expression::Name(temporary());
+                writes.push(if p.named_place_list.is_empty() {
+                    Statement::Assign {
+                        name,
+                        compound: None,
+                        value,
+                    }
+                } else {
+                    Statement::SetIndex {
+                        name,
+                        indices: p
+                            .named_place_list
+                            .iter()
+                            .map(|p| self.projection(&p.place_step))
+                            .collect(),
+                        compound: None,
+                        value,
+                    }
+                });
+                binding
+            }
+        })
+        .collect();
+        super::Pattern::Tuple(fields)
+    }
+
     fn lower_statement(&self, statement: &CstStatement<'_>) -> Statement {
         match statement {
             CstStatement::StructDeclaration(item) => {
@@ -231,21 +312,28 @@ impl Lowering<'_, '_> {
                     .map(|part| self.lower_type_name(&part.annotation.type_name)),
                 value: self.lower_expression(&statement.declaration.expression),
             },
+            CstStatement::TupleAssignment(node) => {
+                let node = &node.tuple_assignment;
+                let mut writes = Vec::new();
+                let pattern = self.assignment_pattern(&node.tuple_places, &mut writes);
+                writes.insert(
+                    0,
+                    Statement::Let {
+                        pattern,
+                        failure: None,
+                        ty: None,
+                        value: self.lower_expression(&node.expression),
+                    },
+                );
+                Statement::Block(writes)
+            }
             CstStatement::PlaceStatement(statement) => {
                 let statement = &statement.place_statement;
                 let name = self.lexeme(&statement.identifier.identifier);
                 let indices: Vec<_> = statement
                     .place_statement_list
                     .iter()
-                    .map(|part| match part.place_step.as_ref() {
-                        PlaceStep::Index(p) => super::Projection::Index(
-                            self.position(&p.index.l_bracket),
-                            self.lower_expression(&p.index.expression),
-                        ),
-                        PlaceStep::Field(p) => {
-                            super::Projection::Field(self.lexeme(&p.field.identifier.identifier))
-                        }
-                    })
+                    .map(|part| self.projection(&part.place_step))
                     .collect();
                 let assignment = match statement.place_action.as_ref() {
                     PlaceAction::AssignValue(action) => &action.assign_value,
@@ -536,6 +624,16 @@ impl Lowering<'_, '_> {
                                 &head.for_source,
                             )
                         }
+                        ForHead::TupleFor(head) => {
+                            let head = &head.tuple_for;
+                            (
+                                ForBinding::Pattern(GuardedPattern {
+                                    pattern: self.tuple_pattern(&head.pattern, &head.pattern_tail),
+                                    guard: None,
+                                }),
+                                &head.for_source,
+                            )
+                        }
                         ForHead::PatternFor(head) => {
                             let head = &head.pattern_for;
                             (
@@ -608,13 +706,42 @@ impl Lowering<'_, '_> {
     }
 
     fn lower_type_name(&self, name: &CstTypeName<'_>) -> TypeName {
-        TypeName {
-            name: self.lexeme(&name.identifier.identifier),
-            argument: name
-                .type_name_opt
-                .as_ref()
-                .map(|part| Box::new(self.lower_type_name(&part.type_name))),
+        use crate::syntax::parser::rusk_grammar_trait::TypeList;
+        let lower_list = |list: &TypeList<'_>| {
+            iter::once(list.type_name.as_ref())
+                .chain(list.type_list_list.iter().map(|r| r.type_name.as_ref()))
+                .map(|t| self.lower_type_name(t))
+                .collect::<Vec<_>>()
+        };
+        let ty = match name {
+            CstTypeName::NamedType(node) => {
+                let node = &node.named_type;
+                TypeName {
+                    name: self.lexeme(&node.identifier.identifier),
+                    arguments: node
+                        .named_type_opt
+                        .as_ref()
+                        .map(|p| lower_list(&p.type_list))
+                        .unwrap_or_default(),
+                }
+            }
+            CstTypeName::TupleType(node) => {
+                let node = &node.tuple_type;
+                let mut arguments = vec![self.lower_type_name(&node.type_name)];
+                arguments.extend(lower_list(&node.type_list));
+                TypeName {
+                    name: Lexeme {
+                        text: "Tuple".into(),
+                        position: self.position(&node.l_paren),
+                    },
+                    arguments,
+                }
+            }
+        };
+        if ty.name.text == "Tuple" && ty.arguments.len() >= 2 {
+            self.tuple_arities.borrow_mut().insert(ty.arguments.len());
         }
+        ty
     }
 
     fn lower_block(&self, block: &Block<'_>) -> Vec<Statement> {
@@ -1046,9 +1173,28 @@ impl Lowering<'_, '_> {
         }
     }
 
+    fn tuple_pattern(
+        &self,
+        first: &CstPattern<'_>,
+        tail: &crate::syntax::parser::rusk_grammar_trait::PatternTail<'_>,
+    ) -> super::Pattern {
+        let items = [first, tail.pattern.as_ref()]
+            .into_iter()
+            .chain(tail.pattern_tail_list.iter().map(|p| p.pattern.as_ref()))
+            .map(|p| self.pattern(p))
+            .collect();
+        super::Pattern::Tuple(items)
+    }
+
     fn pattern_atom(&self, pattern: &PatternAtom<'_>) -> super::Pattern {
         match pattern {
-            PatternAtom::GroupedPattern(part) => self.pattern(&part.grouped_pattern.pattern),
+            PatternAtom::GroupedPattern(part) => {
+                let p = &part.grouped_pattern;
+                match &p.grouped_pattern_opt {
+                    Some(tail) => self.tuple_pattern(&p.pattern, &tail.pattern_tail),
+                    None => self.pattern(&p.pattern),
+                }
+            }
             PatternAtom::VariantValue(part) => {
                 super::Pattern::Literal(self.variant(&part.variant_value))
             }
@@ -1133,7 +1279,19 @@ impl Lowering<'_, '_> {
                 self.lower_if_expression(&expression.if_expression)
             }
             Primary::Parenthesized(expression) => {
-                self.lower_expression(&expression.parenthesized.expression)
+                let group = &expression.parenthesized;
+                let first = self.lower_expression(&group.expression);
+                if let Some(tail) = &group.parenthesized_opt {
+                    let mut elements = vec![first];
+                    elements.extend(self.lower_arguments(&tail.arguments));
+                    self.tuple_arities.borrow_mut().insert(elements.len());
+                    Expression::Tuple {
+                        position: self.position(&group.l_paren),
+                        elements,
+                    }
+                } else {
+                    first
+                }
             }
         }
     }
