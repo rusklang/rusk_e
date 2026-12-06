@@ -303,6 +303,29 @@ fn lower_block<'ast>(
             } => {
                 let vector = resolve(name, bindings, sources)?;
                 let mut element = locals[vector.0].clone();
+                if let [ast::Projection::Index(position, key)] = indices.as_slice()
+                    && compound.is_none()
+                    && matches!(element, Type::Record { .. })
+                {
+                    let receiver = ast::Expression::Name(ast::Lexeme {
+                        text: name.text.clone(),
+                        position: name.position,
+                    });
+                    let (call, _) = calls::index_hook(
+                        ast::Lexeme {
+                            text: "__setitem__".into(),
+                            position: *position,
+                        },
+                        [&receiver, key, value],
+                        Value::Local(vector),
+                        bindings,
+                        locals,
+                        context,
+                        None,
+                    )?;
+                    statements.push(Statement::Call(call));
+                    continue;
+                }
                 let mut path = Vec::new();
                 for projection in indices {
                     let ast::Projection::Index(position, index) = projection else {
@@ -883,15 +906,22 @@ fn lower_expected(
                 });
             }
             let Some(element) = operand.ty(locals).sequence_element() else {
-                return calls::index_hook(
-                    *position,
-                    (vector, index),
+                let (call, result) = calls::index_hook(
+                    ast::Lexeme {
+                        text: "__getitem__".into(),
+                        position: *position,
+                    },
+                    [vector.as_ref(), index.as_ref()],
                     operand,
                     bindings,
                     locals,
                     context,
                     expected,
-                );
+                )?;
+                let result = result.ok_or_else(|| {
+                    position.diagnostic(sources, "'__getitem__' does not return a value")
+                })?;
+                return Ok(Value::Call { call, result });
             };
             let index = lower_int(index, bindings, locals, context)?;
             Ok(Value::Index {

@@ -1,0 +1,28 @@
+// D - Cylinder
+// https://atcoder.jp/contests/abc247/tasks/abc247_d
+in q: Int;
+let balls = Deque::<(Int, Int)>();
+rep q {
+    in kind: Int;
+    if kind == 1 {
+        in value, count: Int;
+        balls.push_back((value, count));
+    } else {
+        in count: Int;
+        let remaining = count;
+        let total = 0;
+        while remaining > 0 {
+            let (value, available) = balls.front();
+            if available <= remaining {
+                total += value * available;
+                remaining -= available;
+                balls.pop_front();
+            } else {
+                total += value * remaining;
+                balls.set(0, (value, available - remaining));
+                break;
+            }
+        }
+        wt total;
+    }
+}

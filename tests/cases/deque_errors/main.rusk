@@ -1,0 +1,11 @@
+in which: Int;
+let q = Deque::<Int>();
+if which == 0 { wt q.front(); }
+if which == 1 { wt q.back(); }
+if which == 2 { wt q.pop_front(); }
+if which == 3 { wt q.pop_back(); }
+let it = __iter__(q);
+if which == 4 { wt __iter_next__(it); }
+q.push_back(5);
+if which == 5 { wt q[-9223372036854775808]; }
+if which == 6 { q.set(1, 2); }

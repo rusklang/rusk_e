@@ -97,55 +97,52 @@ fn parameter_hints(
     hints
 }
 
-pub(super) fn index_hook(
-    position: crate::source::Position,
-    (receiver, index): (&ast::Expression, &ast::Expression),
-    operand: Value,
+pub(super) fn index_hook<const N: usize>(
+    name: ast::Lexeme,
+    expressions: [&ast::Expression; N],
+    receiver: Value,
     bindings: &HashMap<&str, LocalId>,
     locals: &mut Vec<Type>,
     context: &Lowering<'_, '_>,
     expected: Option<Type>,
-) -> Result<Value, String> {
-    let name = ast::Lexeme {
-        text: "__getitem__".into(),
-        position,
-    };
-    let ty = operand.ty(locals);
-    let known = [
-        Some(ty.clone()),
-        known_argument_type(index, bindings, locals),
-    ];
-    let hint = parameter_hints(&name, &known, &[], expected.clone(), context, |i, h| {
-        i == 0 || accepts_hint(index, h, bindings)
-    })
-    .pop()
-    .flatten();
-    let key = lower_expected(index, bindings, locals, context, hint)?;
-    let types = [&operand, &key].map(|v| ArgumentType::from_value(v, locals));
+) -> Result<(Call, Option<Type>), String> {
+    let ty = receiver.ty(locals);
+    let mut known = expressions.map(|expr| known_argument_type(expr, bindings, locals));
+    known[0] = Some(ty.clone());
+    let hints = parameter_hints(&name, &known, &[], expected.clone(), context, |i, hint| {
+        i == 0 || accepts_hint(expressions[i], hint, bindings)
+    });
+    let mut values = vec![receiver];
+    for (expr, hint) in expressions.iter().zip(hints).skip(1) {
+        values.push(lower_expected(expr, bindings, locals, context, hint)?);
+    }
+    let types: Vec<_> = values
+        .iter()
+        .map(|v| ArgumentType::from_value(v, locals))
+        .collect();
     let signature = resolve_overload(&name, &types, &[], expected, context)?.ok_or_else(|| {
-        receiver.position().diagnostic(
+        let operation = if name.text == "__getitem__" {
+            "indexing"
+        } else {
+            "indexed assignment"
+        };
+        expressions[0].position().diagnostic(
             context.sources,
             format!(
-                "indexing requires a vector or Str, a tuple or a matching '__getitem__' for {ty:?}"
+                "{operation} requires a vector or Str, a tuple or a matching '{}' for {ty:?}",
+                name.text
             ),
-        )
-    })?;
-    let result = signature.result.clone().ok_or_else(|| {
-        error(
-            context.sources,
-            &name,
-            "'__getitem__' does not return a value",
         )
     })?;
     let call = bind_arguments(
         &name,
-        [receiver, index].into_iter(),
+        expressions.into_iter(),
         &signature,
-        vec![operand, key],
+        values,
         locals,
         context.sources,
     )?;
-    Ok(Value::Call { call, result })
+    Ok((call, signature.result.clone()))
 }
 
 pub(super) fn lower_call(

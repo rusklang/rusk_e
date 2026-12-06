@@ -2498,6 +2498,265 @@
         "tests/cases/permutation_cursor_state/main.rusk",
         "tests/cases/permutation_cursor_errors/main.rusk"
       ]
+    },
+    "api-stdlib-0643a2991e8936b0": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-0b8f0032bc69789d": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-1b10504a396d68d5": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-21c1ef73d82d6d41": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-31ba509a46830e02": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-3a3c60324f0a58a1": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-401df920ae288d8f": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-437f17bafec50173": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-44a862ee05823e94": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-4f641d0e599a6c39": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-553e5b8be3592ed8": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-56411025f91ab2cf": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-5939cb8b94071e95": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-59d621dcaf612227": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-616bb329c623a4ab": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-683c143596326dd3": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-73536855df2c739e": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk",
+        "tests/cases/index_hooks/main.rusk"
+      ]
+    },
+    "api-stdlib-8b3b0982463727cc": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-a29fd687160c2b90": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-a8390c48109aabe2": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-a94f36c5854fcb15": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-c22283ea2f6d199f": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-c617922ec9c5d159": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-dd4b146d6f848dc9": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-ecd6e14021744e49": {
+      "status": "migration",
+      "note": "循環バッファの両端操作、負の添字、空・範囲外エラーを確認。0.2 は要素を値として格納し、返り値および走査開始時点の要素をコピーする。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-f3bfa8dad306f9af": {
+      "status": "migration",
+      "note": "要素の更新と両端での構造変更を区別し、clear・__assign__ は版を一つ進める。走査は 0.2 のコピー規則に従う。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_versions/main.rusk"
+      ]
     }
   },
   "verification": {
@@ -4163,6 +4422,15 @@
         "lib/data_structures/prefix-sum-2d.rusk",
         "tests/judge_samples.py"
       ]
+    },
+    "examples/atcoder/abc/abc247/abc247_d.rusk": {
+      "status": "migration",
+      "note": "同じ両端キューと連長表現で公式 3 サンプルを両バックエンドで検証。先頭要素の個数を減らすときは set で明示的に書き戻す。",
+      "tests": [
+        "examples/atcoder/abc/abc247/abc247_d.rusk",
+        "lib/data_structures/deque.rusk",
+        "tests/judge_samples.py"
+      ]
     }
   },
   "operators": {
@@ -4562,7 +4830,7 @@
     },
     "a[i]": {
       "status": "partial",
-      "note": "Vec・Str・タプルの組み込み添字に加え、__getitem__ のオーバーロードを解決。Compress では 0 始まりの値コピーを返し、負の番号を拒否。旧版の共有や任意の添字代入先への変換は未対応。",
+      "note": "Vec・Str・タプルの組み込み添字に加え、__getitem__ のオーバーロードを解決。Compress では 0 始まりの値コピーを返し、負の番号を拒否。旧版の共有や任意の添字代入先への変換は未対応。 構造体変数の a[i] = x は __setitem__ に渡し、キーと値を左から一度ずつ評価する。複合代入と入れ子の独自添字への書き戻しは未対応。",
       "tests": [
         "tests/cases/vector_copy/main.rusk",
         "tests/cases/vector_index_errors/main.rusk",
@@ -4574,7 +4842,9 @@
         "tests/cases/nested_vectors/main.rusk",
         "tests/cases/compress_api/main.rusk",
         "tests/cases/compress_errors/main.rusk",
-        "tests/cases/index_hooks/main.rusk"
+        "tests/cases/index_hooks/main.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk"
       ]
     },
     "f(...)": {
@@ -5166,6 +5436,16 @@
       "tests": [
         "tests/cases/permutation_cursor_state/main.rusk",
         "tests/cases/iterator_protocol/main.rusk"
+      ]
+    },
+    "docs/library/extended.md:50": {
+      "status": "partial",
+      "note": "Deque の両端操作・コピー・添字・走査を移植。走査はスナップショットを保持し、取得した要素の更新には書き戻しを使う。固定長 Array<T,N> と共有 Slice は未対応。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
       ]
     }
   },
@@ -5766,6 +6046,16 @@
         "tests/cases/permutation_cursor/main.rusk",
         "tests/cases/permutation_cursor/v0.1/main.rusk",
         "tests/verify.py"
+      ]
+    },
+    "tests/standard_expansion.rs::deque_and_fixed_array_preserve_shared_elements_and_copy_state": {
+      "status": "partial",
+      "note": "Deque の追加元との共有差分を旧版と別々の期待値で検証し、コピー、両端操作、要素の書き戻しを照合。固定長 Array と Unit の要素は未移植。",
+      "tests": [
+        "lib/data_structures/deque.rusk",
+        "tests/cases/deque_api/main.rusk",
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/deque_errors/main.rusk"
       ]
     }
   }

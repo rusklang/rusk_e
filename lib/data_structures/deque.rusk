@@ -1,0 +1,126 @@
+//! 両端で追加・取り出しできる循環バッファです。
+struct Deque<T> {
+    slots: Vec<Option<T>>;
+    head: Int;
+    size: Int;
+    version: Int;
+}
+
+fn Deque<T>() -> Deque<T> {
+    return Deque::<T> {slots: [], head: 0, size: 0, version: 0};
+}
+
+fn Deque<T>(values: Vec<T>) -> Deque<T> {
+    let slots: Vec<Option<T>> = [];
+    for value in values { slots.push_back(Some(value)); }
+    return Deque::<T> {slots: slots, head: 0, size: values.len(), version: 0};
+}
+
+fn len<T>(q: Deque<T>) -> Int { return q.size; }
+fn is_empty<T>(q: Deque<T>) -> Bool { return q.size == 0; }
+fn __sequence_version__<T>(q: Deque<T>) -> Int { return q.version; }
+
+fn deque_index<T>(q: Deque<T>, index: Int) -> Int {
+    let i = if index < 0 { index + q.size } else { index };
+    __require__(0 <= i && i < q.size, "array index out of range");
+    return (q.head + i) % q.slots.len();
+}
+
+fn get<T>(q: Deque<T>, i: Int) -> T { return q.slots[deque_index(q, i)]?!; }
+fn __getitem__<T>(q: Deque<T>, i: Int) -> T { return q.get(i); }
+fn __setitem__<T>(ref q: Deque<T>, i: Int, value: T) -> T {
+    let pos = deque_index(q, i);
+    q.slots[pos] = Some(value);
+    return value;
+}
+fn set<T>(ref q: Deque<T>, i: Int, value: T) { __setitem__(q, i, value); }
+
+fn deque_grow<T>(ref q: Deque<T>) {
+    if q.size < q.slots.len() { return; }
+    let slots = [None::<T>(); max(1, q.size * 2)];
+    for i in 0 .. q.size {
+        slots[i] = q.slots[(q.head + i) % q.size];
+    }
+    q.slots = slots;
+    q.head = 0;
+}
+
+fn push_back<T>(ref q: Deque<T>, value: T) {
+    deque_grow(q);
+    let pos = (q.head + q.size) % q.slots.len();
+    q.slots[pos] = Some(value);
+    q.size += 1;
+    q.version += 1;
+}
+fn push_front<T>(ref q: Deque<T>, value: T) {
+    deque_grow(q);
+    q.head = if q.head == 0 { q.slots.len() - 1 } else { q.head - 1 };
+    q.slots[q.head] = Some(value);
+    q.size += 1;
+    q.version += 1;
+}
+
+fn front<T>(q: Deque<T>) -> T {
+    __require__(q.size > 0, "empty deque");
+    return q.slots[q.head]?!;
+}
+fn back<T>(q: Deque<T>) -> T {
+    __require__(q.size > 0, "empty deque");
+    return q.get(-1);
+}
+fn pop_back<T>(ref q: Deque<T>) -> T {
+    __require__(q.size > 0, "empty deque");
+    let pos = deque_index(q, -1);
+    let result = q.slots[pos]?!;
+    q.slots[pos] = None::<T>();
+    q.size -= 1;
+    q.version += 1;
+    return result;
+}
+fn pop_front<T>(ref q: Deque<T>) -> T {
+    __require__(q.size > 0, "empty deque");
+    let result = q.slots[q.head]?!;
+    q.slots[q.head] = None::<T>();
+    q.head = (q.head + 1) % q.slots.len();
+    q.size -= 1;
+    q.version += 1;
+    return result;
+}
+fn clear<T>(ref q: Deque<T>) {
+    q.slots = [];
+    q.head = 0;
+    q.size = 0;
+    q.version += 1;
+}
+
+fn to_vec<T>(q: Deque<T>) -> Vec<T> {
+    let values: Vec<T> = [];
+    for i in 0 .. q.size { values.push_back(q.get(i)); }
+    return values;
+}
+fn __copy__<T>(q: Deque<T>) -> Deque<T> { return Deque(q.to_vec()); }
+fn __assign__<T>(ref q: Deque<T>, other: Deque<T>) {
+    let version = q.version + 1;
+    q = other;
+    q.version = version;
+}
+
+/// 走査を開始した時点の値と位置を保持します。
+struct DequeIter<T> {
+    values: Vec<T>;
+    pos: Int;
+}
+
+fn __iter__<T>(q: Deque<T>) -> DequeIter<T> {
+    return DequeIter::<T> {values: q.to_vec(), pos: 0};
+}
+fn __iter__<T>(it: DequeIter<T>) -> DequeIter<T> { return it; }
+fn __iter_has_next__<T>(it: DequeIter<T>) -> Bool { return it.pos < it.values.len(); }
+fn __iter_next__<T>(ref it: DequeIter<T>) -> T {
+    __require__(it.pos < it.values.len(), "iterator exhausted");
+    let i = it.pos;
+    it.pos += 1;
+    return it.values[i];
+}
+fn __copy__<T>(it: DequeIter<T>) -> DequeIter<T> { return it; }
+fn __assign__<T>(ref it: DequeIter<T>, other: DequeIter<T>) { it = other; }

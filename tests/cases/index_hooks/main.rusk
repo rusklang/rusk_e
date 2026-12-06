@@ -4,3 +4,19 @@ fn __getitem__(ref c: Catalog<Int>, key: Bool) -> Int { c.item += 1; return c.it
 let c = Catalog::<Int> {item: 7};
 wt c[None], c[true], c.item;
 wt Catalog::<Str> {item: "a"}[Some(3)];
+
+struct Table<T> { value: T; trace: Int; }
+fn __setitem__<T>(ref t: Table<T>, key: Option<Int>, x: T) {
+    t.value = x;
+    t.trace = t.trace * 10 + (key ?? 0);
+}
+fn mark(ref visited: Int, digit: Int) -> Int {
+    visited = visited * 10 + digit;
+    return digit;
+}
+let numbers = Table::<Vec<Int>> {value: [8], trace: 0};
+let visited = 0;
+numbers[Some(mark(visited, 1))] = [mark(visited, 2)];
+wt numbers.value, numbers.trace, visited;
+numbers[None] = [];
+wt numbers.value.len(), numbers.trace;

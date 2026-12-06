@@ -1,0 +1,12 @@
+let q = Deque([1, 2]);
+let initial = __sequence_version__(q);
+q[0] = 3;
+wt __sequence_version__(q) == initial;
+q.push_back(4);
+wt __sequence_version__(q) == initial + 1;
+q.pop_front();
+q.clear();
+wt __sequence_version__(q) == initial + 3;
+let other = Deque([5]);
+__assign__(q, other);
+wt __sequence_version__(q) == initial + 4, q.to_vec();

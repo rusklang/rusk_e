@@ -1,0 +1,15 @@
+in n: Int;
+let q = Deque::<Int>();
+rep n {
+    in op, x, y: Int;
+    if op == 0 { q.push_front(x); }
+    if op == 1 { q.push_back(x); }
+    if op == 2 { wt q.pop_front(); }
+    if op == 3 { wt q.pop_back(); }
+    if op == 4 { wt q[x]; }
+    if op == 5 { q.set(x, y); }
+    if op == 6 { wt q.front(), q.back(); }
+    if op == 7 { q.clear(); }
+    if op == 8 { wt q.to_vec(); }
+    wt q.len(), q.is_empty();
+}

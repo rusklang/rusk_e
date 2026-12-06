@@ -40,6 +40,10 @@ const MODULES: &[Module] = &[
         opaque: &["Compress"],
         ..module!("data_structures/compress.rusk", "compress_boundary")
     },
+    Module {
+        opaque: &["Deque", "DequeIter"],
+        ..module!("data_structures/deque.rusk", "deque_index", "deque_grow")
+    },
     module!("data_structures/fenwick-tree.rusk"),
     module!(
         "data_structures/prefix-sum-2d.rusk",

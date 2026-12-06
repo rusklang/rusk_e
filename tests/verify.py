@@ -1,7 +1,7 @@
 """Reproduce the epsilon release checks on Linux."""
 import argparse
 from bisect import bisect_left, bisect_right
-from collections import Counter
+from collections import Counter, deque
 import hashlib
 from itertools import permutations, product
 import os
@@ -51,7 +51,37 @@ def fixtures(group):
             stderr.read_bytes().replace(b"@ROOT@/", os.fsencode(ROOT) + b"/") if stderr.exists() else b"",
         )
 
-    if group.name == "permutation_rows":
+    if group.name == "deque_operations":
+        rng = random.Random(247)
+        queue, operations, output = deque(), [], []
+        for _ in range(4000):
+            op = rng.choice([0, 1, 8] if not queue else [0, 0, 1, 1, 2, 3, 4, 5, 6, 7, 8])
+            x, y = rng.randrange(-1000, 1001), rng.randrange(-1000, 1001)
+            if op in (4, 5):
+                x = rng.randrange(-len(queue), len(queue))
+            operations.append(f"{op} {x} {y}")
+            if op == 0:
+                queue.appendleft(x)
+            elif op == 1:
+                queue.append(x)
+            elif op == 2:
+                output.append(str(queue.popleft()))
+            elif op == 3:
+                output.append(str(queue.pop()))
+            elif op == 4:
+                output.append(str(queue[x]))
+            elif op == 5:
+                queue[x] = y
+            elif op == 6:
+                output.append(f"{queue[0]} {queue[-1]}")
+            elif op == 7:
+                queue.clear()
+            else:
+                output.append(" ".join(map(str, queue)))
+            output.append(f"{len(queue)} {'No' if queue else 'Yes'}")
+        data = "\n".join([str(len(operations)), *operations]) + "\n"
+        yield "ring-operations", data.encode(), 0, ("\n".join(output) + "\n").encode(), b""
+    elif group.name == "permutation_rows":
         arrays = [xs for n in range(5) for xs in product((-1, 0, 1), repeat=n)]
         data, output = [str(len(arrays))], []
         for values in arrays:
@@ -388,7 +418,7 @@ def compare_regressions(rusk, work, reference_root):
         "coalesce_payloads": "tests/fixtures/runtime/coalesce_protocols.rusk",
     }
     for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "io_integer_edge", "read_existing", "block_control",
-                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "match", "or_patterns", "ordering", "enum_tags", "union_find", "rollback_union_find", "rollback_history_copy", "prime_sieve_api", "graph_api", "graph_input", "graph_input_errors", "graph_partitions", "tree_api", "tree_errors", "tree_input", "tuple_iteration_copy", "tuple_binding_copy", "tuple_assignments", "custom_tuple_readers", "tuple_input_errors", "potential_union_find", "value_arrays", "type_aliases", "ref_migration", "rebind_slots", "ordered_extrema", "integer_extrema_division", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "coalesce_protocols", "coalesce_payloads", "generic_records", "generic_record_tags", "generic_record_layouts", "range_sum_trees", "range_sum_queries", "range_sum_tree_errors", "rectangle_snapshots", "rectangle_updates", "rectangle_errors", "rectangle_fields", "compress_api", "compress_order", "compress_errors", "compress_queries", "contest_tables", "coalesce_hook_error", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "permutation_cursor", "permutation_cursor_state", "permutation_cursor_errors", "permutation_rows", "iterator_protocol", "scalar_math"):
+                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "match", "or_patterns", "ordering", "enum_tags", "union_find", "rollback_union_find", "rollback_history_copy", "prime_sieve_api", "graph_api", "graph_input", "graph_input_errors", "graph_partitions", "tree_api", "tree_errors", "tree_input", "tuple_iteration_copy", "tuple_binding_copy", "tuple_assignments", "custom_tuple_readers", "tuple_input_errors", "potential_union_find", "value_arrays", "type_aliases", "ref_migration", "rebind_slots", "ordered_extrema", "integer_extrema_division", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "coalesce_protocols", "coalesce_payloads", "generic_records", "generic_record_tags", "generic_record_layouts", "range_sum_trees", "range_sum_queries", "range_sum_tree_errors", "rectangle_snapshots", "rectangle_updates", "rectangle_errors", "rectangle_fields", "compress_api", "compress_order", "compress_errors", "compress_queries", "deque_api", "deque_operations", "deque_errors", "deque_versions", "contest_tables", "coalesce_hook_error", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "permutation_cursor", "permutation_cursor_state", "permutation_cursor_errors", "permutation_rows", "iterator_protocol", "scalar_math"):
         group = CASES / name
         source = group / "main.rusk"
         original = reference_root / pinned[name] if name in pinned else source.resolve()
