@@ -478,6 +478,25 @@ mod tests {
                 "match arms must have the same type",
             ),
             ("match 1 {}", "non-exhaustive match"),
+            (
+                "wt match 1 { 0 | -0 if true => 1, _ => 0, };",
+                "unreachable or-pattern alternative",
+            ),
+            (
+                "if let Some(false | true | _) = Some(true) {}",
+                "unreachable or-pattern alternative",
+            ),
+            ("if let Some(x) | None = Some(1) {}", "same names"),
+            ("if let Some(x) | x = Some(1) {}", "same types"),
+            ("if let Some(x) | y = Some(1) {}", "same names"),
+            (
+                "wt match Some(1) { Some(0 | 1) => 1, Some(1) => 2, _ => 0, };",
+                "unreachable match arm",
+            ),
+            (
+                "wt match Some(true) { Some(false | true) => 1, };",
+                "missing: None",
+            ),
         ] {
             let error = transpile(source, Path::new("example.rusk")).unwrap_err();
             assert!(error.contains(message), "{source}: {error}");

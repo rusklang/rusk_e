@@ -1,4 +1,4 @@
-use super::{Lowering, error, lower_condition, lower_expression};
+use super::{Lowering, error, lower_condition, lower_expression, matches::Coverage};
 use crate::{
     hir::{LocalId, Pattern, Type, Value},
     syntax::ast,
@@ -99,7 +99,67 @@ pub(super) fn resolve_pattern<'ast>(
     locals: &mut Vec<Type>,
     context: &Lowering<'_, '_>,
 ) -> Result<Pattern, String> {
+    resolve_with_slots(
+        pattern,
+        ty,
+        bindings,
+        introduced,
+        &mut HashMap::new(),
+        locals,
+        context,
+    )
+}
+
+fn resolve_with_slots<'ast>(
+    pattern: &'ast ast::Pattern,
+    ty: Type,
+    bindings: &HashMap<&str, LocalId>,
+    introduced: &mut Vec<PatternBinding<'ast>>,
+    slots: &mut HashMap<&'ast str, LocalId>,
+    locals: &mut Vec<Type>,
+    context: &Lowering<'_, '_>,
+) -> Result<Pattern, String> {
     match pattern {
+        ast::Pattern::Or(items) => {
+            let mut coverage = Coverage::default();
+            let mut alternatives = Vec::with_capacity(items.len());
+            let mut first_names: Option<Vec<PatternBinding>> = None;
+            for item in items {
+                let mut names = Vec::new();
+                let alternative = resolve_with_slots(
+                    item,
+                    ty.clone(),
+                    bindings,
+                    &mut names,
+                    slots,
+                    locals,
+                    context,
+                )?;
+                if !coverage.admit(&alternative, &ty, false) {
+                    return Err(item
+                        .position()
+                        .diagnostic(context.sources, "unreachable or-pattern alternative"));
+                }
+                names.sort_unstable_by_key(|b| b.local.0);
+                if let Some(first) = &first_names {
+                    if !first
+                        .iter()
+                        .map(|b| b.local)
+                        .eq(names.iter().map(|b| b.local))
+                    {
+                        return Err(item.position().diagnostic(
+                            context.sources,
+                            "or-pattern alternatives must bind the same names with the same types",
+                        ));
+                    }
+                } else {
+                    first_names = Some(names);
+                }
+                alternatives.push(alternative);
+            }
+            introduced.extend(first_names.expect("or-pattern has alternatives"));
+            Ok(Pattern::Or(alternatives))
+        }
         ast::Pattern::Literal(literal) => {
             let value = lower_expression(literal, bindings, locals, context)?;
             if value.ty(locals) != ty {
@@ -111,9 +171,11 @@ pub(super) fn resolve_pattern<'ast>(
         }
         ast::Pattern::Named(name, payload) => {
             match (name.text.as_str(), ty.option_element(), payload) {
-                ("Some", Some(element), Some(inner)) => Ok(Pattern::Some(Box::new(
-                    resolve_pattern(inner, element, bindings, introduced, locals, context)?,
-                ))),
+                ("Some", Some(element), Some(inner)) => {
+                    Ok(Pattern::Some(Box::new(resolve_with_slots(
+                        inner, element, bindings, introduced, slots, locals, context,
+                    )?)))
+                }
                 ("None", Some(_), None) => Ok(Pattern::None),
                 ("Some" | "None", Some(_), _) => Err(error(
                     context.sources,
@@ -132,8 +194,18 @@ pub(super) fn resolve_pattern<'ast>(
                 )),
                 ("_", _, None) => Ok(Pattern::Wildcard),
                 (_, _, None) => {
-                    let destination = LocalId(locals.len());
-                    locals.push(ty);
+                    let destination = *slots.entry(name.text.as_str()).or_insert_with(|| {
+                        let id = LocalId(locals.len());
+                        locals.push(ty.clone());
+                        id
+                    });
+                    if locals[destination.0] != ty {
+                        return Err(error(
+                            context.sources,
+                            name,
+                            "or-pattern alternatives must bind the same names with the same types",
+                        ));
+                    }
                     introduced.push(PatternBinding {
                         name,
                         local: destination,

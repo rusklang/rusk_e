@@ -48,6 +48,26 @@ impl FunctionLowering {
 
     pub(super) fn match_pattern(&mut self, subject: Operand, pattern: &hir::Pattern) -> Operand {
         match pattern {
+            hir::Pattern::Or(items) => {
+                let result = self.local(Type::Bool);
+                let done = self.new_block();
+                for (index, item) in items.iter().enumerate() {
+                    let matched = self.match_pattern(subject, item);
+                    self.operations.push(Operation::Assign {
+                        destination: result,
+                        value: matched,
+                    });
+                    if index + 1 == items.len() {
+                        self.end_block(Terminator::Jump(done));
+                    } else {
+                        let next = self.new_block();
+                        self.branch(matched, done, next);
+                        self.start_block(next);
+                    }
+                }
+                self.start_block(done);
+                Operand::Local(result)
+            }
             hir::Pattern::Bind(id) => {
                 self.operations.push(Operation::Assign {
                     destination: LocalId(id.0),

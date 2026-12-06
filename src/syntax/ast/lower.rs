@@ -12,8 +12,8 @@ use crate::{
             ElseValue, Expression as CstExpression, Extremum, ExtremumOperator, ForHead,
             FunctionDeclaration, IfExpression, IfStatement, IndexedRep, InputTarget, Item, Literal,
             LogicalAnd, LoopForm, MethodCall, Multiplicative, NamedValue, Pattern as CstPattern,
-            PatternGuard, Postfix, PostfixPart, Primary, Product, RepBounds, RepHead, Shift,
-            ShiftOperator, Statement as CstStatement, Sum, TypeName as CstTypeName, Unary,
+            PatternAtom, PatternGuard, Postfix, PostfixPart, Primary, Product, RepBounds, RepHead,
+            Shift, ShiftOperator, Statement as CstStatement, Sum, TypeName as CstTypeName, Unary,
             VectorLiteral, VectorTail,
         },
     },
@@ -908,16 +908,36 @@ impl Lowering<'_, '_> {
     }
 
     fn pattern(&self, pattern: &CstPattern<'_>) -> super::Pattern {
+        let first = self.pattern_atom(&pattern.pattern_atom);
+        if pattern.pattern_list.is_empty() {
+            return first;
+        }
+        super::Pattern::Or(
+            iter::once(first)
+                .chain(
+                    pattern
+                        .pattern_list
+                        .iter()
+                        .map(|part| self.pattern_atom(&part.pattern_atom)),
+                )
+                .collect(),
+        )
+    }
+
+    fn pattern_atom(&self, pattern: &PatternAtom<'_>) -> super::Pattern {
         match pattern {
-            CstPattern::Literal(part) => super::Pattern::Literal(self.lower_literal(&part.literal)),
-            CstPattern::NegativePattern(part) => {
+            PatternAtom::GroupedPattern(part) => self.pattern(&part.grouped_pattern.pattern),
+            PatternAtom::Literal(part) => {
+                super::Pattern::Literal(self.lower_literal(&part.literal))
+            }
+            PatternAtom::NegativePattern(part) => {
                 let p = &part.negative_pattern;
                 super::Pattern::Literal(Expression::Negate {
                     operator: self.lexeme(&p.minus),
                     operand: Box::new(Expression::Int(self.lexeme(&p.int_literal.int_literal))),
                 })
             }
-            CstPattern::NamedPattern(part) => {
+            PatternAtom::NamedPattern(part) => {
                 let p = &part.named_pattern;
                 super::Pattern::Named(
                     self.lexeme(&p.identifier.identifier),

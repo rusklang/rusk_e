@@ -18,7 +18,7 @@ enum Literal {
 // Option has one payload. Each Some adds one level of coverage, while None and
 // scalar literals cover individual cases at their own level.
 #[derive(Default)]
-struct Coverage {
+pub(super) struct Coverage {
     all: bool,
     none: bool,
     some: Option<Box<Self>>,
@@ -47,11 +47,18 @@ impl Coverage {
         }
     }
 
-    fn admit(&mut self, pattern: &Pattern, ty: &Type, guarded: bool) -> bool {
+    pub(super) fn admit(&mut self, pattern: &Pattern, ty: &Type, guarded: bool) -> bool {
         if self.all {
             return false;
         }
         match pattern {
+            Pattern::Or(items) => {
+                let mut useful = false;
+                for item in items {
+                    useful |= self.admit(item, ty, guarded);
+                }
+                useful
+            }
             Pattern::Wildcard | Pattern::Bind(_) => {
                 let useful = self.missing(ty).is_some();
                 self.all = !guarded;

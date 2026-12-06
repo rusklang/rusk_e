@@ -3201,9 +3201,18 @@
     },
     "docs/reference/errors.md:95": {
       "status": "partial",
-      "note": "入れ子の Option、ガード付き分岐、重複リテラルの網羅性・到達性の診断を検証。or・構造体パターンは未移植。",
+      "note": "入れ子の Option、ガード付き分岐、重複リテラルの網羅性・到達性の診断を検証。or 候補の重複と束縛名・型の不一致を検証。構造体パターンは未移植。",
       "tests": [
         "src/compiler.rs"
+      ]
+    },
+    "docs/reference/patterns.md:40": {
+      "status": "partial",
+      "note": "or の最初の成功、一度だけのガード、名前と型の一致、入れ子・括弧と到達不能候補を検証。束縛は 0.2 のコピー仕様。タプル・利用者定義 enum は未移植。",
+      "tests": [
+        "tests/cases/or_patterns/main.rusk",
+        "src/compiler.rs",
+        "tests/verify.py"
       ]
     }
   },
@@ -3383,6 +3392,24 @@
       "note": "対象を更新するガードが失敗した後で元の値との照合が続くこと、成功するとその分岐の束縛への更新が残ることを検証。配列束縛は 0.2 のコピー仕様。構造体・一般のブロック式は未移植。",
       "tests": [
         "tests/cases/match_copy/main.rusk"
+      ]
+    },
+    "tests/patterns.rs::or_patterns_choose_the_first_complete_match_and_guard_once": {
+      "status": "partial",
+      "note": "旧版の整数分岐と、複数候補が成立する場合にガードを一度だけ評価する動作を照合。タプルの異なる位置から同名変数を取り出すケースは未移植。",
+      "tests": [
+        "tests/cases/or_patterns/main.rusk",
+        "src/compiler.rs",
+        "tests/verify.py"
+      ]
+    },
+    "tests/patterns.rs::invalid_patterns_and_guards_report_source_errors": {
+      "status": "partial",
+      "note": "網羅性、重複リテラル、無用な or 候補、候補間の束縛名・型の不一致を検証。構造体やタプルを含む旧版の全ケースは未移植。",
+      "tests": [
+        "tests/cases/or_patterns/main.rusk",
+        "src/compiler.rs",
+        "tests/verify.py"
       ]
     }
   }

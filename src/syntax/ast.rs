@@ -114,6 +114,7 @@ pub(crate) struct GuardedPattern {
 }
 
 pub(crate) enum Pattern {
+    Or(Vec<Pattern>),
     Named(Lexeme, Option<Box<Pattern>>),
     Literal(Expression),
 }
@@ -121,6 +122,7 @@ pub(crate) enum Pattern {
 impl Pattern {
     pub(crate) fn position(&self) -> Position {
         match self {
+            Self::Or(items) => items[0].position(),
             Self::Named(name, _) => name.position,
             Self::Literal(value) => value.position(),
         }

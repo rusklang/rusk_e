@@ -115,6 +115,7 @@ pub(crate) enum Argument {
 }
 
 pub(crate) enum Pattern {
+    Or(Vec<Pattern>),
     Bind(LocalId),
     Wildcard,
     Literal(Box<Value>),
@@ -126,6 +127,7 @@ impl Pattern {
     fn binds(&self, local: LocalId) -> bool {
         match self {
             Self::Bind(id) => *id == local,
+            Self::Or(items) => items.iter().any(|item| item.binds(local)),
             Self::Some(inner) => inner.binds(local),
             _ => false,
         }
