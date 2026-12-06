@@ -448,6 +448,43 @@ mod tests {
     }
 
     #[test]
+    fn checks_match_coverage_scope_and_result_types() {
+        for (source, message) in [
+            ("wt match true { true => 1, };", "missing: false"),
+            (
+                "match Some(Some(1)) { Some(Some(_)) => {} None => {} }",
+                "missing: Some(None)",
+            ),
+            ("wt match 1 { _ if true => 1, };", "non-exhaustive match"),
+            (
+                "wt match 1 { 0 => 1, -0 => 2, _ => 0, };",
+                "unreachable match arm",
+            ),
+            (
+                r#"wt match "a" { "a" => 1, "\u0061" => 2, _ => 0, };"#,
+                "unreachable match arm",
+            ),
+            (
+                "match true { true => {} false => {} _ => {} }",
+                "unreachable match arm",
+            ),
+            (
+                "wt match Some(1) { Some(n) => n, None => n, };",
+                "undefined variable",
+            ),
+            ("wt match 1 { true => 2, _ => 3, };", "pattern expects Int"),
+            (
+                "wt match true { true => 1, false => false, };",
+                "match arms must have the same type",
+            ),
+            ("match 1 {}", "non-exhaustive match"),
+        ] {
+            let error = transpile(source, Path::new("example.rusk")).unwrap_err();
+            assert!(error.contains(message), "{source}: {error}");
+        }
+    }
+
+    #[test]
     fn rejects_invalid_option_operations() {
         let path = Path::new("example.rusk");
         for (source, message) in [

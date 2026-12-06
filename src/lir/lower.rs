@@ -159,6 +159,11 @@ impl FunctionLowering {
     fn statements(&mut self, statements: &[hir::Statement]) -> bool {
         for statement in statements {
             match statement {
+                hir::Statement::Match(branches) => {
+                    if !self.match_arms(branches, |this, body| this.statements(body)) {
+                        return false;
+                    }
+                }
                 hir::Statement::Assign { destination, value } => {
                     let value = self.value(value);
                     self.operations.push(Operation::Assign {
@@ -363,6 +368,16 @@ impl FunctionLowering {
 
     fn value(&mut self, value: &hir::Value) -> Operand {
         match value {
+            hir::Value::Match { branches, result } => {
+                let destination = self.local(result.storage());
+                self.match_arms(branches, |this, body| {
+                    let value = this.value(body);
+                    this.operations
+                        .push(Operation::Assign { destination, value });
+                    true
+                });
+                Operand::Local(destination)
+            }
             hir::Value::Int(value) => Operand::Int(*value),
             hir::Value::CountBits(op, value) => {
                 let value = self.value(value);

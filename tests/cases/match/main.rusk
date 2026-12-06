@@ -1,0 +1,32 @@
+fn traced() -> Option<Option<Int>> { wt "subject"; return Some(Some(5)); }
+fn guard(n: Int) -> Bool { wt "guard", n; return n == 5; }
+fn unexpected() -> Int { wt "wrong"; return -1; }
+let n = "outer";
+wt match traced() {
+    Some(None) if guard(99) => unexpected(),
+    Some(Some(n)) if guard(0) => unexpected(),
+    Some(Some(n)) if guard(n) => { n + 1 }
+    Some(_) => unexpected(),
+    None => unexpected(),
+}, n;
+fn classify(value: Option<Bool>) -> Str {
+    match value {
+        Some(true) => { return "yes"; }
+        Some(false) => { return "no"; },
+        None => { return "absent"; }
+    }
+}
+wt classify(Some(false)), classify(None::<Bool>()), classify(Some(true));
+outer: for i in 0 .. 5 {
+    match i {
+        1 => { continue outer; }
+        3 => { break outer; },
+        x => { wt x; }
+    }
+} else { wt "wrong"; }
+let labels: Vec<Str> = match false { true => [], false => ["ok"], };
+wt labels;
+wt match Some(Some(7)) { Some(inner) => { match inner { Some(v) => v, None => 0, } } None => -1, };
+wt match 3 { -9223372036854775808 => 1, 0 => 2, a => a + 1, };
+wt match "a" { "a" => true, _ => false, };
+wt match '\n' { '\n' => "newline", _ => "other", };

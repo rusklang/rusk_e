@@ -91,7 +91,7 @@ pub(super) fn match_subject<'ast>(
     ))
 }
 
-fn resolve_pattern<'ast>(
+pub(super) fn resolve_pattern<'ast>(
     pattern: &'ast ast::Pattern,
     ty: Type,
     bindings: &HashMap<&str, LocalId>,

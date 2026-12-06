@@ -91,6 +91,19 @@ if let Some(i) = scores.argmax() { wt i, scores[i]; }
 
 `if let` は式としても使えます。たとえば `let first = if let Some(i) = scores.argmax() { scores[i] } else { 0 };` は空配列に既定値を与えます。`for let Some(n) in values if n > 0 { wt n; }` は存在する正の値だけを出力します。パターンには `Some(Some(n))` のような入れ子や、`Some(0)` のような定数も書けます。ガードはパターンが一致した場合だけ評価し、取り出した値はガードと本体で使えます。ガードが偽のとき、`for let` は次の要素へ進み、`while let` は自然終了して `else` を実行します。
 
+`match` は対象を一度評価し、上から順にパターンとガードを調べます。最初に両方が成立した分岐だけを実行します。ガードのない分岐で全ての値を扱う必要があります。たとえば次の式は、入力がなかった場合も扱います。
+
+```rusk
+let label = match try_read::<Int>() {
+    Some(n) if n > 0 => "positive",
+    Some(_) => "zero or negative",
+    None => "end of input",
+};
+wt label;
+```
+
+式の各分岐は同じ型の値を返します。文として使う場合は各分岐を `{ ... }` で囲み、その中で `return`・`break`・`continue` を使えます。パターンで取り出した値は分岐ごとにコピーされます。
+
 `let Some(value) = item else { return fallback; };` では、成功後は同じブロックの残りで `value` を使えます。不一致時の `else` は `return`・`break`・`continue` などでその先への実行を打ち切る必要があります。取り出した配列はコピーされます。
 
 `try_read` は `Int`、`Char`、`Bool`、`Str` に対応します。空白を読み飛ばして入力の終端に達すると `None` を返し、指定の型で読めないトークンは通常の入力と同じエラーになります。配列の `min()`・`max()` は値、`argmin()`・`argmax()` は最初にその値が現れた位置を返し、空の場合はすべて `None` を返します。

@@ -53,6 +53,7 @@ Statement
     | Output
     | ReturnStatement
     | IfStatement
+    | MatchStatement
     | Iteration
     | Block
     | BreakStatement
@@ -175,8 +176,15 @@ Primary
     | NamedValue
     | Parenthesized
     | IfExpression
+    | MatchExpression
     | VectorLiteral
     ;
+MatchStatement: MatchKeyword Expression '{' { StatementArm } '}' [ ';' ];
+StatementArm: ArmHead Block [ ',' ];
+MatchExpression: MatchKeyword Expression '{' { ValueArm } '}';
+ValueArm: ArmHead ArmValue;
+ArmHead: Pattern PatternGuard '=>';
+ArmValue: ValueBlock [ ',' ] | Expression ',';
 VectorLiteral: '[' [ VectorElements ] ']';
 VectorElements: Expression [ VectorTail ];
 VectorTail: RepeatElements | MoreElements;
@@ -203,6 +211,7 @@ ReadKeyword: 'rd' ?= /[^A-Za-z0-9_]/;
 InputKeyword: 'in' ?= /[^A-Za-z0-9_]/;
 OutputKeyword: /w[trf]/ ?= /[^A-Za-z0-9_]/;
 ReturnKeyword: 'return' ?= /[^A-Za-z0-9_]/;
+MatchKeyword: 'match' ?= /[^A-Za-z0-9_]/;
 IfKeyword: 'if' ?= /[^A-Za-z0-9_]/;
 ElseKeyword: 'else' ?= /[^A-Za-z0-9_]/;
 DoKeyword: <INITIAL, TYPE>'do' ?= /[^A-Za-z0-9_]/;

@@ -866,26 +866,29 @@
     },
     "api-stdlib-0f4a68c4b6e973f5": {
       "status": "partial",
-      "note": "Some と None の短い構築記法、入れ子、文のパターンに対応。型名で修飾した variant と一般の match は未移植。",
+      "note": "Some と None の短い構築記法、入れ子、文のパターンに対応。Option の match 式・文を検証。型名で修飾した variant は未移植。",
       "tests": [
         "tests/cases/option_values/main.rusk",
-        "tests/cases/option_copy/main.rusk"
+        "tests/cases/option_copy/main.rusk",
+        "tests/cases/match/main.rusk"
       ]
     },
     "api-stdlib-23656ba55820b670": {
       "status": "partial",
-      "note": "Some と None の短い構築記法、入れ子、文のパターンに対応。型名で修飾した variant と一般の match は未移植。",
+      "note": "Some と None の短い構築記法、入れ子、文のパターンに対応。Option の match 式・文を検証。型名で修飾した variant は未移植。",
       "tests": [
         "tests/cases/option_values/main.rusk",
-        "tests/cases/option_copy/main.rusk"
+        "tests/cases/option_copy/main.rusk",
+        "tests/cases/match/main.rusk"
       ]
     },
     "api-stdlib-f3fbb4a8ffc00a30": {
       "status": "partial",
-      "note": "Some と None の短い構築記法、入れ子、文のパターンに対応。型名で修飾した variant と一般の match は未移植。",
+      "note": "Some と None の短い構築記法、入れ子、文のパターンに対応。Option の match 式・文を検証。型名で修飾した variant は未移植。",
       "tests": [
         "tests/cases/option_values/main.rusk",
-        "tests/cases/option_copy/main.rusk"
+        "tests/cases/option_copy/main.rusk",
+        "tests/cases/match/main.rusk"
       ]
     },
     "api-stdlib-4ec861e8faa78539": {
@@ -2407,25 +2410,29 @@
     },
     "tests/patterns.rs": {
       "status": "partial",
-      "note": "Option の if let 式と文、while let・for let のガード、短絡、名前のスコープとループ脱出を検証。ガード内の ref 更新はコピーした束縛に反映する。一般の match・ブロック式は未移植。",
-      "tests": [
-        "tests/cases/option_guards/main.rusk",
-        "tests/cases/option_patterns/main.rusk",
-        "tests/cases/option_copy/main.rusk",
-        "tests/verify.py",
-        "src/compiler.rs"
-      ]
-    },
-    "tests/conditional_expressions.rs": {
-      "status": "partial",
-      "note": "Option の if let 式と文、while let・for let のガード、短絡、名前のスコープとループ脱出を検証。ガード内の ref 更新はコピーした束縛に反映する。一般の match・ブロック式は未移植。 let ... else の分岐・型注釈・コピーと診断も照合。",
+      "note": "Option の if let 式と文、while let・for let のガード、短絡、名前のスコープとループ脱出を検証。ガード内の ref 更新はコピーした束縛に反映する。Option とスカラーの match に対応。一般のブロック式は未移植。",
       "tests": [
         "tests/cases/option_guards/main.rusk",
         "tests/cases/option_patterns/main.rusk",
         "tests/cases/option_copy/main.rusk",
         "tests/verify.py",
         "src/compiler.rs",
-        "tests/cases/let_else/main.rusk"
+        "tests/cases/match/main.rusk",
+        "tests/cases/match_copy/main.rusk"
+      ]
+    },
+    "tests/conditional_expressions.rs": {
+      "status": "partial",
+      "note": "Option の if let 式と文、while let・for let のガード、短絡、名前のスコープとループ脱出を検証。ガード内の ref 更新はコピーした束縛に反映する。Option とスカラーの match に対応。一般のブロック式は未移植。 let ... else の分岐・型注釈・コピーと診断も照合。",
+      "tests": [
+        "tests/cases/option_guards/main.rusk",
+        "tests/cases/option_patterns/main.rusk",
+        "tests/cases/option_copy/main.rusk",
+        "tests/verify.py",
+        "src/compiler.rs",
+        "tests/cases/let_else/main.rusk",
+        "tests/cases/match/main.rusk",
+        "tests/cases/match_copy/main.rusk"
       ]
     },
     "examples/atcoder/abc/abc191/abc191_b.rusk": {
@@ -2484,6 +2491,14 @@
         "tests/cases/integer_extrema_division/main.rusk",
         "tests/cases/ordered_extrema/main.rusk",
         "tests/verify.py"
+      ]
+    },
+    "verification/aoj/itp1_3_c_patterns.test.rusk": {
+      "status": "partial",
+      "note": "タプルを二つの Option 読み込みに展開。ガード付き match による並び替え・番兵を残し、LLVM と C++20 で公式サンプル 1 件を照合。",
+      "tests": [
+        "verification/aoj/itp1_3_c_patterns.test.rusk",
+        "tests/judge_samples.py"
       ]
     }
   },
@@ -3174,6 +3189,22 @@
         "tests/cases/let_else/main.rusk",
         "src/compiler.rs"
       ]
+    },
+    "docs/reference/enums.md:23": {
+      "status": "partial",
+      "note": "Option・スカラーに対する match の文と式、対象の一度だけの評価、網羅性、分岐の選択、束縛のスコープを検証。利用者定義 enum、値を返す複文ブロックは未移植。",
+      "tests": [
+        "tests/cases/match/main.rusk",
+        "tests/cases/match_copy/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "docs/reference/errors.md:95": {
+      "status": "partial",
+      "note": "入れ子の Option、ガード付き分岐、重複リテラルの網羅性・到達性の診断を検証。or・構造体パターンは未移植。",
+      "tests": [
+        "src/compiler.rs"
+      ]
     }
   },
   "regressions": {
@@ -3328,6 +3359,30 @@
       "note": "入力消費回数、条件が偽のときの else、ラベル付き break・continue を検証。旧版のブロック式を含むケースは未移植。",
       "tests": [
         "tests/cases/option_guards/main.rusk"
+      ]
+    },
+    "tests/enums.rs::match_evaluates_scrutinee_once_and_only_selected_arm": {
+      "status": "partial",
+      "note": "Option の対象とガードの出力順で評価回数を照合。旧版の利用者定義 enum と共有セマンティクスを使うソースは未移植。",
+      "tests": [
+        "tests/cases/match/main.rusk",
+        "tests/cases/match_copy/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/enums.rs::returns_breaks_and_continues_from_arms_use_surrounding_control_flow": {
+      "status": "partial",
+      "note": "文の分岐から関数へ return、外側のループへ break・continue する動作を検証。結果を返す式の分岐からの脱出は未移植。",
+      "tests": [
+        "tests/cases/match/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/patterns.rs::guard_mutations_keep_decisions_and_shared_binding_targets_stable": {
+      "status": "partial",
+      "note": "対象を更新するガードが失敗した後で元の値との照合が続くこと、成功するとその分岐の束縛への更新が残ることを検証。配列束縛は 0.2 のコピー仕様。構造体・一般のブロック式は未移植。",
+      "tests": [
+        "tests/cases/match_copy/main.rusk"
       ]
     }
   }

@@ -69,6 +69,13 @@ fn statement_flow(statement: &Statement) -> Flow {
             next: false,
             jumps: BTreeSet::from([Jump::Break(*depth)]),
         },
+        Statement::Match(branches) => {
+            let mut result = Flow::default();
+            for arm in &branches.arms {
+                result.merge(flow(&arm.body));
+            }
+            result
+        }
         Statement::If {
             condition,
             then_block,

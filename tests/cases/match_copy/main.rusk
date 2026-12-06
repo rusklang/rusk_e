@@ -1,0 +1,22 @@
+fn change(ref value: Option<Vec<Int>>, ref bound: Vec<Int>, accept: Bool) -> Bool {
+    value = None;
+    bound[0] = 9;
+    return accept;
+}
+let value = Some([3]);
+let picked = match value {
+    Some(row) if change(value, row, false) => row,
+    Some(row) => row,
+    None => [],
+};
+wt picked, value.is_none();
+value = Some([3]);
+let picked2 = match value {
+    Some(row) if change(value, row, true) => row,
+    Some(row) => row,
+    None => [],
+};
+wt picked2, value.is_none();
+let outer = 1;
+fn increment(ref n: Int) -> Int { n += 1; return n; }
+wt outer + match true { true => increment(outer), false => 0, }, outer;

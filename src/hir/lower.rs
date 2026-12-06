@@ -2,6 +2,7 @@ mod calls;
 use calls::{ResolvedCall, lower_call};
 mod functions;
 mod generics;
+mod matches;
 mod patterns;
 use patterns::{lower_pattern, lower_test};
 
@@ -119,6 +120,13 @@ fn lower_block<'ast>(
     let mut statements = Vec::with_capacity(block.len());
     for statement in block {
         let lowered = match statement {
+            ast::Statement::Match(m) => Statement::Match(matches::lower_match(
+                m,
+                bindings,
+                locals,
+                context,
+                |body, scope, locals| lower_block(body, scope, locals, context),
+            )?),
             ast::Statement::Block(body) => {
                 statements.extend(lower_block(body, bindings, locals, context)?);
                 continue;
@@ -649,6 +657,9 @@ fn lower_expected(
 ) -> Result<Value, String> {
     let sources = context.sources;
     match expression {
+        ast::Expression::Match(m) => {
+            matches::lower_match_value(m, bindings, locals, context, expected)
+        }
         ast::Expression::Int(token) => token
             .text
             .parse::<i64>()

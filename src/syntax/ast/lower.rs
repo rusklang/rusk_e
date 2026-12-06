@@ -7,10 +7,10 @@ use crate::{
     syntax::parser::{
         Cst,
         rusk_grammar_trait::{
-            Additive, Arguments, AssignmentOperator, Bindings, BitAnd, BitOr, BitXor, Block,
-            CallArguments, CallStatementTail, Compared, Comparison, DoEnd, ElseBranch, ElseValue,
-            Expression as CstExpression, Extremum, ExtremumOperator, ForHead, FunctionDeclaration,
-            IfExpression, IfStatement, IndexedRep, InputTarget, Item, LetPattern, Literal,
+            Additive, Arguments, ArmValue, AssignmentOperator, Bindings, BitAnd, BitOr, BitXor,
+            Block, CallArguments, CallStatementTail, Compared, Comparison, DoEnd, ElseBranch,
+            ElseValue, Expression as CstExpression, Extremum, ExtremumOperator, ForHead,
+            FunctionDeclaration, IfExpression, IfStatement, IndexedRep, InputTarget, Item, Literal,
             LogicalAnd, LoopForm, MethodCall, Multiplicative, NamedValue, Pattern as CstPattern,
             PatternGuard, Postfix, PostfixPart, Primary, Product, RepBounds, RepHead, Shift,
             ShiftOperator, Statement as CstStatement, Sum, TypeName as CstTypeName, Unary,
@@ -148,6 +148,27 @@ impl Lowering<'_, '_> {
 
     fn lower_statement(&self, statement: &CstStatement<'_>) -> Statement {
         match statement {
+            CstStatement::MatchStatement(node) => {
+                let m = &node.match_statement;
+                Statement::Match(super::Match {
+                    position: self.position(&m.match_keyword.match_keyword),
+                    subject: Box::new(self.lower_expression(&m.expression)),
+                    arms: m
+                        .match_statement_list
+                        .iter()
+                        .map(|part| {
+                            let arm = &part.statement_arm;
+                            (
+                                self.guarded_pattern(
+                                    &arm.arm_head.pattern,
+                                    &arm.arm_head.pattern_guard,
+                                ),
+                                self.lower_block(&arm.block),
+                            )
+                        })
+                        .collect(),
+                })
+            }
             CstStatement::Declaration(statement) => Statement::Let {
                 pattern: self.pattern(&statement.declaration.pattern),
                 failure: statement
@@ -344,7 +365,8 @@ impl Lowering<'_, '_> {
             Condition::PatternCondition(part) => {
                 let pattern = &part.pattern_condition;
                 super::Condition::Pattern {
-                    pattern: self.guarded_pattern(&pattern.let_pattern, &pattern.pattern_guard),
+                    pattern: self
+                        .guarded_pattern(&pattern.let_pattern.pattern, &pattern.pattern_guard),
                     value: self.lower_expression(&pattern.expression),
                 }
             }
@@ -353,11 +375,11 @@ impl Lowering<'_, '_> {
 
     fn guarded_pattern(
         &self,
-        pattern: &LetPattern<'_>,
+        pattern: &CstPattern<'_>,
         guard: &PatternGuard<'_>,
     ) -> GuardedPattern {
         GuardedPattern {
-            pattern: self.pattern(&pattern.pattern),
+            pattern: self.pattern(pattern),
             guard: guard
                 .pattern_guard_opt
                 .as_ref()
@@ -437,24 +459,26 @@ impl Lowering<'_, '_> {
             }
             LoopForm::ForStatement(statement) => {
                 let statement = &statement.for_statement;
-                let (binding, source) = match statement.for_head.as_ref() {
-                    ForHead::NamedFor(head) => {
-                        let head = &head.named_for;
-                        (
-                            ForBinding::Name(Some(self.lexeme(&head.name.identifier))),
-                            &head.for_source,
-                        )
-                    }
-                    ForHead::PatternFor(head) => {
-                        let head = &head.pattern_for;
-                        (
-                            ForBinding::Pattern(
-                                self.guarded_pattern(&head.let_pattern, &head.pattern_guard),
-                            ),
-                            &head.for_source,
-                        )
-                    }
-                };
+                let (binding, source) =
+                    match statement.for_head.as_ref() {
+                        ForHead::NamedFor(head) => {
+                            let head = &head.named_for;
+                            (
+                                ForBinding::Name(Some(self.lexeme(&head.name.identifier))),
+                                &head.for_source,
+                            )
+                        }
+                        ForHead::PatternFor(head) => {
+                            let head = &head.pattern_for;
+                            (
+                                ForBinding::Pattern(self.guarded_pattern(
+                                    &head.let_pattern.pattern,
+                                    &head.pattern_guard,
+                                )),
+                                &head.for_source,
+                            )
+                        }
+                    };
                 Statement::For {
                     label,
                     binding,
@@ -907,6 +931,35 @@ impl Lowering<'_, '_> {
 
     fn lower_primary(&self, primary: &Primary<'_>) -> Expression {
         match primary {
+            Primary::MatchExpression(node) => {
+                let m = &node.match_expression;
+                Expression::Match(super::Match {
+                    position: self.position(&m.match_keyword.match_keyword),
+                    subject: Box::new(self.lower_expression(&m.expression)),
+                    arms: m
+                        .match_expression_list
+                        .iter()
+                        .map(|part| {
+                            let arm = &part.value_arm;
+                            let body = match arm.arm_value.as_ref() {
+                                ArmValue::ValueBlockArmValueOpt(block) => {
+                                    self.lower_expression(&block.value_block.expression)
+                                }
+                                ArmValue::ExpressionListComma(expr) => {
+                                    self.lower_expression(&expr.expression)
+                                }
+                            };
+                            (
+                                self.guarded_pattern(
+                                    &arm.arm_head.pattern,
+                                    &arm.arm_head.pattern_guard,
+                                ),
+                                body,
+                            )
+                        })
+                        .collect(),
+                })
+            }
             Primary::VectorLiteral(literal) => self.lower_vector(&literal.vector_literal),
             Primary::Literal(part) => self.lower_literal(&part.literal),
             Primary::NamedValue(value) => self.lower_named_value(&value.named_value),

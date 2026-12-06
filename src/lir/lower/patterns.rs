@@ -5,6 +5,47 @@ use crate::{
 };
 
 impl FunctionLowering {
+    pub(super) fn match_arms<T>(
+        &mut self,
+        branches: &hir::Match<T>,
+        mut emit_body: impl FnMut(&mut Self, &T) -> bool,
+    ) -> bool {
+        let source = self.value(&branches.subject);
+        let subject = self.snapshot(source);
+        let mut join = None;
+        for (index, arm) in branches.arms.iter().enumerate() {
+            let matched = self.match_pattern(subject, &arm.pattern);
+            let next = if index + 1 < branches.arms.len() {
+                let success = self.new_block();
+                let next = self.new_block();
+                self.branch(matched, success, next);
+                self.start_block(success);
+                if let Some(guard) = &arm.guard {
+                    let value = self.value(guard);
+                    let body = self.new_block();
+                    self.branch(value, body, next);
+                    self.start_block(body);
+                }
+                Some(next)
+            } else {
+                // Exhaustiveness guarantees the last pattern succeeds on the remaining values.
+                debug_assert!(arm.guard.is_none());
+                None
+            };
+            if emit_body(self, &arm.body) {
+                let done = *join.get_or_insert_with(|| self.new_block());
+                self.end_block(Terminator::Jump(done));
+            }
+            if let Some(next) = next {
+                self.start_block(next);
+            }
+        }
+        if let Some(done) = join {
+            self.start_block(done);
+        }
+        join.is_some()
+    }
+
     pub(super) fn match_pattern(&mut self, subject: Operand, pattern: &hir::Pattern) -> Operand {
         match pattern {
             hir::Pattern::Bind(id) => {

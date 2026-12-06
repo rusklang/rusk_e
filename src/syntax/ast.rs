@@ -46,6 +46,7 @@ pub(crate) enum OutputMode {
 
 pub(crate) enum Statement {
     Block(Vec<Statement>),
+    Match(Match<Vec<Statement>>),
     Let {
         pattern: Pattern,
         failure: Option<(Position, Vec<Statement>)>,
@@ -99,6 +100,12 @@ pub(crate) enum Condition {
         pattern: GuardedPattern,
         value: Expression,
     },
+}
+
+pub(crate) struct Match<T> {
+    pub(crate) position: Position,
+    pub(crate) subject: Box<Expression>,
+    pub(crate) arms: Vec<(GuardedPattern, T)>,
 }
 
 pub(crate) struct GuardedPattern {
@@ -159,6 +166,7 @@ pub(crate) struct Call {
 }
 
 pub(crate) enum Expression {
+    Match(Match<Expression>),
     Int(Lexeme),
     Char(Lexeme),
     Str(Lexeme),
@@ -235,6 +243,7 @@ impl Expression {
             | Self::Coalesce { position, .. }
             | Self::Index { position, .. } => *position,
             Self::Call(call) => call.name.position,
+            Self::Match(expr) => expr.position,
             Self::If { origin, .. } => match origin {
                 IfOrigin::Written(position) | IfOrigin::Logical(position) => *position,
             },

@@ -5,7 +5,7 @@ mod types;
 
 pub(crate) use flow::flow;
 pub(crate) use ir::{
-    Argument, Call, ComparisonOp, ForSource, Function, FunctionId, IntegerOp, LocalId, OutputMode,
-    Pattern, Program, Statement, Type, Value,
+    Argument, Call, ComparisonOp, ForSource, Function, FunctionId, IntegerOp, LocalId, Match,
+    MatchArm, OutputMode, Pattern, Program, Statement, Type, Value,
 };
 pub(crate) use lower::lower;

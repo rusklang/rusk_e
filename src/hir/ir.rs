@@ -24,7 +24,19 @@ pub(crate) use super::types::Type;
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) struct LocalId(pub(crate) usize);
 
+pub(crate) struct Match<T> {
+    pub(crate) subject: Box<Value>,
+    pub(crate) arms: Vec<MatchArm<T>>,
+}
+
+pub(crate) struct MatchArm<T> {
+    pub(crate) pattern: Pattern,
+    pub(crate) guard: Option<Value>,
+    pub(crate) body: T,
+}
+
 pub(crate) enum Statement {
+    Match(Match<Vec<Statement>>),
     Assign {
         destination: LocalId,
         value: Value,
@@ -121,6 +133,10 @@ impl Pattern {
 }
 
 pub(crate) enum Value {
+    Match {
+        branches: Match<Value>,
+        result: Type,
+    },
     Optional {
         element: Type,
         value: Option<Box<Value>>,
@@ -251,6 +267,9 @@ impl Value {
                 inferable,
                 ..
             } => *inferable && elements.iter().all(Self::needs_vector_type),
+            Self::Match { branches, .. } => {
+                branches.arms.iter().all(|arm| arm.body.needs_vector_type())
+            }
             Self::RepeatVector { value, .. } => value.needs_vector_type(),
             Self::If {
                 then_value,
@@ -288,6 +307,12 @@ impl Value {
                     .max()
                     .unwrap_or(0)
             }
+            Self::Match { branches, .. } => branches
+                .arms
+                .iter()
+                .map(|arm| arm.body.minimum_vector_depth())
+                .max()
+                .unwrap_or(0),
             Self::RepeatVector { value, .. } => 1 + value.minimum_vector_depth(),
             Self::If {
                 then_value,
@@ -307,6 +332,12 @@ impl Value {
 
     fn apply_vector_type(&mut self, expected: Type) {
         match self {
+            Self::Match { branches, result } => {
+                *result = expected.clone();
+                for arm in &mut branches.arms {
+                    arm.body.apply_vector_type(expected.clone());
+                }
+            }
             Self::Vector { ty, elements, .. } => {
                 *ty = expected.clone();
                 for value in elements {
@@ -379,6 +410,14 @@ impl Value {
             Self::Coalesce {
                 option, fallback, ..
             } => option.may_write(local) || fallback.may_write(local),
+            Self::Match { branches, .. } => {
+                branches.subject.may_write(local)
+                    || branches.arms.iter().any(|arm| {
+                        arm.pattern.binds(local)
+                            || arm.guard.as_ref().is_some_and(|g| g.may_write(local))
+                            || arm.body.may_write(local)
+                    })
+            }
             Self::Matches { subject, pattern } => pattern.binds(local) || subject.may_write(local),
             Self::TryRead { .. }
             | Self::ReadLine(_)
@@ -409,7 +448,9 @@ impl Value {
                 Type::Bool
             }
             Self::Local(LocalId(index)) => locals[*index].clone(),
-            Self::Call { result, .. } | Self::If { result, .. } => result.clone(),
+            Self::Call { result, .. } | Self::If { result, .. } | Self::Match { result, .. } => {
+                result.clone()
+            }
         }
     }
 }

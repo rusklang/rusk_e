@@ -1,0 +1,174 @@
+use super::{
+    Lowering, lower_condition, lower_expected, lower_expression, patterns::resolve_pattern,
+};
+use crate::{
+    hir::{LocalId, Match, MatchArm, Pattern, Type, Value},
+    syntax::ast,
+};
+use std::collections::{HashMap, HashSet};
+
+#[derive(Hash, PartialEq, Eq)]
+enum Literal {
+    Int(i64),
+    Bool(bool),
+    Char(u8),
+    Str(Vec<u8>),
+}
+
+// Option has one payload. Each Some adds one level of coverage, while None and
+// scalar literals cover individual cases at their own level.
+#[derive(Default)]
+struct Coverage {
+    all: bool,
+    none: bool,
+    some: Option<Box<Self>>,
+    literals: HashSet<Literal>,
+}
+
+impl Coverage {
+    fn missing(&self, ty: &Type) -> Option<String> {
+        if self.all {
+            return None;
+        }
+        match ty {
+            Type::Bool => [false, true]
+                .into_iter()
+                .find(|b| !self.literals.contains(&Literal::Bool(*b)))
+                .map(|b| b.to_string()),
+            Type::Char => (0..=127)
+                .find(|c| !self.literals.contains(&Literal::Char(*c)))
+                .map(|c| format!("Char({c})")),
+            Type::Option(_) if !self.none => Some("None".into()),
+            Type::Option(element) => match &self.some {
+                Some(inner) => inner.missing(element).map(|w| format!("Some({w})")),
+                None => Some("Some(_)".into()),
+            },
+            _ => Some("_".into()),
+        }
+    }
+
+    fn admit(&mut self, pattern: &Pattern, ty: &Type, guarded: bool) -> bool {
+        if self.all {
+            return false;
+        }
+        match pattern {
+            Pattern::Wildcard | Pattern::Bind(_) => {
+                let useful = self.missing(ty).is_some();
+                self.all = !guarded;
+                useful
+            }
+            Pattern::None => {
+                let useful = !self.none;
+                self.none |= !guarded;
+                useful
+            }
+            Pattern::Some(inner) => {
+                let Type::Option(element) = ty else {
+                    unreachable!("typed Some pattern")
+                };
+                self.some
+                    .get_or_insert_with(Default::default)
+                    .admit(inner, element, guarded)
+            }
+            Pattern::Literal(value) => {
+                let literal = match value.as_ref() {
+                    Value::Int(n) => Literal::Int(*n),
+                    Value::Bool(b) => Literal::Bool(*b),
+                    Value::Char(c) => Literal::Char(*c),
+                    Value::Str { bytes, .. } => Literal::Str(bytes.clone()),
+                    _ => unreachable!("literal pattern"),
+                };
+                if guarded {
+                    !self.literals.contains(&literal)
+                } else {
+                    self.literals.insert(literal)
+                }
+            }
+        }
+    }
+}
+
+pub(super) fn lower_match<'ast, B, T>(
+    m: &'ast ast::Match<B>,
+    bindings: &HashMap<&'ast str, LocalId>,
+    locals: &mut Vec<Type>,
+    context: &Lowering<'_, '_>,
+    mut lower_body: impl FnMut(
+        &'ast B,
+        &mut HashMap<&'ast str, LocalId>,
+        &mut Vec<Type>,
+    ) -> Result<T, String>,
+) -> Result<Match<T>, String> {
+    let subject = lower_expression(&m.subject, bindings, locals, context)?;
+    let ty = subject.ty(locals);
+    let mut coverage = Coverage::default();
+    let mut arms = Vec::new();
+    for (arm, body) in &m.arms {
+        let mut names = Vec::new();
+        let pattern = resolve_pattern(
+            &arm.pattern,
+            ty.clone(),
+            bindings,
+            &mut names,
+            locals,
+            context,
+        )?;
+        if !coverage.admit(&pattern, &ty, arm.guard.is_some()) {
+            return Err(arm
+                .pattern
+                .position()
+                .diagnostic(context.sources, "unreachable match arm"));
+        }
+        let mut scope = bindings.clone();
+        scope.extend(names.into_iter().map(|b| (b.name.text.as_str(), b.local)));
+        let guard = arm
+            .guard
+            .as_ref()
+            .map(|g| lower_condition(g, &scope, locals, context))
+            .transpose()?;
+        let body = lower_body(body, &mut scope, locals)?;
+        arms.push(MatchArm {
+            pattern,
+            guard,
+            body,
+        });
+    }
+    if let Some(missing) = coverage.missing(&ty) {
+        return Err(m.position.diagnostic(
+            context.sources,
+            format!("non-exhaustive match; missing: {missing}"),
+        ));
+    }
+    Ok(Match {
+        subject: Box::new(subject),
+        arms,
+    })
+}
+
+pub(super) fn lower_match_value(
+    m: &ast::Match<ast::Expression>,
+    bindings: &HashMap<&str, LocalId>,
+    locals: &mut Vec<Type>,
+    context: &Lowering<'_, '_>,
+    expected: Option<Type>,
+) -> Result<Value, String> {
+    let mut branches = lower_match(m, bindings, locals, context, |expr, scope, locals| {
+        lower_expected(expr, scope, locals, context, expected.clone())
+    })?;
+    let values = branches.arms.iter().map(|arm| &arm.body);
+    let result = values
+        .clone()
+        .find(|v| !v.needs_vector_type())
+        .or_else(|| values.max_by_key(|v| v.ty(locals).vector_depth()))
+        .expect("exhaustive match has an arm")
+        .ty(locals);
+    for (arm, (_, source)) in branches.arms.iter_mut().zip(&m.arms) {
+        arm.body.infer_vector_type(result.clone());
+        if arm.body.ty(locals) != result {
+            return Err(source
+                .position()
+                .diagnostic(context.sources, "match arms must have the same type"));
+        }
+    }
+    Ok(Value::Match { branches, result })
+}
