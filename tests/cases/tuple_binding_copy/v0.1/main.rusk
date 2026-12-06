@@ -1,0 +1,6 @@
+fn pair(x:Int)->(Int,Str) { return (x,"hello"); }
+let x:=1; let p:=pair(x);
+let (a,b):=p; a=3; wt x,b,p[0];
+let (c,d) = p; c=4; d[0]='H'; wt x,b,c,d;
+let (first,(second,_)) := (5,(6,7)); wt first,second;
+let typed:(Vec<Int>,Int) = ([],8); typed[0].push_back(9); wt typed;

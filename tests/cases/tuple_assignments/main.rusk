@@ -1,0 +1,9 @@
+let a = 1; let b = 2; let held = a;
+(a, b) = (b, a); wt a, b, held;
+(a, b) = (b, a); a = 3; wt a, b, held;
+let x = 0; let y = "";
+(x, y) = (4, "ok"); wt x, y;
+let p = (5, 6); let old = p[0]; p[0] = 7; old = 8; wt p, old;
+let array = [9];
+(a, array[0]) = (array[0], a); wt a, array;
+(a, b) = (10, 20); let result = (a, b); result[0] = 11; wt a, b, result;

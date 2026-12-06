@@ -3241,6 +3241,16 @@
         "lib/data_structures/unionfind.rusk",
         "tests/judge_samples.py"
       ]
+    },
+    "tests/tuples.rs": {
+      "status": "migration",
+      "note": "旧4テストを回帰台帳に個別対応。旧版の共有先と ε の値コピーとの差、代入式の移行例を両版別の期待値で検査し、全13不正ソースの診断を照合。",
+      "tests": [
+        "tests/cases/tuple_binding_copy/main.rusk",
+        "tests/cases/tuple_iteration_copy/main.rusk",
+        "tests/cases/tuple_assignments/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "operators": {
@@ -4488,6 +4498,32 @@
       "note": "Step と (Step, Step) の結果型で読取関数を選択する。入れ子の読取順と前者より後者が優先されることを両バックエンドで検査。旧版の外部 C++ による副作用の記録は未移植。",
       "tests": [
         "tests/cases/custom_tuple_readers/main.rusk"
+      ]
+    },
+    "tests/tuples.rs::tuples_preserve_sharing_and_support_copy_destructuring": {
+      "status": "migration",
+      "note": "旧版の共有分解とコピー分解を原文で実行し、ε の通常の分解宣言が再帰的なコピーになる差を照合。",
+      "tests": [
+        "tests/cases/tuple_binding_copy/main.rusk",
+        "tests/cases/tuple_binding_copy/v0.1/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/tuples.rs::destructuring_assignment_snapshots_rhs_and_returns_target_sharing": {
+      "status": "migration",
+      "note": "右辺を一度保持する交換、添字への分解代入と更新を照合。旧版の共有先を返す代入式と未初期化宣言は、ε の移行例では代入文・コピー・初期化済み変数に分ける。",
+      "tests": [
+        "tests/cases/tuple_assignments/main.rusk",
+        "tests/cases/tuple_assignments/v0.1/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/tuples.rs::tuple_diagnostics_are_reported_by_rusk": {
+      "status": "migration",
+      "note": "固定版の全13不正ソースを読み取り、旧版の原文と ε の値宣言表記でコンパイル失敗・ソースパス・未出力を照合する。一部は ε の未初期化宣言・代入式が未対応のため構文解析で拒否する。",
+      "tests": [
+        "src/compiler.rs",
+        "tests/verify.py"
       ]
     }
   }

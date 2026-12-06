@@ -342,7 +342,7 @@ def compare_regressions(rusk, work, reference_root):
     programs = [work / name for name in ("io-old", "io-llvm-o0", "io-llvm-o2", "io-cpp")]
     total = 0
     for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "io_integer_edge", "read_existing", "block_control",
-                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "match", "or_patterns", "ordering", "enum_tags", "union_find", "rollback_union_find", "rollback_history_copy", "prime_sieve_api", "tuple_iteration_copy", "custom_tuple_readers", "tuple_input_errors", "potential_union_find", "value_arrays", "type_aliases", "ref_migration", "rebind_slots", "ordered_extrema", "integer_extrema_division", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "scalar_math"):
+                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "match", "or_patterns", "ordering", "enum_tags", "union_find", "rollback_union_find", "rollback_history_copy", "prime_sieve_api", "tuple_iteration_copy", "tuple_binding_copy", "tuple_assignments", "custom_tuple_readers", "tuple_input_errors", "potential_union_find", "value_arrays", "type_aliases", "ref_migration", "rebind_slots", "ordered_extrema", "integer_extrema_division", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "scalar_math"):
         group = CASES / name
         source = group / "main.rusk"
         original = reference_root / "tests/fixtures/language/control_flow.rusk" if name == "block_control" else source.resolve()
@@ -405,6 +405,27 @@ def compare_ambiguous_calls(rusk, work, reference_root):
         source.write_text(f"{declarations}\n{call}\n")
         compare_compile_failure(rusk, reference_root, source, diagnostic, line=2)
     print(f"overload diagnostics: {len(cases)} ambiguous calls checked against rusk_c", flush=True)
+
+
+def compare_tuple_diagnostics(rusk, work, reference_root):
+    source = work / "invalid-tuple.rusk"
+    old = reference_root / "target/release/rusk"
+    # Use the complete negative corpus in the pinned compiler's tuple suite.
+    suite = (reference_root / "tests/tuples.rs").read_text()
+    body = suite.split("fn tuple_diagnostics_are_reported_by_rusk()", 1)[1].split("\n    ] {", 1)[0]
+    cases = re.findall(r'^        "([^"\\]+)",$', body, re.MULTILINE)
+    if len(cases) != 13:
+        raise RuntimeError("unexpected pinned tuple diagnostic corpus")
+    for case in cases:
+        for compiler, mode, text, suffix in [(old, "compile", case, ".cpp"),
+                                            (rusk, "transpile", case.replace(":=", "="), ".ll")]:
+            artifact = source.with_suffix(suffix)
+            source.write_text(text)
+            result = subprocess.run([compiler, mode, source, "-o", artifact],
+                                    capture_output=True, text=True, timeout=30)
+            if result.returncode != 1 or str(source) not in result.stderr or artifact.exists():
+                raise RuntimeError(f"{compiler}: expected located compile failure for {text}: {result.stderr}")
+    print(f"tuples: {len(cases)} invalid programs rejected with source locations and no output by both compilers", flush=True)
 
 
 def compare_type_alias_errors(rusk, work, reference_root):
@@ -512,6 +533,21 @@ def benchmark_input(name, stdin, expected):
         expected.write(f"{count}\n")
         return f"n={n}, q={n}"
 
+    if name == "abc177_e":
+        # No pair shares a prime, so the solution must factor every element.
+        limit, count = 1_000_000, 200_000
+        prime = bytearray([1]) * (limit + 1)
+        for divisor in range(2, 1001):
+            if prime[divisor]:
+                start = divisor * divisor
+                prime[start::divisor] = bytes((limit - start) // divisor + 1)
+        values = [x for x in range(2, limit + 1) if prime[x]]
+        values.extend([1] * (count - len(values)))
+        rng.shuffle(values)
+        stdin.write(f"{count}\n" + " ".join(map(str, values)) + "\n")
+        expected.write("pairwise coprime\n")
+        return f"n={count}, max={max(values)}"
+
     if name == "unionfind":
         # At each level the two halves are connected internally and still disjoint.
         n = 1 << 17
@@ -544,6 +580,8 @@ def benchmark(rusk, work, reference):
                   for name in ("static_range_sum", "binary_search", "grid_bfs")]
     unionfind = Path("verification/library_checker/unionfind.test.rusk")
     benchmarks.append(("unionfind", unionfind, unionfind))
+    coprime = Path("examples/atcoder/abc/abc177/abc177_e.rusk")
+    benchmarks.append(("abc177_e", coprime, coprime))
     for name, source, original in benchmarks:
         stdin, expected, output, memory = (work / name for name in ("input", "expected", "output", "rss"))
         with stdin.open("w") as data, expected.open("w") as answers:
@@ -607,6 +645,7 @@ def main():
             compare_regressions(rusk, work, reference)
             compare_ambiguous_calls(rusk, work, reference)
             compare_type_alias_errors(rusk, work, reference)
+            compare_tuple_diagnostics(rusk, work, reference)
             compare_shared_integer_sources(rusk, work, reference)
         elif args.mode == "sanitizers":
             validate_programs(rusk, work, args.backend)

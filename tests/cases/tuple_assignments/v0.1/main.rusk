@@ -1,0 +1,9 @@
+let a:=1; let b:=2; let held:=a;
+(a,b)=(b,a); wt a,b,held;
+(a,b):=(b,a); a=3; wt a,b,held;
+let x:Int; let y:Str;
+(x,y):=(4,"ok"); wt x,y;
+let p:=(5,6); let old:=p[0]; p[0]:=7; old=8; wt p,old;
+let array:=[9];
+(a,array[0])=(array[0],a); wt a,array;
+let result:=((a,b):=(10,20)); result[0]=11; wt a,b,result;
