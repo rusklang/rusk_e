@@ -205,10 +205,10 @@ pub(crate) enum Value {
         option: Box<Value>,
         position: Position,
     },
-    Coalesce {
-        element: Type,
-        option: Box<Value>,
-        fallback: Box<Value>,
+    WithLocal {
+        local: LocalId,
+        value: Box<Value>,
+        body: Box<Value>,
     },
     Matches {
         subject: Box<Value>,
@@ -500,9 +500,7 @@ impl Value {
             Self::Vector { elements, .. } => elements.iter().any(|value| value.may_write(local)),
             Self::Optional { value, .. } => value.as_ref().is_some_and(|v| v.may_write(local)),
             Self::Unwrap { option, .. } => option.may_write(local),
-            Self::Coalesce {
-                option, fallback, ..
-            } => option.may_write(local) || fallback.may_write(local),
+            Self::WithLocal { value, body, .. } => value.may_write(local) || body.may_write(local),
             Self::Match { branches, .. } => {
                 branches.subject.may_write(local)
                     || branches.arms.iter().any(|arm| {
@@ -530,7 +528,8 @@ impl Value {
             Self::Optional { element, .. } | Self::TryRead { element, .. } => {
                 Type::option_of(element.clone())
             }
-            Self::Unwrap { element, .. } | Self::Coalesce { element, .. } => element.clone(),
+            Self::Unwrap { element, .. } => element.clone(),
+            Self::WithLocal { body, .. } => body.ty(locals),
             Self::Record { ty, .. } | Self::Field { ty, .. } => ty.clone(),
             Self::Variant { kind, .. } => Type::Enum(kind.clone()),
             Self::Int(_) | Self::Length(_) | Self::CountBits(_, _) => Type::Int,

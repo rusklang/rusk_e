@@ -17,7 +17,7 @@ pub(super) enum ResolvedCall {
 
 // Use types already apparent at the call site to contextualize nested generic
 // calls without lowering arguments twice or changing their evaluation order.
-fn known_argument_type(
+pub(super) fn known_argument_type(
     argument: &ast::Expression,
     bindings: &HashMap<&str, LocalId>,
     locals: &[Type],
@@ -58,6 +58,8 @@ pub(super) fn argument_hints(
     let mut candidates = context
         .signatures
         .named(name)
+        // Option supplies its own contextual payload hint after user candidates.
+        .filter(|d| d.function.origin != ast::FunctionOrigin::Intrinsic)
         .filter_map(|d| d.argument_hints(&known, explicit, expected.clone()));
     let mut hints = candidates
         .next()
@@ -116,19 +118,26 @@ pub(super) fn lower_call(
         .first()
         .cloned()
         .or_else(|| expected.as_ref().and_then(Type::option_element));
-    if arguments.len() == 1 && hints[0].is_none() {
-        if name.text == "Some" {
-            hints[0] = element_hint.clone();
-        }
-        if matches!(name.text.as_str(), "is_some" | "is_none") {
-            hints[0] = explicit.first().cloned().map(Type::option_of);
-        }
-        if name.text == "unwrap" {
-            hints[0] = explicit
-                .first()
-                .cloned()
-                .or_else(|| expected.clone())
-                .map(Type::option_of);
+    if let [argument] = arguments.as_slice() {
+        let hint = &mut hints[0];
+        match name.text.as_str() {
+            "Some" if hint.is_none() => *hint = element_hint.clone(),
+            "is_some" | "is_none" | "unwrap" | "__coalesce_test__" | "__coalesce_value__"
+            | "__unwrap__" => {
+                let element = match name.text.as_str() {
+                    "is_some" | "is_none" | "__coalesce_test__" => explicit.first().cloned(),
+                    _ => explicit.first().cloned().or_else(|| expected.clone()),
+                };
+                *hint = super::coalescing::operand_hint(
+                    argument,
+                    hint.take(),
+                    element,
+                    bindings,
+                    locals,
+                    context,
+                );
+            }
+            _ => {}
         }
     }
     let mut values = arguments
@@ -249,8 +258,15 @@ pub(super) fn lower_call(
         };
         return Ok(ResolvedCall::BuiltinValue(result));
     }
-    if matches!(name.text.as_str(), "is_some" | "is_none" | "unwrap")
-        && values.len() == 1
+    if matches!(
+        name.text.as_str(),
+        "is_some"
+            | "is_none"
+            | "unwrap"
+            | "__unwrap__"
+            | "__coalesce_test__"
+            | "__coalesce_value__"
+    ) && values.len() == 1
         && let Some(element) = values[0].ty(locals).option_element()
     {
         if !explicit.is_empty() && explicit.as_slice() != std::slice::from_ref(&element) {
@@ -260,24 +276,7 @@ pub(super) fn lower_call(
                 format!("expected Option<{:?}>", explicit[0]),
             ));
         }
-        let option = Box::new(values.pop().unwrap());
-        let result = match name.text.as_str() {
-            "unwrap" => Value::Unwrap {
-                element,
-                option,
-                position: name.position,
-            },
-            _ => Value::Compare {
-                op: crate::hir::Relation::Native(if name.text == "is_none" {
-                    ComparisonOp::Equal
-                } else {
-                    ComparisonOp::NotEqual
-                }),
-                left: Box::new(Value::Length(option)),
-                right: Box::new(Value::Int(0)),
-                rest: Vec::new(),
-            },
-        };
+        let result = super::coalescing::option_operation(name, values.pop().unwrap(), element);
         return Ok(ResolvedCall::BuiltinValue(result));
     }
     if !explicit.is_empty() {
@@ -693,6 +692,11 @@ pub(super) fn resolve_overload(
             return Err(error(sources, name, format!("{kind} to '{}'", name.text)));
         }
         let (decl, types) = matches.pop().unwrap();
+        // The standard Option hooks participate in ordinary overload ranking.
+        // Emit the intrinsic at its call site to retain the diagnostic position.
+        if decl.function.origin == ast::FunctionOrigin::Intrinsic {
+            return Ok(None);
+        }
         let signature = context
             .signatures
             .instantiate(decl, types, name.position, sources)?;

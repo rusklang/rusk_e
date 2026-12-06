@@ -83,6 +83,9 @@ wt n * 2;
 
 値がない場合は `Option<T>` を使います。`Some(value)` は値をコピーして格納し、`None::<Int>()` と `Option::<Int>()` は空の `Option<Int>` を作ります。代入先や戻り値で型が決まる場合は `None` と書けます。`value ?? fallback` は空の場合だけ右辺を評価します。`value?!` と `value.unwrap()` は中身をコピーして取り出し、空ならその位置で実行時エラーになります。
 
+独自型でも `x ?? fallback` を使えます。`__coalesce_test__(x) -> Bool` が真なら `__coalesce_value__(x)` を呼び、偽なら右辺を評価します。左辺の式は1回だけ評価します。`x?!` は独立したフック `__unwrap__(x)` を呼びます。フックの引数と戻り値にも通常のコピーと `ref` の規則が適用されます。
+
+
 ```rusk
 let scores: Vec<Int> = [];
 while let Some(n) = try_read::<Int>() { scores.push_back(n); }

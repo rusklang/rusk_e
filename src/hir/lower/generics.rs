@@ -323,6 +323,16 @@ impl<'ast> Declaration<'ast> {
         })
     }
 
+    pub(super) fn returns_option(&self) -> bool {
+        match &self.result {
+            Some(Pattern::Concrete(ty)) => ty.option_element().is_some(),
+            Some(Pattern::Parameter { layers, .. } | Pattern::Tuple { layers, .. }) => {
+                matches!(layers.first(), Some(Layer::Option))
+            }
+            None => false,
+        }
+    }
+
     pub(super) fn concrete(&self) -> bool {
         self.function.type_parameters.is_empty()
     }
@@ -348,17 +358,19 @@ impl<'ast> Declaration<'ast> {
             return None;
         }
         let mut types = self.initial_types(explicit)?;
+        let result_directed = matches!(
+            self.function.name.text.as_str(),
+            "__read__" | "__unwrap__" | "__coalesce_value__" | "__coalesce_test__"
+        );
         if let Some(expected) = expected {
             if let Some(result) = &self.result {
                 if !result.infer(expected.clone(), &mut types) {
                     return None;
                 }
-                if self.function.name.text == "__read__"
-                    && result.substitute(&types).is_some_and(|ty| ty != expected)
-                {
+                if result_directed && result.substitute(&types).is_some_and(|ty| ty != expected) {
                     return None;
                 }
-            } else if self.function.name.text == "__read__" {
+            } else if result_directed {
                 return None;
             }
         }

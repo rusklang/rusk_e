@@ -9,6 +9,7 @@ pub(super) struct Module {
     pub(super) path: &'static str,
     source: &'static str,
     private: &'static [&'static str],
+    intrinsics: &'static [&'static str],
 }
 
 macro_rules! module {
@@ -17,12 +18,17 @@ macro_rules! module {
             path: concat!("<stdlib/", $path, ">"),
             source: include_str!(concat!("../../lib/", $path)),
             private: &[$($helper),*],
+            intrinsics: &[],
         }
     };
 }
 
 const MODULES: &[Module] = &[
     module!("core/objects.rusk"),
+    Module {
+        intrinsics: &["__coalesce_test__", "__coalesce_value__", "__unwrap__"],
+        ..module!("collections/option.rusk")
+    },
     module!("collections/vec-comparison.rusk"),
     module!("core/ordering.rusk", "ordering_rank", "compare_values"),
     module!("collections/value-array.rusk"),
@@ -96,7 +102,9 @@ impl Module {
                 program.library_types.push(ty)
             }
             ast::Item::Function(mut function) => {
-                function.origin = if self.private.contains(&function.name.text.as_str()) {
+                function.origin = if self.intrinsics.contains(&function.name.text.as_str()) {
+                    ast::FunctionOrigin::Intrinsic
+                } else if self.private.contains(&function.name.text.as_str()) {
                     ast::FunctionOrigin::LibraryPrivate
                 } else {
                     ast::FunctionOrigin::Library

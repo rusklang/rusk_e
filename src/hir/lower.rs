@@ -1,4 +1,5 @@
 mod calls;
+mod coalescing;
 mod comparison;
 mod type_declarations;
 use calls::{ResolvedCall, lower_call};
@@ -834,46 +835,13 @@ fn lower_expected(
                 position: name.position,
             })
         }
-        ast::Expression::Unwrap { position, option }
-        | ast::Expression::Coalesce {
-            position, option, ..
-        } => {
-            let option = lower_expected(
-                option,
-                bindings,
-                locals,
-                context,
-                expected.map(Type::option_of),
-            )?;
-            let element = option
-                .ty(locals)
-                .option_element()
-                .ok_or_else(|| position.diagnostic(sources, "expected an Option operand"))?;
-            let option = Box::new(option);
-            if let ast::Expression::Coalesce { fallback, .. } = expression {
-                let mut value =
-                    lower_expected(fallback, bindings, locals, context, Some(element.clone()))?;
-                value.infer_vector_type(element.clone());
-                let value = require_type(
-                    value,
-                    element.clone(),
-                    locals,
-                    fallback.position(),
-                    sources,
-                    "incompatible Option fallback",
-                )?;
-                return Ok(Value::Coalesce {
-                    element,
-                    option,
-                    fallback: Box::new(value),
-                });
-            }
-            Ok(Value::Unwrap {
-                element,
-                option,
-                position: *position,
-            })
-        }
+        ast::Expression::Coalesce {
+            position,
+            option,
+            fallback,
+        } => coalescing::lower(
+            *position, option, fallback, bindings, locals, context, expected,
+        ),
         ast::Expression::Name(name) => resolve(name, bindings, sources).map(Value::Local),
         ast::Expression::Vector { position, elements } => {
             let mut values = Vec::with_capacity(elements.len());

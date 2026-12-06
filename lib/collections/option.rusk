@@ -1,0 +1,4 @@
+// 標準 Option の演算フック。組み込み実装は呼び出し位置で不在を報告します。
+fn __coalesce_test__<T>(x: Option<T>) -> Bool { return x.is_some(); }
+fn __coalesce_value__<T>(x: Option<T>) -> T { return x.unwrap(); }
+fn __unwrap__<T>(x: Option<T>) -> T { return x.unwrap(); }

@@ -519,11 +519,14 @@ impl FunctionLowering<'_> {
                 self.fail_if(empty, RuntimeError::AbsentOption(*position));
                 self.vector_load(option, Operand::Int(0))
             }
-            hir::Value::Coalesce {
-                option,
-                fallback,
-                element,
-            } => self.coalesce(option, fallback, self.storage.ty(element)),
+            hir::Value::WithLocal { local, value, body } => {
+                let value = self.value(value);
+                self.operations.push(Operation::Assign {
+                    destination: LocalId(local.0),
+                    value,
+                });
+                self.value(body)
+            }
             hir::Value::Matches { subject, pattern } => {
                 let subject = self.value(subject);
                 self.match_pattern(subject, pattern)

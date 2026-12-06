@@ -1,0 +1,24 @@
+struct Choice { full: Bool; items: Vec<Int>; }
+fn __coalesce_test__(choice: Choice) -> Bool { wt "test"; return choice.full; }
+fn __coalesce_value__(choice: Choice) -> Vec<Int> { wt "value"; return choice.items; }
+fn __unwrap__(choice: Choice) -> Vec<Int> { wt "unwrap"; return choice.items; }
+fn make(full: Bool, ref visits: Int) -> Choice {
+    visits += 1;
+    return Choice {full: full, items: [visits]};
+}
+fn fallback(ref visits: Int) -> Vec<Int> { visits += 10; wt "fallback"; return [visits]; }
+let visits = 0;
+wt make(true, visits) ?? fallback(visits);
+wt make(false, visits) ?? fallback(visits);
+let choice = make(true, visits);
+let detached = choice ?? fallback(visits);
+detached[0] = 90;
+wt choice?![0], visits;
+let nested = make(false, visits) ?? make(true, visits) ?? fallback(visits);
+wt nested, visits;
+let std: Vec<Int> = None ?? [4];
+let empty: Vec<Char> = Some([]) ?? ['a'];
+wt std, empty.len(), __coalesce_test__(Some(0)), __coalesce_test__(None::<Int>());
+wt __coalesce_value__(Some(7)), __unwrap__::<Char>(Some('x'));
+fn __unwrap__<T>(pair: (Int,T)) -> T { return pair[1]; }
+wt (7, "tuple")?!;

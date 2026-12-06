@@ -1,0 +1,33 @@
+fn __coalesce_test__<T>(x: (Bool, Option<T>)) -> Bool { return x[0]; }
+fn __coalesce_value__<T>(x: (Bool, Option<T>)) -> T { return x[1].unwrap(); }
+fn __unwrap__<T>(x: (Bool, Option<T>)) -> T { return __coalesce_value__(x); }
+fn empty_choice<T>() -> (Bool, Option<T>) { return (false, None::<T>()); }
+fn full<T>(x: T) -> (Bool, Option<T>) { return (true, Some(x)); }
+fn alternate(ref visits: Int, n: Int) -> Vec<Int> { visits += 1; return [n]; }
+let visits = 0;
+let chosen = full([1]);
+let held = chosen ?? alternate(visits, 9);
+held[0] = 7;
+wt chosen?!, visits;
+let empty = empty_choice::<Vec<Int>>();
+wt empty ?? alternate(visits, 3), visits;
+let contextual: Int = empty_choice() ?? 8;
+let direct: Int = (false, None) ?? 9;
+let standard: Int = None ?? 10;
+let nested: Vec<Int> = Some([]) ?? [11];
+wt contextual, direct, standard, nested.len();
+let text = "ab";
+let saved = '?';
+{
+    let option = full(text[0]);
+    let detached = option ?? '?';
+    saved = detached;
+}
+text.push_back('!');
+wt saved, text;
+struct Envelope { item: Vec<Int>; }
+fn __unwrap__(x: Envelope) -> Vec<Int> { return x.item; }
+let wrapper = Envelope {item: [4]};
+let detached = wrapper?!;
+detached[0] = 6;
+wt wrapper.item;

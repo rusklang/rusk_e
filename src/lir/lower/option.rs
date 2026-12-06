@@ -1,7 +1,7 @@
 use super::FunctionLowering;
 use crate::{
     hir,
-    lir::{BinaryOp, LocalId, Operand, Operation, Terminator, Type},
+    lir::{LocalId, Operand, Operation, Terminator, Type},
     source::Position,
 };
 
@@ -45,38 +45,6 @@ impl FunctionLowering<'_> {
         self.end_block(Terminator::Jump(done));
         self.start_block(empty);
         self.store_option(dest, None, position);
-        self.end_block(Terminator::Jump(done));
-        self.start_block(done);
-        Operand::Local(dest)
-    }
-
-    pub(super) fn coalesce(
-        &mut self,
-        option: &hir::Value,
-        fallback: &hir::Value,
-        element: Type,
-    ) -> Operand {
-        let option = self.value(option);
-        let length = self.vector_length(option);
-        let present = self.binary(BinaryOp::NotEqual, length, Operand::Int(0), Type::Bool);
-        let dest = self.local(element);
-        let unwrap = self.new_block();
-        let otherwise = self.new_block();
-        let done = self.new_block();
-        self.branch(present, unwrap, otherwise);
-        self.start_block(unwrap);
-        let value = self.vector_load(option, Operand::Int(0));
-        self.operations.push(Operation::Assign {
-            destination: dest,
-            value,
-        });
-        self.end_block(Terminator::Jump(done));
-        self.start_block(otherwise);
-        let value = self.value(fallback);
-        self.operations.push(Operation::Assign {
-            destination: dest,
-            value,
-        });
         self.end_block(Terminator::Jump(done));
         self.start_block(done);
         Operand::Local(dest)

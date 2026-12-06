@@ -1983,6 +1983,30 @@
         "tests/cases/tree_api/main.rusk",
         "tests/cases/tree_errors/main.rusk"
       ]
+    },
+    "api-stdlib-203a87add5c9edbb": {
+      "status": "equivalent",
+      "note": "標準 Option の存在判定を直接呼ぶ場合と ?? の分岐の両方で検査した。",
+      "tests": [
+        "tests/cases/coalesce_protocols/main.rusk",
+        "tests/cases/coalesce_payloads/main.rusk"
+      ]
+    },
+    "api-stdlib-772308e4564dc948": {
+      "status": "migration",
+      "note": "直接呼び出しと ?! のいずれも Option の値をコピーする。空の標準 Option は呼び出し位置で失敗する。",
+      "tests": [
+        "tests/cases/coalesce_protocols/main.rusk",
+        "tests/cases/option_unwrap_error/main.rusk"
+      ]
+    },
+    "api-stdlib-9f17aee30088afa6": {
+      "status": "migration",
+      "note": "直接呼び出しと ?? の存在時の値取得を照合する。ε は取得結果をコピーする。",
+      "tests": [
+        "tests/cases/coalesce_protocols/main.rusk",
+        "tests/cases/coalesce_hook_error/main.rusk"
+      ]
     }
   },
   "verification": {
@@ -3588,6 +3612,14 @@
         "examples/atcoder/awc/awc0210/awc0210_e.rusk",
         "tests/judge_samples.py"
       ]
+    },
+    "tests/fixtures/runtime/coalesce_protocols.rusk": {
+      "status": "partial",
+      "note": "固定版のジェネリック enum・構造体の原文を rusk_c で実行し、ε のタプル・構造体への対応移植と比較。未選択側の抑制、文脈からの型推論と取り出した値の寿命を検査。旧版は共有、ε はコピーで配列更新後の出力が異なる。ジェネリック enum・構造体の原文は ε 側で未対応。",
+      "tests": [
+        "tests/cases/coalesce_payloads/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "operators": {
@@ -4006,19 +4038,26 @@
       ]
     },
     "??": {
-      "status": "partial",
-      "note": "標準 Option の短絡・右結合、または位置付きの不在エラーを検証。利用者定義の演算フックは未移植。",
+      "status": "migration",
+      "note": "左辺を1回評価し、__coalesce_test__ の Bool に従い値取得と右辺のどちらかを評価する。具体・ジェネリックの利用者フックに対応。取得した値は独立し、呼び出し元の変数を更新する引数は ref にする。",
       "tests": [
         "tests/cases/option_values/main.rusk",
-        "tests/cases/option_unwrap_error/main.rusk"
+        "tests/cases/option_unwrap_error/main.rusk",
+        "tests/cases/coalesce_protocols/main.rusk",
+        "tests/cases/coalesce_ref/main.rusk",
+        "tests/cases/coalesce_payloads/main.rusk"
       ]
     },
     "?!": {
-      "status": "partial",
-      "note": "標準 Option の短絡・右結合、または位置付きの不在エラーを検証。利用者定義の演算フックは未移植。",
+      "status": "migration",
+      "note": "__unwrap__ の通常の候補解決と標準 Option の位置付き不在エラーに対応。返す値はコピーされる。具体型の優先と同順位のジェネリック定義の曖昧さを検査。",
       "tests": [
         "tests/cases/option_values/main.rusk",
-        "tests/cases/option_unwrap_error/main.rusk"
+        "tests/cases/option_unwrap_error/main.rusk",
+        "tests/cases/coalesce_protocols/main.rusk",
+        "tests/cases/coalesce_ref/main.rusk",
+        "tests/cases/coalesce_payloads/main.rusk",
+        "src/compiler.rs"
       ]
     },
     ":=": {
@@ -4479,6 +4518,16 @@
         "tests/cases/tree_api/main.rusk",
         "tests/cases/tree_errors/main.rusk",
         "examples/atcoder/awc/awc0210/awc0210_e.rusk"
+      ]
+    },
+    "docs/reference/expressions.md:48": {
+      "status": "migration",
+      "note": "短絡、右結合、後置演算と添字の連結、独自型の演算フックを照合。取得結果を通じた暗黙の共有更新はコピーに移行。",
+      "tests": [
+        "tests/cases/coalesce_protocols/main.rusk",
+        "tests/cases/coalesce_ref/main.rusk",
+        "tests/cases/coalesce_payloads/main.rusk",
+        "tests/cases/coalesce_hook_error/main.rusk"
       ]
     }
   },
@@ -4963,6 +5012,23 @@
       "tests": [
         "tests/cases/tree_api/main.rusk",
         "tests/cases/tree_errors/main.rusk"
+      ]
+    },
+    "tests/library_migration.rs::coalesce_and_unwrap_resolve_ordinary_operations_for_unrelated_types": {
+      "status": "partial",
+      "note": "固定版のジェネリック enum・構造体の原文を rusk_c で実行し、ε のタプル・構造体への対応移植と比較。未選択側の抑制、文脈からの型推論と取り出した値の寿命を検査。旧版は共有、ε はコピーで配列更新後の出力が異なる。ジェネリック enum・構造体の原文は ε 側で未対応。",
+      "tests": [
+        "tests/cases/coalesce_payloads/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/library_migration.rs::coalesce_protocols_preserve_readonly_noescape_and_validate_unselected_paths": {
+      "status": "partial",
+      "note": "存在判定の戻り型・右辺の型・未定義の右辺をコンパイル時に拒否する。空の Option の直接取得とエラー以前の出力を旧版と照合。readonly / noescape は未対応。",
+      "tests": [
+        "tests/cases/coalesce_hook_error/main.rusk",
+        "src/compiler.rs",
+        "tests/verify.py"
       ]
     }
   }

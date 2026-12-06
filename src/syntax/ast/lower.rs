@@ -1107,10 +1107,14 @@ impl Lowering<'_, '_> {
                     receiver: Box::new(value),
                     name: self.lexeme(&part.field.identifier.identifier),
                 },
-                PostfixPart::Unwrap(part) => Expression::Unwrap {
-                    position: self.position(&part.unwrap.unwrap),
-                    option: Box::new(value),
-                },
+                PostfixPart::Unwrap(part) => Expression::Call(super::Call {
+                    name: Lexeme {
+                        text: "__unwrap__".into(),
+                        position: self.position(&part.unwrap.unwrap),
+                    },
+                    type_arguments: Vec::new(),
+                    arguments: vec![value],
+                }),
                 PostfixPart::Index(tail) => Expression::Index {
                     position: self.position(&tail.index.l_bracket),
                     vector: Box::new(value),

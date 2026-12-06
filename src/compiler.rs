@@ -622,6 +622,35 @@ mod tests {
                 "if let None = None::<Int>() if missing {}",
                 "undefined variable 'missing'",
             ),
+            (
+                "fn __coalesce_test__(x:Int)->Int{return x;} fn __coalesce_value__(x:Int)->Int{return x;} wt 1 ?? 2;",
+                "must return Bool",
+            ),
+            (
+                "fn __coalesce_test__(x:Int)->Bool{return false;} wt 1 ?? 2;",
+                "__coalesce_value__",
+            ),
+            (
+                "fn __coalesce_test__(ref x:Int)->Bool{return true;} fn __coalesce_value__(x:Int)->Int{return x;} wt (1 + 2) ?? 4;",
+                "must be a variable",
+            ),
+            (
+                "fn __unwrap__(ref x:Int)->Int{return x;} wt (1 + 2)?!;",
+                "must be a variable",
+            ),
+            ("wt Some(1) ?? missing;", "undefined variable 'missing'"),
+            (
+                "fn __unwrap__(x: Int) {} wt 4?!;",
+                "does not return a value",
+            ),
+            (
+                "fn __unwrap__<T>(x:T)->Int{return 9;} wt Some(1)?!;",
+                "ambiguous generic call",
+            ),
+            (
+                "fn __coalesce_value__<T>(x:Option<T>)->T{return x.unwrap();} wt Some(1) ?? 2;",
+                "ambiguous generic call",
+            ),
             ("let x = 1 ?? 2;", "expected an Option"),
             ("wt Some(1) ?? true;", "incompatible Option fallback"),
             (

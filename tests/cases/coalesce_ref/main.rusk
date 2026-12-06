@@ -1,0 +1,13 @@
+struct Token { counter: Int; }
+fn __coalesce_test__(ref t: Token) -> Bool { t.counter += 1; return t.counter % 2 == 1; }
+fn __coalesce_value__(ref t: Token) -> Int { t.counter += 10; return t.counter; }
+fn __unwrap__(ref t: Token) -> Int { t.counter += 100; return t.counter; }
+fn __unwrap__(o: Option<Int>) -> Bool { return o.is_some(); }
+let t = Token { counter: 0 };
+let first = t ?? 3;
+let second = t ?? t.counter + 7;
+wt first, second, t.counter;
+wt t?!, t.counter;
+let b: Bool = Some(8)?!;
+let absent: Bool = None?!;
+wt b, absent;

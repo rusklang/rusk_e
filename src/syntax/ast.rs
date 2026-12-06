@@ -29,6 +29,7 @@ pub(crate) enum FunctionOrigin {
     User,
     Library,
     LibraryPrivate,
+    Intrinsic,
     Derived,
 }
 
@@ -242,10 +243,6 @@ pub(crate) enum Expression {
         option: Box<Expression>,
         fallback: Box<Expression>,
     },
-    Unwrap {
-        position: Position,
-        option: Box<Expression>,
-    },
     Positive {
         operator: Lexeme,
         operand: Box<Expression>,
@@ -281,7 +278,6 @@ impl Expression {
             | Self::Tuple { position, .. }
             | Self::Vector { position, .. }
             | Self::RepeatVector { position, .. }
-            | Self::Unwrap { position, .. }
             | Self::Coalesce { position, .. }
             | Self::Index { position, .. } => *position,
             Self::Record { name, .. } | Self::Field { name, .. } => name.position,
