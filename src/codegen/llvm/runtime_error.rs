@@ -1,8 +1,41 @@
-use crate::{lir::RuntimeError, source::SourceFiles};
+use crate::{
+    lir::{Function, Operation, RuntimeError, Terminator},
+    source::SourceFiles,
+};
 use std::fmt::Write;
 
 const WRITE: &str = if cfg!(windows) { "_write" } else { "write" };
 const WRITE_BITS: u32 = if cfg!(windows) { 32 } else { usize::BITS };
+
+// Propagate failures only across calls that can reach a checked error.
+// This also handles recursive and mutually recursive functions.
+pub(super) fn fallible_functions(functions: &[Function]) -> Vec<bool> {
+    let mut callers = vec![Vec::new(); functions.len()];
+    let mut pending = Vec::new();
+    for (index, function) in functions.iter().enumerate() {
+        for block in &function.blocks {
+            if matches!(block.terminator, Terminator::Fail(_)) {
+                pending.push(index);
+            }
+            for operation in &block.operations {
+                if let Operation::Call {
+                    function: target, ..
+                } = operation
+                {
+                    callers[target.0].push(index);
+                }
+            }
+        }
+    }
+    let mut fallible = vec![false; functions.len()];
+    while let Some(index) = pending.pop() {
+        if !fallible[index] {
+            fallible[index] = true;
+            pending.extend(&callers[index]);
+        }
+    }
+    fallible
+}
 
 pub(super) struct RuntimeErrors<'a> {
     sources: &'a SourceFiles,
@@ -27,14 +60,14 @@ impl<'a> RuntimeErrors<'a> {
             "  call void @rusk.fail(ptr @.rusk.error.{index}, i{WRITE_BITS} {length})"
         )
         .unwrap();
-        ir.push_str("  unreachable\n");
+        ir.push_str("  br label %failure.cleanup\n");
     }
 
     pub(super) fn emit_runtime(self, ir: &mut String) {
         if self.messages.is_empty() {
             return;
         }
-        ir.push('\n');
+        ir.push_str("\n@rusk.failed = internal global i1 false\n");
         for (index, message) in self.messages.iter().enumerate() {
             write!(
                 ir,
@@ -60,7 +93,7 @@ impl<'a> RuntimeErrors<'a> {
         .unwrap();
         writeln!(
             ir,
-            "\ndefine internal void @rusk.fail(ptr %message, i{WRITE_BITS} %length) noreturn {{"
+            "\ndefine internal void @rusk.fail(ptr %message, i{WRITE_BITS} %length) cold {{"
         )
         .unwrap();
         ir.push_str("entry:\n  call i32 @fflush(ptr null)\n");
@@ -69,6 +102,6 @@ impl<'a> RuntimeErrors<'a> {
             "  call i{WRITE_BITS} @{WRITE}(i32 2, ptr %message, i{WRITE_BITS} %length)"
         )
         .unwrap();
-        ir.push_str("  call void @exit(i32 1)\n  unreachable\n}\n");
+        ir.push_str("  store i1 true, ptr @rusk.failed\n  ret void\n}\n");
     }
 }

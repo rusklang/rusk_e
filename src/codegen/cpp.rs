@@ -30,7 +30,7 @@ pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
     }
     emit_function(&mut output, "run", &program.entry, sources);
     output.push_str(
-        "\n} // namespace rusk_detail\n\nint main() {\n    try {\n        rusk_detail::run();\n    } catch (const std::bad_alloc&) {\n        return 1;\n    } catch (const std::length_error&) {\n        return 1;\n    }\n    return 0;\n}\n",
+        "\n} // namespace rusk_detail\n\nint main() {\n    try {\n        rusk_detail::run();\n    } catch (const rusk_detail::runtime_failure&) {\n        return 1;\n    } catch (const std::bad_alloc&) {\n        return 1;\n    } catch (const std::length_error&) {\n        return 1;\n    }\n    return 0;\n}\n",
     );
     output
 }

@@ -1,0 +1,19 @@
+struct Buffer { rows: Vec<Vec<Str>>; }
+fn outer(depth: Int, owned: Buffer, ref shared: Buffer) -> Buffer {
+    shared.rows[0].push_back("step");
+    if depth == 0 {
+        wt shared.rows[0].len();
+        assert(false);
+    }
+    return inner(depth - 1, owned, shared);
+}
+fn inner(depth: Int, owned: Buffer, ref shared: Buffer) -> Buffer {
+    let result = outer(depth, owned, shared);
+    wt "unreachable";
+    return result;
+}
+in n: Int;
+let buffer = Buffer { rows: [["root"]] };
+wt "start";
+let result = outer(n, buffer, buffer);
+wt result.rows;

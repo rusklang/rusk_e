@@ -136,9 +136,11 @@ inline std::tuple<str, i64> read_str(bool line) {
     return {std::move(value), 0};
 }
 
+struct runtime_failure {};
+
 [[noreturn]] inline void fail(const char* message) {
     std::fflush(nullptr);
     std::fputs(message, stderr);
     std::fputc('\n', stderr);
-    std::exit(1);
+    throw runtime_failure{};
 }

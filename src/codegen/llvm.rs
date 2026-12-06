@@ -55,11 +55,13 @@ pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
     ));
     records::emit(&mut ir, program);
     let mut errors = RuntimeErrors::new(sources);
+    let fallible = runtime_error::fallible_functions(&program.functions);
     emit_function(
         &mut ir,
         &program.entry,
         &program.functions,
         None,
+        &fallible,
         &mut errors,
     );
     for (index, function) in program.functions.iter().enumerate() {
@@ -69,6 +71,7 @@ pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
             function,
             &program.functions,
             Some(index),
+            &fallible,
             &mut errors,
         );
     }
@@ -128,6 +131,7 @@ fn emit_function(
     function: &Function,
     functions: &[Function],
     id: Option<usize>,
+    fallible: &[bool],
     errors: &mut RuntimeErrors<'_>,
 ) {
     if let Some(id) = id {
@@ -175,6 +179,8 @@ fn emit_function(
         function,
         functions,
         next_temp: 0,
+        fallible,
+        needs_cleanup: false,
         errors,
     };
     for (index, block) in function.blocks.iter().enumerate() {
@@ -183,6 +189,17 @@ fn emit_function(
             emitter.operation(operation);
         }
         emitter.terminator(&block.terminator, id.is_none());
+    }
+    if emitter.needs_cleanup {
+        emitter.ir.push_str("failure.cleanup:\n");
+        emitter.release_sequences();
+        match (id, function.return_type) {
+            (None, _) => emitter.ir.push_str("  ret i32 1\n"),
+            (_, None) => emitter.ir.push_str("  ret void\n"),
+            (_, Some(ty)) => {
+                writeln!(emitter.ir, "  ret {} zeroinitializer", llvm_type(ty)).unwrap()
+            }
+        }
     }
     emitter.ir.push_str("}\n");
 }
@@ -193,6 +210,8 @@ struct FunctionEmitter<'a, 'source> {
     function: &'a Function,
     functions: &'a [Function],
     next_temp: usize,
+    fallible: &'a [bool],
+    needs_cleanup: bool,
     errors: &'a mut RuntimeErrors<'source>,
 }
 
@@ -498,6 +517,12 @@ impl FunctionEmitter<'_, '_> {
                 } else {
                     writeln!(self.ir, "  {call}").unwrap();
                 }
+                if self.fallible[function] {
+                    self.needs_cleanup = true;
+                    let failed = self.temporary("load i1, ptr @rusk.failed");
+                    let next = self.next_temp;
+                    writeln!(self.ir, "  br i1 {failed}, label %failure.cleanup, label %call.ok.{next}\ncall.ok.{next}:").unwrap();
+                }
             }
             Operation::HasToken { destination } => {
                 let byte = self.temporary("call i32 @rusk.input.first()");
@@ -677,7 +702,10 @@ impl FunctionEmitter<'_, '_> {
                 self.release_sequences();
                 writeln!(self.ir, "  ret {} {result}", llvm_type(ty)).unwrap();
             }
-            Terminator::Fail(ref error) => self.errors.emit_failure(self.ir, error),
+            Terminator::Fail(ref error) => {
+                self.needs_cleanup = true;
+                self.errors.emit_failure(self.ir, error);
+            }
             Terminator::Jump(BlockId(target)) => {
                 writeln!(self.ir, "  br label %bb{target}").unwrap();
             }
