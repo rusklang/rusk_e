@@ -49,3 +49,8 @@ wt one == eleven, one != eleven, [one] == [eleven];
     detached.position = 6;
     wt local.position, detached.position;
 }
+tree.children.push_back(tree);
+wt tree.children.len(), tree.children[-1].children.len();
+tree.children[-1].label.push_back('!');
+let popped = tree.children.pop_back();
+wt tree.label, popped.label, popped.children[0].label;

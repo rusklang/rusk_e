@@ -8,13 +8,13 @@ use crate::{
         Cst,
         rusk_grammar_trait::{
             Additive, Arguments, ArmValue, AssignmentOperator, Bindings, BitAnd, BitOr, BitXor,
-            Block, BlockHead, CallArguments, CallStatementTail, Compared, Comparison, DoEnd,
-            ElseBranch, ElseValue, Expression as CstExpression, Extremum, ExtremumOperator,
-            ForHead, FunctionDeclaration, IfExpression, IfStatement, IndexedRep, InputTarget, Item,
-            Literal, LogicalAnd, LoopForm, MethodCall, Multiplicative, NamedValue,
-            Pattern as CstPattern, PatternAtom, PatternGuard, PlaceStep, Postfix, PostfixPart,
-            Primary, Product, RepBounds, RepHead, Shift, ShiftOperator, Statement as CstStatement,
-            Sum, TypeName as CstTypeName, Unary, VectorLiteral, VectorTail,
+            Block, BlockHead, CallArguments, Compared, Comparison, DoEnd, ElseBranch, ElseValue,
+            Expression as CstExpression, Extremum, ExtremumOperator, ForHead, FunctionDeclaration,
+            IfExpression, IfStatement, IndexedRep, InputTarget, Item, Literal, LogicalAnd,
+            LoopForm, MethodCall, Multiplicative, NamedValue, Pattern as CstPattern, PatternAtom,
+            PatternGuard, PlaceAction, PlaceStep, Postfix, PostfixPart, Primary, Product,
+            RepBounds, RepHead, Shift, ShiftOperator, Statement as CstStatement, Sum,
+            TypeName as CstTypeName, Unary, VectorLiteral, VectorTail,
         },
     },
 };
@@ -231,10 +231,47 @@ impl Lowering<'_, '_> {
                     .map(|part| self.lower_type_name(&part.annotation.type_name)),
                 value: self.lower_expression(&statement.declaration.expression),
             },
-            CstStatement::Assignment(statement) => {
-                let statement = &statement.assignment;
+            CstStatement::PlaceStatement(statement) => {
+                let statement = &statement.place_statement;
                 let name = self.lexeme(&statement.identifier.identifier);
-                let compound = match statement.assignment_operator.as_ref() {
+                let indices: Vec<_> = statement
+                    .place_statement_list
+                    .iter()
+                    .map(|part| match part.place_step.as_ref() {
+                        PlaceStep::Index(p) => super::Projection::Index(
+                            self.position(&p.index.l_bracket),
+                            self.lower_expression(&p.index.expression),
+                        ),
+                        PlaceStep::Field(p) => {
+                            super::Projection::Field(self.lexeme(&p.field.identifier.identifier))
+                        }
+                    })
+                    .collect();
+                let assignment = match statement.place_action.as_ref() {
+                    PlaceAction::AssignValue(action) => &action.assign_value,
+                    PlaceAction::MethodCall(action) => {
+                        let receiver =
+                            indices
+                                .into_iter()
+                                .fold(Expression::Name(name), |value, part| match part {
+                                    super::Projection::Index(position, index) => {
+                                        Expression::Index {
+                                            position,
+                                            vector: Box::new(value),
+                                            index: Box::new(index),
+                                        }
+                                    }
+                                    super::Projection::Field(name) => Expression::Field {
+                                        receiver: Box::new(value),
+                                        name,
+                                    },
+                                });
+                        return Statement::Call(
+                            self.lower_method_call(receiver, &action.method_call),
+                        );
+                    }
+                };
+                let compound = match assignment.assignment_operator.as_ref() {
                     AssignmentOperator::Equ(_) => None,
                     AssignmentOperator::RightShiftAssign(op) => Some((
                         IntegerOp::ShiftRight,
@@ -260,23 +297,11 @@ impl Lowering<'_, '_> {
                         Some((op, self.position(token)))
                     }
                 };
-                let value = self.lower_expression(&statement.expression);
-                if !statement.assignment_list.is_empty() {
+                let value = self.lower_expression(&assignment.expression);
+                if !indices.is_empty() {
                     Statement::SetIndex {
                         name,
-                        indices: statement
-                            .assignment_list
-                            .iter()
-                            .map(|part| match part.place_step.as_ref() {
-                                PlaceStep::Index(p) => super::Projection::Index(
-                                    self.position(&p.index.l_bracket),
-                                    self.lower_expression(&p.index.expression),
-                                ),
-                                PlaceStep::Field(p) => super::Projection::Field(
-                                    self.lexeme(&p.field.identifier.identifier),
-                                ),
-                            })
-                            .collect(),
+                        indices,
                         compound,
                         value,
                     }
@@ -291,15 +316,10 @@ impl Lowering<'_, '_> {
             CstStatement::CallStatement(statement) => {
                 let call = &statement.call_statement;
                 let name = self.lexeme(&call.identifier.identifier);
-                Statement::Call(match call.call_statement_tail.as_ref() {
-                    CallStatementTail::CallArguments(tail) => Call {
-                        name,
-                        type_arguments: self.lower_type_arguments(&tail.call_arguments),
-                        arguments: self.lower_call_arguments(&tail.call_arguments),
-                    },
-                    CallStatementTail::MethodCall(tail) => {
-                        self.lower_method_call(Expression::Name(name), &tail.method_call)
-                    }
+                Statement::Call(Call {
+                    name,
+                    type_arguments: self.lower_type_arguments(&call.call_arguments),
+                    arguments: self.lower_call_arguments(&call.call_arguments),
                 })
             }
             CstStatement::Output(statement) => Statement::Write(

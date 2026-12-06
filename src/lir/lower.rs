@@ -319,8 +319,16 @@ impl FunctionLowering {
                     value,
                     position,
                 } => {
-                    let value = self.value(value);
-                    self.vector_push(LocalId(vector.0), value, *position);
+                    let path = self.place_path(vector.root, &vector.path);
+                    let mut item = self.value(value);
+                    if value.may_write(vector.root) {
+                        self.recheck_path(&path, &vector.path);
+                    }
+                    // A recursive record can be appended to its own child vector.
+                    if matches!(item,Operand::Local(LocalId(id)) if id==vector.root.0) {
+                        item = self.snapshot(item);
+                    }
+                    self.push_path(path, item, *position);
                 }
                 hir::Statement::While {
                     test_after_body,
@@ -543,7 +551,8 @@ impl FunctionLowering {
                 self.path_length(&path)
             }
             hir::Value::Pop { vector, position } => {
-                self.vector_pop(Operand::Local(LocalId(vector.0)), *position)
+                let path = self.place_path(vector.root, &vector.path);
+                self.vector_pop(path, *position)
             }
             hir::Value::Call { call, result } => {
                 let destination = self.local(result.storage());

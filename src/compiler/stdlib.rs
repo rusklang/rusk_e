@@ -27,6 +27,7 @@ const MODULES: &[Module] = &[
     module!("collections/value-array.rusk"),
     module!("collections/potential-union-find.rusk"),
     module!("data_structures/unionfind.rusk"),
+    module!("data_structures/rollback-unionfind.rusk"),
     module!("algorithms/aggregate.rusk", "sum_values", "extreme_index"),
     module!("algorithms/find.rusk"),
     module!("algorithms/scalar.rusk"),

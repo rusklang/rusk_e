@@ -1193,6 +1193,18 @@ mod tests {
             ("let a = []; a.push();", "'push' expects two arguments"),
             ("let a = []; wt a.pop(1);", "'pop' expects one argument"),
             ("wt pop([1]);", "expected a vector variable"),
+            (
+                "let rows = ValueArray([[1]]); rows[0].push(2);",
+                "readonly copy",
+            ),
+            (
+                "let rows = ValueArray([[1]]); wt rows.get(0).pop();",
+                "expected a vector variable",
+            ),
+            (
+                "struct R { v:Vec<Int>; } fn f(ref v:Vec<Int>) {} let r=R{v:[]}; f(r.v);",
+                "must be a variable",
+            ),
             ("let a = 1; a.push(2);", "expected a vector or Str variable"),
         ] {
             let diagnostic = transpile(source, path).unwrap_err();

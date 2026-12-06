@@ -275,20 +275,27 @@ impl FunctionEmitter<'_, '_> {
         }
     }
 
-    fn sequence_path(&mut self, path: &SequencePath) -> (String, Type) {
-        let mut ty = path.root.ty(self.locals);
-        let mut vector = self.operand(path.root, ty);
-        for &index in &path.indices {
-            let (address, child) = match index {
-                PathStep::Index(index) => self.element_address(&vector, ty, index),
+    fn path_slot(&mut self, path: &SequencePath) -> (String, Type) {
+        let Operand::Local(LocalId(root)) = path.root else {
+            unreachable!("an aggregate needs addressable storage")
+        };
+        let mut slot = format!("%slot{root}");
+        let mut ty = self.locals[root];
+        for &step in &path.indices {
+            let base = self.temporary(format_args!("load ptr, ptr {slot}"));
+            (slot, ty) = match step {
+                PathStep::Index(index) => self.element_address(&base, ty, index),
                 PathStep::Field { index, ty: child } => {
-                    (self.field_address(&vector, ty, index), child)
+                    (self.field_address(&base, ty, index), child)
                 }
             };
-            vector = self.temporary(format_args!("load ptr, ptr {address}"));
-            ty = child;
         }
-        (vector, ty)
+        (slot, ty)
+    }
+
+    fn sequence_path(&mut self, path: &SequencePath) -> (String, Type) {
+        let (slot, ty) = self.path_slot(path);
+        (self.temporary(format_args!("load ptr, ptr {slot}")), ty)
     }
 
     fn sequence_element(&mut self, path: &SequencePath, index: Operand) -> (String, Type) {
@@ -558,16 +565,17 @@ impl FunctionEmitter<'_, '_> {
                 self.store(failed, Type::Bool, &failed_value);
             }
             Operation::VectorPush {
-                vector: LocalId(slot),
+                ref vector,
                 value,
                 failed,
             } => {
-                let width = sequence_width(self.locals[slot]);
+                let (slot, ty) = self.path_slot(vector);
+                let width = sequence_width(ty);
                 let element = value.ty(self.locals);
                 let value = self.operand(value, element);
                 let status = if element.owned() {
                     let (levels, leaf, callback) = records::clone_layout(element);
-                    self.temporary(format_args!("call i1 @rusk.vec.push.child(ptr %slot{slot}, ptr {value}, i64 {levels}, i64 {leaf}, ptr {callback})"))
+                    self.temporary(format_args!("call i1 @rusk.vec.push.child(ptr {slot}, ptr {value}, i64 {levels}, i64 {leaf}, ptr {callback})"))
                 } else {
                     let value = if element != Type::Int {
                         self.temporary(format_args!("zext {} {value} to i64", llvm_type(element)))
@@ -575,21 +583,21 @@ impl FunctionEmitter<'_, '_> {
                         value
                     };
                     self.temporary(format_args!(
-                        "call i1 @rusk.vec.push(ptr %slot{slot}, i64 {value}, i64 {width})"
+                        "call i1 @rusk.vec.push(ptr {slot}, i64 {value}, i64 {width})"
                     ))
                 };
                 self.store(failed, Type::Bool, &status);
             }
-            Operation::VectorSetLength { vector, length } => {
+            Operation::VectorSetLength { ref vector, length } => {
                 // Pop removes the last initialized element.
                 if let Some(child) = vector.ty(self.locals).sequence_element()
                     && child.owned()
                 {
-                    let (address, _) = self.sequence_element(&vector.into(), length);
+                    let (address, _) = self.sequence_element(vector, length);
                     let removed = self.temporary(format_args!("load ptr, ptr {address}"));
                     self.drop_sequence(&removed, child);
                 }
-                let vector = self.operand(vector, vector.ty(self.locals));
+                let (vector, _) = self.sequence_path(vector);
                 let length = self.operand(length, Type::Int);
                 writeln!(self.ir, "  store i64 {length}, ptr {vector}").unwrap();
             }

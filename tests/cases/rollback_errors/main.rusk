@@ -1,0 +1,3 @@
+in kind: Int;
+let uf = RollbackUnionFind(0);
+if kind == 0 { uf.rollback(1); } else { wt uf.size(0); }

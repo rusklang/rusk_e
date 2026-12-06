@@ -176,13 +176,18 @@ impl FunctionLowering {
     }
 
     pub(super) fn vector_push(&mut self, vector: LocalId, value: Operand, position: Position) {
+        self.push_path(Operand::Local(vector).into(), value, position);
+    }
+
+    pub(super) fn push_path(&mut self, vector: SequencePath, value: Operand, position: Position) {
+        let ty = vector.ty(&self.locals);
         let failed = self.local(Type::Bool);
         self.operations.push(Operation::VectorPush {
             vector,
             value,
             failed,
         });
-        let error = if self.locals[vector.0] == Type::Str {
+        let error = if ty == Type::Str {
             RuntimeError::StringAllocation(position)
         } else {
             RuntimeError::VectorAllocation(position)
@@ -190,12 +195,12 @@ impl FunctionLowering {
         self.fail_if(Operand::Local(failed), error);
     }
 
-    pub(super) fn vector_pop(&mut self, vector: Operand, position: Position) -> Operand {
-        let length = self.vector_length(vector);
+    pub(super) fn vector_pop(&mut self, vector: SequencePath, position: Position) -> Operand {
+        let length = self.path_length(&vector);
         let empty = self.binary(BinaryOp::Equal, length, Operand::Int(0), Type::Bool);
         self.fail_if(empty, RuntimeError::EmptyVectorPop(position));
         let length = self.binary(BinaryOp::Sub, length, Operand::Int(1), Type::Int);
-        let value = self.vector_load(vector, length);
+        let value = self.path_load(&vector, length);
         self.operations
             .push(Operation::VectorSetLength { vector, length });
         value
@@ -340,7 +345,7 @@ impl FunctionLowering {
         Operand::Local(destination)
     }
 
-    fn recheck_path(&mut self, path: &SequencePath, projections: &[hir::Projection]) {
+    pub(super) fn recheck_path(&mut self, path: &SequencePath, projections: &[hir::Projection]) {
         let mut parent: SequencePath = path.root.into();
         for (&step, projection) in path.indices.iter().zip(projections) {
             if let (PathStep::Index(index), hir::Projection::Index(position, _)) =
@@ -353,13 +358,11 @@ impl FunctionLowering {
         }
     }
 
-    pub(super) fn set_index(
+    pub(super) fn place_path(
         &mut self,
         root: hir::LocalId,
         projections: &[hir::Projection],
-        compound: Option<(hir::IntegerOp, Position)>,
-        value: &hir::Value,
-    ) {
+    ) -> SequencePath {
         let mut path: SequencePath = Operand::Local(LocalId(root.0)).into();
         for projection in projections {
             let step = match projection {
@@ -377,6 +380,17 @@ impl FunctionLowering {
             };
             path.indices.push(step);
         }
+        path
+    }
+
+    pub(super) fn set_index(
+        &mut self,
+        root: hir::LocalId,
+        projections: &[hir::Projection],
+        compound: Option<(hir::IntegerOp, Position)>,
+        value: &hir::Value,
+    ) {
+        let mut path = self.place_path(root, projections);
         let last = path.indices.pop().expect("assignment projection");
         let left = compound.map(|_| match last {
             PathStep::Index(i) => self.path_load(&path, i),

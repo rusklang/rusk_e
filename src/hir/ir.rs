@@ -69,6 +69,12 @@ pub(crate) enum Projection {
     Field { index: usize, ty: Type },
 }
 
+pub(crate) struct SequenceTarget {
+    pub(crate) root: LocalId,
+    pub(crate) path: Vec<Projection>,
+    pub(crate) ty: Type,
+}
+
 pub(crate) enum Statement {
     Match(Match<Vec<Statement>>),
     Assign {
@@ -99,7 +105,7 @@ pub(crate) enum Statement {
     Discard(Value),
     Assert(Value, Position),
     Push {
-        vector: LocalId,
+        vector: SequenceTarget,
         value: Value,
         position: Position,
     },
@@ -254,7 +260,7 @@ pub(crate) enum Value {
         position: Position,
     },
     Pop {
-        vector: LocalId,
+        vector: SequenceTarget,
         position: Position,
     },
     If {
@@ -468,7 +474,13 @@ impl Value {
             Self::Length(value) | Self::CountBits(_, value) | Self::Convert { value, .. } => {
                 value.may_write(local)
             }
-            Self::Pop { vector, .. } => *vector == local,
+            Self::Pop { vector, .. } => {
+                vector.root == local
+                    || vector
+                        .path
+                        .iter()
+                        .any(|p| matches!(p,Projection::Index(_,value) if value.may_write(local)))
+            }
             Self::Vector { elements, .. } => elements.iter().any(|value| value.may_write(local)),
             Self::Optional { value, .. } => value.as_ref().is_some_and(|v| v.may_write(local)),
             Self::Unwrap { option, .. } => option.may_write(local),
@@ -505,7 +517,8 @@ impl Value {
             Self::Record { ty, .. } | Self::Field { ty, .. } => ty.clone(),
             Self::Variant { kind, .. } => Type::Enum(kind.clone()),
             Self::Int(_) | Self::Length(_) | Self::CountBits(_, _) => Type::Int,
-            Self::Pop { vector, .. } => locals[vector.0]
+            Self::Pop { vector, .. } => vector
+                .ty
                 .sequence_element()
                 .expect("pop target must be a vector"),
             Self::Vector { ty, .. } | Self::RepeatVector { ty, .. } => ty.clone(),

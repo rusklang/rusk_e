@@ -1,0 +1,8 @@
+let state = RollbackUnionFind(4);
+let a = 0;
+state.unite(a,1);
+wt state.history[0].root, state.history[0].child;
+a = 3;
+wt state.history[0].root, state.history[0].child;
+state.rollback(0);
+wt state.parents;

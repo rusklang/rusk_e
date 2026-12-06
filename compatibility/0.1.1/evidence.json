@@ -1520,6 +1520,134 @@
         "tests/cases/union_find/main.rusk",
         "verification/library_checker/unionfind.test.rusk"
       ]
+    },
+    "api-stdlib-0e56e9c3239e3c93": {
+      "status": "migration",
+      "note": "公開フィールドの履歴と親配列、併合、巻き戻し、独立したコピーを検証。ε では併合時の頂点番号が呼び出し元の変数から独立する。",
+      "tests": [
+        "tests/cases/rollback_union_find/main.rusk",
+        "tests/cases/rollback_history_copy/main.rusk",
+        "lib/data_structures/rollback-unionfind.rusk"
+      ]
+    },
+    "api-stdlib-0eed6c8afe4f5324": {
+      "status": "migration",
+      "note": "代表・連結・サイズ・履歴長を旧版と照合。ε は ref で変数を渡す。0.1 の readonly 引数と一時値の呼び出しは要移行。",
+      "tests": [
+        "tests/cases/rollback_union_find/main.rusk",
+        "lib/data_structures/rollback-unionfind.rusk"
+      ]
+    },
+    "api-stdlib-1c189c3af3ee52bd": {
+      "status": "migration",
+      "note": "公開フィールドの履歴と親配列、併合、巻き戻し、独立したコピーを検証。ε では併合時の頂点番号が呼び出し元の変数から独立する。",
+      "tests": [
+        "tests/cases/rollback_union_find/main.rusk",
+        "tests/cases/rollback_history_copy/main.rusk",
+        "lib/data_structures/rollback-unionfind.rusk"
+      ]
+    },
+    "api-stdlib-1f3407381aacf7f2": {
+      "status": "equivalent",
+      "note": "公開型のフィールドと初期状態を検証。32767併合後の中間位置と初期状態への復元を両版で照合。",
+      "tests": [
+        "tests/cases/rollback_union_find/main.rusk",
+        "lib/data_structures/rollback-unionfind.rusk"
+      ]
+    },
+    "api-stdlib-217f43b80e92afdb": {
+      "status": "equivalent",
+      "note": "公開型のフィールドと初期状態を検証。32767併合後の中間位置と初期状態への復元を両版で照合。",
+      "tests": [
+        "tests/cases/rollback_union_find/main.rusk",
+        "lib/data_structures/rollback-unionfind.rusk"
+      ]
+    },
+    "api-stdlib-8816a0f945954d15": {
+      "status": "migration",
+      "note": "公開フィールドの履歴と親配列、併合、巻き戻し、独立したコピーを検証。ε では併合時の頂点番号が呼び出し元の変数から独立する。",
+      "tests": [
+        "tests/cases/rollback_union_find/main.rusk",
+        "tests/cases/rollback_history_copy/main.rusk",
+        "lib/data_structures/rollback-unionfind.rusk"
+      ]
+    },
+    "api-stdlib-8fe75fb20a0cb5e1": {
+      "status": "migration",
+      "note": "公開フィールドの履歴と親配列、併合、巻き戻し、独立したコピーを検証。ε では併合時の頂点番号が呼び出し元の変数から独立する。",
+      "tests": [
+        "tests/cases/rollback_union_find/main.rusk",
+        "tests/cases/rollback_history_copy/main.rusk",
+        "lib/data_structures/rollback-unionfind.rusk"
+      ]
+    },
+    "api-stdlib-99862386b77c0e36": {
+      "status": "equivalent",
+      "note": "公開型のフィールドと初期状態を検証。32767併合後の中間位置と初期状態への復元を両版で照合。",
+      "tests": [
+        "tests/cases/rollback_union_find/main.rusk",
+        "lib/data_structures/rollback-unionfind.rusk"
+      ]
+    },
+    "api-stdlib-a5ada499c00f79ff": {
+      "status": "migration",
+      "note": "公開フィールドの履歴と親配列、併合、巻き戻し、独立したコピーを検証。ε では併合時の頂点番号が呼び出し元の変数から独立する。",
+      "tests": [
+        "tests/cases/rollback_union_find/main.rusk",
+        "tests/cases/rollback_history_copy/main.rusk",
+        "lib/data_structures/rollback-unionfind.rusk"
+      ]
+    },
+    "api-stdlib-ae80c64ff3ac6e4a": {
+      "status": "migration",
+      "note": "代表・連結・サイズ・履歴長を旧版と照合。ε は ref で変数を渡す。0.1 の readonly 引数と一時値の呼び出しは要移行。",
+      "tests": [
+        "tests/cases/rollback_union_find/main.rusk",
+        "lib/data_structures/rollback-unionfind.rusk"
+      ]
+    },
+    "api-stdlib-bf945e72fede557a": {
+      "status": "migration",
+      "note": "代表・連結・サイズ・履歴長を旧版と照合。ε は ref で変数を渡す。0.1 の readonly 引数と一時値の呼び出しは要移行。",
+      "tests": [
+        "tests/cases/rollback_union_find/main.rusk",
+        "lib/data_structures/rollback-unionfind.rusk"
+      ]
+    },
+    "api-stdlib-e0d1a9dc82fc5c32": {
+      "status": "migration",
+      "note": "公開フィールドの履歴と親配列、併合、巻き戻し、独立したコピーを検証。ε では併合時の頂点番号が呼び出し元の変数から独立する。",
+      "tests": [
+        "tests/cases/rollback_union_find/main.rusk",
+        "tests/cases/rollback_history_copy/main.rusk",
+        "lib/data_structures/rollback-unionfind.rusk"
+      ]
+    },
+    "api-stdlib-e108850ae2716d8e": {
+      "status": "migration",
+      "note": "公開フィールドの履歴と親配列、併合、巻き戻し、独立したコピーを検証。ε では併合時の頂点番号が呼び出し元の変数から独立する。",
+      "tests": [
+        "tests/cases/rollback_union_find/main.rusk",
+        "tests/cases/rollback_history_copy/main.rusk",
+        "lib/data_structures/rollback-unionfind.rusk"
+      ]
+    },
+    "api-stdlib-f3f5158570b6c6f4": {
+      "status": "migration",
+      "note": "公開フィールドの履歴と親配列、併合、巻き戻し、独立したコピーを検証。ε では併合時の頂点番号が呼び出し元の変数から独立する。",
+      "tests": [
+        "tests/cases/rollback_union_find/main.rusk",
+        "tests/cases/rollback_history_copy/main.rusk",
+        "lib/data_structures/rollback-unionfind.rusk"
+      ]
+    },
+    "api-stdlib-f6a0f9b75debff40": {
+      "status": "migration",
+      "note": "代表・連結・サイズ・履歴長を旧版と照合。ε は ref で変数を渡す。0.1 の readonly 引数と一時値の呼び出しは要移行。",
+      "tests": [
+        "tests/cases/rollback_union_find/main.rusk",
+        "lib/data_structures/rollback-unionfind.rusk"
+      ]
     }
   },
   "verification": {
@@ -3565,7 +3693,8 @@
       "note": "名前付き構造体のフィールド読み書き、複合代入、添字との連鎖を検証。ε は読み出した値をコピーする。旧版のフィールド共有、ジェネリック構造体は別途移行対象。",
       "tests": [
         "tests/cases/records/main.rusk",
-        "verification/aoj/alds1_2_c.test.rusk"
+        "verification/aoj/alds1_2_c.test.rusk",
+        "tests/cases/nested_push/main.rusk"
       ]
     }
   },
@@ -3937,6 +4066,16 @@
         "verification/library_checker/unionfind.test.rusk",
         "examples/atcoder/abc/abc120/abc120_d.rusk"
       ]
+    },
+    "docs/library/data-structures.md:150": {
+      "status": "migration",
+      "note": "成功した併合のみを履歴に記録し、任意の有効な位置に巻き戻す。0.2 の ref 制約と頂点番号コピーについて両版の実行結果を記録。",
+      "tests": [
+        "tests/cases/rollback_union_find/main.rusk",
+        "tests/cases/rollback_history_copy/main.rusk",
+        "tests/cases/rollback_errors/main.rusk",
+        "lib/data_structures/rollback-unionfind.rusk"
+      ]
     }
   },
   "regressions": {
@@ -4294,6 +4433,21 @@
       "note": "コロン前後のコメント、名前付きフィールドでの forbidden、ブロック先頭のループラベルを検証。",
       "tests": [
         "tests/cases/records/main.rusk"
+      ]
+    },
+    "tests/standard_expansion.rs::rollback_union_find_restores_sizes_and_branches": {
+      "status": "migration",
+      "note": "元の全出力を照合。ε の ref に渡す空集合は変数に束縛。32767併合後の巻き戻しと公開フィールドの検査を追加。",
+      "tests": [
+        "tests/cases/rollback_union_find/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/standard_expansion.rs::algorithms_and_structures_reject_invalid_inputs": {
+      "status": "partial",
+      "note": "空の RollbackUnionFind に対する不正なチェックポイントと頂点を、標準ライブラリのソース位置付き異常終了まで照合。その他の構造の異常系は未移植。",
+      "tests": [
+        "tests/cases/rollback_errors/main.rusk"
       ]
     }
   }

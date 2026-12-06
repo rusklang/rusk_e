@@ -7,6 +7,6 @@ pub(crate) use flow::flow;
 pub(crate) use ir::{
     Argument, Call, ComparisonOp, ComparisonResult, ForSource, Function, FunctionId, IntegerOp,
     LocalId, Match, MatchArm, OutputMode, OutputValue, Pattern, Program, Projection, Relation,
-    Statement, Type, Value,
+    SequenceTarget, Statement, Type, Value,
 };
 pub(crate) use lower::lower;

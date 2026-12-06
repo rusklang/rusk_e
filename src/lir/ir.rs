@@ -170,12 +170,12 @@ pub(crate) enum Operation {
         failed: LocalId,
     },
     VectorPush {
-        vector: LocalId,
+        vector: SequencePath,
         value: Operand,
         failed: LocalId,
     },
     VectorSetLength {
-        vector: Operand,
+        vector: SequencePath,
         length: Operand,
     },
     VectorLength {

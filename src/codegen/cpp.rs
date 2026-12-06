@@ -339,13 +339,14 @@ fn emit_operation(output: &mut String, operation: &Operation, locals: &[Type]) {
             )
         }
         Operation::VectorPush {
-            vector: LocalId(vector),
+            vector,
             value,
             failed: LocalId(flag),
         } => {
             writeln!(
                 output,
-                "    v{flag} = append(v{vector}, {});",
+                "    v{flag} = append({}, {});",
+                sequence_path(vector),
                 operand(*value)
             )
         }
@@ -353,7 +354,7 @@ fn emit_operation(output: &mut String, operation: &Operation, locals: &[Type]) {
             writeln!(
                 output,
                 "    {}.resize(static_cast<std::size_t>({}));",
-                operand(*vector),
+                sequence_path(vector),
                 operand(*length)
             )
         }

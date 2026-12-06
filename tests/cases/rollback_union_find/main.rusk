@@ -1,0 +1,40 @@
+let uf = RollbackUnionFind(5);
+let start = uf.snapshot();
+wt uf.unite(0, 1), uf.unite(1, 0), uf.snapshot(), uf.size(0);
+let branch = uf.snapshot();
+uf.unite(2, 3);
+uf.unite(1, 2);
+let detached = uf;
+uf.rollback(branch);
+wt uf.same(0, 3), uf.size(3), detached.size(3);
+uf.unite(0, 4);
+wt uf.same(1, 4), uf.size(4);
+uf.rollback(start);
+let empty = RollbackUnionFind(0);
+wt uf.size(0), uf.same(0, 4), uf.snapshot(), empty.snapshot();
+
+let state = RollbackUnionFind(4);
+state.unite(0,1);
+state.unite(2,3);
+state.unite(1,3);
+let change = state.history[-1];
+wt change.root, change.root_size, change.child, change.child_size, state.parents;
+state.rollback(1);
+wt state.parents, state.history.len();
+
+let count = 32768;
+let large = RollbackUnionFind(count);
+let stride = 1;
+while stride < count {
+    let first = 0;
+    while first < count {
+        large.unite(copy(first), first + stride);
+        first += 2 * stride;
+    }
+    stride *= 2;
+}
+wt large.size(count - 1), large.snapshot();
+large.rollback(count / 2);
+wt large.size(count - 1), large.same(0, 2);
+large.rollback(0);
+wt large.size(0), large.snapshot();

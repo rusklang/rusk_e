@@ -39,7 +39,7 @@ Statement
     | EnumDeclaration
     | TypeAlias
     | Declaration
-    | Assignment
+    | PlaceStatement
     | CallStatement
     | Input
     | ReadInto
@@ -65,7 +65,9 @@ TypeAlias: TypeKeyword Identifier@name '=' TypeName@target ';';
 Declaration: LetKeyword Pattern [ Annotation ] '=' Expression DeclarationEnd ';';
 DeclarationEnd: [ ElseKeyword Block ];
 Annotation: TypeColon TypeName;
-Assignment: Identifier { PlaceStep } AssignmentOperator Expression ';';
+PlaceStatement: Identifier { PlaceStep } PlaceAction ';';
+PlaceAction: AssignValue | MethodCall;
+AssignValue: AssignmentOperator Expression;
 PlaceStep: Index | Field;
 Field: FieldDot Identifier;
 FieldDot: '.' ?! /(?:\s|\/\/[^\r\n]*[\r\n])*[A-Za-z_][A-Za-z0-9_]*(?:\s|\/\/[^\r\n]*[\r\n])*(?:\(|::)/;
@@ -80,8 +82,7 @@ InputTarget: Identifier@name [ InputLength ];
 InputLength: '(' Arguments ')';
 Output: OutputKeyword [ Arguments ] ';';
 ReturnStatement: ReturnKeyword [ Expression ] ';';
-CallStatement: Identifier CallStatementTail ';';
-CallStatementTail: CallArguments | MethodCall;
+CallStatement: Identifier CallArguments ';';
 
 Condition: PatternCondition | Expression;
 PatternCondition: LetPattern '=' Expression PatternGuard;

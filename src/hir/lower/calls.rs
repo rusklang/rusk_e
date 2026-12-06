@@ -1,6 +1,6 @@
 use super::functions::Signature;
 use super::generics::ArgumentType;
-use super::{Lowering, error, lower_expected, require_type, resolve, truth};
+use super::{Lowering, error, lower_expected, require_type, truth};
 use crate::types::BitCount;
 use crate::{
     hir::{Argument, Call, ComparisonOp, LocalId, Type, Value},
@@ -492,11 +492,12 @@ pub(super) fn lower_call(
             ));
         }
         ("push" | "push_back", [target, value]) => {
-            let vector = sequence_target(target, bindings, locals, context, true)?;
-            let ty = locals[vector.0]
+            let vector = sequence_target(target, lowered.next().unwrap(), locals, context, true)?;
+            let ty = vector
+                .ty
                 .sequence_element()
                 .expect("validated sequence target");
-            let mut lowered = lowered.nth(1).expect("arity checked");
+            let mut lowered = lowered.next().expect("arity checked");
             lowered.infer_vector_type(ty.clone());
             let value = require_type(
                 lowered,
@@ -513,7 +514,7 @@ pub(super) fn lower_call(
             })));
         }
         ("pop" | "pop_back", [target]) => {
-            let vector = sequence_target(target, bindings, locals, context, false)?;
+            let vector = sequence_target(target, lowered.next().unwrap(), locals, context, false)?;
             return Ok(ResolvedCall::BuiltinValue(Value::Pop {
                 vector,
                 position: name.position,
@@ -749,25 +750,62 @@ pub(super) fn reference_argument(
 
 fn sequence_target(
     target: &ast::Expression,
-    bindings: &HashMap<&str, LocalId>,
+    mut value: Value,
     locals: &[Type],
     context: &Lowering<'_, '_>,
     allow_string: bool,
-) -> Result<LocalId, String> {
+) -> Result<crate::hir::SequenceTarget, String> {
     let message = if allow_string {
         "expected a vector or Str variable"
     } else {
         "expected a vector variable"
     };
-    let ast::Expression::Name(name) = target else {
-        return Err(target.position().diagnostic(context.sources, message));
-    };
-    let local = resolve(name, bindings, context.sources)?;
-    if matches!(locals[local.0], Type::Vector(_) | Type::ValueArray(_))
-        || (allow_string && locals[local.0] == Type::Str)
-    {
-        Ok(local)
-    } else {
-        Err(error(context.sources, name, message))
+    let invalid = || target.position().diagnostic(context.sources, message);
+    let ty = value.ty(locals);
+    if !(matches!(ty, Type::Vector(_) | Type::ValueArray(_)) || allow_string && ty == Type::Str) {
+        return Err(invalid());
     }
+    let mut path = Vec::new();
+    let mut syntax = target;
+    let root = loop {
+        match (syntax, value) {
+            (ast::Expression::Name(_), Value::Local(id)) => break id,
+            (
+                ast::Expression::Field {
+                    receiver: parent, ..
+                },
+                Value::Field {
+                    receiver,
+                    index,
+                    ty,
+                },
+            ) => {
+                path.push(crate::hir::Projection::Field { index, ty });
+                syntax = parent;
+                value = *receiver;
+            }
+            (
+                ast::Expression::Index { vector: parent, .. },
+                Value::Index {
+                    vector,
+                    index,
+                    position,
+                    ..
+                },
+            ) => {
+                if matches!(vector.ty(locals), Type::ValueArray(_)) {
+                    return Err(position.diagnostic(
+                        context.sources,
+                        "ValueArray indexing returns a readonly copy; use set",
+                    ));
+                }
+                path.push(crate::hir::Projection::Index(position, *index));
+                syntax = parent;
+                value = *vector;
+            }
+            _ => return Err(invalid()),
+        }
+    };
+    path.reverse();
+    Ok(crate::hir::SequenceTarget { root, path, ty })
 }

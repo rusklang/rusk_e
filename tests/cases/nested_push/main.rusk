@@ -1,0 +1,11 @@
+fn replace(ref rows: Vec<Vec<Int>>, shrink: Bool) -> Int {
+    if shrink { rows = []; } else { rows = [[9], [8]]; }
+    return 7;
+}
+fn last(ref count: Int) -> Int { count += 1; return -1; }
+in shrink: Bool;
+let calls = 0;
+let rows = [[1], [2]];
+rows[last(calls)].push(replace(rows, shrink));
+wt rows[1], calls;
+wt rows[last(calls)].pop(), rows[1], calls;
