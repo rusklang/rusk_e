@@ -1,6 +1,6 @@
 use super::{Lowering, calls, lower_expected, require_type};
 use crate::{
-    hir::{LocalId, Type, Value},
+    hir::{Argument, Call, LocalId, Type, Value},
     source::Position,
     syntax::ast::{Expression, Lexeme},
 };
@@ -58,14 +58,24 @@ pub(super) fn lower(
         let ty = argument.ty(locals);
         let types = [super::generics::ArgumentType::known(ty.clone())];
         if let Some(signature) = calls::resolve_overload(&name, &types, &[], expected, context)? {
-            let call = calls::bind_arguments(
-                &name,
-                std::slice::from_ref(operand),
-                &signature,
-                vec![argument],
-                locals,
-                context.sources,
-            )?;
+            let arg = if signature.parameters[0].1 {
+                // Check the source value before it was saved in a temporary:
+                // the unbound name None is a constructor, not a ref argument.
+                Argument::Ref(calls::reference_argument(
+                    operand,
+                    initializer.as_ref().unwrap_or(&argument),
+                    text,
+                    0,
+                    &mut Default::default(),
+                    context.sources,
+                )?)
+            } else {
+                Argument::Value(argument)
+            };
+            let call = Call {
+                function: signature.id,
+                arguments: vec![arg],
+            };
             let result = signature.result.clone().ok_or_else(|| {
                 position.diagnostic(context.sources, format!("'{text}' does not return a value"))
             })?;

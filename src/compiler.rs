@@ -651,6 +651,10 @@ mod tests {
                 "fn __coalesce_value__<T>(x:Option<T>)->T{return x.unwrap();} wt Some(1) ?? 2;",
                 "ambiguous generic call",
             ),
+            (
+                "fn __coalesce_test__(ref x:Option<Int>)->Bool{return true;} let y:Int=None??0;",
+                "must be a variable",
+            ),
             ("let x = 1 ?? 2;", "expected an Option"),
             ("wt Some(1) ?? true;", "incompatible Option fallback"),
             (
