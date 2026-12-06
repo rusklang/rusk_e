@@ -1387,6 +1387,68 @@
       "tests": [
         "tests/cases/ordering/main.rusk"
       ]
+    },
+    "api-stdlib-1588f8eadae5e868": {
+      "status": "partial",
+      "tests": [
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk",
+        "tests/cases/nested_order/main.rusk"
+      ],
+      "note": "要素の等値・大小を使う配列比較。独自順序を持つ列挙型を含め旧版の演算子と照合。0.2 の要素はコピー渡し。"
+    },
+    "api-stdlib-192e523b981b5dcb": {
+      "status": "partial",
+      "tests": [
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk",
+        "tests/cases/nested_order/main.rusk"
+      ],
+      "note": "要素の等値・大小を使う配列比較。独自順序を持つ列挙型を含め旧版の演算子と照合。0.2 の要素はコピー渡し。"
+    },
+    "api-stdlib-22782b81d66192a4": {
+      "status": "partial",
+      "tests": [
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk",
+        "tests/cases/nested_order/main.rusk"
+      ],
+      "note": "要素の等値・大小を使う配列比較。独自順序を持つ列挙型を含め旧版の演算子と照合。0.2 の要素はコピー渡し。"
+    },
+    "api-stdlib-50203847d0e85d91": {
+      "status": "partial",
+      "tests": [
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk",
+        "tests/cases/nested_order/main.rusk"
+      ],
+      "note": "要素の等値・大小を使う配列比較。独自順序を持つ列挙型を含め旧版の演算子と照合。0.2 の要素はコピー渡し。"
+    },
+    "api-stdlib-756c329884196cb7": {
+      "status": "partial",
+      "tests": [
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk",
+        "tests/cases/nested_order/main.rusk"
+      ],
+      "note": "要素の等値・大小を使う配列比較。独自順序を持つ列挙型を含め旧版の演算子と照合。0.2 の要素はコピー渡し。"
+    },
+    "api-stdlib-a89a8305934b2a6a": {
+      "status": "partial",
+      "tests": [
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk"
+      ],
+      "note": "ソートは要素の三方比較を使う。専用の関係演算子と順序が違う場合も検証。未移植の要素型は対象外。"
+    },
+    "api-stdlib-e31a168b35928cea": {
+      "status": "partial",
+      "tests": [
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk",
+        "tests/cases/nested_order/main.rusk"
+      ],
+      "note": "要素の等値・大小を使う配列比較。独自順序を持つ列挙型を含め旧版の演算子と照合。0.2 の要素はコピー渡し。"
     }
   },
   "verification": {
@@ -2950,7 +3012,7 @@
     },
     "tests/ordering.rs": {
       "status": "partial",
-      "note": "三方比較・標準 Ordering・配列の辞書順と不正な連鎖を移植。浮動小数、タプル、関係演算子のユーザー定義比較は未移植。",
+      "note": "三方比較・標準 Ordering・配列の辞書順・ソート・専用関数・診断を移植。Float・タプル・外部関数のケースは未移植。",
       "tests": [
         "tests/cases/ordering/main.rusk",
         "tests/cases/comparator_evaluation/main.rusk",
@@ -3219,74 +3281,86 @@
     },
     "==": {
       "status": "partial",
-      "note": "Int・Bool・Char・Str と入れ子配列の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "note": "対応する専用関数を優先し、比較連鎖は各項を一度評価する。タプル・浮動小数などの比較は未対応。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
         "tests/verify.py",
         "tests/cases/scalar_vectors/main.rusk",
         "tests/cases/vector_type_inference/main.rusk",
-        "tests/cases/nested_vectors/main.rusk"
+        "tests/cases/nested_vectors/main.rusk",
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk"
       ]
     },
     "!=": {
       "status": "partial",
-      "note": "Int・Bool・Char・Str と入れ子配列の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "note": "対応する専用関数を優先し、比較連鎖は各項を一度評価する。タプル・浮動小数などの比較は未対応。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
         "tests/verify.py",
         "tests/cases/scalar_vectors/main.rusk",
         "tests/cases/vector_type_inference/main.rusk",
-        "tests/cases/nested_vectors/main.rusk"
+        "tests/cases/nested_vectors/main.rusk",
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk"
       ]
     },
     "<": {
       "status": "partial",
-      "note": "Int・Bool・Char・Str と入れ子配列の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "note": "対応する専用関数を優先し、比較連鎖は各項を一度評価する。独自型で専用関数がない場合は同じ向きで __cmp__ を一度呼ぶ。タプル・浮動小数などの比較は未対応。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
         "tests/verify.py",
         "tests/cases/scalar_vectors/main.rusk",
         "tests/cases/vector_type_inference/main.rusk",
-        "tests/cases/nested_vectors/main.rusk"
+        "tests/cases/nested_vectors/main.rusk",
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk"
       ]
     },
     "<=": {
       "status": "partial",
-      "note": "Int・Bool・Char・Str と入れ子配列の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "note": "対応する専用関数を優先し、比較連鎖は各項を一度評価する。独自型で専用関数がない場合は同じ向きで __cmp__ を一度呼ぶ。タプル・浮動小数などの比較は未対応。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
         "tests/verify.py",
         "tests/cases/scalar_vectors/main.rusk",
         "tests/cases/vector_type_inference/main.rusk",
-        "tests/cases/nested_vectors/main.rusk"
+        "tests/cases/nested_vectors/main.rusk",
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk"
       ]
     },
     ">": {
       "status": "partial",
-      "note": "Int・Bool・Char・Str と入れ子配列の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "note": "対応する専用関数を優先し、比較連鎖は各項を一度評価する。独自型で専用関数がない場合は同じ向きで __cmp__ を一度呼ぶ。タプル・浮動小数などの比較は未対応。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
         "tests/verify.py",
         "tests/cases/scalar_vectors/main.rusk",
         "tests/cases/vector_type_inference/main.rusk",
-        "tests/cases/nested_vectors/main.rusk"
+        "tests/cases/nested_vectors/main.rusk",
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk"
       ]
     },
     ">=": {
       "status": "partial",
-      "note": "Int・Bool・Char・Str と入れ子配列の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "note": "対応する専用関数を優先し、比較連鎖は各項を一度評価する。独自型で専用関数がない場合は同じ向きで __cmp__ を一度呼ぶ。タプル・浮動小数などの比較は未対応。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
         "tests/verify.py",
         "tests/cases/scalar_vectors/main.rusk",
         "tests/cases/vector_type_inference/main.rusk",
-        "tests/cases/nested_vectors/main.rusk"
+        "tests/cases/nested_vectors/main.rusk",
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk"
       ]
     },
     "!": {
@@ -3461,26 +3535,30 @@
     },
     "docs/reference/expressions.md:61": {
       "status": "partial",
-      "note": "Int・Bool・Char・Str と入れ子配列の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "note": "専用関数・三方比較・異なる引数型・ref に対応。連鎖は短絡し、中間値を保存する。未移植の型への適用は残る。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
         "tests/verify.py",
         "tests/cases/scalar_vectors/main.rusk",
         "tests/cases/vector_type_inference/main.rusk",
-        "tests/cases/nested_vectors/main.rusk"
+        "tests/cases/nested_vectors/main.rusk",
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk"
       ]
     },
     "docs/reference/operators.md:54": {
       "status": "partial",
-      "note": "Int・Bool・Char・Str と入れ子配列の同型比較と連鎖。値を左から一度ずつ評価して保存し、偽の後続項は評価しない。旧版の型別フックと他の型は未対応。",
+      "note": "専用関数・三方比較・異なる引数型・ref に対応。連鎖は短絡し、中間値を保存する。未移植の型への適用は残る。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
         "tests/verify.py",
         "tests/cases/scalar_vectors/main.rusk",
         "tests/cases/vector_type_inference/main.rusk",
-        "tests/cases/nested_vectors/main.rusk"
+        "tests/cases/nested_vectors/main.rusk",
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk"
       ]
     },
     "docs/reference/control-flow.md:29": {
@@ -3727,6 +3805,23 @@
         "tests/cases/enum_tags/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "docs/reference/operators.md:72": {
+      "status": "partial",
+      "tests": [
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk",
+        "src/compiler.rs"
+      ],
+      "note": "標準 Ordering・専用関数優先・方向を保存する三方比較・配列のソートに対応。Float・Int128・タプルは未対応。"
+    },
+    "docs/reference/operators.md:216": {
+      "status": "partial",
+      "tests": [
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk"
+      ],
+      "note": "比較と出力の関数をオーバーロード解決する。他の演算フックは未移植。"
     }
   },
   "regressions": {
@@ -4026,10 +4121,18 @@
     },
     "tests/ordering.rs::missing_invalid_and_ambiguous_ordering_is_diagnosed": {
       "status": "partial",
-      "note": "三方比較の連鎖、戻り値の型違いを診断。Float・タプル・関係演算子のフックを使う旧版のケースは未移植。",
+      "note": "連鎖禁止、専用関数と三方比較の戻り型、曖昧なジェネリック、不正な ref を診断する。旧版の Float やタプルのケースは未移植。",
       "tests": [
         "src/compiler.rs"
       ]
+    },
+    "tests/ordering.rs::fallback_uses_a_single_same_direction_comparison_and_honors_dedicated_hooks": {
+      "status": "partial",
+      "tests": [
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk"
+      ],
+      "note": "独自 enum で専用関数の優先、関数の呼び出し順・回数、短絡、ソートで三方比較を使うことを確認。旧版の構造体・オブジェクト共有は未移植。"
     }
   }
 }

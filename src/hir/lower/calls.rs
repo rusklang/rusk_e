@@ -1,4 +1,5 @@
 use super::functions::Signature;
+use super::generics::ArgumentType;
 use super::{Lowering, error, lower_expected, require_type, resolve, truth};
 use crate::types::BitCount;
 use crate::{
@@ -114,9 +115,11 @@ pub(super) fn lower_call(
         .zip(hints)
         .map(|(arg, hint)| lower_expected(arg, bindings, locals, context, hint))
         .collect::<Result<Vec<_>, _>>()?;
-    if let Some(signature) =
-        resolve_overload(name, &values, locals, &explicit, expected.clone(), context)?
-    {
+    let types: Vec<_> = values
+        .iter()
+        .map(|value| ArgumentType::from_value(value, locals))
+        .collect();
+    if let Some(signature) = resolve_overload(name, &types, &explicit, expected.clone(), context)? {
         return bind_call(expression, &signature, values, locals, sources);
     }
 
@@ -224,11 +227,11 @@ pub(super) fn lower_call(
                 position: name.position,
             },
             _ => Value::Compare {
-                op: if name.text == "is_none" {
+                op: crate::hir::Relation::Native(if name.text == "is_none" {
                     ComparisonOp::Equal
                 } else {
                     ComparisonOp::NotEqual
-                },
+                }),
                 left: Box::new(Value::Length(option)),
                 right: Box::new(Value::Int(0)),
                 rest: Vec::new(),
@@ -311,7 +314,7 @@ pub(super) fn lower_call(
         let length = Value::Length(Box::new(value));
         let result = if name.text == "is_empty" {
             Value::Compare {
-                op: ComparisonOp::Equal,
+                op: crate::hir::Relation::Native(ComparisonOp::Equal),
                 left: Box::new(length),
                 right: Box::new(Value::Int(0)),
                 rest: Vec::new(),
@@ -557,8 +560,7 @@ pub(super) fn output_value(
     };
     let signature = resolve_overload(
         &name,
-        std::slice::from_ref(&value),
-        locals,
+        &[ArgumentType::known(ty.clone())],
         &[],
         None,
         context,
@@ -596,10 +598,9 @@ pub(super) fn output_value(
     })
 }
 
-fn resolve_overload(
+pub(super) fn resolve_overload(
     name: &ast::Lexeme,
-    values: &[Value],
-    locals: &[Type],
+    values: &[ArgumentType],
     explicit: &[Type],
     expected: Option<Type>,
     context: &Lowering<'_, '_>,
@@ -609,7 +610,7 @@ fn resolve_overload(
         .signatures
         .named(name)
         .filter_map(|decl| {
-            decl.infer(values, locals, explicit, expected.clone())
+            decl.infer(values, explicit, expected.clone())
                 .map(|types| (decl, types))
         })
         .collect::<Vec<_>>();
@@ -676,26 +677,14 @@ fn bind_call(
             ));
         }
         if *by_ref {
-            let (ast::Expression::Name(variable), Value::Local(local)) = (argument, value) else {
-                return Err(argument.position().diagnostic(
-                    sources,
-                    format!(
-                        "argument {} of '{}' must be a variable for a 'ref' parameter",
-                        index + 1,
-                        name.text
-                    ),
-                ));
-            };
-            if !references.insert(local) {
-                return Err(error(
-                    sources,
-                    variable,
-                    format!(
-                        "variable '{}' is passed by ref more than once in this call",
-                        variable.text
-                    ),
-                ));
-            }
+            let local = reference_argument(
+                argument,
+                &value,
+                &name.text,
+                index,
+                &mut references,
+                sources,
+            )?;
             values.push(Argument::Ref(local));
         } else {
             values.push(Argument::Value(value));
@@ -708,6 +697,37 @@ fn bind_call(
         },
         result: signature.result.clone(),
     })
+}
+
+pub(super) fn reference_argument(
+    argument: &ast::Expression,
+    value: &Value,
+    name: &str,
+    index: usize,
+    references: &mut HashSet<LocalId>,
+    sources: &SourceFiles,
+) -> Result<LocalId, String> {
+    let (ast::Expression::Name(variable), Value::Local(local)) = (argument, value) else {
+        return Err(argument.position().diagnostic(
+            sources,
+            format!(
+                "argument {} of '{}' must be a variable for a 'ref' parameter",
+                index + 1,
+                name
+            ),
+        ));
+    };
+    if !references.insert(*local) {
+        return Err(error(
+            sources,
+            variable,
+            format!(
+                "variable '{}' is passed by ref more than once in this call",
+                variable.text
+            ),
+        ));
+    }
+    Ok(*local)
 }
 
 fn sequence_target(

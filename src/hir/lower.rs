@@ -1,4 +1,5 @@
 mod calls;
+mod comparison;
 mod type_declarations;
 use calls::{ResolvedCall, lower_call};
 mod functions;
@@ -640,7 +641,7 @@ fn truth(
             Type::Char => Value::Char(0),
             Type::Vector(_) | Type::ValueArray(_) | Type::Option(_) | Type::Str => {
                 return Ok(Value::Compare {
-                    op: ComparisonOp::NotEqual,
+                    op: super::Relation::Native(ComparisonOp::NotEqual),
                     rest: Vec::new(),
                     left: Box::new(Value::Length(Box::new(value))),
                     right: Box::new(Value::Int(0)),
@@ -649,7 +650,7 @@ fn truth(
         },
     };
     Ok(Value::Compare {
-        op: ComparisonOp::NotEqual,
+        op: super::Relation::Native(ComparisonOp::NotEqual),
         rest: Vec::new(),
         left: Box::new(value),
         right: Box::new(zero),
@@ -988,56 +989,7 @@ fn lower_expected(
             })
         }
         ast::Expression::Compare { left, first, rest } => {
-            let mut left = lower_expression(left, bindings, locals, context)?;
-            let mut comparisons = std::iter::once(first.as_ref())
-                .chain(rest)
-                .map(|part| {
-                    Ok((
-                        part,
-                        lower_expression(&part.right, bindings, locals, context)?,
-                    ))
-                })
-                .collect::<Result<Vec<_>, String>>()?;
-            let operands = std::iter::once(&left).chain(comparisons.iter().map(|(_, value)| value));
-            let ty = operands
-                .clone()
-                .find(|v| !v.needs_vector_type())
-                .or_else(|| operands.max_by_key(|v| v.ty(locals).vector_depth()))
-                .unwrap()
-                .ty(locals);
-            left.infer_vector_type(ty.clone());
-            for (part, value) in &mut comparisons {
-                value.infer_vector_type(ty.clone());
-                if !ty.supports_order(context.ordering)
-                    && !matches!(part.op, ComparisonOp::Equal | ComparisonOp::NotEqual)
-                {
-                    return Err(error(
-                        sources,
-                        &part.operator,
-                        format!("{ty:?} values do not support ordering"),
-                    ));
-                }
-                if value.ty(locals) != left.ty(locals) {
-                    return Err(error(
-                        sources,
-                        &part.operator,
-                        format!(
-                            "'{}' requires operands of the same type",
-                            part.operator.text
-                        ),
-                    ));
-                }
-            }
-            let mut pairs = comparisons
-                .into_iter()
-                .map(|(part, value)| (part.op, value));
-            let (op, right) = pairs.next().expect("comparison has a first operator");
-            Ok(Value::Compare {
-                op,
-                left: Box::new(left),
-                right: Box::new(right),
-                rest: pairs.collect(),
-            })
+            comparison::lower(left, first, rest, bindings, locals, context)
         }
         ast::Expression::Binary {
             op,

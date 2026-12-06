@@ -17,3 +17,10 @@ fn __cmp__(left: Shade, right: Shade) -> Ordering {
 fn __write__(shade: Shade) { __write__(if shade == Shade::Light { "light" } else { "dark" }); }
 wt Shade::Dark <=> Shade::Light, [Shade::Light] <=> [Shade::Dark];
 wt Shade::Light, [Shade::Dark, Shade::Light];
+
+fn __lt__(a: Shade, b: Shade) -> Bool { return is_greater(a <=> b); }
+wt Shade::Dark < Shade::Light, Shade::Dark <= Shade::Light, Shade::Dark > Shade::Light, Shade::Dark >= Shade::Light;
+wt [Shade::Dark] <= [Shade::Light], Shade::Dark <= Shade::Light >= Shade::Dark;
+let shades = [Shade::Light, Shade::Dark, Shade::Dark];
+sort(shades);
+wt shades;

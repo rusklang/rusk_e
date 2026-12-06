@@ -30,3 +30,8 @@ fn __cmp__<T>(a: Vec<T>, b: Vec<T>) -> Ordering {
     }
     return a.len() <=> b.len();
 }
+
+fn __cmp__<T>(a: ValueArray<T>, b: ValueArray<T>) -> Ordering {
+    return a.to_vec() <=> b.to_vec();
+}
+fn __total_less__<T>(a: T, b: T) -> Bool { return is_less(a <=> b); }

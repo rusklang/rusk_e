@@ -5,12 +5,12 @@ fn int_merge_sort<T>(ref values: Vec<T>, ref scratch: Vec<T>, lo: Int, hi: Int, 
     let mid = lo + (hi - lo) / 2;
     let inversions = int_merge_sort(values, scratch, lo, mid, count);
     inversions += int_merge_sort(values, scratch, mid, hi, count);
-    if values[mid - 1] <= values[mid] { return inversions; }
+    if !__total_less__(values[mid], values[mid - 1]) { return inversions; }
 
     let left = lo;
     let right = mid;
     for index in lo..hi {
-        if right == hi || (left < mid && values[left] <= values[right]) {
+        if right == hi || (left < mid && !__total_less__(values[right], values[left])) {
             scratch[index] = values[left];
             left += 1;
         } else {

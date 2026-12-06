@@ -12,3 +12,45 @@ enum Mark { Clear, Seen }
 fn __write__(ref mark: Mark) { wr "seen"; mark = Mark::Seen; }
 let mark = Mark::Clear;
 wt mark, mark == Mark::Seen;
+
+enum Meter { Low, Mid, High }
+fn rank(v: Meter) -> Int { return match v { Low => 0, Mid => 1, High => 2, }; }
+fn __cmp__(ref a: Meter, b: Meter) -> Ordering {
+    wr "c";
+    let result = rank(a) <=> rank(b);
+    a = Meter::High;
+    return result;
+}
+fn __lt__(a: Meter, ref b: Meter) -> Bool {
+    wr "p";
+    let less = rank(a) < rank(b);
+    b = Meter::High;
+    return less;
+}
+fn observed() -> Meter { wr "x"; return Meter::Mid; }
+let a = Meter::Low;
+let b = Meter::Mid;
+wt a < b == Meter::Mid, rank(b);
+wt a <= a, rank(a);
+wt a <= b <= observed();
+a = Meter::High;
+b = Meter::Low;
+wt a <= b <= observed();
+fn __gt__(a: Meter, n: Int) -> Bool { return rank(a) > n; }
+wt a > 1;
+
+enum Tie { First, Last }
+fn __eq__(a: Tie, b: Tie) -> Bool { return true; }
+fn __ne__(a: Tie, b: Tie) -> Bool { return false; }
+fn __cmp__(a: Tie, b: Tie) -> Ordering {
+    return (match a { First => 0, Last => 1, }) <=> (match b { First => 0, Last => 1, });
+}
+fn __le__(a: Tie, b: Tie) -> Bool { return true; }
+let ties = [Tie::Last, Tie::First];
+wt ties[0] == ties[1], ties[0] != ties[1], ties[0] <= ties[1];
+wt [Tie::First] == [Tie::Last], [Tie::First] != [Tie::Last];
+ties.sort();
+wt match ties[0] { First => 0, Last => 1, };
+let arrays = [IntArray([3]), IntArray([2, 1])];
+arrays.sort();
+wt arrays[0], arrays[1];

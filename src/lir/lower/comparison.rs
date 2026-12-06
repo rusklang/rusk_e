@@ -1,27 +1,29 @@
 use super::FunctionLowering;
 use crate::{
-    hir::{ComparisonOp, Value},
-    lir::{BinaryOp, Operand, Operation, SequencePath, Terminator, Type},
+    hir::{ComparisonOp, Relation, Value},
+    lir::{
+        BinaryOp, CallArgument, FunctionId, LocalId, Operand, Operation, SequencePath, Terminator,
+        Type,
+    },
 };
 
 impl FunctionLowering {
     pub(super) fn comparison_chain(
         &mut self,
         left: &Value,
-        op: ComparisonOp,
+        op: Relation,
         right: &Value,
-        rest: &[(ComparisonOp, Value)],
+        rest: &[(Relation, Value)],
     ) -> Operand {
         let left = self.value_before(left, right);
-        let mut middle = self.value(right);
-        let mut comparison = self.compare(op, left, middle);
+        let (mut middle, mut comparison) = self.step(op, left, right, !rest.is_empty());
         if rest.is_empty() {
             return comparison;
         }
 
         let result = self.local(Type::Bool);
         let done = self.new_block();
-        for (op, next) in rest {
+        for (i, (op, next)) in rest.iter().enumerate() {
             self.operations.push(Operation::Assign {
                 destination: result,
                 value: comparison,
@@ -30,8 +32,7 @@ impl FunctionLowering {
             self.branch(comparison, more, done);
             self.start_block(more);
             let left = self.preserve_before(middle, next);
-            middle = self.value(next);
-            comparison = self.compare(*op, left, middle);
+            (middle, comparison) = self.step(*op, left, next, i + 1 < rest.len());
         }
         self.operations.push(Operation::Assign {
             destination: result,
@@ -40,6 +41,63 @@ impl FunctionLowering {
         self.end_block(Terminator::Jump(done));
         self.start_block(done);
         Operand::Local(result)
+    }
+
+    fn step(
+        &mut self,
+        method: Relation,
+        left: Operand,
+        right: &Value,
+        reuse: bool,
+    ) -> (Operand, Operand) {
+        let right = self.value(right);
+        let (function, references, compare_to_equal) = match method {
+            Relation::Native(op) => return (right, self.compare(op, left, right)),
+            Relation::Hook {
+                function,
+                references,
+                compare_to_equal,
+            } => (function, references, compare_to_equal),
+        };
+        // Keep a middle operand alive if the hook can mutate its local or consume its
+        // temporary sequence. The next comparison must see the value evaluated here.
+        let middle = if reuse
+            && let Operand::Local(id) = right
+            && (method.may_write(crate::hir::LocalId(id.0))
+                || (id.0 >= self.named_locals
+                    && references[1].is_none()
+                    && right.ty(&self.locals).sequence_element().is_some()))
+        {
+            self.copy_operand(right)
+        } else {
+            right
+        };
+        let arguments = [left, right]
+            .into_iter()
+            .zip(references)
+            .map(|(value, reference)| match reference {
+                Some(id) => CallArgument::Ref(LocalId(id.0)),
+                None => CallArgument::Value(self.snapshot(value)),
+            })
+            .collect();
+        let destination = self.local(if compare_to_equal.is_some() {
+            Type::Int
+        } else {
+            Type::Bool
+        });
+        self.operations.push(Operation::Call {
+            function: FunctionId(function.0),
+            arguments,
+            destination: Some(destination),
+        });
+        let result = Operand::Local(destination);
+        // The three standard Ordering variants have ascending tags; Equal is the middle one.
+        let result = if let Some(op) = compare_to_equal {
+            self.compare(op, result, Operand::Int(1))
+        } else {
+            result
+        };
+        (middle, result)
     }
 
     pub(super) fn compare(&mut self, op: ComparisonOp, left: Operand, right: Operand) -> Operand {

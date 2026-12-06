@@ -360,6 +360,10 @@ impl FunctionLowering {
         if index >= self.named_locals {
             return value;
         }
+        self.copy_operand(value)
+    }
+
+    fn copy_operand(&mut self, value: Operand) -> Operand {
         let destination = self.local(value.ty(&self.locals));
         self.operations
             .push(Operation::Assign { destination, value });

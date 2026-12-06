@@ -35,6 +35,23 @@ pub(crate) struct MatchArm<T> {
     pub(crate) body: T,
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum Relation {
+    Native(ComparisonOp),
+    Hook {
+        function: FunctionId,
+        references: [Option<LocalId>; 2],
+        // A dedicated predicate returns Bool. A three-way hook returns Ordering.
+        compare_to_equal: Option<ComparisonOp>,
+    },
+}
+
+impl Relation {
+    pub(crate) fn may_write(self, local: LocalId) -> bool {
+        matches!(self, Self::Hook { references, .. } if references.contains(&Some(local)))
+    }
+}
+
 pub(crate) struct OutputValue {
     pub(crate) value: Value,
     pub(crate) writer: Option<(FunctionId, bool)>,
@@ -237,10 +254,10 @@ pub(crate) enum Value {
         right: Box<Value>,
     },
     Compare {
-        op: ComparisonOp,
+        op: Relation,
         left: Box<Value>,
         right: Box<Value>,
-        rest: Vec<(ComparisonOp, Value)>,
+        rest: Vec<(Relation, Value)>,
     },
 }
 
@@ -317,7 +334,7 @@ impl Value {
 
     // Empty literals may gain layers from context but each explicit pair of
     // brackets still requires its own Vec layer.
-    fn minimum_vector_depth(&self) -> usize {
+    pub(super) fn minimum_vector_depth(&self) -> usize {
         match self {
             Self::Vector { elements, .. } => {
                 1 + elements
@@ -394,11 +411,17 @@ impl Value {
                 Argument::Ref(target) => *target == local,
             }),
             Self::Compare {
-                left, right, rest, ..
+                op,
+                left,
+                right,
+                rest,
             } => {
-                left.may_write(local)
+                op.may_write(local)
+                    || left.may_write(local)
                     || right.may_write(local)
-                    || rest.iter().any(|(_, value)| value.may_write(local))
+                    || rest
+                        .iter()
+                        .any(|(op, value)| op.may_write(local) || value.may_write(local))
             }
             Self::Contains {
                 sequence: left,

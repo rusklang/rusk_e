@@ -27,3 +27,9 @@ match "end" {
     "end" | "stop" => { wt "stop"; }
     _ => { wt "other"; }
 }
+
+let expression = Some(0 | 1);
+wt expression?!;
+for value in [Some(0), expression, Some(2), None::<Int>()] {
+    wt match value { Some(0 | 1) => true, _ => false, };
+}

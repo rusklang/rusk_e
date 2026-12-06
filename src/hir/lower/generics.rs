@@ -163,6 +163,29 @@ impl Pattern {
     }
 }
 
+pub(super) struct ArgumentType {
+    ty: Type,
+    inferable_depth: Option<usize>,
+}
+
+impl ArgumentType {
+    pub(super) fn known(ty: Type) -> Self {
+        Self {
+            ty,
+            inferable_depth: None,
+        }
+    }
+
+    pub(super) fn from_value(value: &Value, locals: &[Type]) -> Self {
+        Self {
+            ty: value.ty(locals),
+            inferable_depth: value
+                .needs_vector_type()
+                .then(|| value.minimum_vector_depth()),
+        }
+    }
+}
+
 pub(super) struct Declaration<'ast> {
     pub(super) function: &'ast ast::Function,
     pub(super) index: usize,
@@ -267,8 +290,7 @@ impl<'ast> Declaration<'ast> {
 
     pub(super) fn infer(
         &self,
-        values: &[Value],
-        locals: &[Type],
+        values: &[ArgumentType],
         explicit: &[Type],
         expected: Option<Type>,
     ) -> Option<Vec<Type>> {
@@ -277,7 +299,7 @@ impl<'ast> Declaration<'ast> {
         }
         let mut types = self.initial_types(explicit)?;
         for ((pattern, _), value) in self.parameters.iter().zip(values) {
-            if !value.needs_vector_type() && !pattern.infer(value.ty(locals), &mut types) {
+            if value.inferable_depth.is_none() && !pattern.infer(value.ty.clone(), &mut types) {
                 return None;
             }
         }
@@ -294,7 +316,7 @@ impl<'ast> Declaration<'ast> {
             if let Pattern::Parameter { index, layers } = pattern
                 && types[*index].is_none()
             {
-                let required = value.ty(locals).vector_depth().saturating_sub(layers.len());
+                let required = value.ty.vector_depth().saturating_sub(layers.len());
                 depths[*index] = Some(required.max(depths[*index].unwrap_or(0)));
             }
         }
@@ -305,7 +327,11 @@ impl<'ast> Declaration<'ast> {
         }
         for ((pattern, _), value) in self.parameters.iter().zip(values) {
             let ty = pattern.substitute(&types)?;
-            if ty != value.ty(locals) && !value.accepts_vector_hint(ty) {
+            if ty != value.ty
+                && !value
+                    .inferable_depth
+                    .is_some_and(|min| ty.vector_depth() >= min)
+            {
                 return None;
             }
         }

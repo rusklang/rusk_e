@@ -897,6 +897,26 @@ mod tests {
             ("wt 1 <=> 2 <=> 3;", "syntax error"),
             ("wt Some(1) <=> Some(2);", "no matching overload"),
             (
+                "enum E { A } fn __lt__(a:E,b:E)->Int {return 0;} wt E::A < E::A;",
+                "expects Bool",
+            ),
+            (
+                "enum E { A } fn __cmp__(a:E,b:E)->Bool {return true;} wt E::A >= E::A;",
+                "expects Ordering",
+            ),
+            (
+                "enum E { A } fn __lt__<T>(a:T,b:E)->Bool{return true;} fn __lt__<T>(a:E,b:T)->Bool{return false;} wt E::A < E::A;",
+                "ambiguous generic call to '__lt__'",
+            ),
+            (
+                "enum E { A } fn __lt__(ref a:E,ref b:E)->Bool{return true;} let x=E::A; wt x < x;",
+                "passed by ref more than once",
+            ),
+            (
+                "enum E { A } fn __lt__(ref a:E,b:E)->Bool{return true;} wt E::A < E::A;",
+                "must be a variable",
+            ),
+            (
                 "enum E { A } fn __cmp__(a:E,b:E)->Int {return 0;} wt E::A <=> E::A;",
                 "expects Ordering",
             ),

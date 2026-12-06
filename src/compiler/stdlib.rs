@@ -22,6 +22,7 @@ macro_rules! module {
 
 const MODULES: &[Module] = &[
     module!("core/objects.rusk"),
+    module!("collections/vec-comparison.rusk"),
     module!("core/ordering.rusk", "ordering_rank", "compare_values"),
     module!("collections/value-array.rusk"),
     module!("collections/potential-union-find.rusk"),
