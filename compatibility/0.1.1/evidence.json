@@ -4474,6 +4474,21 @@
         "tests/cases/tuple_iteration_copy/v0.1/default.out",
         "tests/verify.py"
       ]
+    },
+    "tests/library_migration.rs::tuple_reader_failures_keep_partial_output_and_user_locations": {
+      "status": "partial",
+      "note": "入れ子の数値の EOF・不正トークンで既出の標準出力、終了状態、利用側の行列番号を検査。入力関数のない型をコンパイルエラーにする。旧テストの extern 型は ε の構造体で再現。",
+      "tests": [
+        "tests/cases/tuple_input_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "tests/library_migration.rs::tuple_readers_preserve_order_and_custom_reader_precedence": {
+      "status": "partial",
+      "note": "Step と (Step, Step) の結果型で読取関数を選択する。入れ子の読取順と前者より後者が優先されることを両バックエンドで検査。旧版の外部 C++ による副作用の記録は未移植。",
+      "tests": [
+        "tests/cases/custom_tuple_readers/main.rusk"
+      ]
     }
   }
 }

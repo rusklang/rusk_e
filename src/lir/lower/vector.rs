@@ -41,15 +41,22 @@ impl FunctionLowering<'_> {
         &mut self,
         destination: LocalId,
         lengths: &[Operand],
+        reader: &hir::Reader,
         position: Position,
     ) {
         for &length in lengths {
             self.check_vector_length(length, position);
         }
-        self.read_vector_rows(destination, lengths, position);
+        self.read_vector_rows(destination, lengths, reader, position);
     }
 
-    fn read_vector_rows(&mut self, destination: LocalId, lengths: &[Operand], position: Position) {
+    fn read_vector_rows(
+        &mut self,
+        destination: LocalId,
+        lengths: &[Operand],
+        reader: &hir::Reader,
+        position: Position,
+    ) {
         let (&length, inner) = lengths.split_first().expect("one length per vector layer");
         self.allocate_sequence(destination, length, position);
         let vector = Operand::Local(destination);
@@ -59,9 +66,9 @@ impl FunctionLowering<'_> {
         let slot = self.local(element);
         self.vector_each(length, |this, index| {
             if inner.is_empty() {
-                this.read_scalar(slot, position);
+                this.read_value(slot, reader, position);
             } else {
-                this.read_vector_rows(slot, inner, position);
+                this.read_vector_rows(slot, inner, reader, position);
             }
             this.operations.push(Operation::VectorStore {
                 vector: vector.into(),

@@ -1,0 +1,18 @@
+struct Step { value: Int; }
+fn __read__() -> Step {
+    in token: Int;
+    return Step { value: token };
+}
+fn __read__() -> (Step, Step) {
+    in first: Step;
+    return (first, Step {value: 9});
+}
+fn __write__(item: Step) { wr item.value; }
+in nested: ((Step, Step), Step, (Step, Step));
+wt nested;
+in rows(2): Vec<(Step, Step)>;
+wt rows;
+let final: Step = __read__();
+wt final;
+let tail = try_read::<(Step, Step)>();
+if let Some(pair) = tail { wt pair; }

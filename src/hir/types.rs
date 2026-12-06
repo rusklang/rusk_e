@@ -64,21 +64,14 @@ impl Type {
             _ => true,
         }
     }
-    pub(crate) fn token_readable(&self) -> bool {
+    pub(crate) fn input_element(&self) -> Option<&Self> {
         match self {
-            Self::Tuple(items) => items.iter().all(Self::token_readable),
-            Self::Int | Self::Bool | Self::Char | Self::Str => true,
-            _ => false,
+            Self::Vector(item) => item.input_element(),
+            Self::ValueArray(item) if **item == Self::Int => Some(item),
+            Self::ValueArray(_) => None,
+            item => Some(item),
         }
     }
-    pub(crate) fn supports_input(&self) -> bool {
-        match self {
-            Self::Vector(item) => item.supports_input(),
-            Self::ValueArray(item) => **item == Self::Int,
-            _ => self.token_readable(),
-        }
-    }
-
     pub(crate) fn input_depth(&self) -> usize {
         match self {
             Self::Vector(t) | Self::ValueArray(t) => 1 + t.input_depth(),

@@ -123,6 +123,18 @@ pub(super) fn lower_call(
         return bind_call(expression, &signature, values, locals, sources);
     }
 
+    if name.text == "__read__"
+        && values.is_empty()
+        && explicit.is_empty()
+        && let Some(ty) = expected
+    {
+        let reader = super::readers::resolve(&ty, name.position, context)?;
+        return Ok(ResolvedCall::BuiltinValue(Value::Read {
+            ty,
+            reader,
+            position: name.position,
+        }));
+    }
     if let Some(ty @ Type::Record { id, .. }) = context
         .types
         .get(name.text.as_str())
@@ -201,14 +213,12 @@ pub(super) fn lower_call(
         }
         let position = name.position;
         let result = if name.text == "try_read" {
-            if !element.token_readable() {
-                return Err(error(
-                    sources,
-                    name,
-                    format!("no input reader for {element:?}"),
-                ));
+            let reader = super::readers::resolve(&element, position, context)?;
+            Value::TryRead {
+                element,
+                position,
+                reader,
             }
-            Value::TryRead { element, position }
         } else {
             Value::Optional {
                 element,
@@ -629,6 +639,23 @@ pub(super) fn resolve_overload(
                 .map(|types| (decl, types))
         })
         .collect::<Vec<_>>();
+    // Zero-argument reader overloads are selected by the requested result.
+    if name.text == "__read__"
+        && values.is_empty()
+        && let Some(expected) = &expected
+    {
+        matches.retain(|(decl, types)| {
+            let types: Vec<_> = types.iter().cloned().map(Some).collect();
+            decl.result
+                .as_ref()
+                .and_then(|result| result.substitute(&types))
+                .as_ref()
+                == Some(expected)
+        });
+        if matches.iter().any(|(decl, _)| decl.concrete()) {
+            matches.retain(|(decl, _)| decl.concrete());
+        }
+    }
     if matches
         .iter()
         .any(|(d, _)| d.function.origin != ast::FunctionOrigin::Derived)

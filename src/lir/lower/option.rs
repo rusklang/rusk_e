@@ -22,7 +22,12 @@ impl FunctionLowering<'_> {
         }
     }
 
-    pub(super) fn try_read(&mut self, element: Type, position: Position) -> Operand {
+    pub(super) fn try_read(
+        &mut self,
+        element: Type,
+        reader: &hir::Reader,
+        position: Position,
+    ) -> Operand {
         self.flush_before_input();
         let present = self.local(Type::Bool);
         self.operations.push(Operation::HasToken {
@@ -35,7 +40,7 @@ impl FunctionLowering<'_> {
         self.branch(Operand::Local(present), read, empty);
         self.start_block(read);
         let item = self.local(element);
-        self.read_scalar(item, position);
+        self.read_value(item, reader, position);
         self.store_option(dest, Some(Operand::Local(item)), position);
         self.end_block(Terminator::Jump(done));
         self.start_block(empty);

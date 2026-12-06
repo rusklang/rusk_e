@@ -234,10 +234,11 @@ impl FunctionLowering<'_> {
                     });
                 }
                 hir::Statement::ReadScalar {
+                    reader,
                     destination,
                     position,
                 } => {
-                    self.read_scalar(LocalId(destination.0), *position);
+                    self.read_value(LocalId(destination.0), reader, *position);
                 }
                 hir::Statement::Update {
                     destination,
@@ -274,6 +275,7 @@ impl FunctionLowering<'_> {
                     self.set_index(*vector, indices, *compound, value);
                 }
                 hir::Statement::ReadVector {
+                    reader,
                     destination,
                     lengths,
                     position,
@@ -285,7 +287,7 @@ impl FunctionLowering<'_> {
                             self.snapshot(n)
                         })
                         .collect::<Vec<_>>();
-                    self.read_vector(LocalId(destination.0), &lengths, *position);
+                    self.read_vector(LocalId(destination.0), &lengths, reader, *position);
                 }
                 hir::Statement::SetElement {
                     vector,
@@ -526,8 +528,19 @@ impl FunctionLowering<'_> {
                 let subject = self.value(subject);
                 self.match_pattern(subject, pattern)
             }
-            hir::Value::TryRead { element, position } => {
-                self.try_read(self.storage.ty(element), *position)
+            hir::Value::TryRead {
+                element,
+                position,
+                reader,
+            } => self.try_read(self.storage.ty(element), reader, *position),
+            hir::Value::Read {
+                ty,
+                reader,
+                position,
+            } => {
+                let dest = self.local(self.storage.ty(ty));
+                self.read_value(dest, reader, *position);
+                Operand::Local(dest)
             }
             hir::Value::ReadLine(position) => {
                 let destination = self.local(Type::Str);

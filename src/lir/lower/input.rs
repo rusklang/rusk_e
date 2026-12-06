@@ -5,20 +5,32 @@ use crate::{
 };
 
 impl FunctionLowering<'_> {
-    pub(super) fn read_scalar(&mut self, destination: LocalId, position: Position) {
-        match self.locals[destination.0] {
-            Type::Int => self.read_integer(destination, position),
-            Type::Char => self.read_char(destination, position),
-            Type::Bool => self.read_bool(destination, position),
-            Type::Str => self.read_string(destination, position, false),
-            Type::Record(id) => {
-                let types =
-                    self.storage.tuples.borrow().fields[id - self.storage.nominal_count].clone();
-                let fields = types
-                    .into_iter()
-                    .map(|ty| {
-                        let slot = self.local(ty);
-                        self.read_scalar(slot, position);
+    pub(super) fn read_value(
+        &mut self,
+        destination: LocalId,
+        reader: &crate::hir::Reader,
+        position: Position,
+    ) {
+        use crate::hir::Reader;
+        match reader {
+            Reader::Token => match self.locals[destination.0] {
+                Type::Int => self.read_integer(destination, position),
+                Type::Char => self.read_char(destination, position),
+                Type::Bool => self.read_bool(destination, position),
+                Type::Str => self.read_string(destination, position, false),
+                _ => unreachable!("typed token reader"),
+            },
+            Reader::Function(id) => self.operations.push(Operation::Call {
+                function: crate::lir::FunctionId(id.0),
+                arguments: vec![],
+                destination: Some(destination),
+            }),
+            Reader::Tuple(items) => {
+                let fields = items
+                    .iter()
+                    .map(|(ty, reader)| {
+                        let slot = self.local(self.storage.ty(ty));
+                        self.read_value(slot, reader, position);
                         Operand::Local(slot)
                     })
                     .collect();
@@ -27,7 +39,6 @@ impl FunctionLowering<'_> {
                     fields,
                 });
             }
-            _ => unreachable!("expected token-readable value"),
         }
     }
 

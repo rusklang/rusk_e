@@ -75,6 +75,12 @@ pub(crate) struct SequenceTarget {
     pub(crate) ty: Type,
 }
 
+pub(crate) enum Reader {
+    Token,
+    Function(FunctionId),
+    Tuple(Vec<(Type, Reader)>),
+}
+
 pub(crate) enum Statement {
     Match(Match<Vec<Statement>>),
     Assign {
@@ -110,10 +116,12 @@ pub(crate) enum Statement {
         position: Position,
     },
     ReadScalar {
+        reader: Reader,
         destination: LocalId,
         position: Position,
     },
     ReadVector {
+        reader: Reader,
         destination: LocalId,
         lengths: Vec<Value>,
         position: Position,
@@ -207,7 +215,13 @@ pub(crate) enum Value {
         pattern: Pattern,
     },
     TryRead {
+        reader: Reader,
         element: Type,
+        position: Position,
+    },
+    Read {
+        ty: Type,
+        reader: Reader,
         position: Position,
     },
     ReadLine(Position),
@@ -498,7 +512,8 @@ impl Value {
                     })
             }
             Self::Matches { subject, pattern } => pattern.binds(local) || subject.may_write(local),
-            Self::TryRead { .. }
+            Self::Read { .. }
+            | Self::TryRead { .. }
             | Self::ReadLine(_)
             | Self::Variant { .. }
             | Self::Local(_)
@@ -525,6 +540,7 @@ impl Value {
                 .expect("pop target must be a vector"),
             Self::Vector { ty, .. } | Self::RepeatVector { ty, .. } => ty.clone(),
             Self::Char(_) => Type::Char,
+            Self::Read { ty, .. } => ty.clone(),
             Self::ReadLine(_) | Self::Str { .. } => Type::Str,
             Self::Index { element, .. } => element.clone(),
             Self::Matches { .. } | Self::Bool(_) | Self::Compare { .. } | Self::Contains { .. } => {

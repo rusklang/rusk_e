@@ -6,6 +6,7 @@ mod functions;
 mod generics;
 mod matches;
 mod patterns;
+mod readers;
 mod records;
 mod value_arrays;
 use patterns::{lower_pattern, lower_test};
@@ -369,11 +370,10 @@ fn lower_block<'ast>(
                         (locals[local.0].clone(), Some(local))
                     };
                     let position = input.name.position;
-                    if !ty.supports_input() {
-                        return Err(
-                            position.diagnostic(sources, format!("no input reader for {ty:?}"))
-                        );
-                    }
+                    let item = ty.input_element().ok_or_else(|| {
+                        position.diagnostic(sources, format!("no input reader for {ty:?}"))
+                    })?;
+                    let reader = readers::resolve(item, position, context)?;
                     let depth = ty.input_depth();
                     if input.lengths.len() != depth {
                         if input.lengths.is_empty() {
@@ -404,11 +404,13 @@ fn lower_block<'ast>(
                     });
                     statements.push(if lengths.is_empty() {
                         Statement::ReadScalar {
+                            reader,
                             destination,
                             position,
                         }
                     } else {
                         Statement::ReadVector {
+                            reader,
                             destination,
                             lengths,
                             position,
