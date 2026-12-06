@@ -1,0 +1,18 @@
+fn wrap<T>(x: T) -> Option<T> { return Some(x); }
+fn peel<T>(x: Option<T>) -> T { return x?!; }
+fn fallback() -> Int { wt "fallback"; return 42; }
+let no: Option<Int> = None;
+let yes = wrap(0);
+wt no.is_none(), yes.is_some(), !no, if yes { true } else { false };
+wt yes ?? fallback();
+let chosen = no ?? None::<Int>() ?? fallback();
+wt chosen;
+wt Some(false) == Some(false), Some("a") != None::<Str>();
+let list: Vec<Option<Vec<Int>>> = [Some([2, 3]), None::<Vec<Int>>()];
+wt list[0]?!, list[1].is_none();
+let nested: Option<Option<Str>> = Some(None::<Str>());
+wt nested.is_some(), nested?!.is_none(), peel(wrap("end"));
+if let Some(x) = yes { wt x; } else { wt 98; }
+if let None = no { wt "none"; }
+if let Some(_) = yes { wt "present"; }
+wt Option::<Str>().is_none(), Some::<Vec<Int>>([])?!.len();

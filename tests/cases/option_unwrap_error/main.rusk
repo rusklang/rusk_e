@@ -1,0 +1,3 @@
+in n: Int;
+let empty: Option<Str> = None;
+if n == 0 { wt empty?!; } else { wt empty.unwrap(); }

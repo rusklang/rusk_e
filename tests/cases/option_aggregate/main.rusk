@@ -1,0 +1,9 @@
+let values = [4, -2, 7, -2, 7];
+wt values.min()?!, values.max()?!, values.argmin()?!, values.argmax()?!;
+let empty: Vec<Int> = [];
+wt empty.min().is_none(), empty.max().is_none(), empty.argmin().is_none(), empty.argmax().is_none();
+let text = ['b', 'a', 'a', 'b'];
+wt text.min()?!, text.max()?!, text.argmin()?!, text.argmax()?!;
+let rows = [[2, 1], [2], [2, 1]];
+wt rows.min()?!, rows.argmax()?!;
+wt min(6, 3), max(6, 3);

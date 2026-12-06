@@ -36,7 +36,7 @@ pub(crate) fn lower(ast: &ast::Program, sources: &SourceFiles) -> Result<Program
     })
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 struct Lowering<'context, 'ast> {
     sources: &'context SourceFiles,
     signatures: &'context Signatures<'ast>,
@@ -45,7 +45,7 @@ struct Lowering<'context, 'ast> {
     loop_labels: &'context [Option<&'context str>],
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 enum ReturnContext {
     TopLevel,
     Function(Option<Type>),
@@ -73,7 +73,7 @@ fn lower_loop_body<'ast>(
         locals,
         &Lowering {
             loop_labels: &labels,
-            ..*context
+            ..context.clone()
         },
     )
 }
@@ -127,9 +127,9 @@ fn lower_block<'ast>(
                     .as_ref()
                     .map(|ty| resolve_type(ty, context.types, sources))
                     .transpose()?;
-                let mut value = lower_expected(value, bindings, locals, context, expected)?;
+                let mut value = lower_expected(value, bindings, locals, context, expected.clone())?;
                 if let Some(expected) = expected {
-                    value.infer_vector_type(expected);
+                    value.infer_vector_type(expected.clone());
                     if value.ty(locals) != expected {
                         return Err(error(
                             sources,
@@ -147,18 +147,18 @@ fn lower_block<'ast>(
                 value,
             } => {
                 let destination = resolve(name, bindings, sources)?;
-                let expected = locals[destination.0];
+                let expected = locals[destination.0].clone();
                 let mut value = lower_expected(
                     value,
                     bindings,
                     locals,
                     context,
-                    compound.is_none().then_some(expected),
+                    compound.is_none().then_some(expected.clone()),
                 )?;
-                value.infer_vector_type(expected);
+                value.infer_vector_type(expected.clone());
                 let actual = value.ty(locals);
                 if let Some((op, position)) = compound {
-                    if lower_integer_op(*op).result(expected, actual) != Some(expected) {
+                    if lower_integer_op(*op).result(expected.clone(), actual) != Some(expected) {
                         return Err(position
                             .diagnostic(sources, "invalid operand types for compound assignment"));
                     }
@@ -189,7 +189,7 @@ fn lower_block<'ast>(
                 value,
             } => {
                 let vector = resolve(name, bindings, sources)?;
-                let mut element = locals[vector.0];
+                let mut element = locals[vector.0].clone();
                 let mut path = Vec::new();
                 for (position, index) in indices {
                     element = element.sequence_element().ok_or_else(|| {
@@ -203,12 +203,12 @@ fn lower_block<'ast>(
                     bindings,
                     locals,
                     context,
-                    compound.is_none().then_some(element),
+                    compound.is_none().then_some(element.clone()),
                 )?;
-                value.infer_vector_type(element);
+                value.infer_vector_type(element.clone());
                 let actual = value.ty(locals);
                 if let Some((op, position)) = compound {
-                    if lower_integer_op(*op).result(element, actual) != Some(element) {
+                    if lower_integer_op(*op).result(element.clone(), actual) != Some(element) {
                         return Err(position
                             .diagnostic(sources, "invalid operand types for compound assignment"));
                     }
@@ -231,9 +231,14 @@ fn lower_block<'ast>(
                         (resolve_type(annotation, context.types, sources)?, None)
                     } else {
                         let local = resolve(&input.name, bindings, sources)?;
-                        (locals[local.0], Some(local))
+                        (locals[local.0].clone(), Some(local))
                     };
                     let position = input.name.position;
+                    if ty.contains_option() {
+                        return Err(
+                            position.diagnostic(sources, format!("no input reader for {ty:?}"))
+                        );
+                    }
                     let depth = ty.vector_depth();
                     if input.lengths.len() != depth {
                         if input.lengths.is_empty() {
@@ -281,7 +286,7 @@ fn lower_block<'ast>(
                 keyword,
                 value: expression,
             } => {
-                let ReturnContext::Function(result) = context.result else {
+                let ReturnContext::Function(result) = context.result.clone() else {
                     return Err(error(
                         sources,
                         keyword,
@@ -301,9 +306,14 @@ fn lower_block<'ast>(
                         return Err(error(sources, keyword, "'return' requires a value"));
                     }
                     (Some(expected), Some(expression)) => {
-                        let mut value =
-                            lower_expected(expression, bindings, locals, context, Some(expected))?;
-                        value.infer_vector_type(expected);
+                        let mut value = lower_expected(
+                            expression,
+                            bindings,
+                            locals,
+                            context,
+                            Some(expected.clone()),
+                        )?;
+                        value.infer_vector_type(expected.clone());
                         let actual = value.ty(locals);
                         if actual != expected {
                             return Err(expression.position().diagnostic(
@@ -331,7 +341,16 @@ fn lower_block<'ast>(
             ast::Statement::Write(expressions, mode) => Statement::Write(
                 expressions
                     .iter()
-                    .map(|expression| lower_expression(expression, bindings, locals, context))
+                    .map(|expression| {
+                        let value = lower_expression(expression, bindings, locals, context)?;
+                        let ty = value.ty(locals);
+                        if ty.contains_option() {
+                            return Err(expression
+                                .position()
+                                .diagnostic(sources, format!("no output writer for {ty:?}")));
+                        }
+                        Ok(value)
+                    })
                     .collect::<Result<_, _>>()?,
                 *mode,
             ),
@@ -341,12 +360,20 @@ fn lower_block<'ast>(
                 condition,
                 body,
                 else_block,
-            } => Statement::While {
-                test_after_body: *test_after_body,
-                condition: lower_condition(condition, bindings, locals, context)?,
-                body: lower_loop_body(label.as_ref(), body, bindings, locals, context)?,
-                else_block: lower_block(else_block, bindings, locals, context)?,
-            },
+            } => {
+                let (test, binding) =
+                    lower_statement_condition(condition, bindings, locals, context)?;
+                let body = lower_loop_body(label.as_ref(), body, bindings, locals, context)?;
+                if let Some(name) = binding {
+                    bindings.remove(name);
+                }
+                Statement::While {
+                    test_after_body: *test_after_body,
+                    condition: test,
+                    body,
+                    else_block: lower_block(else_block, bindings, locals, context)?,
+                }
+            }
             ast::Statement::For {
                 label,
                 name,
@@ -423,11 +450,19 @@ fn lower_block<'ast>(
                 condition,
                 then_block,
                 else_block,
-            } => Statement::If {
-                condition: lower_condition(condition, bindings, locals, context)?,
-                then_block: lower_block(then_block, bindings, locals, context)?,
-                else_block: lower_block(else_block, bindings, locals, context)?,
-            },
+            } => {
+                let (test, binding) =
+                    lower_statement_condition(condition, bindings, locals, context)?;
+                let then_block = lower_block(then_block, bindings, locals, context)?;
+                if let Some(name) = binding {
+                    bindings.remove(name);
+                }
+                Statement::If {
+                    condition: test,
+                    then_block,
+                    else_block: lower_block(else_block, bindings, locals, context)?,
+                }
+            }
         };
         statements.push(lowered);
     }
@@ -466,6 +501,60 @@ fn declare<'ast>(
     destination
 }
 
+fn lower_statement_condition<'ast>(
+    condition: &'ast ast::Condition,
+    bindings: &mut HashMap<&'ast str, LocalId>,
+    locals: &mut Vec<Type>,
+    context: &Lowering<'_, '_>,
+) -> Result<(Value, Option<&'ast str>), String> {
+    let (variant, binding, value) = match condition {
+        ast::Condition::Pattern {
+            variant,
+            binding,
+            value,
+        } => (variant, binding, value),
+        ast::Condition::Expression(expr) => {
+            return Ok((lower_condition(expr, bindings, locals, context)?, None));
+        }
+    };
+    let option = lower_expression(value, bindings, locals, context)?;
+    let element = option.ty(locals).option_element().ok_or_else(|| {
+        value
+            .position()
+            .diagnostic(context.sources, "expected an Option in pattern")
+    })?;
+    match (variant.text.as_str(), binding) {
+        ("Some", Some(name)) if name.text == "_" => Ok((truth(option, locals), None)),
+        ("Some", Some(name)) => {
+            check_new_binding(name, bindings, context.sources)?;
+            let destination = LocalId(locals.len());
+            locals.push(element);
+            bindings.insert(&name.text, destination);
+            Ok((
+                Value::BindSome {
+                    option: Box::new(option),
+                    destination,
+                },
+                Some(name.text.as_str()),
+            ))
+        }
+        ("None", None) => Ok((
+            Value::Compare {
+                op: ComparisonOp::Equal,
+                left: Box::new(Value::Length(Box::new(option))),
+                right: Box::new(Value::Int(0)),
+                rest: Vec::new(),
+            },
+            None,
+        )),
+        _ => Err(error(
+            context.sources,
+            variant,
+            "expected Some(binding) or None",
+        )),
+    }
+}
+
 fn lower_condition(
     condition: &ast::Expression,
     bindings: &HashMap<&str, LocalId>,
@@ -486,7 +575,7 @@ fn truth(value: Value, locals: &[Type]) -> Value {
             Type::Bool => return value,
             Type::Int => Value::Int(0),
             Type::Char => Value::Char(0),
-            Type::Vector { .. } | Type::Str => {
+            Type::Vector(_) | Type::Option(_) | Type::Str => {
                 return Value::Compare {
                     op: ComparisonOp::NotEqual,
                     rest: Vec::new(),
@@ -557,6 +646,56 @@ fn lower_expected(
             })
         }
         ast::Expression::Bool { value, .. } => Ok(Value::Bool(*value)),
+        ast::Expression::Name(name) if name.text == "None" && !bindings.contains_key("None") => {
+            let element = expected
+                .and_then(|ty| ty.option_element())
+                .ok_or_else(|| error(sources, name, "cannot infer the element type of None"))?;
+            Ok(Value::Optional {
+                element,
+                value: None,
+                position: name.position,
+            })
+        }
+        ast::Expression::Unwrap { position, option }
+        | ast::Expression::Coalesce {
+            position, option, ..
+        } => {
+            let option = lower_expected(
+                option,
+                bindings,
+                locals,
+                context,
+                expected.map(Type::option_of),
+            )?;
+            let element = option
+                .ty(locals)
+                .option_element()
+                .ok_or_else(|| position.diagnostic(sources, "expected an Option operand"))?;
+            let option = Box::new(option);
+            if let ast::Expression::Coalesce { fallback, .. } = expression {
+                let mut value =
+                    lower_expected(fallback, bindings, locals, context, Some(element.clone()))?;
+                value.infer_vector_type(element.clone());
+                let value = require_type(
+                    value,
+                    element.clone(),
+                    locals,
+                    fallback.position(),
+                    sources,
+                    "incompatible Option fallback",
+                )?;
+                return Ok(Value::Coalesce {
+                    element,
+                    option,
+                    fallback: Box::new(value),
+                });
+            }
+            Ok(Value::Unwrap {
+                element,
+                option,
+                position: *position,
+            })
+        }
         ast::Expression::Name(name) => resolve(name, bindings, sources).map(Value::Local),
         ast::Expression::Vector { position, elements } => {
             let mut values = Vec::with_capacity(elements.len());
@@ -567,8 +706,9 @@ fn lower_expected(
                     locals,
                     context,
                     expected
+                        .clone()
                         .filter(|t| t.is_vector())
-                        .and_then(Type::sequence_element),
+                        .and_then(|ty| ty.sequence_element()),
                 )?);
             }
             let element_type = values
@@ -577,7 +717,7 @@ fn lower_expected(
                 .or_else(|| values.iter().max_by_key(|v| v.ty(locals).vector_depth()))
                 .map_or(Type::Int, |v| v.ty(locals));
             for (value, element) in values.iter_mut().zip(elements) {
-                value.infer_vector_type(element_type);
+                value.infer_vector_type(element_type.clone());
                 if value.ty(locals) != element_type {
                     return Err(element
                         .position()
@@ -604,7 +744,7 @@ fn lower_expected(
                 context,
                 expected
                     .filter(|t| t.is_vector())
-                    .and_then(Type::sequence_element),
+                    .and_then(|ty| ty.sequence_element()),
             )?;
             let ty = Type::vector_of(value.ty(locals));
             Ok(Value::RepeatVector {
@@ -641,7 +781,8 @@ fn lower_expected(
         } => {
             let test = lower_condition(condition, bindings, locals, context)?;
             let expected = expected.filter(|_| matches!(origin, ast::IfOrigin::Written(_)));
-            let mut consequent = lower_expected(then_value, bindings, locals, context, expected)?;
+            let mut consequent =
+                lower_expected(then_value, bindings, locals, context, expected.clone())?;
             let mut alternative = lower_expected(else_value, bindings, locals, context, expected)?;
             if matches!(origin, ast::IfOrigin::Logical(_)) {
                 consequent = truth(consequent, locals);
@@ -752,9 +893,18 @@ fn lower_expected(
                 .or_else(|| operands.max_by_key(|v| v.ty(locals).vector_depth()))
                 .unwrap()
                 .ty(locals);
-            left.infer_vector_type(ty);
+            left.infer_vector_type(ty.clone());
             for (part, value) in &mut comparisons {
-                value.infer_vector_type(ty);
+                value.infer_vector_type(ty.clone());
+                if ty.contains_option()
+                    && !matches!(part.op, ComparisonOp::Equal | ComparisonOp::NotEqual)
+                {
+                    return Err(error(
+                        sources,
+                        &part.operator,
+                        "Option values do not support ordering",
+                    ));
+                }
                 if value.ty(locals) != left.ty(locals) {
                     return Err(error(
                         sources,

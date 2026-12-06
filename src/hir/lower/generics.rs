@@ -24,11 +24,16 @@ pub(super) fn resolve_type(
     sources: &SourceFiles,
 ) -> Result<Type, String> {
     if let Some(element) = &ty.argument {
-        return Ok(Type::vector_of(resolve_type(element, bindings, sources)?));
+        let item = resolve_type(element, bindings, sources)?;
+        return Ok(if ty.name.text == "Option" {
+            Type::option_of(item)
+        } else {
+            Type::vector_of(item)
+        });
     }
     bindings
         .get(ty.name.text.as_str())
-        .copied()
+        .cloned()
         .or_else(|| builtin_type(&ty.name.text))
         .ok_or_else(|| {
             error(
@@ -40,9 +45,31 @@ pub(super) fn resolve_type(
 }
 
 #[derive(Clone, Copy)]
+pub(super) enum Layer {
+    Vector,
+    Option,
+}
+
+impl Layer {
+    fn wrap(self, inner: Type) -> Type {
+        match self {
+            Self::Vector => Type::vector_of(inner),
+            Self::Option => Type::option_of(inner),
+        }
+    }
+    fn inner(self, ty: Type) -> Option<Type> {
+        match self {
+            Self::Vector if ty.is_vector() => ty.sequence_element(),
+            Self::Option => ty.option_element(),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone)]
 pub(super) enum Pattern {
     Concrete(Type),
-    Parameter { index: usize, depth: usize },
+    Parameter { index: usize, layers: Vec<Layer> },
 }
 
 impl Pattern {
@@ -51,13 +78,17 @@ impl Pattern {
         params: &[ast::Lexeme],
         sources: &SourceFiles,
     ) -> Result<Self, String> {
-        let mut depth = 0;
+        let mut layers = Vec::new();
         while let Some(inner) = &ty.argument {
-            depth += 1;
+            layers.push(if ty.name.text == "Option" {
+                Layer::Option
+            } else {
+                Layer::Vector
+            });
             ty = inner;
         }
         if let Some(index) = params.iter().position(|p| p.text == ty.name.text) {
-            return Ok(Self::Parameter { index, depth });
+            return Ok(Self::Parameter { index, layers });
         }
         let base = builtin_type(&ty.name.text).ok_or_else(|| {
             error(
@@ -67,30 +98,33 @@ impl Pattern {
             )
         })?;
         Ok(Self::Concrete(
-            (0..depth).fold(base, |ty, _| Type::vector_of(ty)),
+            layers.iter().rev().fold(base, |t, l| l.wrap(t)),
         ))
     }
 
     pub(super) fn substitute(&self, types: &[Option<Type>]) -> Option<Type> {
-        match *self {
-            Self::Concrete(ty) => Some(ty),
-            Self::Parameter { index, depth } => {
-                Some((0..depth).fold(types[index]?, |ty, _| Type::vector_of(ty)))
-            }
+        match self {
+            Self::Concrete(ty) => Some(ty.clone()),
+            Self::Parameter { index, layers } => Some(
+                layers
+                    .iter()
+                    .rev()
+                    .fold(types[*index].clone()?, |t, l| l.wrap(t)),
+            ),
         }
     }
 
-    fn infer(self, mut actual: Type, types: &mut [Option<Type>]) -> bool {
-        let Self::Parameter { index, depth } = self else {
+    fn infer(&self, mut actual: Type, types: &mut [Option<Type>]) -> bool {
+        let Self::Parameter { index, layers } = self else {
             return true;
         };
-        for _ in 0..depth {
-            if !actual.is_vector() {
+        for layer in layers {
+            let Some(inner) = layer.inner(actual) else {
                 return false;
-            }
-            actual = actual.sequence_element().unwrap();
+            };
+            actual = inner;
         }
-        *types[index].get_or_insert(actual) == actual
+        types[*index].get_or_insert_with(|| actual.clone()) == &actual
     }
 }
 
@@ -157,7 +191,7 @@ impl<'ast> Declaration<'ast> {
         if explicit.is_empty() {
             Some(vec![None; count])
         } else if explicit.len() == count {
-            Some(explicit.iter().copied().map(Some).collect())
+            Some(explicit.iter().cloned().map(Some).collect())
         } else {
             None
         }
@@ -173,14 +207,15 @@ impl<'ast> Declaration<'ast> {
             return None;
         }
         let mut types = self.initial_types(explicit)?;
-        if let (Some(result), Some(expected)) = (self.result, expected)
+        if let (Some(result), Some(expected)) = (self.result.as_ref(), expected)
             && !result.infer(expected, &mut types)
         {
             return None;
         }
         for ((pattern, _), actual) in self.parameters.iter().zip(known) {
-            if let Some(ty) = *actual
-                && (!pattern.infer(ty, &mut types) || pattern.substitute(&types) != Some(ty))
+            if let Some(ty) = actual.clone()
+                && (!pattern.infer(ty.clone(), &mut types)
+                    || pattern.substitute(&types) != Some(ty))
             {
                 return None;
             }
@@ -209,7 +244,8 @@ impl<'ast> Declaration<'ast> {
                 return None;
             }
         }
-        if let (Some(pattern @ Pattern::Parameter { .. }), Some(expected)) = (self.result, expected)
+        if let (Some(pattern @ Pattern::Parameter { .. }), Some(expected)) =
+            (self.result.as_ref(), expected)
             && !pattern.infer(expected, &mut types)
         {
             return None;
@@ -218,11 +254,11 @@ impl<'ast> Declaration<'ast> {
         // Merge all of those bounds before applying the default element type.
         let mut depths: Vec<Option<usize>> = vec![None; types.len()];
         for ((pattern, _), value) in self.parameters.iter().zip(values) {
-            if let Pattern::Parameter { index, depth } = *pattern
-                && types[index].is_none()
+            if let Pattern::Parameter { index, layers } = pattern
+                && types[*index].is_none()
             {
-                let required = value.ty(locals).vector_depth().saturating_sub(depth);
-                depths[index] = Some(required.max(depths[index].unwrap_or(0)));
+                let required = value.ty(locals).vector_depth().saturating_sub(layers.len());
+                depths[*index] = Some(required.max(depths[*index].unwrap_or(0)));
             }
         }
         for (ty, depth) in types.iter_mut().zip(depths) {

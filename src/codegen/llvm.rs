@@ -101,7 +101,10 @@ pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
         .flat_map(|function| &function.blocks)
         .flat_map(|block| &block.operations)
     {
-        reads_char |= matches!(operation, Operation::ReadNonspaceByte { .. });
+        reads_char |= matches!(
+            operation,
+            Operation::ReadNonspaceByte { .. } | Operation::HasToken { .. }
+        );
         reads_integer |= matches!(operation, Operation::ReadInt { .. });
         reads_string |= matches!(operation, Operation::ReadStr { .. });
     }
@@ -418,6 +421,12 @@ impl FunctionEmitter<'_, '_> {
                 } else {
                     writeln!(self.ir, "  {call}").unwrap();
                 }
+            }
+            Operation::HasToken { destination } => {
+                let byte = self.temporary("call i32 @rusk.input.first()");
+                writeln!(self.ir, "  store i32 {byte}, ptr @rusk.input.pending").unwrap();
+                let present = self.temporary(format_args!("icmp sge i32 {byte}, 0"));
+                self.store(destination, Type::Bool, &present);
             }
             Operation::ReadNonspaceByte { destination } => {
                 let byte = self.temporary("call i32 @rusk.input.first()");

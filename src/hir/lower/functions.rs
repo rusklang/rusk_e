@@ -64,7 +64,7 @@ impl Signatures<'_> {
             instances.generic_count += 1;
         }
         let id = FunctionId(instances.queue.len());
-        let bindings: Vec<_> = key.1.iter().copied().map(Some).collect();
+        let bindings: Vec<_> = key.1.iter().cloned().map(Some).collect();
         let signature = Rc::new(Signature {
             id,
             declaration: decl.index,
@@ -75,7 +75,10 @@ impl Signatures<'_> {
                 .iter()
                 .map(|(p, r)| (p.substitute(&bindings).unwrap(), *r))
                 .collect(),
-            result: decl.result.map(|p| p.substitute(&bindings).unwrap()),
+            result: decl
+                .result
+                .as_ref()
+                .map(|p| p.substitute(&bindings).unwrap()),
         });
         instances.ids.insert(key, id);
         instances.queue.push(Rc::clone(&signature));
@@ -131,16 +134,20 @@ pub(super) fn lower_functions(
             .type_parameters
             .iter()
             .zip(&signature.types)
-            .map(|(p, &t)| (p.text.as_str(), t))
+            .map(|(p, t)| (p.text.as_str(), t.clone()))
             .collect();
         let context = Lowering {
             sources,
             signatures,
             types: &types,
-            result: ReturnContext::Function(signature.result),
+            result: ReturnContext::Function(signature.result.clone()),
             loop_labels: &[],
         };
-        let mut locals = signature.parameters.iter().map(|&(t, _)| t).collect();
+        let mut locals = signature
+            .parameters
+            .iter()
+            .map(|(t, _)| t.clone())
+            .collect();
         let mut bindings = HashMap::new();
         for (index, param) in function.parameters.iter().enumerate() {
             check_new_binding(&param.name, &bindings, sources)?;
@@ -178,7 +185,7 @@ pub(super) fn lower_functions(
         lowered.push(Function {
             locals,
             ref_parameters: signature.parameters.iter().map(|&(_, r)| r).collect(),
-            result: signature.result,
+            result: signature.result.clone(),
             statements,
         });
     }

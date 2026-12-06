@@ -165,6 +165,9 @@ pub(crate) enum Operation {
     },
     Write(CharOperand),
     FlushOutput,
+    HasToken {
+        destination: LocalId,
+    },
     ReadNonspaceByte {
         destination: LocalId,
     },
@@ -181,6 +184,7 @@ pub(crate) enum Operation {
 
 pub(crate) enum RuntimeError {
     AssertionFailed(Position),
+    AbsentOption(Position),
     InvalidRangeStep(Position),
     IntegerOverflow(Position),
     CharacterOutOfRange(Position),

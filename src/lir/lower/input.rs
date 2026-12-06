@@ -146,7 +146,7 @@ impl FunctionLowering {
         });
     }
 
-    fn flush_before_input(&mut self) {
+    pub(super) fn flush_before_input(&mut self) {
         if self.interactive {
             self.operations.push(Operation::FlushOutput);
         }

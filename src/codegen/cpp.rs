@@ -324,6 +324,9 @@ fn emit_operation(output: &mut String, operation: &Operation, locals: &[Type]) {
             writeln!(output, "    std::putchar({});", operand(value))
         }
         Operation::FlushOutput => writeln!(output, "    std::fflush(stdout);"),
+        Operation::HasToken {
+            destination: LocalId(dst),
+        } => writeln!(output, "    v{dst} = (pending_byte = first_byte()) != EOF;"),
         Operation::ReadNonspaceByte {
             destination: LocalId(dst),
         } => writeln!(output, "    v{dst} = first_byte();"),

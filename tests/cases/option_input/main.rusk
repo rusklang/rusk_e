@@ -1,0 +1,7 @@
+let num = try_read::<Int>();
+if let Some(value) = num { wt value; }
+let c = try_read::<Char>();
+let flag = try_read::<Bool>();
+wt c ?? '-', flag ?? false;
+while let Some(word) = try_read::<Str>() { wt word; } else { wt "end"; }
+wt try_read::<Str>().is_none();

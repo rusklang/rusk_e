@@ -27,7 +27,9 @@ fn known_argument_type(
         Bool { .. } | Compare { .. } => Some(Type::Bool),
         Str(_) => Some(Type::Str),
         Char(_) => Some(Type::Char),
-        Name(name) => bindings.get(name.text.as_str()).map(|id| locals[id.0]),
+        Name(name) => bindings
+            .get(name.text.as_str())
+            .map(|id| locals[id.0].clone()),
         Vector { elements, .. } => elements
             .iter()
             .find_map(|e| known_argument_type(e, bindings, locals))
@@ -62,7 +64,7 @@ pub(super) fn lower_call(
     let mut candidates = context
         .signatures
         .named(name)
-        .filter_map(|d| d.argument_hints(&known, &explicit, expected));
+        .filter_map(|d| d.argument_hints(&known, &explicit, expected.clone()));
     let mut hints = candidates
         .next()
         .unwrap_or_else(|| vec![None; arguments.len()]);
@@ -71,6 +73,26 @@ pub(super) fn lower_call(
             if *hint != ty {
                 *hint = None;
             }
+        }
+    }
+    let option_constructor = matches!(name.text.as_str(), "Some" | "None" | "Option" | "try_read");
+    let element_hint = explicit
+        .first()
+        .cloned()
+        .or_else(|| expected.as_ref().and_then(Type::option_element));
+    if arguments.len() == 1 && hints[0].is_none() {
+        if name.text == "Some" {
+            hints[0] = element_hint.clone();
+        }
+        if matches!(name.text.as_str(), "is_some" | "is_none") {
+            hints[0] = explicit.first().cloned().map(Type::option_of);
+        }
+        if name.text == "unwrap" {
+            hints[0] = explicit
+                .first()
+                .cloned()
+                .or_else(|| expected.clone())
+                .map(Type::option_of);
         }
     }
     let mut values = arguments
@@ -82,7 +104,7 @@ pub(super) fn lower_call(
         .signatures
         .named(name)
         .filter_map(|decl| {
-            decl.infer(&values, locals, &explicit, expected)
+            decl.infer(&values, locals, &explicit, expected.clone())
                 .map(|types| (decl, types))
         })
         .collect::<Vec<_>>();
@@ -103,6 +125,80 @@ pub(super) fn lower_call(
         return bind_call(expression, &signature, values, locals, sources);
     }
 
+    if option_constructor {
+        if explicit.len() > 1 || arguments.len() != usize::from(name.text == "Some") {
+            return Err(error(
+                sources,
+                name,
+                format!("invalid arguments to '{}'", name.text),
+            ));
+        }
+        let mut value = values.pop();
+        let element = element_hint
+            .or_else(|| value.as_ref().map(|v| v.ty(locals)))
+            .ok_or_else(|| {
+                error(
+                    sources,
+                    name,
+                    format!("cannot infer the element type of {}", name.text),
+                )
+            })?;
+        if let Some(value) = &mut value {
+            value.infer_vector_type(element.clone());
+            if value.ty(locals) != element {
+                return Err(error(sources, name, format!("expected {element:?}")));
+            }
+        }
+        let position = name.position;
+        let result = if name.text == "try_read" {
+            if matches!(element, Type::Option(_) | Type::Vector(_)) {
+                return Err(error(
+                    sources,
+                    name,
+                    format!("no input reader for {element:?}"),
+                ));
+            }
+            Value::TryRead { element, position }
+        } else {
+            Value::Optional {
+                element,
+                value: value.map(Box::new),
+                position,
+            }
+        };
+        return Ok(ResolvedCall::BuiltinValue(result));
+    }
+    if matches!(name.text.as_str(), "is_some" | "is_none" | "unwrap")
+        && values.len() == 1
+        && let Some(element) = values[0].ty(locals).option_element()
+    {
+        if !explicit.is_empty() && explicit.as_slice() != std::slice::from_ref(&element) {
+            return Err(error(
+                sources,
+                name,
+                format!("expected Option<{:?}>", explicit[0]),
+            ));
+        }
+        let option = Box::new(values.pop().unwrap());
+        let result = match name.text.as_str() {
+            "unwrap" => Value::Unwrap {
+                element,
+                option,
+                position: name.position,
+            },
+            _ => Value::Compare {
+                op: if name.text == "is_none" {
+                    ComparisonOp::Equal
+                } else {
+                    ComparisonOp::NotEqual
+                },
+                left: Box::new(Value::Length(option)),
+                right: Box::new(Value::Int(0)),
+                rest: Vec::new(),
+            },
+        };
+        return Ok(ResolvedCall::BuiltinValue(result));
+    }
     if !explicit.is_empty() {
         let is_vec_builtin = matches!(
             name.text.as_str(),
@@ -111,8 +207,8 @@ pub(super) fn lower_call(
         if let ([element], Some(first), true) =
             (explicit.as_slice(), values.first_mut(), is_vec_builtin)
         {
-            let vector = Type::vector_of(*element);
-            first.infer_vector_type(vector);
+            let vector = Type::vector_of(element.clone());
+            first.infer_vector_type(vector.clone());
             if first.ty(locals) != vector {
                 return Err(error(
                     sources,
@@ -133,9 +229,16 @@ pub(super) fn lower_call(
         Some(Type::Char) => "Char",
         Some(Type::Bool) => "Bool",
         Some(Type::Str) => "Str",
+        Some(Type::Option(child)) if arguments.is_empty() => {
+            return Ok(ResolvedCall::BuiltinValue(Value::Optional {
+                element: child.as_ref().clone(),
+                value: None,
+                position: name.position,
+            }));
+        }
         Some(ty) if arguments.is_empty() => {
             return Ok(ResolvedCall::BuiltinValue(Value::Vector {
-                ty: *ty,
+                ty: ty.clone(),
                 position: name.position,
                 elements: Vec::new(),
                 inferable: false,
@@ -184,7 +287,7 @@ pub(super) fn lower_call(
                     .position()
                     .diagnostic(sources, "'contains' expects a vector or Str")
             })?;
-            sought.infer_vector_type(element);
+            sought.infer_vector_type(element.clone());
             let needle_type = sought.ty(locals);
             if ty == Type::Str {
                 if !matches!(needle_type, Type::Char | Type::Str) {
@@ -240,6 +343,13 @@ pub(super) fn lower_call(
                 value.infer_vector_type(Type::vector_of(Type::Char));
             }
             let source = value.ty(locals);
+            if matches!(source, Type::Option(_)) {
+                return Err(error(
+                    sources,
+                    name,
+                    format!("cannot convert {source:?} to {builtin}"),
+                ));
+            }
             let result = match builtin {
                 "Bool" => return Ok(ResolvedCall::BuiltinValue(truth(value, locals))),
                 "Int" if !source.is_vector() => Type::Int,
@@ -290,10 +400,10 @@ pub(super) fn lower_call(
                 .sequence_element()
                 .expect("validated sequence target");
             let mut lowered = lowered.nth(1).expect("arity checked");
-            lowered.infer_vector_type(ty);
+            lowered.infer_vector_type(ty.clone());
             let value = require_type(
                 lowered,
-                ty,
+                ty.clone(),
                 locals,
                 value.position(),
                 sources,
@@ -370,15 +480,15 @@ fn bind_call(
     }
     let mut values = Vec::with_capacity(arguments.len());
     let mut references = HashSet::new();
-    for (index, ((argument, mut value), &(expected, by_ref))) in arguments
+    for (index, ((argument, mut value), (expected, by_ref))) in arguments
         .iter()
         .zip(lowered)
         .zip(&signature.parameters)
         .enumerate()
     {
-        value.infer_vector_type(expected);
+        value.infer_vector_type(expected.clone());
         let actual = value.ty(locals);
-        if actual != expected {
+        if &actual != expected {
             return Err(argument.position().diagnostic(
                 sources,
                 format!(
@@ -388,7 +498,7 @@ fn bind_call(
                 ),
             ));
         }
-        if by_ref {
+        if *by_ref {
             let (ast::Expression::Name(variable), Value::Local(local)) = (argument, value) else {
                 return Err(argument.position().diagnostic(
                     sources,
@@ -419,7 +529,7 @@ fn bind_call(
             function: signature.id,
             arguments: values,
         },
-        result: signature.result,
+        result: signature.result.clone(),
     })
 }
 

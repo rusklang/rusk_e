@@ -7,3 +7,27 @@ fn sum(values: Vec<Int>) -> Int { return sum_values(values, 0); }
 fn sum(values: Vec<Int>, initial: Int) -> Int { return sum_values(values, initial); }
 fn sum<T>(values: Vec<T>) -> T { return sum_values(values, T()); }
 fn sum<T>(values: Vec<T>, initial: T) -> T { return sum_values(values, initial); }
+
+// Strict comparisons retain the first occurrence on ties.
+fn extreme_index<T>(ref values: Vec<T>, largest: Bool) -> Option<Int> {
+    if values.len() == 0 { return None; }
+    let best = 0;
+    for i in 1 .. values.len() {
+        if if largest { values[best] < values[i] } else { values[i] < values[best] } {
+            best = i;
+        }
+    }
+    return Some(best);
+}
+
+fn argmin<T>(values: Vec<T>) -> Option<Int> { return extreme_index(values, false); }
+fn min<T>(values: Vec<T>) -> Option<T> {
+    if let Some(i) = extreme_index(values, false) { return Some(values[i]); }
+    return None;
+}
+
+fn argmax<T>(values: Vec<T>) -> Option<Int> { return extreme_index(values, true); }
+fn max<T>(values: Vec<T>) -> Option<T> {
+    if let Some(i) = extreme_index(values, true) { return Some(values[i]); }
+    return None;
+}

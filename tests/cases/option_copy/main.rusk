@@ -1,0 +1,24 @@
+fn reset(ref target: Option<Vec<Int>>) { target = None; }
+fn clear(target: Option<Vec<Int>>) { target = None; }
+let values = [1, 2];
+let held = Some(values);
+values[0] = 9;
+clear(held);
+if let Some(copy) = held { copy.push_back(8); wt copy; }
+let snapshot = held?!;
+reset(held);
+wt values, snapshot, held.is_none();
+
+let text = "ab";
+let kept: Option<Char> = None;
+{
+    let original = Some(text[0]);
+    kept = Some(original.unwrap());
+    original = None;
+}
+let letter = kept?!;
+letter = 'Z';
+wt letter, text, kept?!, kept.is_some(), !kept;
+kept = None;
+text.push_back('!');
+wt text;

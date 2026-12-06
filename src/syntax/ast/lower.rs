@@ -320,6 +320,29 @@ impl Lowering<'_, '_> {
         }
     }
 
+    fn lower_test(
+        &self,
+        condition: &crate::syntax::parser::rusk_grammar_trait::Condition<'_>,
+    ) -> super::Condition {
+        use crate::syntax::parser::rusk_grammar_trait::Condition;
+        match condition {
+            Condition::Expression(part) => {
+                super::Condition::Expression(self.lower_expression(&part.expression))
+            }
+            Condition::OptionPattern(part) => {
+                let pattern = &part.option_pattern;
+                super::Condition::Pattern {
+                    variant: self.lexeme(&pattern.variant.identifier),
+                    binding: pattern
+                        .option_pattern_opt
+                        .as_ref()
+                        .map(|part| self.lexeme(&part.payload_binding.identifier.identifier)),
+                    value: self.lower_expression(&pattern.expression),
+                }
+            }
+        }
+    }
+
     fn lower_loop(&self, label: Option<Lexeme>, form: &LoopForm<'_>) -> Statement {
         match form {
             LoopForm::DoStatement(statement) => {
@@ -327,7 +350,9 @@ impl Lowering<'_, '_> {
                 Statement::While {
                     label,
                     test_after_body: true,
-                    condition: self.lower_expression(&statement.condition),
+                    condition: super::Condition::Expression(
+                        self.lower_expression(&statement.condition),
+                    ),
                     body: self.lower_block(&statement.body),
                     else_block: match statement.do_end.as_ref() {
                         DoEnd::LoopElse(end) => self.lower_block(&end.loop_else.block),
@@ -340,7 +365,7 @@ impl Lowering<'_, '_> {
                 Statement::While {
                     label,
                     test_after_body: false,
-                    condition: self.lower_expression(&statement.condition),
+                    condition: self.lower_test(&statement.condition),
                     body: self.lower_block(&statement.body),
                     else_block: statement
                         .while_statement_opt
@@ -353,10 +378,10 @@ impl Lowering<'_, '_> {
                 Statement::While {
                     label,
                     test_after_body: false,
-                    condition: Expression::Bool {
+                    condition: super::Condition::Expression(Expression::Bool {
                         value: true,
                         position: self.position(&statement.loop_keyword.loop_keyword),
-                    },
+                    }),
                     body: self.lower_block(&statement.block),
                     else_block: Vec::new(),
                 }
@@ -428,7 +453,7 @@ impl Lowering<'_, '_> {
                 }
             });
         Statement::If {
-            condition: self.lower_expression(&statement.condition),
+            condition: self.lower_test(&statement.condition),
             then_block: self.lower_block(&statement.then_block),
             else_block,
         }
@@ -456,10 +481,10 @@ impl Lowering<'_, '_> {
                 name: self.lexeme(&scalar.identifier.identifier),
                 argument: None,
             },
-            CstTypeName::VectorType(vector) => TypeName {
-                name: self.lexeme(&vector.vector_type.vector_name.vector_name),
+            CstTypeName::ContainerType(container) => TypeName {
+                name: self.lexeme(&container.container_type.container_name.container_name),
                 argument: Some(Box::new(
-                    self.lower_type_name(&vector.vector_type.type_name),
+                    self.lower_type_name(&container.container_type.type_name),
                 )),
             },
         }
@@ -500,6 +525,14 @@ impl Lowering<'_, '_> {
                 },
                 self.lower_and(&tail.logical_and),
             );
+        }
+        if let Some(tail) = &expression.expression_opt {
+            let tail = &tail.coalescing;
+            return Expression::Coalesce {
+                position: self.position(&tail.coalesce_operator.coalesce_operator),
+                option: Box::new(left),
+                fallback: Box::new(self.lower_expression(&tail.expression)),
+            };
         }
         left
     }
@@ -771,6 +804,10 @@ impl Lowering<'_, '_> {
         let mut value = self.lower_primary(&postfix.primary);
         for tail in &postfix.postfix_list {
             value = match tail.postfix_part.as_ref() {
+                PostfixPart::Unwrap(part) => Expression::Unwrap {
+                    position: self.position(&part.unwrap.unwrap),
+                    option: Box::new(value),
+                },
                 PostfixPart::Index(tail) => Expression::Index {
                     position: self.position(&tail.index.l_bracket),
                     vector: Box::new(value),

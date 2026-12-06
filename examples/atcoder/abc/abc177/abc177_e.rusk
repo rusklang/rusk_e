@@ -4,8 +4,7 @@
 include "../../../../lib/math/number-theory.rusk";
 include "../../../../lib/math/prime-sieve.rusk";
 in n: Int, values(n): Vec<Int>;
-let limit = 0;
-for i in 0..n { limit >?= values[i]; }
+let limit = values.max()?!;
 let smallest = smallest_prime_factors(limit);
 let seen = [false; limit + 1];
 let pairwise = true;

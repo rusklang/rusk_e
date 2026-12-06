@@ -838,6 +838,119 @@
         "tests/verify.py",
         "tests/cases/lcp_errors/main.rusk"
       ]
+    },
+    "api-stdlib-05e0412cb0371798": {
+      "status": "partial",
+      "note": "位置付きの不在エラーと中身の取り出しを検証。0.2 は独立した値を返す。",
+      "tests": [
+        "tests/cases/option_values/main.rusk",
+        "tests/cases/option_copy/main.rusk",
+        "tests/cases/option_unwrap_error/main.rusk"
+      ]
+    },
+    "api-stdlib-130676dddf0c2fec": {
+      "status": "partial",
+      "note": "標準 Option の存在判定をメソッドで検証。利用者定義 enum との統合は未移植。",
+      "tests": [
+        "tests/cases/option_values/main.rusk",
+        "tests/cases/option_input/main.rusk"
+      ]
+    },
+    "api-stdlib-abfad2337cc48122": {
+      "status": "partial",
+      "note": "標準 Option の存在判定をメソッドで検証。利用者定義 enum との統合は未移植。",
+      "tests": [
+        "tests/cases/option_values/main.rusk",
+        "tests/cases/option_input/main.rusk"
+      ]
+    },
+    "api-stdlib-0f4a68c4b6e973f5": {
+      "status": "partial",
+      "note": "Some と None の短い構築記法、入れ子、文のパターンに対応。型名で修飾した variant と一般の match は未移植。",
+      "tests": [
+        "tests/cases/option_values/main.rusk",
+        "tests/cases/option_copy/main.rusk"
+      ]
+    },
+    "api-stdlib-23656ba55820b670": {
+      "status": "partial",
+      "note": "Some と None の短い構築記法、入れ子、文のパターンに対応。型名で修飾した variant と一般の match は未移植。",
+      "tests": [
+        "tests/cases/option_values/main.rusk",
+        "tests/cases/option_copy/main.rusk"
+      ]
+    },
+    "api-stdlib-f3fbb4a8ffc00a30": {
+      "status": "partial",
+      "note": "Some と None の短い構築記法、入れ子、文のパターンに対応。型名で修飾した variant と一般の match は未移植。",
+      "tests": [
+        "tests/cases/option_values/main.rusk",
+        "tests/cases/option_copy/main.rusk"
+      ]
+    },
+    "api-stdlib-4ec861e8faa78539": {
+      "status": "partial",
+      "note": "型引数・期待型による構築と入れ子を検証。0.2 では配列や文字列もコピーして格納する。",
+      "tests": [
+        "tests/cases/option_values/main.rusk",
+        "tests/cases/option_copy/main.rusk"
+      ]
+    },
+    "api-stdlib-52530f995dc13440": {
+      "status": "partial",
+      "note": "型引数・期待型による構築と入れ子を検証。0.2 では配列や文字列もコピーして格納する。",
+      "tests": [
+        "tests/cases/option_values/main.rusk",
+        "tests/cases/option_copy/main.rusk"
+      ]
+    },
+    "api-stdlib-9f19088244f03bec": {
+      "status": "partial",
+      "note": "型引数・期待型による構築と入れ子を検証。0.2 では配列や文字列もコピーして格納する。",
+      "tests": [
+        "tests/cases/option_values/main.rusk",
+        "tests/cases/option_copy/main.rusk"
+      ]
+    },
+    "api-stdlib-31a733d3c11989e1": {
+      "status": "partial",
+      "note": "Int・Char・Bool・Str の読み取りに対応。EOF と不正入力を区別する。利用者定義の読み取りとタプルは未移植。",
+      "tests": [
+        "tests/cases/option_input/main.rusk",
+        "verification/aoj/itp1_3_c_option.test.rusk"
+      ]
+    },
+    "api-stdlib-1b18014b697e5a4b": {
+      "status": "partial",
+      "note": "配列で空、同値、最初の極値を検証。0.2 は要素をコピーする。汎用の利用者定義イテレータは未移植。",
+      "tests": [
+        "tests/cases/option_aggregate/main.rusk",
+        "examples/atcoder/awc/awc0209/awc0209_b.rusk"
+      ]
+    },
+    "api-stdlib-2a861880fd037108": {
+      "status": "partial",
+      "note": "配列で空、同値、最初の極値を検証。0.2 は要素をコピーする。汎用の利用者定義イテレータは未移植。",
+      "tests": [
+        "tests/cases/option_aggregate/main.rusk",
+        "examples/atcoder/awc/awc0209/awc0209_b.rusk"
+      ]
+    },
+    "api-stdlib-6544610ce32823f6": {
+      "status": "partial",
+      "note": "配列で空、同値、最初の極値を検証。0.2 は要素をコピーする。汎用の利用者定義イテレータは未移植。",
+      "tests": [
+        "tests/cases/option_aggregate/main.rusk",
+        "examples/atcoder/awc/awc0209/awc0209_b.rusk"
+      ]
+    },
+    "api-stdlib-774b0e0fdb46fc29": {
+      "status": "partial",
+      "note": "配列で空、同値、最初の極値を検証。0.2 は要素をコピーする。汎用の利用者定義イテレータは未移植。",
+      "tests": [
+        "tests/cases/option_aggregate/main.rusk",
+        "examples/atcoder/awc/awc0209/awc0209_b.rusk"
+      ]
     }
   },
   "verification": {
@@ -2223,6 +2336,30 @@
         "tests/cases/rep_step_error/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "verification/aoj/itp1_3_c_option.test.rusk": {
+      "status": "partial",
+      "note": "タプル読み込みを先頭の try_read と 2 番目の in に展開し、ラベル付き while let と番兵を保持。公式サンプル 1 件。",
+      "tests": [
+        "verification/aoj/itp1_3_c_option.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/awc/awc0209/awc0209_b.rusk": {
+      "status": "partial",
+      "note": "map による桁和をループに展開。argmin による最初の最小位置を保つ。公式サンプル 5 件。",
+      "tests": [
+        "examples/atcoder/awc/awc0209/awc0209_b.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "tests/fixtures/runtime/option_operations.rusk": {
+      "status": "partial",
+      "note": "Char の取り出し後に元の Option を空にしても値が生存することを確認。0.2 のコピー、ref での更新を別途検証。旧版のタプル入力・Unit extern は未移植。",
+      "tests": [
+        "tests/cases/option_copy/main.rusk",
+        "tests/cases/option_input/main.rusk"
+      ]
     }
   },
   "operators": {
@@ -2615,6 +2752,22 @@
         "tests/cases/overloads/main.rusk",
         "tests/cases/overload_ref/main.rusk"
       ]
+    },
+    "??": {
+      "status": "partial",
+      "note": "標準 Option の短絡・右結合、または位置付きの不在エラーを検証。利用者定義の演算フックは未移植。",
+      "tests": [
+        "tests/cases/option_values/main.rusk",
+        "tests/cases/option_unwrap_error/main.rusk"
+      ]
+    },
+    "?!": {
+      "status": "partial",
+      "note": "標準 Option の短絡・右結合、または位置付きの不在エラーを検証。利用者定義の演算フックは未移植。",
+      "tests": [
+        "tests/cases/option_values/main.rusk",
+        "tests/cases/option_unwrap_error/main.rusk"
+      ]
     }
   },
   "features": {
@@ -2802,6 +2955,42 @@
         "tools/candidate.py",
         "README.md",
         ".github/workflows/ci.yml"
+      ]
+    },
+    "docs/reference/enums.md:78": {
+      "status": "partial",
+      "note": "標準 Option の構築・取り出し・条件変換と入れ子を検証。0.2 は値をコピーする。一般の enum は未移植。",
+      "tests": [
+        "tests/cases/option_values/main.rusk",
+        "tests/cases/option_copy/main.rusk",
+        "tests/cases/option_unwrap_error/main.rusk"
+      ]
+    },
+    "docs/reference/expressions.md:23": {
+      "status": "partial",
+      "note": "標準 Option の構築・取り出し・条件変換と入れ子を検証。0.2 は値をコピーする。一般の enum は未移植。",
+      "tests": [
+        "tests/cases/option_values/main.rusk",
+        "tests/cases/option_copy/main.rusk",
+        "tests/cases/option_unwrap_error/main.rusk"
+      ]
+    },
+    "docs/reference/patterns.md:101": {
+      "status": "partial",
+      "note": "文の Some・None パターン、束縛のスコープ、EOF によるループ終了を検証。式、ガード、一般のパターンは未移植。",
+      "tests": [
+        "tests/cases/option_values/main.rusk",
+        "tests/cases/option_input/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "docs/reference/patterns.md:128": {
+      "status": "partial",
+      "note": "文の Some・None パターン、束縛のスコープ、EOF によるループ終了を検証。式、ガード、一般のパターンは未移植。",
+      "tests": [
+        "tests/cases/option_values/main.rusk",
+        "tests/cases/option_input/main.rusk",
+        "src/compiler.rs"
       ]
     }
   }

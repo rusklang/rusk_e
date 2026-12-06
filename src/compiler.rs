@@ -437,6 +437,35 @@ mod tests {
     }
 
     #[test]
+    fn rejects_invalid_option_operations() {
+        let path = Path::new("example.rusk");
+        for (source, message) in [
+            ("wt Some(1);", "no output writer"),
+            ("in x(2): Vec<Option<Int>>;", "no input reader"),
+            ("wt Some(1) < Some(2);", "do not support ordering"),
+            ("wt Some([1])[0];", "indexing requires a vector or Str"),
+            ("wt Bool(Some(1));", "cannot convert Option<Int> to Bool"),
+            ("let x: Vec<Int> = Some(1);", "expected Vec<Int>"),
+            ("let x: Option<Int> = [1];", "expected Option<Int>"),
+            ("wt Int(Some(3));", "cannot convert"),
+            ("let x = None;", "cannot infer"),
+            ("let x = 1 ?? 2;", "expected an Option"),
+            ("wt Some(1) ?? true;", "incompatible Option fallback"),
+            (
+                "if let Some(x) = Some(1) {} else { wt x; }",
+                "undefined variable 'x'",
+            ),
+            (
+                "while let Some(x) = None::<Int>() {} wt x;",
+                "undefined variable 'x'",
+            ),
+        ] {
+            let diagnostic = transpile(source, path).unwrap_err();
+            assert!(diagnostic.contains(message), "{source}: {diagnostic}");
+        }
+    }
+
+    #[test]
     fn checks_repetition_bounds_and_index_scope() {
         let path = Path::new("example.rusk");
         for (source, message) in [

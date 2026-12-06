@@ -72,7 +72,7 @@ pub(crate) enum Statement {
     While {
         label: Option<Lexeme>,
         test_after_body: bool,
-        condition: Expression,
+        condition: Condition,
         body: Vec<Statement>,
         else_block: Vec<Statement>,
     },
@@ -86,9 +86,18 @@ pub(crate) enum Statement {
     Break(Position, Option<Lexeme>),
     Continue(Position, Option<Lexeme>),
     If {
-        condition: Expression,
+        condition: Condition,
         then_block: Vec<Statement>,
         else_block: Vec<Statement>,
+    },
+}
+
+pub(crate) enum Condition {
+    Expression(Expression),
+    Pattern {
+        variant: Lexeme,
+        binding: Option<Lexeme>,
+        value: Expression,
     },
 }
 
@@ -155,6 +164,15 @@ pub(crate) enum Expression {
         then_value: Box<Expression>,
         else_value: Box<Expression>,
     },
+    Coalesce {
+        position: Position,
+        option: Box<Expression>,
+        fallback: Box<Expression>,
+    },
+    Unwrap {
+        position: Position,
+        option: Box<Expression>,
+    },
     Positive {
         operator: Lexeme,
         operand: Box<Expression>,
@@ -189,6 +207,8 @@ impl Expression {
             Self::Bool { position, .. }
             | Self::Vector { position, .. }
             | Self::RepeatVector { position, .. }
+            | Self::Unwrap { position, .. }
+            | Self::Coalesce { position, .. }
             | Self::Index { position, .. } => *position,
             Self::Call(call) => call.name.position,
             Self::If { origin, .. } => match origin {

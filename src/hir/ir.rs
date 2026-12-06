@@ -18,7 +18,7 @@ pub(crate) struct Function {
 #[derive(Clone, Copy)]
 pub(crate) struct FunctionId(pub(crate) usize);
 
-pub(crate) use crate::types::Type;
+pub(crate) use super::types::Type;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) struct LocalId(pub(crate) usize);
@@ -102,6 +102,29 @@ pub(crate) enum Argument {
 }
 
 pub(crate) enum Value {
+    Optional {
+        element: Type,
+        value: Option<Box<Value>>,
+        position: Position,
+    },
+    Unwrap {
+        element: Type,
+        option: Box<Value>,
+        position: Position,
+    },
+    Coalesce {
+        element: Type,
+        option: Box<Value>,
+        fallback: Box<Value>,
+    },
+    BindSome {
+        option: Box<Value>,
+        destination: LocalId,
+    },
+    TryRead {
+        element: Type,
+        position: Position,
+    },
     ReadLine(Position),
     Int(i64),
     Str {
@@ -228,7 +251,7 @@ impl Value {
     }
 
     pub(super) fn infer_vector_type(&mut self, expected: Type) {
-        if self.accepts_vector_hint(expected) {
+        if self.accepts_vector_hint(expected.clone()) {
             self.apply_vector_type(expected);
         }
     }
@@ -264,13 +287,13 @@ impl Value {
     fn apply_vector_type(&mut self, expected: Type) {
         match self {
             Self::Vector { ty, elements, .. } => {
-                *ty = expected;
+                *ty = expected.clone();
                 for value in elements {
                     value.apply_vector_type(expected.sequence_element().unwrap());
                 }
             }
             Self::RepeatVector { ty, value, .. } => {
-                *ty = expected;
+                *ty = expected.clone();
                 value.apply_vector_type(expected.sequence_element().unwrap());
             }
             Self::If {
@@ -285,8 +308,8 @@ impl Value {
                 right: else_value,
                 ..
             } => {
-                *result = expected;
-                then_value.apply_vector_type(expected);
+                *result = expected.clone();
+                then_value.apply_vector_type(expected.clone());
                 else_value.apply_vector_type(expected);
             }
             _ => unreachable!("expected inferred vector"),
@@ -328,7 +351,17 @@ impl Value {
             Self::Length(value) | Self::Convert { value, .. } => value.may_write(local),
             Self::Pop { vector, .. } => *vector == local,
             Self::Vector { elements, .. } => elements.iter().any(|value| value.may_write(local)),
-            Self::ReadLine(_)
+            Self::Optional { value, .. } => value.as_ref().is_some_and(|v| v.may_write(local)),
+            Self::Unwrap { option, .. } => option.may_write(local),
+            Self::Coalesce {
+                option, fallback, ..
+            } => option.may_write(local) || fallback.may_write(local),
+            Self::BindSome {
+                option,
+                destination,
+            } => *destination == local || option.may_write(local),
+            Self::TryRead { .. }
+            | Self::ReadLine(_)
             | Self::Local(_)
             | Self::Int(_)
             | Self::Char(_)
@@ -339,18 +372,25 @@ impl Value {
 
     pub(super) fn ty(&self, locals: &[Type]) -> Type {
         match self {
-            Self::Binary { result, .. } | Self::Convert { result, .. } => *result,
+            Self::Binary { result, .. } | Self::Convert { result, .. } => result.clone(),
+            Self::Optional { element, .. } | Self::TryRead { element, .. } => {
+                Type::option_of(element.clone())
+            }
+            Self::Unwrap { element, .. } | Self::Coalesce { element, .. } => element.clone(),
             Self::Int(_) | Self::Length(_) => Type::Int,
             Self::Pop { vector, .. } => locals[vector.0]
                 .sequence_element()
                 .expect("pop target must be a vector"),
-            Self::Vector { ty, .. } | Self::RepeatVector { ty, .. } => *ty,
+            Self::Vector { ty, .. } | Self::RepeatVector { ty, .. } => ty.clone(),
             Self::Char(_) => Type::Char,
             Self::ReadLine(_) | Self::Str { .. } => Type::Str,
-            Self::Index { element, .. } => *element,
-            Self::Bool(_) | Self::Compare { .. } | Self::Contains { .. } => Type::Bool,
-            Self::Local(LocalId(index)) => locals[*index],
-            Self::Call { result, .. } | Self::If { result, .. } => *result,
+            Self::Index { element, .. } => element.clone(),
+            Self::BindSome { .. }
+            | Self::Bool(_)
+            | Self::Compare { .. }
+            | Self::Contains { .. } => Type::Bool,
+            Self::Local(LocalId(index)) => locals[*index].clone(),
+            Self::Call { result, .. } | Self::If { result, .. } => result.clone(),
         }
     }
 }

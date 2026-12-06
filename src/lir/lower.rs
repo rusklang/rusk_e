@@ -3,6 +3,7 @@ mod comparison;
 mod control;
 mod decimal;
 mod input;
+mod option;
 mod vector;
 
 use self::control::LoopTargets;
@@ -13,6 +14,19 @@ use super::{
     LocalId, Operand, Operation, Program, RuntimeError, Terminator, Type, integer_output,
 };
 use crate::hir;
+
+impl hir::Type {
+    // At the LIR boundary an option owns a zero- or one-element sequence.
+    fn storage(&self) -> Type {
+        match self {
+            Self::Int => Type::Int,
+            Self::Char => Type::Char,
+            Self::Bool => Type::Bool,
+            Self::Str => Type::Str,
+            Self::Vector(child) | Self::Option(child) => Type::vector_of(child.storage()),
+        }
+    }
+}
 
 pub(crate) fn lower(hir: &hir::Program) -> Program {
     let integer_output = FunctionId(hir.functions.len());
@@ -30,7 +44,7 @@ pub(crate) fn lower(hir: &hir::Program) -> Program {
             &function.locals,
             &function.statements,
             &function.ref_parameters,
-            function.result,
+            function.result.as_ref().map(hir::Type::storage),
             integer_output,
             hir.interactive,
         );
@@ -54,7 +68,7 @@ fn lower_body(
     let mut body = FunctionLowering {
         interactive,
         named_locals: locals.len(),
-        locals: locals.to_vec(),
+        locals: locals.iter().map(hir::Type::storage).collect(),
         blocks: vec![None],
         active_block: BlockId(0),
         loops: Vec::new(),
@@ -348,6 +362,53 @@ impl FunctionLowering {
     fn value(&mut self, value: &hir::Value) -> Operand {
         match value {
             hir::Value::Int(value) => Operand::Int(*value),
+            hir::Value::Optional {
+                element,
+                value,
+                position,
+            } => {
+                let payload = value.as_ref().map(|v| self.value(v));
+                let dest = self.local(Type::vector_of(element.storage()));
+                self.store_option(dest, payload, *position);
+                Operand::Local(dest)
+            }
+            hir::Value::Unwrap {
+                option, position, ..
+            } => {
+                let option = self.value(option);
+                let length = self.vector_length(option);
+                let empty = self.binary(BinaryOp::Equal, length, Operand::Int(0), Type::Bool);
+                self.fail_if(empty, RuntimeError::AbsentOption(*position));
+                self.vector_load(option, Operand::Int(0))
+            }
+            hir::Value::Coalesce {
+                option,
+                fallback,
+                element,
+            } => self.coalesce(option, fallback, element.storage()),
+            hir::Value::BindSome {
+                option,
+                destination,
+            } => {
+                let option = self.value(option);
+                let length = self.vector_length(option);
+                let present = self.binary(BinaryOp::NotEqual, length, Operand::Int(0), Type::Bool);
+                let bind = self.new_block();
+                let done = self.new_block();
+                self.branch(present, bind, done);
+                self.start_block(bind);
+                let value = self.vector_load(option, Operand::Int(0));
+                self.operations.push(Operation::Assign {
+                    destination: LocalId(destination.0),
+                    value,
+                });
+                self.end_block(Terminator::Jump(done));
+                self.start_block(done);
+                present
+            }
+            hir::Value::TryRead { element, position } => {
+                self.try_read(element.storage(), *position)
+            }
             hir::Value::ReadLine(position) => {
                 let destination = self.local(Type::Str);
                 self.read_string(destination, *position, true);
@@ -362,19 +423,19 @@ impl FunctionLowering {
                 then_value,
                 else_value,
                 result,
-            } => self.if_expression(condition, then_value, else_value, *result),
+            } => self.if_expression(condition, then_value, else_value, result.storage()),
             hir::Value::Vector {
                 ty,
                 position,
                 elements,
                 ..
-            } => self.vector_literal(*ty, elements, *position),
+            } => self.vector_literal(ty.storage(), elements, *position),
             hir::Value::RepeatVector {
                 ty,
                 position,
                 value,
                 length,
-            } => self.repeat_vector(*ty, value, length, *position),
+            } => self.repeat_vector(ty.storage(), value, length, *position),
             hir::Value::Index { .. } => self.indexed_value(value),
             hir::Value::Contains { sequence, needle } => {
                 let sequence = self.value_before(sequence, needle);
@@ -389,7 +450,7 @@ impl FunctionLowering {
                 self.vector_pop(Operand::Local(LocalId(vector.0)), *position)
             }
             hir::Value::Call { call, result } => {
-                let destination = self.local(*result);
+                let destination = self.local(result.storage());
                 self.call(call, Some(destination));
                 Operand::Local(destination)
             }
@@ -405,7 +466,7 @@ impl FunctionLowering {
                 position,
             } => {
                 let value = self.value(value);
-                match (value.ty(&self.locals), *result) {
+                match (value.ty(&self.locals), result.storage()) {
                     (Type::Str, Type::Char) => {
                         let length = self.vector_length(value);
                         let invalid =
@@ -428,14 +489,14 @@ impl FunctionLowering {
                         });
                         text
                     }
-                    (Type::Str, hir::Type::Int) => self.parse_decimal(value, *position),
-                    (Type::Int, hir::Type::Str) => self.format_decimal(value, *position),
-                    (Type::Char, hir::Type::Str) => self.single_character_string(value, *position),
-                    (_, hir::Type::Char) => {
+                    (Type::Str, Type::Int) => self.parse_decimal(value, *position),
+                    (Type::Int, Type::Str) => self.format_decimal(value, *position),
+                    (Type::Char, Type::Str) => self.single_character_string(value, *position),
+                    (_, Type::Char) => {
                         let code = self.extend_to_int(value);
                         self.checked_char(code, *position)
                     }
-                    (_, hir::Type::Int) => self.extend_to_int(value),
+                    (_, Type::Int) => self.extend_to_int(value),
                     _ => unreachable!("invalid conversion"),
                 }
             }

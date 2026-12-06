@@ -6,6 +6,9 @@ use crate::{lir::RuntimeError, source::SourceFiles};
 impl RuntimeError {
     fn diagnostic(&self, sources: &SourceFiles) -> String {
         match *self {
+            RuntimeError::AbsentOption(position) => {
+                position.diagnostic(sources, "absent Option value")
+            }
             RuntimeError::AssertionFailed(position) => {
                 position.diagnostic(sources, "assertion failed")
             }

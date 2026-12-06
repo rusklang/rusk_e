@@ -1,0 +1,6 @@
+// verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/ITP1_3_C
+cases: while let Some(a) = try_read::<Int>() {
+    in b: Int;
+    if a == 0 && b == 0 { break cases; }
+    wt a <? b, a >? b;
+}

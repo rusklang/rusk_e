@@ -34,17 +34,6 @@ impl Type {
         Self::Vector { base, depth: 1 }
     }
 
-    pub(crate) fn vector_depth(self) -> usize {
-        match self {
-            Self::Vector { depth, .. } => depth,
-            _ => 0,
-        }
-    }
-
-    pub(crate) fn is_vector(self) -> bool {
-        matches!(self, Self::Vector { .. })
-    }
-
     pub(crate) fn sequence_element(self) -> Option<Self> {
         match self {
             Self::Vector { base, depth: 1 } => Some(match base {
