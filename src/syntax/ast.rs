@@ -18,6 +18,7 @@ pub(crate) enum Item {
 
 pub(crate) struct Program {
     pub(crate) interactive: bool,
+    pub(crate) library_types: Vec<TypeDeclaration>,
     pub(crate) type_declarations: Vec<TypeDeclaration>,
     pub(crate) statements: Vec<Statement>,
     pub(crate) functions: Vec<Function>,

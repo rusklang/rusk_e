@@ -5,8 +5,8 @@ use crate::{
 };
 use std::collections::HashSet;
 
-struct Module {
-    path: &'static str,
+pub(super) struct Module {
+    pub(super) path: &'static str,
     source: &'static str,
     private: &'static [&'static str],
 }
@@ -56,6 +56,8 @@ const MODULES: &[Module] = &[
         "graph_check_vertex",
         "graph_adjacency"
     ),
+    module!("graph/tree.rusk"),
+    module!("graph/rooted-tree.rusk"),
     module!("graph/grid-graph.rusk", "grid_visit"),
     module!("dp/longest-common-subsequence.rusk"),
     module!("algorithms/int-order.rusk", "int_merge_sort", "int_bisect"),
@@ -79,8 +81,37 @@ const MODULES: &[Module] = &[
 
 // An explicit copy of a bundled module keeps its real path for diagnostics
 // and dependencies, including when the project or the binary is relocated.
-pub(super) fn bundled_path(source: &str) -> Option<&'static str> {
-    MODULES.iter().find(|m| m.source == source).map(|m| m.path)
+pub(super) fn bundled_module(source: &str) -> Option<&'static Module> {
+    MODULES.iter().find(|module| module.source == source)
+}
+
+impl Module {
+    pub(super) fn declare(
+        &self,
+        item: ast::Item,
+        program: &mut ast::Program,
+    ) -> Result<(), String> {
+        match item {
+            ast::Item::Statement(ast::Statement::TypeDeclaration(ty)) => {
+                program.library_types.push(ty)
+            }
+            ast::Item::Function(mut function) => {
+                function.origin = if self.private.contains(&function.name.text.as_str()) {
+                    ast::FunctionOrigin::LibraryPrivate
+                } else {
+                    ast::FunctionOrigin::Library
+                };
+                program.functions.push(function);
+            }
+            _ => {
+                return Err(format!(
+                    "{}: expected a standard function or type declaration",
+                    self.path
+                ));
+            }
+        }
+        Ok(())
+    }
 }
 
 pub(super) fn append(
@@ -98,22 +129,7 @@ pub(super) fn append(
         let unit = ast::lower(&cst, file, sources)?;
         tuple_arities.extend(unit.tuple_arities);
         for item in unit.items {
-            if let ast::Item::Statement(ast::Statement::TypeDeclaration(alias)) = item {
-                program.type_declarations.push(alias);
-                continue;
-            }
-            let ast::Item::Function(mut function) = item else {
-                return Err(format!(
-                    "{}: expected a standard function or type declaration",
-                    module.path
-                ));
-            };
-            function.origin = if module.private.contains(&function.name.text.as_str()) {
-                ast::FunctionOrigin::LibraryPrivate
-            } else {
-                ast::FunctionOrigin::Library
-            };
-            program.functions.push(function);
+            module.declare(item, program)?;
         }
     }
     for arity in tuple_arities {

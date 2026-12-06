@@ -360,6 +360,8 @@ RUSK_LEGACY=/path/to/rusk-0.1.1 target/release/rusk --compat=0.1 compile main.ru
 
 `in g(n, m): Graph;` は 1 始まりの無向辺を m 本読みます。0 始まりの重み付き有向辺は `in g(n, m, 0, true, true): Graph;` と書きます。末尾の位置引数は順に頂点番号に加える値、重みの有無、有向辺かどうかです。`rd g(...);` でグラフ全体を読み直せます。
 
+`Tree(g)` は無向グラフのコピーを作り、頂点が1個以上で辺が木を成すことを検査します。`in roads(n): Tree;` は1始まりの辺を n−1 本読みます。0始まりの重み付き入力は `in roads(n, 0, true): Tree;` です。`let t = RootedTree(roads, root);` と書くと、`t.parent(v)` は根で `None`、`t.depth(v)` は根からの辺数を返します。`t.children(v)`、`t.preorder()`、`t.postorder()` は入力辺の順序に従う独立した配列を返します。
+
 標準の `let sieve = PrimeSieve(limit);` は上限を含む最小素因数表を `IntArray` に格納します。`sieve.is_prime(n)` は定数時間で判定し、`sieve.factorize(72)` は `[(2, 3), (3, 2)]`、`sieve.divisors(12)` は `[1, 2, 3, 4, 6, 12]` を返します。3つの問い合わせは篩を `ref` で受け取るため、先に変数に束縛します。
 
 `lib/math/prime-sieve.rusk` の `smallest_prime_factors(limit)` は、上限を含む最小素因数の表を `Vec<Int>` で返します。表を作った後は `sieve_is_prime(table, n)` で定数時間の素数判定ができます。`prime_factorization(table, n)` は素数と指数を交互に並べます。たとえば 72 の結果は `[2, 3, 3, 2]` です。`divisors(table, n)` は正の約数を昇順に返します。

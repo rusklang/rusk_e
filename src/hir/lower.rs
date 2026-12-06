@@ -25,25 +25,23 @@ use std::{collections::HashMap, fmt::Display};
 
 pub(crate) fn lower(ast: &ast::Program, sources: &SourceFiles) -> Result<Program, String> {
     let records = records::Records::default();
-    let types = type_declarations::scope(
-        &HashMap::new(),
-        ast.type_declarations.iter(),
-        &records,
-        sources,
-    )?;
-    let signatures = collect_signatures(&ast.functions, &types, sources)?;
+    let library =
+        type_declarations::scope(&HashMap::new(), ast.library_types.iter(), &records, sources)?;
+    let types =
+        type_declarations::scope(&library, ast.type_declarations.iter(), &records, sources)?;
+    let signatures = collect_signatures(&ast.functions, &types, &library, sources)?;
     let context = Lowering {
         sources,
         records: &records,
         signatures: &signatures,
         types: &types,
-        ordering: types["Ordering"].ty(),
+        ordering: library["Ordering"].ty(),
         result: ReturnContext::TopLevel,
         loop_labels: &[],
     };
     let mut locals = Vec::new();
     let statements = lower_block(&ast.statements, &mut HashMap::new(), &mut locals, &context)?;
-    let functions = lower_functions(&signatures, &types, &records, sources)?;
+    let functions = lower_functions(&signatures, &types, &library, &records, sources)?;
     Ok(Program {
         records: records.into_inner(),
         interactive: ast.interactive,

@@ -1,0 +1,8 @@
+include "../../../lib/graph/tree.rusk";
+struct Tree { value: Int; }
+type RootedTree = Str;
+fn label(tree: Tree) -> RootedTree { return "tree" + Str(tree.value); }
+let local = Tree {value: 7};
+let roads = Tree(3, [(1, 0), (1, 2)]);
+let rooted = RootedTree(roads, 1);
+wt label(local), roads.len(), rooted.postorder();

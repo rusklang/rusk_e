@@ -1,0 +1,34 @@
+// E - Relief Stations Supporting from Two Directions
+// https://atcoder.jp/contests/awc0210/tasks/awc0210_e
+in n: Int, cost(n): Vec<Int>, roads(n): Tree;
+let tree = RootedTree(roads, 0);
+
+let infinity = cost.sum() + 1;
+let station = [0; n];
+// v に置かないとき、親に救護所があれば子に1か所、なければ子に2か所必要。
+let needs_one = [0; n];
+let needs_two = [0; n];
+for v in tree.postorder() {
+    let build = cost[v];
+    let base = 0;
+    let first = infinity;
+    let second = infinity;
+    for child in tree.children(v) {
+        build += min(station[child], needs_one[child]);
+        let cheapest = min(station[child], needs_two[child]);
+        base += cheapest;
+
+        // この子に救護所を置くための追加費用が小さい順に2つ保持する。
+        let extra = station[child] - cheapest;
+        if extra < first {
+            second = first;
+            first = extra;
+        } else {
+            second = min(second, extra);
+        }
+    }
+    station[v] = build;
+    needs_one[v] = base + first;
+    needs_two[v] = base + first + second;
+}
+wt min(station[0], needs_two[0]);

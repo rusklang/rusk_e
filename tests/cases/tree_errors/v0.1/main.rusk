@@ -1,0 +1,10 @@
+in selector: Int;
+if selector == 0 { Tree(3, [(0, 1)]); }
+if selector == 1 { Tree(3, [(0, 1), (1, 0)]); }
+if selector == 2 { Tree(Graph(2, [(0, 1, 1)], directed: true)); }
+if selector == 3 { in invalid(0): Tree; }
+if selector == 4 { RootedTree(Tree(1, []), -1); }
+if selector == 5 { RootedTree(4, [(0, 1), (1, 2), (2, 0)], 0); }
+if selector == 6 { let tree = RootedTree(1, [], 0); wt tree.depth(-1); }
+if selector == 7 { RootedTree(Graph(2, [(0, 1, 1)], directed: true), 0); }
+if selector == 8 { RootedTree(4, [(1, 2), (2, 3), (3, 1)], 0); }

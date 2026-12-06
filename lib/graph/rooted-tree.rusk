@@ -1,0 +1,113 @@
+//! 無向木を根付け、反復DFSで巡回順を求めます。
+
+/// 根付き木の親・子・深さと巡回順を保持します。
+struct RootedTree {
+    /// 親の内部表です。直接変更しないでください。
+    parents: IntArray;
+    /// 深さの内部表です。直接変更しないでください。
+    depths: IntArray;
+    /// 子の内部表です。直接変更しないでください。
+    child_lists: Vec<Vec<Int>>;
+    /// 行きがけ順の内部表です。直接変更しないでください。
+    entry_order: Vec<Int>;
+    /// 帰りがけ順の内部表です。直接変更しないでください。
+    exit_order: Vec<Int>;
+}
+
+/// 0始まりの無向辺を根付けます。木にならない入力は実行時エラーです。
+fn RootedTree(n: Int, edges: Vec<(Int, Int)>, root: Int) -> RootedTree {
+    assert(0 <= root && root < n);
+    assert(edges.len() == n - 1);
+    let adjacency: Vec<Vec<Int>> = [[]; n];
+    for (u, v) in edges {
+        assert(0 <= u && u < n);
+        assert(0 <= v && v < n);
+        adjacency[u].push_back(v);
+        adjacency[v].push_back(u);
+    }
+
+    let parents = IntArray(n, -2);
+    parents.set(root, -1);
+    let depths = IntArray(n, 0);
+    let children: Vec<Vec<Int>> = [[]; n];
+    let entry = [root];
+    let exit: Vec<Int> = [];
+    let stack = IntArray();
+    stack.push_back(root);
+    let next_edge = IntArray(n, 0);
+    while !stack.is_empty() {
+        let v = stack.get(stack.len() - 1);
+        let i = next_edge.get(v);
+        if i == adjacency[v].len() {
+            exit.push_back(v);
+            stack.pop_back();
+            continue;
+        }
+        next_edge.set(v, i + 1);
+        let u = adjacency[v][i];
+        if u == parents[v] {
+            continue;
+        }
+        assert(parents[u] == -2);
+        parents.set(u, v);
+        depths.set(u, depths[v] + 1);
+        children[v].push_back(u);
+        entry.push_back(u);
+        stack.push_back(u);
+    }
+    assert(entry.len() == n);
+    return RootedTree {
+        parents: parents,
+        depths: depths,
+        child_lists: children,
+        entry_order: entry,
+        exit_order: exit
+    };
+}
+
+/// 親の頂点番号です。根にはNoneを返します。
+fn parent(ref tree: RootedTree, vertex: Int) -> Option<Int> {
+    assert(0 <= vertex && vertex < tree.parents.len());
+    let p = tree.parents.get(vertex);
+    if p < 0 {
+        return None::<Int>();
+    }
+    return Some(p);
+}
+
+/// 根からの辺数です。
+fn depth(ref tree: RootedTree, vertex: Int) -> Int {
+    assert(0 <= vertex && vertex < tree.depths.len());
+    return tree.depths.get(vertex);
+}
+
+/// 子の頂点番号を入力辺の順に返します。
+fn children(ref tree: RootedTree, vertex: Int) -> Vec<Int> {
+    assert(0 <= vertex && vertex < tree.child_lists.len());
+    return tree.child_lists[vertex];
+}
+
+/// 行きがけ順の頂点列を独立した配列で返します。
+fn preorder(tree: RootedTree) -> Vec<Int> {
+    return tree.entry_order;
+}
+
+/// 帰りがけ順の頂点列を独立した配列で返します。
+fn postorder(tree: RootedTree) -> Vec<Int> {
+    return tree.exit_order;
+}
+
+/// 無向辺だけのGraphを根付けます。辺は追加順にたどります。
+fn RootedTree(graph: Graph, root: Int) -> RootedTree {
+    let edges: Vec<(Int, Int)> = [];
+    for (u, v, _, directed) in graph.edges() {
+        assert(!directed);
+        edges.push_back((u, v));
+    }
+    return RootedTree(graph.len(), edges, root);
+}
+
+/// 無向木から、rootを根とするRootedTreeを構築します。
+fn RootedTree(tree: Tree, root: Int) -> RootedTree {
+    return RootedTree(tree.graph, root);
+}

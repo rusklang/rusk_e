@@ -1823,6 +1823,166 @@
       "tests": [
         "tests/cases/graph_api/main.rusk"
       ]
+    },
+    "api-stdlib-0916f134d5769710": {
+      "status": "migration",
+      "note": "公開フィールドの型と順序を維持する。代入で独立した値を作る。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk"
+      ]
+    },
+    "api-stdlib-14ba185d602e6c56": {
+      "status": "equivalent",
+      "note": "木の構築条件、根の変更、反復 DFS の辺順と巡回列を照合する。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk",
+        "tests/cases/tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-163357de28e4da8c": {
+      "status": "migration",
+      "note": "公開フィールドの型と順序を維持する。代入で独立した値を作る。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk"
+      ]
+    },
+    "api-stdlib-1c5a14f2a544b2ff": {
+      "status": "migration",
+      "note": "公開フィールドの型と順序を維持する。代入で独立した値を作る。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk"
+      ]
+    },
+    "api-stdlib-1ce3234992f55b01": {
+      "status": "migration",
+      "note": "公開フィールドの型と順序を維持する。代入で独立した値を作る。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk"
+      ]
+    },
+    "api-stdlib-2308c28967bfcdd0": {
+      "status": "equivalent",
+      "note": "木の構築条件、根の変更、反復 DFS の辺順と巡回列を照合する。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk",
+        "tests/cases/tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-3bbc16fd30b58648": {
+      "status": "migration",
+      "note": "対象を変数に束縛して参照で受ける。根の親、深さ、兄弟の順序、返す配列の独立性を旧版と照合する。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk",
+        "tests/cases/tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-3c61c0739dffebe8": {
+      "status": "migration",
+      "note": "公開フィールドの型と順序を維持する。代入で独立した値を作る。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk"
+      ]
+    },
+    "api-stdlib-63dcfefdf36693b3": {
+      "status": "migration",
+      "note": "公開フィールドの型と順序を維持する。代入で独立した値を作る。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk"
+      ]
+    },
+    "api-stdlib-7197c344d89b813e": {
+      "status": "migration",
+      "note": "対象を変数に束縛して参照で受ける。根の親、深さ、兄弟の順序、返す配列の独立性を旧版と照合する。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk",
+        "tests/cases/tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-79f836e10f7e217c": {
+      "status": "migration",
+      "note": "対象を変数に束縛して参照で受ける。根の親、深さ、兄弟の順序、返す配列の独立性を旧版と照合する。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk",
+        "tests/cases/tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-985123a2a45783d1": {
+      "status": "equivalent",
+      "note": "木の構築条件、根の変更、反復 DFS の辺順と巡回列を照合する。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk",
+        "tests/cases/tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-989768b20acc2bb6": {
+      "status": "migration",
+      "note": "対象を変数に束縛して参照で受ける。根の親、深さ、兄弟の順序、返す配列の独立性を旧版と照合する。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk",
+        "tests/cases/tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-a5e0a327e763976a": {
+      "status": "migration",
+      "note": "公開フィールドの型と順序を維持する。代入で独立した値を作る。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk"
+      ]
+    },
+    "api-stdlib-a96514b7de737d3d": {
+      "status": "partial",
+      "note": "n−1 本だけ読み、重みと番号補正に対応。名前付きの省略指定は位置引数に移す。",
+      "tests": [
+        "tests/cases/tree_input/main.rusk",
+        "tests/cases/tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-aec8e278d40e6269": {
+      "status": "equivalent",
+      "note": "木の構築条件、根の変更、反復 DFS の辺順と巡回列を照合する。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk",
+        "tests/cases/tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-b741d40539a0b6a7": {
+      "status": "migration",
+      "note": "公開フィールドの型と順序を維持する。代入で独立した値を作る。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk"
+      ]
+    },
+    "api-stdlib-da6f3844f263379a": {
+      "status": "equivalent",
+      "note": "木の構築条件、根の変更、反復 DFS の辺順と巡回列を照合する。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk",
+        "tests/cases/tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-e42e9cca79c04cd6": {
+      "status": "migration",
+      "note": "対象を変数に束縛して参照で受ける。根の親、深さ、兄弟の順序、返す配列の独立性を旧版と照合する。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk",
+        "tests/cases/tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-eb9a9db22548a5f5": {
+      "status": "equivalent",
+      "note": "木の構築条件、根の変更、反復 DFS の辺順と巡回列を照合する。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk",
+        "tests/cases/tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-f3ff44ab0056430d": {
+      "status": "equivalent",
+      "note": "木の構築条件、根の変更、反復 DFS の辺順と巡回列を照合する。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk",
+        "tests/cases/tree_errors/main.rusk"
+      ]
     }
   },
   "verification": {
@@ -3420,6 +3580,14 @@
         "tests/cases/tuple_assignments/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "examples/atcoder/awc/awc0210/awc0210_e.rusk": {
+      "status": "partial",
+      "note": "木の入力、RootedTree の帰りがけ順と子一覧を使う旧版の木 DP を移植。固定版の公式5サンプルを LLVM と提出用 C++20 で照合。",
+      "tests": [
+        "examples/atcoder/awc/awc0210/awc0210_e.rusk",
+        "tests/judge_samples.py"
+      ]
     }
   },
   "operators": {
@@ -4294,6 +4462,24 @@
         "tests/cases/graph_input/main.rusk",
         "tests/cases/graph_input_errors/main.rusk"
       ]
+    },
+    "docs/library/algorithms.md:375": {
+      "status": "partial",
+      "note": "無向木の検証・重み付き入力・再入力に対応。入力の省略設定は位置引数で指定し、実行時エラーはライブラリ内の位置を報告する。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk",
+        "tests/cases/tree_input/main.rusk",
+        "tests/cases/tree_errors/main.rusk"
+      ]
+    },
+    "docs/library/algorithms.md:389": {
+      "status": "migration",
+      "note": "辺列、Graph、Tree の3形式から反復 DFS で根付ける。parent、depth、children は変数に束縛して呼ぶ。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk",
+        "tests/cases/tree_errors/main.rusk",
+        "examples/atcoder/awc/awc0210/awc0210_e.rusk"
+      ]
     }
   },
   "regressions": {
@@ -4745,6 +4931,38 @@
       "note": "辺の向き、重み、追加順と取得結果の独立性を確認する。木・経路復元の問い合わせは別途移植する。",
       "tests": [
         "tests/cases/graph_api/main.rusk"
+      ]
+    },
+    "tests/buffered_io.rs::tree_input_reads_exactly_one_less_edge_than_vertices": {
+      "status": "migration",
+      "note": "固定版の入力と出力で、単一頂点がトークンを消費しないこと、重み、後続の整数、再入力前のコピーを照合。名前付き設定を位置引数に移した。",
+      "tests": [
+        "tests/cases/tree_input/main.rusk"
+      ]
+    },
+    "tests/standard_expansion.rs::tree_checks_its_shape_and_owns_the_graph_snapshot": {
+      "status": "migration",
+      "note": "旧版のスナップショット検査と全5件の異常入力を移植。有向指定を位置引数に移し、実行時エラーの位置をそれぞれ検証する。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk",
+        "tests/cases/tree_errors/main.rusk"
+      ]
+    },
+    "tests/standard_expansion.rs::contest_tables_preserve_their_order_and_own_their_results": {
+      "status": "partial",
+      "note": "RootedTree と PrimeSieve の順序・値の独立性に対応。Compress は未対応。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk",
+        "tests/cases/tree_errors/main.rusk",
+        "tests/cases/prime_sieve_api/main.rusk"
+      ]
+    },
+    "tests/standard_expansion.rs::contest_helpers_report_invalid_arguments": {
+      "status": "partial",
+      "note": "RootedTree の無効な頂点・有向辺・閉路・非連結な辺列の診断を照合。その他の構造の検査は未完。",
+      "tests": [
+        "tests/cases/tree_api/main.rusk",
+        "tests/cases/tree_errors/main.rusk"
       ]
     }
   }

@@ -88,11 +88,17 @@ impl Signatures<'_> {
 
 pub(super) fn collect_signatures<'ast>(
     functions: &'ast [ast::Function],
-    aliases: &TypeBindings<'ast>,
+    user_types: &TypeBindings<'ast>,
+    library_types: &TypeBindings<'ast>,
     sources: &SourceFiles,
 ) -> Result<Signatures<'ast>, String> {
     let mut signatures = Signatures::default();
     for (index, function) in functions.iter().enumerate() {
+        let aliases = if function.origin == ast::FunctionOrigin::User {
+            user_types
+        } else {
+            library_types
+        };
         let names = if function.origin == ast::FunctionOrigin::LibraryPrivate {
             signatures
                 .private
@@ -116,7 +122,8 @@ pub(super) fn collect_signatures<'ast>(
 
 pub(super) fn lower_functions<'ast>(
     signatures: &Signatures<'ast>,
-    aliases: &TypeBindings<'ast>,
+    user_types: &TypeBindings<'ast>,
+    library_types: &TypeBindings<'ast>,
     records: &super::records::Records,
     sources: &SourceFiles,
 ) -> Result<Vec<Function>, String> {
@@ -133,7 +140,12 @@ pub(super) fn lower_functions<'ast>(
             break;
         };
         let function = signatures.declarations[signature.declaration].function;
-        let mut types = aliases.clone();
+        let mut types = if function.origin == ast::FunctionOrigin::User {
+            user_types
+        } else {
+            library_types
+        }
+        .clone();
         types.extend(
             function
                 .type_parameters
@@ -146,7 +158,7 @@ pub(super) fn lower_functions<'ast>(
             sources,
             signatures,
             types: &types,
-            ordering: aliases["Ordering"].ty(),
+            ordering: library_types["Ordering"].ty(),
             result: ReturnContext::Function(signature.result.clone()),
             loop_labels: &[],
         };

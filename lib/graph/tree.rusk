@@ -1,0 +1,35 @@
+//! 無向木の構築と入力です。
+struct Tree {
+    graph: Graph;
+}
+
+/// グラフの独立したコピーを検証します。空の木、有向辺、閉路を拒否します。
+fn Tree(graph: Graph) -> Tree {
+    let n = graph.len();
+    assert(n > 0 && graph.edge_count() == n - 1);
+    let components = UnionFind(n);
+    for (u, v, _, directed) in graph.edges() {
+        assert(!directed && components.unite(u, v));
+    }
+    return Tree { graph: graph };
+}
+
+fn Tree(n: Int, edges: Vec<(Int, Int)>) -> Tree {
+    let graph = Graph(n);
+    for (u, v) in edges { graph.add_edge(u, v); }
+    return Tree(graph);
+}
+
+fn __read__(n: Int, padding: Int, weighted: Bool) -> Tree {
+    assert(n > 0);
+    let graph: Graph = __read__(n, n - 1, padding, weighted, false);
+    return Tree(graph);
+}
+fn __read__(n: Int, padding: Int) -> Tree { return __read__(n, padding, false); }
+fn __read__(n: Int) -> Tree { return __read__(n, -1, false); }
+
+fn len(ref tree: Tree) -> Int { return tree.graph.adjacency.len(); }
+fn neighbors(ref tree: Tree, vertex: Int) -> Vec<(Int, Int)> {
+    assert(0 <= vertex && vertex < tree.len());
+    return tree.graph.adjacency[vertex];
+}

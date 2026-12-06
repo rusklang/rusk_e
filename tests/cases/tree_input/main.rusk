@@ -1,0 +1,5 @@
+in one(1): Tree, roads(3, -1, true): Tree, next: Int;
+wt one.len(), roads.neighbors(1), next;
+let previous = roads;
+rd roads(3, 0);
+wt RootedTree(roads, 0).postorder(), roads.neighbors(0), previous.neighbors(0);

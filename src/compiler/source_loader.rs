@@ -20,6 +20,7 @@ pub(super) fn load(source: &str, path: &Path) -> Result<Loaded, String> {
             ast: ast::Program {
                 statements: Vec::new(),
                 functions: Vec::new(),
+                library_types: Vec::new(),
                 type_declarations: Vec::new(),
                 interactive: false,
             },
@@ -57,8 +58,9 @@ impl Loader {
         display_path: Option<&Path>,
         canonical: PathBuf,
     ) -> Result<(), String> {
-        if let Some(path) = super::stdlib::bundled_path(source) {
-            self.explicit_modules.insert(path);
+        let module = super::stdlib::bundled_module(source);
+        if let Some(module) = module {
+            self.explicit_modules.insert(module.path);
         }
         let file = self
             .loaded
@@ -80,6 +82,10 @@ impl Loader {
         }
         self.tuple_arities.extend(unit.tuple_arities);
         for item in unit.items {
+            if let Some(module) = module {
+                module.declare(item, &mut self.loaded.ast)?;
+                continue;
+            }
             match item {
                 ast::Item::Include(path) => self.include(&path)?,
                 ast::Item::Statement(ast::Statement::TypeDeclaration(alias)) => {
