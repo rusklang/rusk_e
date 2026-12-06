@@ -2784,6 +2784,25 @@
       "tests": [
         "tests/cases/labeled_loops/main.rusk"
       ]
+    },
+    "docs/development/release.md:1": {
+      "status": "partial",
+      "note": "Linux x86-64 の配布候補を固定コミットからビルドし、新旧両コンパイラ、SHA-256、依存ライセンス、展開後のコード生成・実行を検証する。正式タグ・公開は移行時の作業。",
+      "tests": [
+        "tools/candidate.py",
+        "tools/candidate_licenses.py",
+        "README.md",
+        ".github/workflows/ci.yml"
+      ]
+    },
+    "docs/getting-started/index.md:5": {
+      "status": "partial",
+      "note": "Linux x86-64 のローカル候補・同梱版の版表示と展開後の動作を検証。正式配布は切り替え時の作業。",
+      "tests": [
+        "tools/candidate.py",
+        "README.md",
+        ".github/workflows/ci.yml"
+      ]
     }
   }
 }

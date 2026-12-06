@@ -37,6 +37,42 @@ jobs:
           python3 tests/verify.py sanitizers
           python3 tests/verify.py sanitizers --backend cpp
 
+  binary-candidate:
+    runs-on: ubuntu-22.04
+    env:
+      CLANG: clang-15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: rusklang/rusk
+          ref: 053343c923d511be2cb94cc07d18a0c5c71cb151
+          path: target/rusk-c-reference
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rust-docs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Clang for the LLVM smoke test
+        run: |
+          if ! command -v "$CLANG"; then
+            sudo apt-get update
+            sudo apt-get install -y clang-15
+          fi
+      - run: python3 tools/candidate.py target/rusk-c-reference
+      - name: Check archive checksum
+        working-directory: target/candidates
+        run: sha256sum --check *.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rusk-epsilon-linux-x86-64
+          path: target/candidates/*
+          if-no-files-found: error
+
   public-library-checker:
     runs-on: ubuntu-24.04
     env:

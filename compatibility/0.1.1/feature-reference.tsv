@@ -37,6 +37,7 @@ docs/development/extern.md:453	子の呼び出しと保持先を対応付けて�
 docs/development/extern.md:482	C++断片のファイル参照と依存順序
 docs/development/extern.md:496	短絡演算から通常のenum操作へ接続する
 docs/development/extern.md:508	bare値のゼロ引数構築を宣言する
+docs/development/release.md:1	リリースと配布
 docs/development/verification.md:5	実行対象
 docs/development/verification.md:23	環境を用意する
 docs/development/verification.md:43	機能を絞って調べる
@@ -54,6 +55,11 @@ docs/getting-started/cli.md:115	includeの依存先を調べる
 docs/getting-started/formatting.md:5	出力とファイル更新
 docs/getting-started/formatting.md:25	整形規則
 docs/getting-started/formatting.md:44	リポジトリ全体を確認する
+docs/getting-started/index.md:5	GitHub Releasesから導入する
+docs/getting-started/index.md:35	ソースからビルドする
+docs/getting-started/index.md:47	最初のプログラム
+docs/getting-started/index.md:74	配列を入力する
+docs/getting-started/index.md:97	次に読む
 docs/library/algorithms.md:5	列の変換・判定・集計
 docs/library/algorithms.md:35	読み取り専用の配列
 docs/library/algorithms.md:55	添字付き・同時・逆向き・刻み付き走査

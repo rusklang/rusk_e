@@ -196,6 +196,16 @@ c++ -std=c++20 -O2 /tmp/rusk-epsilon.cpp -o /tmp/rusk-epsilon-cpp
 
 処理系は [MIT](LICENSE) で配布します。生成した LLVM IR や C++20 ソースに含まれる Rusk 提供コードには [MIT-0](LICENSE-MIT-0) も適用できます。
 
+## Linux x86-64 用の配布候補
+
+Python 3.12 以上、Git、Cargo・rustc（標準ライブラリのライセンスを含む rust-docs）、Clang、C++20 コンパイラを使います。次のコマンドは ε のコミット済み HEAD と、指定したローカルリポジトリにある 0.1.1 の固定コミット `053343c` をクリーンな作業コピーに展開してビルドします。Cargo の依存がキャッシュ済みなら `--offline` を追加できます。
+
+```sh
+python3 tools/candidate.py ../rusk/target/rusk_c
+```
+
+`target/candidates/` に検証済みのアーカイブと対応する `.sha256` ができます。配布先では同じディレクトリで `sha256sum -c <アーカイブ名>.sha256` を実行してから展開し、`rusk` と `rusk-0.1` を同じ場所に置きます。`candidate.json` に両コンパイラのコミット・版・SHA-256 とビルドに使った Rust の情報、`THIRD-PARTY-LICENSES/` に双方の依存ライセンスを収録します。作成時の検証では、展開先の `rusk compile`、単一 C++20 出力、`rusk --compat=0.1 compile` で同じ入力を処理し、互換経路の生成コードも旧版の直接実行と照合します。
+
 ## テスト
 
 `bash tests/run.sh` で入出力と実行時エラーをテストします。`tests/cases/<名前>/` に `main.rusk` と、ケースごとの期待標準出力 `<ケース名>.out` を置きます。たとえば GCD は `tests/cases/gcd/main.rusk` と `both_nonzero.out` などを使います。

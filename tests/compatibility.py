@@ -16,6 +16,7 @@ STATUS = ("equivalent", "migration", "partial")
 FEATURE_DOCUMENTS = (
     "docs/reference",
     "docs/library",
+    "docs/getting-started/index.md",
     "docs/getting-started/cli.md",
     "docs/getting-started/formatting.md",
     "docs/development/extern.md",
@@ -79,13 +80,19 @@ def feature_table(reference):
     for resource in FEATURE_DOCUMENTS:
         path = reference / resource
         if path.is_dir():
-            documents.extend(doc for doc in path.glob("*.md") if not doc.name.startswith("beta"))
+            documents.extend(path.glob("*.md"))
         else:
             documents.append(path)
     features = []
     for document in sorted(set(documents)):
-        for line_number, text in enumerate(document.read_text().splitlines(), 1):
-            if text.startswith(("## ", "### ")):
+        content = document.read_text()
+        if "<!-- rusk-docs: redirect -->" in content:
+            continue
+        lines = content.splitlines()
+        # Some specifications, including the release checklist, are single-section pages.
+        headings = ("## ", "### ") if any(line.startswith("## ") for line in lines) else ("# ", "### ")
+        for line_number, text in enumerate(lines, 1):
+            if text.startswith(headings):
                 heading = text.lstrip("# ").partition(" { #")[0]
                 relative = document.relative_to(reference).as_posix()
                 features.append((f"{relative}:{line_number}", heading))
