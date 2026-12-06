@@ -250,7 +250,7 @@ python3 tests/compatibility.py report
 python3 tests/compatibility.py check /path/to/rusk-c-0.1.1
 ```
 
-`check` にはコミット `053343c923d511be2cb94cc07d18a0c5c71cb151` のチェックアウトと、そのチェックアウトでビルドした `target/release/rusk` が必要です。個々の回帰ケースは `regression-cases.tsv` に記録します。`check` と `snapshot` は Cargo のテストバイナリをビルドし、libtest の一覧（通常・ignore）と Python の unittest の一覧を取得します。旧版の文書テストの読み込みには Python の `Markdown` パッケージを使います。`report` は保存済みの台帳だけで実行できます。AtCoder のマクロ生成テストは対応する解答のサンプル検証から集計し、それ以外の個別テストはケース単位で根拠を登録します。
+`check` にはコミット `053343c923d511be2cb94cc07d18a0c5c71cb151` のチェックアウトと、そのチェックアウトでビルドした `target/release/rusk` が必要です。個々の回帰ケースは `regression-cases.tsv` に記録します。`check` と `snapshot` は Cargo のテストバイナリをビルドし、libtest の一覧（通常・ignore）と Python の unittest の一覧を取得します。旧版の文書テストを読み込むため、同じ Python 環境で `python3 -m pip install -r /path/to/rusk-c-0.1.1/requirements-docs.txt` を実行してください。`report` は保存済みの台帳だけで実行できます。AtCoder のマクロ生成テストは対応する解答のサンプル検証から集計し、それ以外の個別テストはケース単位で根拠を登録します。
 
 旧版のソースやコマンドをそのまま使う場合は、`rusk --compat=0.1` で Rusk 0.1.1 に処理を渡せます。`RUSK_LEGACY` に 0.1.1 の実行ファイルを指定できます。省略時は ε の実行ファイルと同じディレクトリにある `rusk-0.1` を使います。この経路の `compile` は旧版の C++20 出力を使います。
 

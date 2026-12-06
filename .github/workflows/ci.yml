@@ -92,7 +92,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install Markdown==3.10.3
+      - run: python -m pip install -r target/rusk-c-reference/requirements-docs.txt
       - run: cargo build --release --locked
         working-directory: target/rusk-c-reference
       - run: python tests/compatibility.py check target/rusk-c-reference
