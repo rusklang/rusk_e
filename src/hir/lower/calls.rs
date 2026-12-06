@@ -191,7 +191,7 @@ pub(super) fn lower_call(
         let result = if name.text == "try_read" {
             if matches!(
                 element,
-                Type::Option(_) | Type::Vector(_) | Type::ValueArray(_)
+                Type::Enum(_) | Type::Option(_) | Type::Vector(_) | Type::ValueArray(_)
             ) {
                 return Err(error(
                     sources,
@@ -285,7 +285,7 @@ pub(super) fn lower_call(
                 position: name.position,
             }));
         }
-        Some(ty) if arguments.is_empty() => {
+        Some(ty @ (Type::Vector(_) | Type::ValueArray(_))) if arguments.is_empty() => {
             return Ok(ResolvedCall::BuiltinValue(Value::Vector {
                 ty: ty.clone(),
                 position: name.position,
@@ -414,7 +414,10 @@ pub(super) fn lower_call(
                 value.infer_vector_type(Type::vector_of(Type::Char));
             }
             let source = value.ty(locals);
-            if matches!(source, Type::Option(_) | Type::ValueArray(_)) {
+            if matches!(
+                source,
+                Type::Enum(_) | Type::Option(_) | Type::ValueArray(_)
+            ) {
                 return Err(error(
                     sources,
                     name,
@@ -422,7 +425,14 @@ pub(super) fn lower_call(
                 ));
             }
             let result = match builtin {
-                "Bool" => return Ok(ResolvedCall::BuiltinValue(truth(value, locals))),
+                "Bool" => {
+                    return Ok(ResolvedCall::BuiltinValue(truth(
+                        value,
+                        locals,
+                        name.position,
+                        sources,
+                    )?));
+                }
                 "Int" if !source.is_vector() => Type::Int,
                 "Str" if !source.is_vector() || source == Type::vector_of(Type::Char) => Type::Str,
                 "Char" if !source.is_vector() => Type::Char,

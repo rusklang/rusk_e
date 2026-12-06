@@ -1,0 +1,41 @@
+enum PotentialMerge { Merged, AlreadyConsistent, Contradiction }
+
+// A root stores the negative component size. Otherwise weights[v] is
+// potential(v) - potential(parent[v]). Union by size bounds the recursion.
+fn potential_leader(ref parents: IntArray, ref weights: Vec<Int>, vertex: Int) -> Int {
+    assert(0 <= vertex && vertex < parents.len());
+    let parent = parents.get(vertex);
+    if parent < 0 { return vertex; }
+    let root = potential_leader(parents, weights, parent);
+    weights[vertex] += weights[parent];
+    parents.set(vertex, root);
+    return root;
+}
+
+fn potential_diff(ref parents: IntArray, ref weights: Vec<Int>, u: Int, v: Int) -> Option<Int> {
+    let a = potential_leader(parents, weights, u);
+    let b = potential_leader(parents, weights, v);
+    if a != b { return None; }
+    return Some(weights[v] - weights[u]);
+}
+
+fn potential_constrain(ref parents: IntArray, ref weights: Vec<Int>, u: Int, v: Int, delta: Int) -> PotentialMerge {
+    let a = potential_leader(parents, weights, u);
+    let b = potential_leader(parents, weights, v);
+    if a == b {
+        if weights[v] - weights[u] == delta { return PotentialMerge::AlreadyConsistent; }
+        return PotentialMerge::Contradiction;
+    }
+    let shift = weights[u] + delta - weights[v];
+    let size = parents.get(a) + parents.get(b);
+    if parents.get(a) <= parents.get(b) {
+        weights[b] = shift;
+        parents.set(a, size);
+        parents.set(b, a);
+    } else {
+        weights[a] = -shift;
+        parents.set(b, size);
+        parents.set(a, b);
+    }
+    return PotentialMerge::Merged;
+}

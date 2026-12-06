@@ -1,0 +1,34 @@
+type Flag = State;
+enum State { Off, Ready, Done, }
+enum Request { Ready, Done }
+fn code(value: State) -> Int {
+    return match value {
+        State::Off => -1,
+        Ready => 1,
+        Done => 2,
+    };
+}
+fn code(value: Request) -> Int {
+    return match value { Ready => 3, Request::Done => 4, };
+}
+fn identity<T>(value: T) -> T { return value; }
+let original = Flag::Ready;
+let detached = original;
+detached = State::Done();
+wt code(original), code(detached), code(Request::Ready), code(Request::Done());
+let states = [Some(State::Off), None::<State>(), Some(original)];
+for state in states {
+    wt match state {
+        Some(Ready | Done) => true,
+        Some(Off) | None => false,
+    };
+}
+{
+    enum State { Off, On }
+    let local = State::On;
+    wt local == identity::<State>(State::On), Flag::Ready == original;
+}
+wt [detached, original] == [State::Done, State::Ready];
+fn finish(state: State) { state = State::Done; }
+finish(original);
+wt code(original);

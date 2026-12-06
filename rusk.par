@@ -36,7 +36,10 @@ FunctionDeclaration
     ;
 TypeParameters: '<' Identifier { ',' Identifier } '>';
 TypeArguments: TypeScope TypeOpen TypeName { ListComma TypeName } TypeClose;
-TypeScope: '::';
+TypeScope: '::' ?= /(?:\s|\/\/[^\r\n]*[\r\n])*</;
+VariantScope: /[:][:]/ ?= /(?:\s|\/\/[^\r\n]*[\r\n])*[A-Za-z_]/;
+VariantPath: Identifier@owner VariantScope Identifier@variant;
+VariantValue: VariantPath [ '(' ')' ];
 ListComma: <TYPE_LIST>',';
 FunctionResult: TypeArrow TypeName;
 Bindings: TypedBinding { ',' TypedBinding };
@@ -51,7 +54,8 @@ TypeClose: <TYPE, TYPE_LIST>'>';
 
 // Statements and their blocks.
 Statement
-    : TypeAlias
+    : EnumDeclaration
+    | TypeAlias
     | Declaration
     | Assignment
     | CallStatement
@@ -66,6 +70,8 @@ Statement
     | BreakStatement
     | ContinueStatement
     ;
+EnumDeclaration: EnumKeyword Identifier@name '{' { EnumMember } [ Identifier@last ] '}';
+EnumMember: Identifier ',';
 TypeAlias: TypeKeyword Identifier@name AliasEquals TypeName@target AliasEnd;
 AliasEquals: <ALIAS>/[=]/;
 AliasEnd: <ALIAS>/[;]/;
@@ -90,7 +96,7 @@ Condition: PatternCondition | Expression;
 PatternCondition: LetPattern '=' Expression PatternGuard;
 LetPattern: LetKeyword Pattern;
 Pattern: PatternAtom { '|' PatternAtom };
-PatternAtom: NamedPattern | Literal | NegativePattern | GroupedPattern;
+PatternAtom: VariantValue | NamedPattern | Literal | NegativePattern | GroupedPattern;
 GroupedPattern: '(' Pattern ')';
 NamedPattern: Identifier [ PayloadPattern ];
 PayloadPattern: '(' Pattern ')';
@@ -185,6 +191,7 @@ BitNot: '~' Unary;
 Literal: IntLiteral | CharLiteral | StringLiteral | TrueLiteral | FalseLiteral;
 Primary
     : Literal
+    | VariantValue
     | NamedValue
     | Parenthesized
     | IfExpression
@@ -215,6 +222,7 @@ CallArguments: [ TypeArguments ] '(' [ Arguments ] ')';
 Arguments: Expression { ',' Expression };
 
 // Keywords must end at an identifier boundary.
+EnumKeyword: 'enum' ?= /[^A-Za-z0-9_]/;
 TypeKeyword: 'type' ?= /[^A-Za-z0-9_]/;
 RefKeyword: 'ref' ?= /[^A-Za-z0-9_]/;
 IncludeKeyword: 'include' ?= /[^A-Za-z0-9_]/;

@@ -10,21 +10,21 @@ pub(super) type TypeBindings<'a> = HashMap<&'a str, TypeBinding>;
 
 #[derive(Clone)]
 pub(super) enum TypeBinding {
-    Alias(Type),
+    Declared(Type),
     Parameter(Type),
 }
 
 impl TypeBinding {
-    fn ty(&self) -> &Type {
+    pub(super) fn ty(&self) -> &Type {
         match self {
-            Self::Alias(ty) | Self::Parameter(ty) => ty,
+            Self::Declared(ty) | Self::Parameter(ty) => ty,
         }
     }
 
     pub(super) fn parameter(&self) -> Option<&Type> {
         match self {
             Self::Parameter(ty) => Some(ty),
-            Self::Alias(_) => None,
+            Self::Declared(_) => None,
         }
     }
 }

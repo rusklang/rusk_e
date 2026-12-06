@@ -1223,6 +1223,65 @@
         "verification/library_checker/point_add_range_sum.test.rusk",
         "examples/atcoder/abc/abc294/abc294_g.rusk"
       ]
+    },
+    "api-stdlib-40ab7587e4ffafe8": {
+      "status": "equivalent",
+      "note": "3つの結果を同じ名前の列挙型で区別し、制約を追加したときの結果を旧版と照合。",
+      "tests": [
+        "tests/cases/potential_union_find/main.rusk",
+        "examples/atcoder/abc/abc280/abc280_f.rusk"
+      ]
+    },
+    "api-stdlib-45a3ee73df8dee29": {
+      "status": "equivalent",
+      "note": "3つの結果を同じ名前の列挙型で区別し、制約を追加したときの結果を旧版と照合。",
+      "tests": [
+        "tests/cases/potential_union_find/main.rusk",
+        "examples/atcoder/abc/abc280/abc280_f.rusk"
+      ]
+    },
+    "api-stdlib-530998bb3152d58b": {
+      "status": "equivalent",
+      "note": "3つの結果を同じ名前の列挙型で区別し、制約を追加したときの結果を旧版と照合。",
+      "tests": [
+        "tests/cases/potential_union_find/main.rusk",
+        "examples/atcoder/abc/abc280/abc280_f.rusk"
+      ]
+    },
+    "api-stdlib-a431f71b1d8828ce": {
+      "status": "partial",
+      "note": "整数の加法群で経路圧縮・相対差・矛盾検出を実装。汎用の群演算引数と PotentializedUnionFind 型は未移植。",
+      "tests": [
+        "tests/cases/potential_union_find/main.rusk",
+        "examples/atcoder/abc/abc280/abc280_f.rusk",
+        "verification/aoj/dsl_1_b.test.rusk"
+      ]
+    },
+    "api-stdlib-a442195141749806": {
+      "status": "equivalent",
+      "note": "3つの結果を同じ名前の列挙型で区別し、制約を追加したときの結果を旧版と照合。",
+      "tests": [
+        "tests/cases/potential_union_find/main.rusk",
+        "examples/atcoder/abc/abc280/abc280_f.rusk"
+      ]
+    },
+    "api-stdlib-bd96052a44a2399a": {
+      "status": "partial",
+      "note": "整数の加法群で経路圧縮・相対差・矛盾検出を実装。汎用の群演算引数と PotentializedUnionFind 型は未移植。",
+      "tests": [
+        "tests/cases/potential_union_find/main.rusk",
+        "examples/atcoder/abc/abc280/abc280_f.rusk",
+        "verification/aoj/dsl_1_b.test.rusk"
+      ]
+    },
+    "api-stdlib-f55cc521f508eb93": {
+      "status": "partial",
+      "note": "整数の加法群で経路圧縮・相対差・矛盾検出を実装。汎用の群演算引数と PotentializedUnionFind 型は未移植。",
+      "tests": [
+        "tests/cases/potential_union_find/main.rusk",
+        "examples/atcoder/abc/abc280/abc280_f.rusk",
+        "verification/aoj/dsl_1_b.test.rusk"
+      ]
     }
   },
   "verification": {
@@ -2682,11 +2741,13 @@
     },
     "tests/enums.rs": {
       "status": "partial",
-      "note": "if let のスコープとラベル付き脱出を旧版と比較し、束縛のコピーによる出力差を記録。一般の enum は未移植。",
+      "note": "if let のスコープとラベル付き脱出を旧版と比較し、束縛のコピーによる出力差を記録。値なしの列挙型の構築・コピー・網羅性、Option や配列との組合せを検証。一般の payload・ジェネリック enum は未対応。",
       "tests": [
         "tests/cases/pattern_scope_migration/main.rusk",
         "tests/cases/pattern_scope_migration/v0.1/default.out",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/enum_tags/main.rusk",
+        "src/compiler.rs"
       ]
     },
     "examples/atcoder/abc/abc340/abc340_d.rusk": {
@@ -2762,6 +2823,24 @@
         "tests/cases/type_aliases/main.rusk",
         "src/compiler.rs",
         "tests/verify.py"
+      ]
+    },
+    "examples/atcoder/abc/abc280/abc280_f.rusk": {
+      "status": "partial",
+      "note": "矛盾した頂点を最終的な連結成分へ対応付け、到達不能・無限・有限の距離を出力する。 加法群の Int について親・重み配列と関数で旧 API を移行し、公式サンプルを照合。",
+      "tests": [
+        "examples/atcoder/abc/abc280/abc280_f.rusk",
+        "tests/judge_samples.py",
+        "tests/cases/potential_union_find/main.rusk"
+      ]
+    },
+    "verification/aoj/dsl_1_b.test.rusk": {
+      "status": "partial",
+      "note": "差の制約を追加し、未連結なら ? を出力する。 加法群の Int について親・重み配列と関数で旧 API を移行し、公式サンプルを照合。",
+      "tests": [
+        "verification/aoj/dsl_1_b.test.rusk",
+        "tests/judge_samples.py",
+        "tests/cases/potential_union_find/main.rusk"
       ]
     }
   },
@@ -3466,11 +3545,12 @@
     },
     "docs/reference/enums.md:23": {
       "status": "partial",
-      "note": "Option・スカラーに対する match の文と式、対象の一度だけの評価、網羅性、分岐の選択、束縛のスコープを検証。利用者定義 enum、値を返す複文ブロックは未移植。",
+      "note": "Option・スカラーに対する match の文と式、対象の一度だけの評価、網羅性、分岐の選択、束縛のスコープを検証。値を返す複文ブロックは未移植。値なしの列挙型で修飾付き・修飾なしのパターン、or パターン、網羅性検査を移植。ユーザー定義の payload は未対応。",
       "tests": [
         "tests/cases/match/main.rusk",
         "tests/cases/match_copy/main.rusk",
-        "src/compiler.rs"
+        "src/compiler.rs",
+        "tests/cases/enum_tags/main.rusk"
       ]
     },
     "docs/reference/errors.md:95": {
@@ -3515,6 +3595,14 @@
         "tests/cases/type_aliases/main.rusk",
         "tests/cases/type_aliases/rows.rusk",
         "src/compiler.rs"
+      ]
+    },
+    "docs/reference/enums.md:56": {
+      "status": "partial",
+      "note": "値なしの列挙型の等値比較とコピー、型別名、ref による更新を検証。payload を持つ一般の列挙型は未対応。",
+      "tests": [
+        "tests/cases/enum_tags/main.rusk",
+        "tests/verify.py"
       ]
     }
   },
@@ -3790,6 +3878,20 @@
       "tests": [
         "src/compiler.rs",
         "tests/verify.py"
+      ]
+    },
+    "tests/enums.rs::invalid_enums_patterns_and_inference_have_source_locations": {
+      "status": "partial",
+      "note": "空の定義・重複・未知の variant、未処理・到達不能な分岐を診断。ジェネリック enum と payload 関連は未移植。",
+      "tests": [
+        "src/compiler.rs"
+      ]
+    },
+    "tests/enums.rs::enums_nest_in_records_vectors_dicts_and_other_enums": {
+      "status": "partial",
+      "note": "Vec と Option に値なしの列挙型を格納して照合。レコード、Dict、ユーザー定義の payload は未移植。",
+      "tests": [
+        "tests/cases/enum_tags/main.rusk"
       ]
     }
   }

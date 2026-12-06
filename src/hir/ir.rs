@@ -169,6 +169,10 @@ pub(crate) enum Value {
         position: Position,
     },
     ReadLine(Position),
+    Variant {
+        kind: std::rc::Rc<super::types::EnumType>,
+        index: usize,
+    },
     Int(i64),
     Str {
         bytes: Vec<u8>,
@@ -255,7 +259,7 @@ pub(crate) enum IntegerOp {
 impl IntegerOp {
     pub(super) fn result(self, left: Type, right: Type) -> Option<Type> {
         match (self, left, right) {
-            (Self::Minimum | Self::Maximum, a, b) if a == b && !a.contains_option() => Some(a),
+            (Self::Minimum | Self::Maximum, a, b) if a == b && a.supports_order() => Some(a),
             (Self::Add, a, b) if a == b && a.sequence_element().is_some() => Some(a),
             (_, Type::Int, Type::Int) => Some(Type::Int),
             (Self::Add | Self::Subtract, Type::Char, Type::Int) => Some(Type::Char),
@@ -429,6 +433,7 @@ impl Value {
             Self::Matches { subject, pattern } => pattern.binds(local) || subject.may_write(local),
             Self::TryRead { .. }
             | Self::ReadLine(_)
+            | Self::Variant { .. }
             | Self::Local(_)
             | Self::Int(_)
             | Self::Char(_)
@@ -444,6 +449,7 @@ impl Value {
                 Type::option_of(element.clone())
             }
             Self::Unwrap { element, .. } | Self::Coalesce { element, .. } => element.clone(),
+            Self::Variant { kind, .. } => Type::Enum(kind.clone()),
             Self::Int(_) | Self::Length(_) | Self::CountBits(_, _) => Type::Int,
             Self::Pop { vector, .. } => locals[vector.0]
                 .sequence_element()

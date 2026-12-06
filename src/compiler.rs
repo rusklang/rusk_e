@@ -892,6 +892,43 @@ mod tests {
     }
 
     #[test]
+    fn validates_enum_declarations_patterns_and_operations() {
+        for (source, message) in [
+            ("enum E {}", "requires at least one variant"),
+            ("enum E { X, X }", "duplicate enum variant"),
+            ("enum E { X } type E = Int;", "duplicate type"),
+            ("enum E { X } wt E::Y;", "unknown enum variant"),
+            (
+                "enum E { X, Y } wt match E::X { X => 1, };",
+                "missing: E::Y",
+            ),
+            (
+                "enum E { X } wt match E::X { X => 0, E::X => 1, };",
+                "unreachable",
+            ),
+            (
+                "enum E { X } let x = E::X; { enum E { X } wt x == E::X; }",
+                "same type",
+            ),
+            ("enum E { X } wt E::X;", "no output writer"),
+            ("enum E { X } in x: E;", "no input reader"),
+            ("enum E { X } let x = try_read::<E>();", "no input reader"),
+            (
+                "enum E { X } wt [E::X] < [E::X];",
+                "do not support ordering",
+            ),
+            ("enum E { X } if E::X {}", "no truth conversion"),
+            (
+                "enum E { X } fn zero<T>() -> T { return T(); } let x = zero::<E>();",
+                "undefined function",
+            ),
+        ] {
+            let diagnostic = transpile(source, Path::new("enum.rusk")).unwrap_err();
+            assert!(diagnostic.contains(message), "{source}: {diagnostic}");
+        }
+    }
+
+    #[test]
     fn validates_unused_aliases_and_lexical_scope() {
         for (program, message) in [
             ("type A = Vec<B>; type B = A;", "cyclic type alias"),

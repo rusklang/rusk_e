@@ -20,7 +20,7 @@ impl hir::Type {
     // At the LIR boundary an option owns a zero- or one-element sequence.
     fn storage(&self) -> Type {
         match self {
-            Self::Int => Type::Int,
+            Self::Enum(_) | Self::Int => Type::Int,
             Self::Char => Type::Char,
             Self::Bool => Type::Bool,
             Self::Str => Type::Str,
@@ -443,6 +443,7 @@ impl FunctionLowering {
                 self.read_string(destination, *position, true);
                 Operand::Local(destination)
             }
+            hir::Value::Variant { index, .. } => Operand::Int(*index as i64),
             hir::Value::Char(value) => Operand::Char(*value),
             hir::Value::Str { bytes, position } => self.string_literal(bytes, *position),
             hir::Value::Bool(value) => Operand::Bool(*value),

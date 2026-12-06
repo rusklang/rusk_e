@@ -1,5 +1,5 @@
-mod aliases;
 mod calls;
+mod type_declarations;
 use calls::{ResolvedCall, lower_call};
 mod functions;
 mod generics;
@@ -21,7 +21,7 @@ use crate::{
 use std::{collections::HashMap, fmt::Display};
 
 pub(crate) fn lower(ast: &ast::Program, sources: &SourceFiles) -> Result<Program, String> {
-    let types = aliases::scope(&HashMap::new(), ast.aliases.iter(), sources)?;
+    let types = type_declarations::scope(&HashMap::new(), ast.type_declarations.iter(), sources)?;
     let signatures = collect_signatures(&ast.functions, &types, sources)?;
     let context = Lowering {
         sources,
@@ -118,17 +118,17 @@ fn lower_block<'ast>(
     context: &Lowering<'_, '_>,
 ) -> Result<Vec<Statement>, String> {
     let sources = context.sources;
-    let mut aliases = block
+    let mut declarations = block
         .iter()
         .filter_map(|stmt| match stmt {
-            ast::Statement::TypeAlias(alias) => Some(alias),
+            ast::Statement::TypeDeclaration(alias) => Some(alias),
             _ => None,
         })
         .peekable();
     let local_types;
     let nested;
-    let context = if aliases.peek().is_some() {
-        local_types = aliases::scope(context.types, aliases, sources)?;
+    let context = if declarations.peek().is_some() {
+        local_types = type_declarations::scope(context.types, declarations, sources)?;
         nested = Lowering {
             types: &local_types,
             ..context.clone()
@@ -141,7 +141,7 @@ fn lower_block<'ast>(
     let mut statements = Vec::with_capacity(block.len());
     for statement in block {
         let lowered = match statement {
-            ast::Statement::TypeAlias(_) => continue,
+            ast::Statement::TypeDeclaration(_) => continue,
             ast::Statement::Match(m) => Statement::Match(matches::lower_match(
                 m,
                 bindings,
@@ -612,36 +612,48 @@ fn lower_condition(
     locals: &mut Vec<Type>,
     context: &Lowering<'_, '_>,
 ) -> Result<Value, String> {
-    Ok(truth(
+    truth(
         lower_expression(condition, bindings, locals, context)?,
         locals,
-    ))
+        condition.position(),
+        context.sources,
+    )
 }
 
-fn truth(value: Value, locals: &[Type]) -> Value {
+fn truth(
+    value: Value,
+    locals: &[Type],
+    position: crate::source::Position,
+    sources: &SourceFiles,
+) -> Result<Value, String> {
     let zero = match value {
-        Value::Int(value) => return Value::Bool(value != 0),
-        Value::Char(value) => return Value::Bool(value != 0),
+        Value::Int(value) => return Ok(Value::Bool(value != 0)),
+        Value::Char(value) => return Ok(Value::Bool(value != 0)),
         _ => match value.ty(locals) {
-            Type::Bool => return value,
+            Type::Enum(kind) => {
+                return Err(
+                    position.diagnostic(sources, format!("no truth conversion for {}", kind.name))
+                );
+            }
+            Type::Bool => return Ok(value),
             Type::Int => Value::Int(0),
             Type::Char => Value::Char(0),
             Type::Vector(_) | Type::ValueArray(_) | Type::Option(_) | Type::Str => {
-                return Value::Compare {
+                return Ok(Value::Compare {
                     op: ComparisonOp::NotEqual,
                     rest: Vec::new(),
                     left: Box::new(Value::Length(Box::new(value))),
                     right: Box::new(Value::Int(0)),
-                };
+                });
             }
         },
     };
-    Value::Compare {
+    Ok(Value::Compare {
         op: ComparisonOp::NotEqual,
         rest: Vec::new(),
         left: Box::new(value),
         right: Box::new(zero),
-    }
+    })
 }
 
 fn lower_integer_op(op: ast::IntegerOp) -> IntegerOp {
@@ -682,6 +694,34 @@ fn lower_expected(
     match expression {
         ast::Expression::Match(m) => {
             matches::lower_match_value(m, bindings, locals, context, expected)
+        }
+        ast::Expression::Variant { owner, variant } => {
+            let Some(Type::Enum(kind)) = context
+                .types
+                .get(owner.text.as_str())
+                .map(generics::TypeBinding::ty)
+            else {
+                return Err(error(
+                    sources,
+                    owner,
+                    format!("expected enum type '{}'", owner.text),
+                ));
+            };
+            let index = kind
+                .variants
+                .iter()
+                .position(|v| v == &variant.text)
+                .ok_or_else(|| {
+                    error(
+                        sources,
+                        variant,
+                        format!("unknown enum variant '{}::{}'", owner.text, variant.text),
+                    )
+                })?;
+            Ok(Value::Variant {
+                kind: kind.clone(),
+                index,
+            })
         }
         ast::Expression::Int(token) => token
             .text
@@ -844,8 +884,8 @@ fn lower_expected(
             )?;
             let mut alternative = lower_expected(else_value, bindings, locals, context, expected)?;
             if matches!(origin, ast::IfOrigin::Logical(_)) {
-                consequent = truth(consequent, locals);
-                alternative = truth(alternative, locals);
+                consequent = truth(consequent, locals, then_value.position(), sources)?;
+                alternative = truth(alternative, locals, else_value.position(), sources)?;
             } else {
                 consequent.infer_vector_type(alternative.ty(locals));
                 alternative.infer_vector_type(consequent.ty(locals));
@@ -955,13 +995,13 @@ fn lower_expected(
             left.infer_vector_type(ty.clone());
             for (part, value) in &mut comparisons {
                 value.infer_vector_type(ty.clone());
-                if ty.contains_option()
+                if !ty.supports_order()
                     && !matches!(part.op, ComparisonOp::Equal | ComparisonOp::NotEqual)
                 {
                     return Err(error(
                         sources,
                         &part.operator,
-                        "Option values do not support ordering",
+                        format!("{ty:?} values do not support ordering"),
                     ));
                 }
                 if value.ty(locals) != left.ty(locals) {

@@ -23,6 +23,7 @@ macro_rules! module {
 const MODULES: &[Module] = &[
     module!("core/objects.rusk"),
     module!("collections/value-array.rusk"),
+    module!("collections/potential-union-find.rusk"),
     module!("algorithms/aggregate.rusk", "sum_values", "extreme_index"),
     module!("algorithms/find.rusk"),
     module!("algorithms/scalar.rusk"),
@@ -78,13 +79,13 @@ pub(super) fn append(
         let cst = syntax::parse_cst(module.source, sources.path(file))?;
         let unit = ast::lower(&cst, file, sources)?;
         for item in unit.items {
-            if let ast::Item::Statement(ast::Statement::TypeAlias(alias)) = item {
-                program.aliases.push(alias);
+            if let ast::Item::Statement(ast::Statement::TypeDeclaration(alias)) = item {
+                program.type_declarations.push(alias);
                 continue;
             }
             let ast::Item::Function(mut function) = item else {
                 return Err(format!(
-                    "{}: expected a standard function or type alias declaration",
+                    "{}: expected a standard function or type declaration",
                     module.path
                 ));
             };

@@ -9,6 +9,7 @@ use std::collections::{HashMap, HashSet};
 
 #[derive(Hash, PartialEq, Eq)]
 enum Literal {
+    Variant(usize),
     Int(i64),
     Bool(bool),
     Char(u8),
@@ -31,6 +32,12 @@ impl Coverage {
             return None;
         }
         match ty {
+            Type::Enum(kind) => kind
+                .variants
+                .iter()
+                .enumerate()
+                .find(|(i, _)| !self.literals.contains(&Literal::Variant(*i)))
+                .map(|(_, name)| format!("{}::{name}", kind.name)),
             Type::Bool => [false, true]
                 .into_iter()
                 .find(|b| !self.literals.contains(&Literal::Bool(*b)))
@@ -79,6 +86,7 @@ impl Coverage {
             }
             Pattern::Literal(value) => {
                 let literal = match value.as_ref() {
+                    Value::Variant { index, .. } => Literal::Variant(*index),
                     Value::Int(n) => Literal::Int(*n),
                     Value::Bool(b) => Literal::Bool(*b),
                     Value::Char(c) => Literal::Char(*c),

@@ -148,9 +148,29 @@ impl Lowering<'_, '_> {
 
     fn lower_statement(&self, statement: &CstStatement<'_>) -> Statement {
         match statement {
-            CstStatement::TypeAlias(item) => Statement::TypeAlias(super::TypeAlias {
+            CstStatement::EnumDeclaration(item) => {
+                let decl = &item.enum_declaration;
+                let variants = decl
+                    .enum_declaration_list
+                    .iter()
+                    .map(|item| &item.enum_member.identifier.identifier)
+                    .chain(
+                        decl.enum_declaration_opt
+                            .iter()
+                            .map(|tail| &tail.last.identifier),
+                    )
+                    .map(|token| self.lexeme(token))
+                    .collect();
+                Statement::TypeDeclaration(super::TypeDeclaration {
+                    name: self.lexeme(&decl.name.identifier),
+                    definition: super::TypeDefinition::Enum(variants),
+                })
+            }
+            CstStatement::TypeAlias(item) => Statement::TypeDeclaration(super::TypeDeclaration {
                 name: self.lexeme(&item.type_alias.name.identifier),
-                target: self.lower_type_name(&item.type_alias.target),
+                definition: super::TypeDefinition::Alias(
+                    self.lower_type_name(&item.type_alias.target),
+                ),
             }),
             CstStatement::MatchStatement(node) => {
                 let m = &node.match_statement;
@@ -928,9 +948,22 @@ impl Lowering<'_, '_> {
         )
     }
 
+    fn variant(
+        &self,
+        value: &crate::syntax::parser::rusk_grammar_trait::VariantValue<'_>,
+    ) -> Expression {
+        Expression::Variant {
+            owner: self.lexeme(&value.variant_path.owner.identifier),
+            variant: self.lexeme(&value.variant_path.variant.identifier),
+        }
+    }
+
     fn pattern_atom(&self, pattern: &PatternAtom<'_>) -> super::Pattern {
         match pattern {
             PatternAtom::GroupedPattern(part) => self.pattern(&part.grouped_pattern.pattern),
+            PatternAtom::VariantValue(part) => {
+                super::Pattern::Literal(self.variant(&part.variant_value))
+            }
             PatternAtom::Literal(part) => {
                 super::Pattern::Literal(self.lower_literal(&part.literal))
             }
@@ -955,6 +988,7 @@ impl Lowering<'_, '_> {
 
     fn lower_primary(&self, primary: &Primary<'_>) -> Expression {
         match primary {
+            Primary::VariantValue(part) => self.variant(&part.variant_value),
             Primary::MatchExpression(node) => {
                 let m = &node.match_expression;
                 Expression::Match(super::Match {

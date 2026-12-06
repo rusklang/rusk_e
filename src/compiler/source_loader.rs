@@ -20,7 +20,7 @@ pub(super) fn load(source: &str, path: &Path) -> Result<Loaded, String> {
             ast: ast::Program {
                 statements: Vec::new(),
                 functions: Vec::new(),
-                aliases: Vec::new(),
+                type_declarations: Vec::new(),
                 interactive: false,
             },
             sources: SourceFiles::default(),
@@ -78,8 +78,8 @@ impl Loader {
         for item in unit.items {
             match item {
                 ast::Item::Include(path) => self.include(&path)?,
-                ast::Item::Statement(ast::Statement::TypeAlias(alias)) => {
-                    self.loaded.ast.aliases.push(alias)
+                ast::Item::Statement(ast::Statement::TypeDeclaration(alias)) => {
+                    self.loaded.ast.type_declarations.push(alias)
                 }
                 ast::Item::Statement(statement) => self.loaded.ast.statements.push(statement),
                 ast::Item::Function(function) => self.loaded.ast.functions.push(function),

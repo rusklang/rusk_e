@@ -170,6 +170,17 @@ fn resolve_with_slots<'ast>(
             Ok(Pattern::Literal(Box::new(value)))
         }
         ast::Pattern::Named(name, payload) => {
+            if let Type::Enum(kind) = &ty
+                && let Some(index) = kind.variants.iter().position(|v| v == &name.text)
+            {
+                if payload.is_some() {
+                    return Err(error(context.sources, name, "variant has no payload"));
+                }
+                return Ok(Pattern::Literal(Box::new(Value::Variant {
+                    kind: kind.clone(),
+                    index,
+                })));
+            }
             match (name.text.as_str(), ty.option_element(), payload) {
                 ("Some", Some(element), Some(inner)) => {
                     Ok(Pattern::Some(Box::new(resolve_with_slots(

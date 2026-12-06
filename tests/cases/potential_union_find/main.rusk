@@ -1,0 +1,18 @@
+fn label(value: PotentialMerge) -> Str {
+    return match value {
+        Merged => "merged",
+        AlreadyConsistent => "consistent",
+        Contradiction => "contradiction",
+    };
+}
+let parents = IntArray(5, -1);
+let weights = [0; 5];
+wt potential_diff(parents, weights, 0, 4).is_none();
+wt label(potential_constrain(parents, weights, 1, 2, 7));
+wt label(potential_constrain(parents, weights, 0, 1, -3));
+wt label(potential_constrain(parents, weights, 2, 0, -4));
+wt label(potential_constrain(parents, weights, 2, 0, 4));
+wt potential_diff(parents, weights, 0, 2)?!, potential_diff(parents, weights, 2, 0)?!;
+wt label(potential_constrain(parents, weights, 4, 3, 9));
+wt label(potential_constrain(parents, weights, 3, 0, 2));
+wt potential_diff(parents, weights, 4, 2)?!;

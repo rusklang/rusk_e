@@ -1,7 +1,15 @@
 use std::{fmt, rc::Rc};
 
+#[derive(PartialEq, Eq, Hash)]
+pub(crate) struct EnumType {
+    pub(crate) name: String,
+    pub(crate) declaration: crate::source::Position,
+    pub(crate) variants: Vec<String>,
+}
+
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub(crate) enum Type {
+    Enum(Rc<EnumType>),
     Int,
     Char,
     Bool,
@@ -38,16 +46,16 @@ impl Type {
             _ => None,
         }
     }
-    pub(crate) fn contains_option(&self) -> bool {
+    pub(crate) fn supports_order(&self) -> bool {
         match self {
-            Self::Option(_) => true,
-            Self::Vector(child) | Self::ValueArray(child) => child.contains_option(),
-            _ => false,
+            Self::Option(_) | Self::Enum(_) => false,
+            Self::Vector(child) | Self::ValueArray(child) => child.supports_order(),
+            _ => true,
         }
     }
     pub(crate) fn supports_io(&self) -> bool {
         match self {
-            Self::Option(_) => false,
+            Self::Option(_) | Self::Enum(_) => false,
             Self::ValueArray(t) => **t == Self::Int,
             Self::Vector(t) => t.supports_io(),
             _ => true,
@@ -73,6 +81,7 @@ impl fmt::Debug for Type {
             Self::Vector(t) => write!(f, "Vec<{t:?}>"),
             Self::Option(t) => write!(f, "Option<{t:?}>"),
             Self::ValueArray(t) => write!(f, "ValueArray<{t:?}>"),
+            Self::Enum(kind) => f.write_str(&kind.name),
             Self::Int => f.write_str("Int"),
             Self::Char => f.write_str("Char"),
             Self::Bool => f.write_str("Bool"),

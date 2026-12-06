@@ -1,0 +1,18 @@
+// verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/DSL_1_B
+
+in n, q: Int;
+let parents = IntArray(n, -1);
+let weights = [0; n];
+for query in 0 .. q {
+    in kind, u, v: Int;
+    if kind == 0 {
+        in delta: Int;
+        potential_constrain(parents, weights, u, v, delta);
+        continue;
+    }
+    let Some(delta) = potential_diff(parents, weights, u, v) else {
+        wt "?";
+        continue;
+    };
+    wt delta;
+}

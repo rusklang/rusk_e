@@ -23,7 +23,7 @@ impl SourceFiles {
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) struct Position {
     pub(crate) file: SourceId,
     pub(crate) line: u32,

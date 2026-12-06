@@ -1,0 +1,31 @@
+// F - Pay or Receive
+// https://atcoder.jp/contests/abc280/tasks/abc280_f
+in n, m, q: Int;
+let parents = IntArray(n, -1);
+let weights = [0; n];
+let contradictions: Vec<Int> = [];
+rep m {
+    in a, b, change: Int;
+    if potential_constrain(parents, weights, a - 1, b - 1, change) == PotentialMerge::Contradiction {
+        contradictions.push_back(a - 1);
+    }
+}
+
+// 矛盾が見つかった頂点を、全ての道路を処理した後の連結成分に対応させる。
+let unbounded = [false; n];
+for vertex in contradictions {
+    unbounded[potential_leader(parents, weights, vertex)] = true;
+}
+rep q {
+    in x, y: Int;
+    let from = x - 1;
+    let to = y - 1;
+    let root = potential_leader(parents, weights, from);
+    if root != potential_leader(parents, weights, to) {
+        wt "nan";
+    } else if unbounded[root] {
+        wt "inf";
+    } else {
+        wt potential_diff(parents, weights, from, to)?!;
+    }
+}

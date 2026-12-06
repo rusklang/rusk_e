@@ -17,7 +17,7 @@ pub(crate) enum Item {
 
 pub(crate) struct Program {
     pub(crate) interactive: bool,
-    pub(crate) aliases: Vec<TypeAlias>,
+    pub(crate) type_declarations: Vec<TypeDeclaration>,
     pub(crate) statements: Vec<Statement>,
     pub(crate) functions: Vec<Function>,
 }
@@ -45,13 +45,18 @@ pub(crate) enum OutputMode {
     FlushLine,
 }
 
-pub(crate) struct TypeAlias {
+pub(crate) enum TypeDefinition {
+    Alias(TypeName),
+    Enum(Vec<Lexeme>),
+}
+
+pub(crate) struct TypeDeclaration {
     pub(crate) name: Lexeme,
-    pub(crate) target: TypeName,
+    pub(crate) definition: TypeDefinition,
 }
 
 pub(crate) enum Statement {
-    TypeAlias(TypeAlias),
+    TypeDeclaration(TypeDeclaration),
     Block(Vec<Statement>),
     Match(Match<Vec<Statement>>),
     Let {
@@ -184,6 +189,10 @@ pub(crate) enum Expression {
         position: Position,
     },
     Name(Lexeme),
+    Variant {
+        owner: Lexeme,
+        variant: Lexeme,
+    },
     Vector {
         position: Position,
         elements: Vec<Expression>,
@@ -251,6 +260,7 @@ impl Expression {
             | Self::Unwrap { position, .. }
             | Self::Coalesce { position, .. }
             | Self::Index { position, .. } => *position,
+            Self::Variant { owner, .. } => owner.position,
             Self::Call(call) => call.name.position,
             Self::Match(expr) => expr.position,
             Self::If { origin, .. } => match origin {
