@@ -1216,35 +1216,46 @@
       ]
     },
     "api-stdlib-2c8ca52626e358a9": {
-      "status": "partial",
-      "note": "初期配列からの線形時間構築を整数用の Fenwick 木で検証。旧版の型付き FenwickTree<T> とメソッド呼び出しは未移植。",
+      "status": "migration",
+      "note": "FenwickTree<T> の定義と構築を標準搭載。明示・推論された型と、配列・ゼロ元・構築後の木のコピーを照合。",
       "tests": [
-        "verification/library_checker/point_add_range_sum.test.rusk",
-        "examples/atcoder/abc/abc294/abc294_g.rusk"
+        "lib/data_structures/fenwick-tree.rusk",
+        "tests/cases/range_sum_trees/main.rusk",
+        "tests/cases/range_sum_queries/main.rusk",
+        "verification/library_checker/point_add_range_sum.test.rusk"
       ]
     },
     "api-stdlib-af97f3a819af6b57": {
-      "status": "partial",
-      "note": "半開区間の累積和を整数用の Fenwick 木で検証。旧版の型付き FenwickTree<T> とメソッド呼び出しは未移植。",
+      "status": "migration",
+      "note": "prefix_prod を変数の ref 受け手で実装。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。ε の失敗位置はライブラリ内の assert。",
       "tests": [
-        "verification/library_checker/point_add_range_sum.test.rusk",
-        "examples/atcoder/abc/abc294/abc294_g.rusk"
+        "lib/data_structures/fenwick-tree.rusk",
+        "tests/cases/range_sum_trees/main.rusk",
+        "tests/cases/range_sum_queries/main.rusk",
+        "tests/cases/range_sum_tree_errors/main.rusk",
+        "verification/library_checker/point_add_range_sum.test.rusk"
       ]
     },
     "api-stdlib-c561f20cde846adf": {
-      "status": "partial",
-      "note": "一点加算を整数用の Fenwick 木で検証。旧版の型付き FenwickTree<T> とメソッド呼び出しは未移植。",
+      "status": "migration",
+      "note": "apply を変数の ref 受け手で実装。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。ε の失敗位置はライブラリ内の assert。",
       "tests": [
-        "verification/library_checker/point_add_range_sum.test.rusk",
-        "examples/atcoder/abc/abc294/abc294_g.rusk"
+        "lib/data_structures/fenwick-tree.rusk",
+        "tests/cases/range_sum_trees/main.rusk",
+        "tests/cases/range_sum_queries/main.rusk",
+        "tests/cases/range_sum_tree_errors/main.rusk",
+        "verification/library_checker/point_add_range_sum.test.rusk"
       ]
     },
     "api-stdlib-a6e81d76a7fb2f2d": {
-      "status": "partial",
-      "note": "累積和の差による区間和を整数用の Fenwick 木で検証。旧版の型付き FenwickTree<T> とメソッド呼び出しは未移植。",
+      "status": "migration",
+      "note": "prod を変数の ref 受け手で実装。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。ε の失敗位置はライブラリ内の assert。",
       "tests": [
-        "verification/library_checker/point_add_range_sum.test.rusk",
-        "examples/atcoder/abc/abc294/abc294_g.rusk"
+        "lib/data_structures/fenwick-tree.rusk",
+        "tests/cases/range_sum_trees/main.rusk",
+        "tests/cases/range_sum_queries/main.rusk",
+        "tests/cases/range_sum_tree_errors/main.rusk",
+        "verification/library_checker/point_add_range_sum.test.rusk"
       ]
     },
     "api-stdlib-40ab7587e4ffafe8": {
@@ -2007,6 +2018,122 @@
         "tests/cases/coalesce_protocols/main.rusk",
         "tests/cases/coalesce_hook_error/main.rusk"
       ]
+    },
+    "api-stdlib-0ceee76a2549ffb2": {
+      "status": "migration",
+      "note": "FenwickTree<T> の定義と構築を標準搭載。明示・推論された型と、配列・ゼロ元・構築後の木のコピーを照合。",
+      "tests": [
+        "lib/data_structures/fenwick-tree.rusk",
+        "tests/cases/range_sum_trees/main.rusk",
+        "tests/cases/range_sum_queries/main.rusk",
+        "verification/library_checker/point_add_range_sum.test.rusk"
+      ]
+    },
+    "api-stdlib-101a40289dd9696a": {
+      "status": "migration",
+      "note": "FenwickTree.zero の型と構築後の値を空の場合・17要素で照合。ε の配列と構造体は値コピー。",
+      "tests": [
+        "lib/data_structures/fenwick-tree.rusk",
+        "tests/cases/range_sum_queries/main.rusk",
+        "tests/cases/range_sum_trees/main.rusk"
+      ]
+    },
+    "api-stdlib-559edaa84201a972": {
+      "status": "migration",
+      "note": "FenwickTree<T> の定義と構築を標準搭載。明示・推論された型と、配列・ゼロ元・構築後の木のコピーを照合。",
+      "tests": [
+        "lib/data_structures/fenwick-tree.rusk",
+        "tests/cases/range_sum_trees/main.rusk",
+        "tests/cases/range_sum_queries/main.rusk",
+        "verification/library_checker/point_add_range_sum.test.rusk"
+      ]
+    },
+    "api-stdlib-944cf27f800682b4": {
+      "status": "migration",
+      "note": "FenwickTree.tree の型と構築後の値を空の場合・17要素で照合。ε の配列と構造体は値コピー。",
+      "tests": [
+        "lib/data_structures/fenwick-tree.rusk",
+        "tests/cases/range_sum_queries/main.rusk",
+        "tests/cases/range_sum_trees/main.rusk"
+      ]
+    },
+    "api-stdlib-0c3797f6d5c7f9cc": {
+      "status": "migration",
+      "note": "SumSegTree.size の型と構築後の値を空の場合・17要素で照合。ε の配列と構造体は値コピー。",
+      "tests": [
+        "lib/data_structures/sum-segtree.rusk",
+        "tests/cases/range_sum_queries/main.rusk",
+        "tests/cases/range_sum_trees/main.rusk"
+      ]
+    },
+    "api-stdlib-11f7fe0f63d9612d": {
+      "status": "migration",
+      "note": "prod を変数の ref 受け手で実装。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。ε の失敗位置はライブラリ内の assert。",
+      "tests": [
+        "lib/data_structures/sum-segtree.rusk",
+        "tests/cases/range_sum_trees/main.rusk",
+        "tests/cases/range_sum_queries/main.rusk",
+        "tests/cases/range_sum_tree_errors/main.rusk",
+        "verification/library_checker/point_add_range_sum_segment_tree.test.rusk"
+      ]
+    },
+    "api-stdlib-1d09797f7d1baef4": {
+      "status": "migration",
+      "note": "SumSegTree.zero の型と構築後の値を空の場合・17要素で照合。ε の配列と構造体は値コピー。",
+      "tests": [
+        "lib/data_structures/sum-segtree.rusk",
+        "tests/cases/range_sum_queries/main.rusk",
+        "tests/cases/range_sum_trees/main.rusk"
+      ]
+    },
+    "api-stdlib-4ad6351ccdcbf286": {
+      "status": "migration",
+      "note": "SumSegTree<T> の定義と構築を標準搭載。明示・推論された型と、配列・ゼロ元・構築後の木のコピーを照合。",
+      "tests": [
+        "lib/data_structures/sum-segtree.rusk",
+        "tests/cases/range_sum_trees/main.rusk",
+        "tests/cases/range_sum_queries/main.rusk",
+        "verification/library_checker/point_add_range_sum_segment_tree.test.rusk"
+      ]
+    },
+    "api-stdlib-5cc3fb9ac3a726cd": {
+      "status": "migration",
+      "note": "SumSegTree.length の型と構築後の値を空の場合・17要素で照合。ε の配列と構造体は値コピー。",
+      "tests": [
+        "lib/data_structures/sum-segtree.rusk",
+        "tests/cases/range_sum_queries/main.rusk",
+        "tests/cases/range_sum_trees/main.rusk"
+      ]
+    },
+    "api-stdlib-82b3ee1202cf0192": {
+      "status": "migration",
+      "note": "SumSegTree<T> の定義と構築を標準搭載。明示・推論された型と、配列・ゼロ元・構築後の木のコピーを照合。",
+      "tests": [
+        "lib/data_structures/sum-segtree.rusk",
+        "tests/cases/range_sum_trees/main.rusk",
+        "tests/cases/range_sum_queries/main.rusk",
+        "verification/library_checker/point_add_range_sum_segment_tree.test.rusk"
+      ]
+    },
+    "api-stdlib-b87b70dd2b896228": {
+      "status": "migration",
+      "note": "set を変数の ref 受け手で実装。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。ε の失敗位置はライブラリ内の assert。",
+      "tests": [
+        "lib/data_structures/sum-segtree.rusk",
+        "tests/cases/range_sum_trees/main.rusk",
+        "tests/cases/range_sum_queries/main.rusk",
+        "tests/cases/range_sum_tree_errors/main.rusk",
+        "verification/library_checker/point_add_range_sum_segment_tree.test.rusk"
+      ]
+    },
+    "api-stdlib-cc1164f569c39ace": {
+      "status": "migration",
+      "note": "SumSegTree.tree の型と構築後の値を空の場合・17要素で照合。ε の配列と構造体は値コピー。",
+      "tests": [
+        "lib/data_structures/sum-segtree.rusk",
+        "tests/cases/range_sum_queries/main.rusk",
+        "tests/cases/range_sum_trees/main.rusk"
+      ]
     }
   },
   "verification": {
@@ -2045,18 +2172,20 @@
     },
     "verification/library_checker/point_add_range_sum.test.rusk": {
       "status": "equivalent",
-      "note": "ε 上の解答が公式チェッカーの全 21 ケースを通過。データ構造は解答内で定義。",
+      "note": "固定版と同じ FenwickTree の標準 API を使う解答を LLVM と単一 C++20 の公式チェッカー全21ケースで検証。",
       "tests": [
         "verification/library_checker/point_add_range_sum.test.rusk",
-        "tests/library_checker.py"
+        "tests/library_checker.py",
+        "lib/data_structures/fenwick-tree.rusk"
       ]
     },
     "verification/library_checker/point_add_range_sum_segment_tree.test.rusk": {
       "status": "equivalent",
-      "note": "ε 上の解答が公式チェッカーの全 21 ケースを通過。データ構造は解答内で定義。",
+      "note": "固定版と同じ SumSegTree の標準 API を使う解答を LLVM と単一 C++20 の公式チェッカー全21ケースで検証。",
       "tests": [
         "verification/library_checker/point_add_range_sum_segment_tree.test.rusk",
-        "tests/library_checker.py"
+        "tests/library_checker.py",
+        "lib/data_structures/sum-segtree.rusk"
       ]
     },
     "verification/library_checker/zalgorithm.test.rusk": {
@@ -3375,11 +3504,14 @@
     },
     "tests/data_structures.rs": {
       "status": "partial",
-      "note": "migrated_algorithms_work_without_includes_and_preserve_inputs の全出力と migrated_algorithm_preconditions_fail_with_source_locations の4入力を移植。他のデータ構造の回帰ケースは未移植。",
+      "note": "アルゴリズムの正常系・事前条件に加え、型付き Fenwick 木と区間集計木の独自型、200操作、全6境界違反を移植。他のデータ構造の検証は継続中。",
       "tests": [
         "tests/cases/standard_algorithms/main.rusk",
         "tests/cases/algorithm_preconditions/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/range_sum_trees/main.rusk",
+        "tests/cases/range_sum_queries/main.rusk",
+        "tests/cases/range_sum_tree_errors/main.rusk"
       ]
     },
     "examples/atcoder/abc/abc141/abc141_e.rusk": {
@@ -3528,7 +3660,7 @@
     },
     "examples/atcoder/abc/abc294/abc294_g.rusk": {
       "status": "partial",
-      "note": "IntArray を使う辺更新と木の距離照会を移植し、公式4サンプルを検証。RootedTree・Lca・FenwickTree の旧 API は配列と関数に移行。",
+      "note": "辺更新と距離照会で標準 FenwickTree<Int> を使用し、公式4サンプルを照合。旧版の RootedTree・Lca を使う部分は配列と関数への移植。",
       "tests": [
         "examples/atcoder/abc/abc294/abc294_g.rusk",
         "tests/judge_samples.py"
@@ -3847,7 +3979,7 @@
     },
     "+": {
       "status": "partial",
-      "note": "Int 同士の加算、Char + Int、Str 同士・同型の配列同士の連結に対応。連結結果は独立した値。その他の数値型・配列型は未対応。",
+      "note": "Int 同士の加算、Char + Int、Str 同士・同型の配列同士の連結に対応。連結結果は独立した値。その他の数値型・配列型は未対応。 組み込み演算がない組について __add__ を解決し、利用者定義型で検証。",
       "tests": [
         "tests/cases/arithmetic/main.rusk",
         "tests/cases/arithmetic_errors/main.rusk",
@@ -3855,17 +3987,21 @@
         "tests/cases/string_update/main.rusk",
         "tests/cases/concatenation/main.rusk",
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_type_inference/main.rusk"
+        "tests/cases/vector_type_inference/main.rusk",
+        "tests/cases/range_sum_trees/main.rusk",
+        "src/compiler.rs"
       ]
     },
     "-": {
       "status": "partial",
-      "note": "Int 同士の減算、Char - Int の ASCII 範囲検査、Char - Char のコード差を検証。Int128・Float は未対応。",
+      "note": "Int 同士の減算、Char - Int の ASCII 範囲検査、Char - Char のコード差を検証。Int128・Float は未対応。 組み込み演算がない組について __sub__ を解決し、利用者定義型で検証。",
       "tests": [
         "tests/cases/arithmetic/main.rusk",
         "tests/cases/arithmetic_errors/main.rusk",
         "tests/cases/characters/main.rusk",
-        "tests/cases/string_update/main.rusk"
+        "tests/cases/string_update/main.rusk",
+        "tests/cases/range_sum_trees/main.rusk",
+        "src/compiler.rs"
       ]
     },
     "*": {
@@ -4555,6 +4691,36 @@
         "tests/cases/generic_record_layouts/main.rusk",
         "src/compiler.rs"
       ]
+    },
+    "docs/library/data-structures.md:41": {
+      "status": "migration",
+      "note": "FenwickTree<T> の構築・更新と半開区間の照会、空区間、入力からの独立性、失敗位置を検証。更新と照会には ref で木の変数を受け取る。",
+      "tests": [
+        "lib/data_structures/fenwick-tree.rusk",
+        "tests/cases/range_sum_trees/main.rusk",
+        "tests/cases/range_sum_queries/main.rusk",
+        "tests/cases/range_sum_tree_errors/main.rusk",
+        "verification/library_checker/point_add_range_sum.test.rusk"
+      ]
+    },
+    "docs/library/data-structures.md:68": {
+      "status": "migration",
+      "note": "SumSegTree<T> の構築・更新と半開区間の照会、空区間、入力からの独立性、失敗位置を検証。更新と照会には ref で木の変数を受け取る。",
+      "tests": [
+        "lib/data_structures/sum-segtree.rusk",
+        "tests/cases/range_sum_trees/main.rusk",
+        "tests/cases/range_sum_queries/main.rusk",
+        "tests/cases/range_sum_tree_errors/main.rusk",
+        "verification/library_checker/point_add_range_sum_segment_tree.test.rusk"
+      ]
+    },
+    "docs/library/data-structures.md:134": {
+      "status": "migration",
+      "note": "構造体の __add__ と __sub__ を普通のオーバーロードとして解決。整数の重みを包む型で両方の木の操作とコピーを旧版と照合。",
+      "tests": [
+        "tests/cases/range_sum_trees/main.rusk",
+        "src/compiler.rs"
+      ]
     }
   },
   "regressions": {
@@ -5081,6 +5247,31 @@
       "note": "旧版の未初期化宣言をコンクリートな関数引数に移し、Vec<T> および (T,T) を介して増え続ける構造体がソース位置付きの具体化上限エラーになることを検証。",
       "tests": [
         "src/compiler.rs"
+      ]
+    },
+    "tests/data_structures.rs::generic_data_structures_work_with_int_and_user_types": {
+      "status": "migration",
+      "note": "旧版の全出力を照合。整数、構造体の加減算、文字列連結、空配列、木の独立コピーを標準 API で検証。",
+      "tests": [
+        "tests/cases/range_sum_trees/main.rusk",
+        "tests/cases/range_sum_trees/v0.1/main.rusk"
+      ]
+    },
+    "tests/data_structures.rs::data_structure_queries_match_a_naive_model": {
+      "status": "equivalent",
+      "note": "固定版の初期値と乱数列で200回の更新・照会を行い、両方の木を単純配列の期待出力と照合。",
+      "tests": [
+        "tests/cases/range_sum_queries/main.rusk",
+        "tests/cases/range_sum_queries/model.in",
+        "tests/cases/range_sum_queries/model.out"
+      ]
+    },
+    "tests/data_structures.rs::invalid_data_structure_indices_fail_instead_of_looping": {
+      "status": "migration",
+      "note": "固定版の全6境界違反を検証。両版とも終了コード1で、旧版の呼び出し位置と ε のライブラリ内の検査位置をそれぞれ記録。",
+      "tests": [
+        "tests/cases/range_sum_tree_errors/main.rusk",
+        "tests/verify.py"
       ]
     }
   }

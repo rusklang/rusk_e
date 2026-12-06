@@ -1,0 +1,9 @@
+in mode: Int;
+let fw = FenwickTree(2, 0);
+let seg = SumSegTree([1, 2], 0);
+if mode == 0 { fw.apply(-1, 1); }
+if mode == 1 { fw.apply(2, 1); }
+if mode == 2 { wt fw.prefix_prod(3); }
+if mode == 3 { wt fw.prod(2, 1); }
+if mode == 4 { seg.set(2, 0); }
+if mode == 5 { wt seg.prod(0, 3); }

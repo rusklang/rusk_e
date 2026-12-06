@@ -1,0 +1,17 @@
+struct Weight { value:Int; }
+fn __add__(a:Weight,b:Weight)->Weight { return Weight { value:a.value+b.value }; }
+fn __sub__(a:Weight,b:Weight)->Weight { return Weight { value:a.value-b.value }; }
+let values:=[1,2,3];
+let fw:=FenwickTree(values,0); let seg:=SumSegTree(values,0);
+fw.apply(1,5); seg.set(1,7); wt fw.prod(0,3),seg.prod(0,3),values;
+let zero:=Weight { value:0 };
+let weights:=[Weight { value:2 },Weight { value:3 }];
+let generic_fw:=FenwickTree(weights,zero); let generic_seg:=SumSegTree(weights,zero);
+generic_fw.apply(0,Weight { value:4 }); generic_seg.set(0,Weight { value:6 });
+wt generic_fw.prod(0,2).value,generic_seg.prod(0,2).value,zero.value,weights[0].value;
+let detached = generic_fw; detached.apply(0,Weight { value:1 });
+wt generic_fw.prefix_prod(1).value,detached.prefix_prod(1).value;
+let strings:=SumSegTree(["a","b","c","d","e"],"");
+wt strings.prod(1,5); strings.set(2,"X"); wt strings.prod(0,5);
+let empty:=FenwickTree::<Int>(0,0); wt empty.prod(0,0);
+let empty_seg:=SumSegTree::<Int>([],0); wt empty_seg.prod(0,0);

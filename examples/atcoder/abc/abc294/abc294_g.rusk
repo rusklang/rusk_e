@@ -1,7 +1,6 @@
 // G - Distance Queries on a Tree
 // https://atcoder.jp/contests/abc294/tasks/abc294_g
 include "../../../../lib/graph/tree-queries.rusk";
-include "../../../../lib/collections/fenwick.rusk";
 
 in n: Int;
 let heads = [-1; n];
@@ -44,17 +43,17 @@ rrep i, n {
 }
 
 let child = IntArray(n - 1, 0);
-let distances = [0; n + 1];
+let initial = [0; n + 1];
 rep edge, n - 1 {
     let a = dest[2 * edge];
     let b = dest[2 * edge + 1];
     let v = if depth[a] > depth[b] { a } else { b };
     child.set(edge, v);
     let start = entry.get(v);
-    distances[start] += weights.get(edge);
-    distances[start + size.get(v)] -= weights.get(edge);
+    initial[start] += weights.get(edge);
+    initial[start + size.get(v)] -= weights.get(edge);
 }
-fenwick_build(distances);
+let distances = FenwickTree(initial, 0);
 
 in q: Int;
 rep q {
@@ -65,15 +64,15 @@ rep q {
         weights.set(edge, b);
         let v = child.get(edge);
         let start = entry.get(v);
-        fenwick_add(distances, start, delta);
-        fenwick_add(distances, start + size.get(v), -delta);
+        distances.apply(start, delta);
+        distances.apply(start + size.get(v), -delta);
     } else {
         let u = a - 1;
         let v = b - 1;
         let ancestor = tree_lca(ancestors, depth, u, v);
-        let du = fenwick_prefix(distances, entry.get(u) + 1);
-        let dv = fenwick_prefix(distances, entry.get(v) + 1);
-        let da = fenwick_prefix(distances, entry.get(ancestor) + 1);
+        let du = distances.prefix_prod(entry.get(u) + 1);
+        let dv = distances.prefix_prod(entry.get(v) + 1);
+        let da = distances.prefix_prod(entry.get(ancestor) + 1);
         wt du + dv - 2 * da;
     }
 }

@@ -951,6 +951,28 @@ mod tests {
     }
 
     #[test]
+    fn validates_arithmetic_hooks_for_record_values() {
+        let path = Path::new("operator.rusk");
+        for (source, message) in [
+            (
+                "struct A{} fn __add__(a:A,b:A){} let x=A()+A();",
+                "'__add__' does not return a value",
+            ),
+            (
+                "struct A{} fn __sub__(ref a:A,b:Int)->Int{return b;} wt A()-1;",
+                "must be a variable",
+            ),
+            (
+                "struct A{} fn __add__(ref a:A,ref b:A)->Int{return 1;} let x=A(); wt x+x;",
+                "more than once",
+            ),
+        ] {
+            let diagnostic = transpile(source, path).unwrap_err();
+            assert!(diagnostic.contains(message), "{diagnostic}");
+        }
+    }
+
+    #[test]
     fn checks_returns_and_calls_without_values() {
         let path = Path::new("example.rusk");
         for (source, message) in [

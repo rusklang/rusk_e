@@ -143,6 +143,8 @@ wt a.x, b.x; // 2 7
 
 配列フィールドは `node.children.push_back(child)` や `rows[i].pop_back()` で直接更新できます。添字は引数より先に一度だけ評価します。引数の評価が配列を置き換えた場合は、確定済みの添字を新しい配列でも検査してから更新します。
 
+区間和には `FenwickTree(values, zero)` と `SumSegTree(values, zero)` を使えます。`fw.apply(i, delta)` は一点加算、`seg.set(i, value)` は一点更新です。どちらも `prod(left, right)` で半開区間の集計を返します。`SumSegTree` は結合順を保つため、文字列の連結も扱えます。独自の構造体では加算を `__add__`、Fenwick 木で使う減算を `__sub__` で定義します。木のコピーを更新しても、元の木には影響しません。
+
 標準の `UnionFind` と `RollbackUnionFind` は `uf.unite(a, b)` で集合を併合します。`let checkpoint = uf.snapshot();` と `uf.rollback(checkpoint);` で後者の状態を復元できます。ε は併合時の頂点番号を履歴にコピーします。0.1.1 は引数との共有が残り得るため、両版で使うコードで併合後に頂点変数を書き換える場合は `uf.unite(copy(a), copy(b))` と書けます。
 
 値を持たない列挙型は `enum State { Off, Ready, Done }` と宣言します。`State::Ready` で値を作り、`match state { Off => 0, Ready => 1, Done => 2, }` で分岐できます。コンパイラーは未処理の variant と到達不能な分岐を検査します。別のブロックで宣言した同名の列挙型は独立した型です。代入・引数渡しでは値をコピーし、呼び出し元を更新する関数は `ref` 引数を取ります。

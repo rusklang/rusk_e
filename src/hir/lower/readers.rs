@@ -69,7 +69,7 @@ pub(super) fn lower_input(
     if let Some(signature) = resolve_overload(&name, &types, &[], Some(ty.clone()), context)? {
         let call = super::calls::bind_arguments(
             &name,
-            &input.lengths,
+            input.lengths.iter(),
             &signature,
             values,
             locals,

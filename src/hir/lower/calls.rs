@@ -713,7 +713,7 @@ fn bind_call(
     Ok(ResolvedCall::Function {
         call: bind_arguments(
             &expression.name,
-            &expression.arguments,
+            expression.arguments.iter(),
             signature,
             lowered,
             locals,
@@ -723,9 +723,9 @@ fn bind_call(
     })
 }
 
-pub(super) fn bind_arguments(
+pub(super) fn bind_arguments<'a>(
     name: &ast::Lexeme,
-    arguments: &[ast::Expression],
+    arguments: impl ExactSizeIterator<Item = &'a ast::Expression>,
     signature: &Signature,
     lowered: Vec<Value>,
     locals: &[Type],
@@ -746,7 +746,6 @@ pub(super) fn bind_arguments(
     let mut values = Vec::with_capacity(arguments.len());
     let mut references = HashSet::new();
     for (index, ((argument, mut value), (expected, by_ref))) in arguments
-        .iter()
         .zip(lowered)
         .zip(&signature.parameters)
         .enumerate()

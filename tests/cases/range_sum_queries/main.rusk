@@ -1,0 +1,16 @@
+in n, q: Int;
+in initial(n): Vec<Int>;
+let fw = FenwickTree(initial, 0);
+let seg = SumSegTree(initial, 0);
+assert(fw.zero == 0 && fw.tree.len() == n + 1);
+assert(seg.zero == 0 && seg.length == n);
+assert(seg.size >= n && seg.tree.len() == 2 * seg.size);
+rep q {
+    in kind, left, right: Int;
+    if kind == 0 {
+        fw.apply(left, right);
+        seg.set(left, seg.prod(left, left + 1) + right);
+    } else {
+        wt fw.prod(left, right), seg.prod(left, right);
+    }
+}

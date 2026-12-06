@@ -1,0 +1,68 @@
+// Associative + with an explicit identity; prod preserves left-to-right order.
+/// 加算演算を使う区間集計木です。
+struct SumSegTree<T> {
+    /// 元の配列の要素数です。
+    length: Int;
+    /// 内部の葉の数です。
+    size: Int;
+    /// 木の内部配列。直接変更しないでください。
+    tree: Vec<T>;
+    /// 独立に保持する加算の単位元です。
+    zero: T;
+}
+
+/// 結合的な加算と明示的なゼロ元を使う区間集計木を構築します。
+fn SumSegTree<T>(values: Vec<T>, zero: T) -> SumSegTree<T> {
+    let size = 1;
+    while size < values.len() {
+        size *= 2;
+    }
+    let tree = [zero; 2 * size];
+    for i in 0 .. values.len() {
+        tree[size + i] = values[i];
+    }
+    let index = size - 1;
+    while index > 0 {
+        tree[index] = tree[2 * index] + tree[2 * index + 1];
+        index -= 1;
+    }
+    return SumSegTree::<T> {
+        length: values.len(),
+        size: size,
+        tree: tree,
+        zero: copy(zero)
+    };
+}
+
+/// 指定位置の値をコピーして置き換えます。
+fn set<T>(ref seg: SumSegTree<T>, position: Int, value: T) {
+    assert(0 <= position && position < seg.length);
+    let index = seg.size + position;
+    seg.tree[index] = value;
+    while index > 1 {
+        index /= 2;
+        seg.tree[index] = seg.tree[2 * index] + seg.tree[2 * index + 1];
+    }
+}
+
+/// 半開区間[left,right)の集計を独立した値として返します。
+fn prod<T>(ref seg: SumSegTree<T>, left: Int, right: Int) -> T {
+    assert(0 <= left && left <= right && right <= seg.length);
+    let l = left + seg.size;
+    let r = right + seg.size;
+    let left_total = seg.zero;
+    let right_total = seg.zero;
+    while l < r {
+        if l % 2 == 1 {
+            left_total = left_total + seg.tree[l];
+            l += 1;
+        }
+        if r % 2 == 1 {
+            r -= 1;
+            right_total = seg.tree[r] + right_total;
+        }
+        l /= 2;
+        r /= 2;
+    }
+    return left_total + right_total;
+}

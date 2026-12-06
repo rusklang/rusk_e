@@ -1059,11 +1059,11 @@ fn lower_expected(
         ast::Expression::Binary {
             op,
             operator,
-            left,
-            right,
+            left: left_expr,
+            right: right_expr,
         } => {
-            let mut left = lower_expression(left, bindings, locals, context)?;
-            let mut right = lower_expression(right, bindings, locals, context)?;
+            let mut left = lower_expression(left_expr, bindings, locals, context)?;
+            let mut right = lower_expression(right_expr, bindings, locals, context)?;
             let op = lower_integer_op(*op);
             if matches!(op, IntegerOp::Add | IntegerOp::Minimum | IntegerOp::Maximum) {
                 left.infer_vector_type(right.ty(locals));
@@ -1071,6 +1071,39 @@ fn lower_expected(
             }
             let Some(result) = op.result(left.ty(locals), right.ty(locals), context.ordering)
             else {
+                if matches!(op, IntegerOp::Add | IntegerOp::Subtract) {
+                    let name = ast::Lexeme {
+                        text: if matches!(op, IntegerOp::Add) {
+                            "__add__"
+                        } else {
+                            "__sub__"
+                        }
+                        .into(),
+                        position: operator.position,
+                    };
+                    let types =
+                        [&left, &right].map(|v| generics::ArgumentType::from_value(v, locals));
+                    if let Some(signature) =
+                        calls::resolve_overload(&name, &types, &[], expected, context)?
+                    {
+                        let result = signature.result.clone().ok_or_else(|| {
+                            error(
+                                sources,
+                                operator,
+                                format!("'{}' does not return a value", name.text),
+                            )
+                        })?;
+                        let call = calls::bind_arguments(
+                            &name,
+                            [left_expr.as_ref(), right_expr.as_ref()].into_iter(),
+                            &signature,
+                            vec![left, right],
+                            locals,
+                            sources,
+                        )?;
+                        return Ok(Value::Call { call, result });
+                    }
+                }
                 return Err(error(
                     sources,
                     operator,

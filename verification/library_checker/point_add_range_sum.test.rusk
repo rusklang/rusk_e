@@ -1,14 +1,13 @@
 // verification-helper: PROBLEM https://judge.yosupo.jp/problem/point_add_range_sum
-include "../../lib/collections/fenwick.rusk";
 
-in n: Int, q: Int;
-in tree(n): Vec<Int>;
-fenwick_build(tree);
-for i in 0..q {
-    in kind: Int, a: Int, b: Int;
+in n, q: Int;
+in values(n): Vec<Int>;
+let fw = FenwickTree(values, 0);
+for query in 0 .. q {
+    in kind, l, r: Int;
     if kind == 0 {
-        fenwick_add(tree, a, b);
+        fw.apply(l, r);
     } else {
-        wt fenwick_prefix(tree, b) - fenwick_prefix(tree, a);
+        wt fw.prod(l, r);
     }
 }
