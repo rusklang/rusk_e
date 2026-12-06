@@ -31,8 +31,8 @@ fn selection_sift<T>(ref values: Vec<T>, start: Int, root: Int, count: Int) {
     let held = values[start + root];
     while root < count / 2 {
         let child = root * 2 + 1;
-        if child + 1 < count && values[start + child] < values[start + child + 1] { child += 1; }
-        if held >= values[start + child] { break; }
+        if child + 1 < count && __total_less__(values[start + child], values[start + child + 1]) { child += 1; }
+        if !__total_less__(held, values[start + child]) { break; }
         values[start + root] = values[start + child];
         root = child;
     }
@@ -48,7 +48,7 @@ fn selection_heap<T>(ref values: Vec<T>, start: Int, end: Int, count: Int) {
         selection_sift(values, start, root, count);
     }
     for i in (start + count) .. end {
-        if values[i] < values[start] {
+        if __total_less__(values[i], values[start]) {
             selection_swap(values, start, i);
             selection_sift(values, start, 0, count);
         }
@@ -85,11 +85,11 @@ fn nth_element<T>(ref values: Vec<T>, n: Int) {
         let scan = lo;
         let greater = hi;
         while scan < greater {
-            if values[scan] < pivot {
+            if __total_less__(values[scan], pivot) {
                 selection_swap(values, less, scan);
                 less += 1;
                 scan += 1;
-            } else if pivot < values[scan] {
+            } else if __total_less__(pivot, values[scan]) {
                 greater -= 1;
                 selection_swap(values, scan, greater);
             } else {
@@ -107,7 +107,7 @@ fn merge_sorted<T>(left: Vec<T>, right: Vec<T>) -> Vec<T> {
     let i = 0;
     let j = 0;
     while i < left.len() || j < right.len() {
-        if j == right.len() || (i < left.len() && left[i] <= right[j]) {
+        if j == right.len() || (i < left.len() && !__total_less__(right[j], left[i])) {
             result.push(left[i]);
             i += 1;
         } else {
@@ -125,10 +125,10 @@ fn selection_set<T>(ref left: Vec<T>, ref right: Vec<T>, keep_left: Bool, keep_b
     let i = 0;
     let j = 0;
     while i < left.len() || j < right.len() {
-        if j == right.len() || (i < left.len() && left[i] < right[j]) {
+        if j == right.len() || (i < left.len() && __total_less__(left[i], right[j])) {
             if keep_left { result.push(left[i]); }
             i += 1;
-        } else if i == left.len() || right[j] < left[i] {
+        } else if i == left.len() || __total_less__(right[j], left[i]) {
             if keep_right { result.push(right[j]); }
             j += 1;
         } else {

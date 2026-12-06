@@ -13,7 +13,7 @@ fn extreme_index<T>(ref values: Vec<T>, largest: Bool) -> Option<Int> {
     if values.len() == 0 { return None; }
     let best = 0;
     for i in 1 .. values.len() {
-        if if largest { values[best] < values[i] } else { values[i] < values[best] } {
+        if if largest { __total_less__(values[best], values[i]) } else { __total_less__(values[i], values[best]) } {
             best = i;
         }
     }

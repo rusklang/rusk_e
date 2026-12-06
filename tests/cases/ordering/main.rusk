@@ -24,3 +24,29 @@ wt [Shade::Dark] <= [Shade::Light], Shade::Dark <= Shade::Light >= Shade::Dark;
 let shades = [Shade::Light, Shade::Dark, Shade::Dark];
 sort(shades);
 wt shades;
+
+let input = [Shade::Light, Shade::Dark, Shade::Light];
+wt argsort(input), input.argmin()?!, input.argmax()?!, input.min()?!, input.max()?!;
+let perm = [Shade::Dark, Shade::Light];
+wt perm.next_permutation(), perm;
+wt perm.prev_permutation(), perm;
+let selected = [Shade::Light, Shade::Dark, Shade::Dark];
+selected.nth_element(1);
+wt selected[1];
+let partial = [Shade::Light, Shade::Dark, Shade::Dark];
+partial.partial_sort(2);
+wt partial[0], partial[1];
+let left = [Shade::Dark, Shade::Light];
+let right = [Shade::Dark];
+wt merge_sorted(left, right), set_intersection(left, right), set_union(left, right);
+wt set_difference(left, right), set_symmetric_difference(left, right);
+
+enum Bucket { A, B, C }
+fn __lt__(a: Bucket, b: Bucket) -> Bool { return a != Bucket::C && b == Bucket::C; }
+let buckets = [Bucket::A, Bucket::B, Bucket::C];
+wt buckets.bisect_left(Bucket::A), buckets.bisect_right(Bucket::A);
+enum Group { X, Y }
+fn __eq__(a: Group, b: Group) -> Bool { return true; }
+fn __ne__(a: Group, b: Group) -> Bool { return true; }
+let same = [Group::X, Group::Y];
+wt same.unique(), same.len();

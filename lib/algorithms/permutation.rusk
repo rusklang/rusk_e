@@ -1,7 +1,8 @@
 // Break ties by the original index so argsort is stable.
 fn permutation_before<T>(ref values: Vec<T>, i: Int, j: Int) -> Bool {
-    if values[i] == values[j] { return i < j; }
-    return values[i] < values[j];
+    let order = values[i] <=> values[j];
+    if is_equal(order) { return i < j; }
+    return is_less(order);
 }
 
 fn permutation_sift<T>(ref values: Vec<T>, ref order: Vec<Int>, root: Int, end: Int) {
@@ -63,7 +64,7 @@ fn reverse_range<T>(ref values: Vec<T>, left: Int, right: Int) {
 fn advance_permutation<T>(ref values: Vec<T>, backward: Bool) -> Bool {
     let pivot = values.len() - 2;
     while pivot >= 0 {
-        if (if backward { values[pivot] > values[pivot + 1] } else { values[pivot] < values[pivot + 1] }) {
+        if (if backward { __total_less__(values[pivot + 1], values[pivot]) } else { __total_less__(values[pivot], values[pivot + 1]) }) {
             break;
         }
         pivot -= 1;
@@ -73,7 +74,7 @@ fn advance_permutation<T>(ref values: Vec<T>, backward: Bool) -> Bool {
         return false;
     }
     let last = values.len() - 1;
-    while (if backward { values[last] >= values[pivot] } else { values[last] <= values[pivot] }) {
+    while (if backward { !__total_less__(values[last], values[pivot]) } else { !__total_less__(values[pivot], values[last]) }) {
         last -= 1;
     }
     let held = values[pivot];

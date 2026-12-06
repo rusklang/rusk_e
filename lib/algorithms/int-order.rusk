@@ -46,7 +46,8 @@ fn int_bisect<T>(ref values: Vec<T>, target: T, after_equal: Bool) -> Int {
     while lo < hi {
         let mid = lo + (hi - lo) / 2;
         let value = values[mid];
-        if value < target || (after_equal && value == target) {
+        let before_boundary = if after_equal { !(target < value) } else { value < target };
+        if before_boundary {
             lo = mid + 1;
         } else {
             hi = mid;
@@ -66,7 +67,7 @@ fn bisect_right<T>(ref values: Vec<T>, target: T) -> Int {
 fn unique<T>(ref values: Vec<T>) -> Int {
     let size = 0;
     for i in 0..values.len() {
-        if size == 0 || values[size - 1] != values[i] {
+        if size == 0 || !(values[size - 1] == values[i]) {
             values[size] = values[i];
             size += 1;
         }

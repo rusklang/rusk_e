@@ -148,11 +148,12 @@
     },
     "api-stdlib-0c0a710a68cf96d1": {
       "status": "partial",
-      "note": "標準関数として bisect_left をスカラーまたは入れ子配列の要素型で利用できる。配列引数は ref で変数名が必要。",
+      "note": "標準関数として bisect_left をスカラーまたは入れ子配列の要素型で利用できる。配列引数は ref で変数名が必要。探索は要素の < を使う。< で同順位の別々の列挙値でも左右の境界を旧版と照合。",
       "tests": [
         "tests/cases/int_order/main.rusk",
         "tests/cases/generic_order/main.rusk",
-        "tests/cases/standard_functions/main.rusk"
+        "tests/cases/standard_functions/main.rusk",
+        "tests/cases/ordering/main.rusk"
       ]
     },
     "api-stdlib-44f16d7c78a943d4": {
@@ -166,11 +167,12 @@
     },
     "api-stdlib-526d25ce509eaea6": {
       "status": "partial",
-      "note": "標準関数として bisect_right をスカラーまたは入れ子配列の要素型で利用できる。配列引数は ref で変数名が必要。",
+      "note": "標準関数として bisect_right をスカラーまたは入れ子配列の要素型で利用できる。配列引数は ref で変数名が必要。探索は要素の < を使う。< で同順位の別々の列挙値でも左右の境界を旧版と照合。",
       "tests": [
         "tests/cases/int_order/main.rusk",
         "tests/cases/generic_order/main.rusk",
-        "tests/cases/standard_functions/main.rusk"
+        "tests/cases/standard_functions/main.rusk",
+        "tests/cases/ordering/main.rusk"
       ]
     },
     "api-stdlib-7ecc4f9951afd5ee": {
@@ -184,11 +186,12 @@
     },
     "api-stdlib-94227da654cf54c7": {
       "status": "partial",
-      "note": "標準関数として隣接する等値要素を取り除き、新しい長さを返す。整数、文字列、入れ子配列で検証。",
+      "note": "標準関数として隣接する等値要素を取り除き、新しい長さを返す。整数、文字列、入れ子配列で検証。隣接要素の重複は == で判定し、!= が異なる定義でも旧版と同じ長さになる。",
       "tests": [
         "tests/cases/int_order/main.rusk",
         "tests/cases/generic_order/main.rusk",
-        "tests/cases/standard_functions/main.rusk"
+        "tests/cases/standard_functions/main.rusk",
+        "tests/cases/ordering/main.rusk"
       ]
     },
     "api-stdlib-9fa3e3376cd6d8b3": {
@@ -606,20 +609,22 @@
     },
     "api-stdlib-16e480bd31a567bc": {
       "status": "partial",
-      "note": "標準関数として prev_permutation を提供。旧版と出力を照合。",
+      "note": "標準関数として prev_permutation を提供。旧版と出力を照合。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
       "tests": [
         "tests/cases/permutation/main.rusk",
         "tests/verify.py",
-        "tests/cases/standard_functions/main.rusk"
+        "tests/cases/standard_functions/main.rusk",
+        "tests/cases/ordering/main.rusk"
       ]
     },
     "api-stdlib-6902b268b3c7f37f": {
       "status": "partial",
-      "note": "標準関数として argsort を提供。旧版と出力を照合。",
+      "note": "標準関数として argsort を提供。旧版と出力を照合。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
       "tests": [
         "tests/cases/permutation/main.rusk",
         "tests/verify.py",
-        "tests/cases/standard_functions/main.rusk"
+        "tests/cases/standard_functions/main.rusk",
+        "tests/cases/ordering/main.rusk"
       ]
     },
     "api-stdlib-8854860381bccd8b": {
@@ -642,11 +647,12 @@
     },
     "api-stdlib-f3bae0173e4de7b4": {
       "status": "partial",
-      "note": "標準関数として next_permutation を提供。旧版と出力を照合。",
+      "note": "標準関数として next_permutation を提供。旧版と出力を照合。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
       "tests": [
         "tests/cases/permutation/main.rusk",
         "tests/verify.py",
-        "tests/cases/standard_functions/main.rusk"
+        "tests/cases/standard_functions/main.rusk",
+        "tests/cases/ordering/main.rusk"
       ]
     },
     "api-stdlib-69ebd3f7ce7e1eac": {
@@ -678,20 +684,22 @@
     },
     "api-stdlib-04405b76442e5358": {
       "status": "partial",
-      "note": "partial_sort は組み込みの比較可能な要素型で利用できる。0.2 では ref で配列変数を更新。位置が範囲外なら両版とも実行時エラーで、ε の診断は標準関数の assert 位置。",
+      "note": "partial_sort は三方比較を持つ要素型で利用できる。0.2 では ref で配列変数を更新。位置が範囲外なら両版とも実行時エラーで、ε の診断は標準関数の assert 位置。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
       "tests": [
         "tests/cases/selection/main.rusk",
         "tests/cases/selection_errors/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/ordering/main.rusk"
       ]
     },
     "api-stdlib-31508a43acdae3dd": {
       "status": "partial",
-      "note": "set_union は組み込みの比較可能な要素型で利用できる。整列済み入力の重複個数を旧版と照合。0.2 は出力要素をコピーする。",
+      "note": "set_union は三方比較を持つ要素型で利用できる。整列済み入力の重複個数を旧版と照合。0.2 は出力要素をコピーする。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
       "tests": [
         "tests/cases/selection/main.rusk",
         "tests/cases/numeric_sequences/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/ordering/main.rusk"
       ]
     },
     "api-stdlib-32494b1f2c173c1f": {
@@ -704,11 +712,12 @@
     },
     "api-stdlib-5b87523eeac7e36d": {
       "status": "partial",
-      "note": "merge_sorted は組み込みの比較可能な要素型で利用できる。整列済み入力の重複個数を旧版と照合。0.2 は出力要素をコピーする。",
+      "note": "merge_sorted は三方比較を持つ要素型で利用できる。整列済み入力の重複個数を旧版と照合。0.2 は出力要素をコピーする。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
       "tests": [
         "tests/cases/selection/main.rusk",
         "tests/cases/numeric_sequences/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/ordering/main.rusk"
       ]
     },
     "api-stdlib-64db0be7467c2dde": {
@@ -729,20 +738,22 @@
     },
     "api-stdlib-a0d4da1181c6f6b5": {
       "status": "partial",
-      "note": "nth_element は組み込みの比較可能な要素型で利用できる。0.2 では ref で配列変数を更新。位置が範囲外なら両版とも実行時エラーで、ε の診断は標準関数の assert 位置。",
+      "note": "nth_element は三方比較を持つ要素型で利用できる。0.2 では ref で配列変数を更新。位置が範囲外なら両版とも実行時エラーで、ε の診断は標準関数の assert 位置。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
       "tests": [
         "tests/cases/selection/main.rusk",
         "tests/cases/selection_errors/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/ordering/main.rusk"
       ]
     },
     "api-stdlib-a5d3b0d2ff18f8d1": {
       "status": "partial",
-      "note": "set_intersection は組み込みの比較可能な要素型で利用できる。整列済み入力の重複個数を旧版と照合。0.2 は出力要素をコピーする。",
+      "note": "set_intersection は三方比較を持つ要素型で利用できる。整列済み入力の重複個数を旧版と照合。0.2 は出力要素をコピーする。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
       "tests": [
         "tests/cases/selection/main.rusk",
         "tests/cases/numeric_sequences/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/ordering/main.rusk"
       ]
     },
     "api-stdlib-aa0aac5fcb05231e": {
@@ -756,20 +767,22 @@
     },
     "api-stdlib-c089e7a48fe434a7": {
       "status": "partial",
-      "note": "set_difference は組み込みの比較可能な要素型で利用できる。整列済み入力の重複個数を旧版と照合。0.2 は出力要素をコピーする。",
+      "note": "set_difference は三方比較を持つ要素型で利用できる。整列済み入力の重複個数を旧版と照合。0.2 は出力要素をコピーする。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
       "tests": [
         "tests/cases/selection/main.rusk",
         "tests/cases/numeric_sequences/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/ordering/main.rusk"
       ]
     },
     "api-stdlib-d1390588aed7023f": {
       "status": "partial",
-      "note": "set_symmetric_difference は組み込みの比較可能な要素型で利用できる。整列済み入力の重複個数を旧版と照合。0.2 は出力要素をコピーする。",
+      "note": "set_symmetric_difference は三方比較を持つ要素型で利用できる。整列済み入力の重複個数を旧版と照合。0.2 は出力要素をコピーする。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
       "tests": [
         "tests/cases/selection/main.rusk",
         "tests/cases/numeric_sequences/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/ordering/main.rusk"
       ]
     },
     "api-stdlib-7928355925293496": {
@@ -925,34 +938,38 @@
     },
     "api-stdlib-1b18014b697e5a4b": {
       "status": "partial",
-      "note": "配列で空、同値、最初の極値を検証。0.2 は要素をコピーする。汎用の利用者定義イテレータは未移植。",
+      "note": "配列で空、同値、最初の極値を検証。0.2 は要素をコピーする。汎用の利用者定義イテレータは未移植。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
       "tests": [
         "tests/cases/option_aggregate/main.rusk",
-        "examples/atcoder/awc/awc0209/awc0209_b.rusk"
+        "examples/atcoder/awc/awc0209/awc0209_b.rusk",
+        "tests/cases/ordering/main.rusk"
       ]
     },
     "api-stdlib-2a861880fd037108": {
       "status": "partial",
-      "note": "配列で空、同値、最初の極値を検証。0.2 は要素をコピーする。汎用の利用者定義イテレータは未移植。",
+      "note": "配列で空、同値、最初の極値を検証。0.2 は要素をコピーする。汎用の利用者定義イテレータは未移植。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
       "tests": [
         "tests/cases/option_aggregate/main.rusk",
-        "examples/atcoder/awc/awc0209/awc0209_b.rusk"
+        "examples/atcoder/awc/awc0209/awc0209_b.rusk",
+        "tests/cases/ordering/main.rusk"
       ]
     },
     "api-stdlib-6544610ce32823f6": {
       "status": "partial",
-      "note": "配列で空、同値、最初の極値を検証。0.2 は要素をコピーする。汎用の利用者定義イテレータは未移植。",
+      "note": "配列で空、同値、最初の極値を検証。0.2 は要素をコピーする。汎用の利用者定義イテレータは未移植。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
       "tests": [
         "tests/cases/option_aggregate/main.rusk",
-        "examples/atcoder/awc/awc0209/awc0209_b.rusk"
+        "examples/atcoder/awc/awc0209/awc0209_b.rusk",
+        "tests/cases/ordering/main.rusk"
       ]
     },
     "api-stdlib-774b0e0fdb46fc29": {
       "status": "partial",
-      "note": "配列で空、同値、最初の極値を検証。0.2 は要素をコピーする。汎用の利用者定義イテレータは未移植。",
+      "note": "配列で空、同値、最初の極値を検証。0.2 は要素をコピーする。汎用の利用者定義イテレータは未移植。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
       "tests": [
         "tests/cases/option_aggregate/main.rusk",
-        "examples/atcoder/awc/awc0209/awc0209_b.rusk"
+        "examples/atcoder/awc/awc0209/awc0209_b.rusk",
+        "tests/cases/ordering/main.rusk"
       ]
     },
     "api-stdlib-e3460d2c17cbb0b0": {
