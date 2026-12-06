@@ -15,12 +15,28 @@ pub(crate) fn decode_str(text: &str) -> Result<Vec<u8>, &'static str> {
     let mut bytes = Vec::new();
     while let Some(byte) = source.next() {
         if byte == b'\\' {
-            bytes.push(
-                source
-                    .next()
-                    .and_then(decode_escape)
-                    .ok_or("unsupported string escape")?,
-            );
+            let escape = source.next().ok_or("unsupported string escape")?;
+            let decoded = match escape {
+                b'/' => b'/',
+                b'b' => 8,
+                b'f' => 12,
+                b'u' => {
+                    let mut value = 0;
+                    for _ in 0..4 {
+                        let digit = source
+                            .next()
+                            .and_then(|b| char::from(b).to_digit(16))
+                            .ok_or("expected four hexadecimal digits after \\u")?;
+                        value = value * 16 + digit;
+                    }
+                    if value > 127 {
+                        return Err("Str requires ASCII characters");
+                    }
+                    value as u8
+                }
+                _ => decode_escape(escape).ok_or("unsupported string escape")?,
+            };
+            bytes.push(decoded);
         } else {
             bytes.push(byte);
         }

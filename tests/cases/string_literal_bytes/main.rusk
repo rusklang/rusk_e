@@ -1,0 +1,5 @@
+let s = "a\u0000b";
+wt s;
+wt '\0';
+wt s.len(), if let "\u0061\u0000\u0062" = s { true } else { false };
+wt "\/".len(), "\b"[0] == Char(8), "\f"[0] == Char(12), "\u007F"[0] == Char(127);

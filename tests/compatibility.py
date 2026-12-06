@@ -8,6 +8,8 @@ from pathlib import Path
 import re
 import subprocess
 
+from regression_inventory import regression_rows
+
 ROOT = Path(__file__).resolve().parent.parent
 INVENTORY = ROOT / "compatibility/0.1.1"
 REVISION = "053343c923d511be2cb94cc07d18a0c5c71cb151"
@@ -129,7 +131,12 @@ def verification_table(reference):
                     atcoder=128, atcoder_samples=377)
     if counts != expected:
         raise RuntimeError(f"unexpected verification inventory: {counts}")
-    return {"verification.tsv": table(("group", "source", "problem", "samples"), targets)}
+    samples = [row[1] for row in targets if row[0] == "atcoder"]
+    return {
+        "verification.tsv": table(("group", "source", "problem", "samples"), targets),
+        "regression-cases.tsv": table(("case", "group", "suite", "selection", "sample_source"),
+                                      regression_rows(reference, samples)),
+    }
 
 
 def inventory_from(reference):
@@ -158,6 +165,7 @@ def report():
         "operators": read_keys("operators.tsv", "syntax"),
         "features": read_keys("feature-reference.tsv", "source"),
         "verification": read_keys("verification.tsv", "source"),
+        "regressions": read_keys("regression-cases.tsv", "case"),
     }
     evidence = json.loads(EVIDENCE.read_text())
     for section, entries in evidence.items():
@@ -171,11 +179,21 @@ def report():
             paths = record.get("tests", [])
             if not paths or not all((ROOT / path).is_file() for path in paths):
                 raise RuntimeError(f"{section}/{key}: missing test evidence")
+    # Each generated AtCoder test runs exactly its task's pinned official samples.
+    # Its assertions (exit, empty stderr, token equality) are checked by judge_samples.py.
+    regressions = evidence.setdefault("regressions", {})
+    with (INVENTORY / "regression-cases.tsv").open(newline="", encoding="utf-8") as file:
+        for row in csv.DictReader(file, delimiter="\t"):
+            solution = evidence.get("verification", {}).get(row["sample_source"], {})
+            if "tests/judge_samples.py" in solution.get("tests", []):
+                regressions.setdefault(row["case"], {"status": "equivalent"})
     for section, keys in tables.items():
         entries = evidence.get(section, {})
         print_counts(section, keys, entries)
         if section == "stdlib":
             filename, key, group = "stdlib.tsv", "id", "visibility"
+        elif section == "regressions":
+            filename, key, group = "regression-cases.tsv", "case", "group"
         elif section == "verification":
             filename, key, group = "verification.tsv", "source", "group"
         else:
@@ -205,7 +223,7 @@ def main():
                 elif target.read_bytes() != content.encode("utf-8"):
                     raise RuntimeError(f"inventory mismatch: {target}")
         report()
-    except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
 
 

@@ -57,11 +57,14 @@ def fixtures(group):
     elif group.name == "io_integer_boundary":
         zeros = b"0" * 40
         yield "long-integers", b" " * 65529 + b"+" + zeros + b"42 -" + zeros + b"7", 0, b"42 -7\n", b""
+        error = f"{group}/main.rusk:1:4: invalid integer input\n".encode()
+        yield "long-invalid", zeros + b"x", 1, b"", error
+    elif group.name == "io_integer_edge":
         for index, (token, message) in enumerate([
             (b"9223372036854775808", "integer input out of range"),
             (b"-9223372036854775809", "integer input out of range"),
             (b"+", "invalid integer input"), (b"--1", "invalid integer input"),
-            (b"12x", "invalid integer input"), (zeros + b"x", "invalid integer input"),
+            (b"12x", "invalid integer input"),
             (b"", "unexpected EOF"),
         ]):
             error = f"{group}/main.rusk:1:4: {message}\n".encode()
@@ -167,7 +170,6 @@ def fixtures(group):
             error = f"{group}/main.rusk:1:12: invalid boolean input\n".encode()
             yield name, b"0 " + token, 1, b"", error
     elif group.name == "mixed_input":
-        yield "crlf", b"12 remaining\r\n  X tail\nlast", 0, b"12  remaining X  tail last\n", b""
         yield "empty-lines", b"0\r\nA\r\n\r\n", 0, b"0  A  \n", b""
     elif group.name == "token_then_line":
         yield "embedded-nul", b"abc\t\x00x\r\nend\r", 0, b"abc 3 3\n\t\x00x end", b""
@@ -297,8 +299,8 @@ def compare_regressions(rusk, work, reference_root):
     source_cpp = work / "io.cpp"
     programs = [work / name for name in ("io-old", "io-llvm-o0", "io-llvm-o2", "io-cpp")]
     total = 0
-    for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "read_existing", "block_control",
-                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "let_else", "option_guards", "option_patterns", "option_values", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "scalar_math"):
+    for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "io_integer_edge", "read_existing", "block_control",
+                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "let_else", "pattern_scope_migration", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "scalar_math"):
         group = CASES / name
         source = group / "main.rusk"
         original = reference_root / "tests/fixtures/language/control_flow.rusk" if name == "block_control" else source.resolve()

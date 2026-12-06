@@ -2423,6 +2423,15 @@
         "examples/atcoder/abc/abc191/abc191_b.rusk",
         "tests/judge_samples.py"
       ]
+    },
+    "tests/enums.rs": {
+      "status": "partial",
+      "note": "if let のスコープとラベル付き脱出を旧版と比較し、束縛のコピーによる出力差を記録。一般の enum は未移植。",
+      "tests": [
+        "tests/cases/pattern_scope_migration/main.rusk",
+        "tests/cases/pattern_scope_migration/v0.1/default.out",
+        "tests/verify.py"
+      ]
     }
   },
   "operators": {
@@ -3099,6 +3108,120 @@
       "tests": [
         "tests/cases/let_else/main.rusk",
         "src/compiler.rs"
+      ]
+    }
+  },
+  "regressions": {
+    "tests/buffered_io.rs::flushed_query_is_readable_before_the_next_reply": {
+      "status": "equivalent",
+      "note": "標準入力を開いたまま質問の行を読み取ってから返答を送る。2 回の読み書きと終了時の出力を各バックエンドで検証。",
+      "tests": [
+        "tests/cases/explicit_flush/main.rusk",
+        "tests/run.sh"
+      ]
+    },
+    "tests/buffered_io.rs::input_tokens_and_output_cross_buffer_boundaries": {
+      "status": "equivalent",
+      "note": "65530 個の空白の後で i64 最大値、131100 バイトのトークン、i64 最小値を読み、出力全体をバイト比較。",
+      "tests": [
+        "tests/cases/io_token_boundary/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/buffered_io.rs::integer_tokens_can_exceed_the_stack_buffer": {
+      "status": "equivalent",
+      "note": "40 桁のゼロ詰めを含む正負の整数と不正な末尾を、LLVM -O0/-O2 と C++20 で検証。",
+      "tests": [
+        "tests/cases/io_integer_boundary/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/buffered_io.rs::invalid_tokens_at_buffer_edges_are_located": {
+      "status": "equivalent",
+      "note": "元と同じ整数1個の入出力を使い、正常なゼロと 65530 個の空白に続く6種のエラーを確認。終了値・空の stdout・1:4 の診断を照合。",
+      "tests": [
+        "tests/cases/io_integer_edge/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/buffered_io.rs::token_character_and_line_input_share_one_buffer": {
+      "status": "equivalent",
+      "note": "旧版の CRLF と末尾改行なしの入力、NUL を含む文字列と Char の出力をバイト単位で照合。",
+      "tests": [
+        "tests/cases/mixed_input/main.rusk",
+        "tests/cases/mixed_input/reference_crlf.in",
+        "tests/cases/string_literal_bytes/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/conditional_expressions.rs::documented_example_runs_and_unwrap_reports_operator_position": {
+      "status": "partial",
+      "note": "空の Option から取り出した位置とエラーを照合。旧言語の features.rusk 全体は未移植。",
+      "tests": [
+        "tests/cases/option_unwrap_error/main.rusk",
+        "tests/cases/option_unwrap_error/postfix.err"
+      ]
+    },
+    "tests/conditional_expressions.rs::let_else_binds_in_the_enclosing_scope_after_a_successful_match": {
+      "status": "partial",
+      "note": "型注釈、return、continue、コピー束縛、失敗時の外側の名前を検証。初期化ブロック内の return は未移植。",
+      "tests": [
+        "tests/cases/let_else/main.rusk"
+      ]
+    },
+    "tests/conditional_expressions.rs::let_else_rejects_fallthrough_and_keeps_bindings_out_of_the_failure_branch": {
+      "status": "partial",
+      "note": "失敗側の継続とパターン名の誤参照を診断。fixed・readonly のケースは未移植。",
+      "tests": [
+        "src/compiler.rs"
+      ]
+    },
+    "tests/conditional_expressions.rs::pattern_guards_short_circuit_and_keep_successful_bindings": {
+      "status": "partial",
+      "note": "失敗時の短絡、成功側だけの名前束縛を検証。旧版の全ガード式の組み合わせには未対応。",
+      "tests": [
+        "tests/cases/option_guards/main.rusk"
+      ]
+    },
+    "tests/enums.rs::if_let_bindings_are_cleaned_up_within_the_branch": {
+      "status": "migration",
+      "note": "ラベル付き脱出後の値を検証。束縛を更新すると共有する旧版では 4, 4、コピーする ε では 3, 3 を出力。",
+      "tests": [
+        "tests/cases/pattern_scope_migration/main.rusk",
+        "tests/cases/pattern_scope_migration/v0.1/default.out",
+        "tests/verify.py"
+      ]
+    },
+    "tests/patterns.rs::for_let_filters_elements_and_preserves_sharing_and_loop_exits": {
+      "status": "partial",
+      "note": "要素の選別、ガード、ループの else・脱出を検証。共有ペイロードを含む旧版の全ケースは未移植。",
+      "tests": [
+        "tests/cases/option_guards/main.rusk",
+        "tests/cases/option_patterns/main.rusk"
+      ]
+    },
+    "tests/patterns.rs::if_let_statements_expressions_scopes_and_sharing": {
+      "status": "partial",
+      "note": "Option の文・式で外側と内側の名前、成功時の値を照合。旧版の一般の enum と共有を含む全ケースは未移植。",
+      "tests": [
+        "tests/cases/option_guards/main.rusk",
+        "tests/cases/option_patterns/main.rusk",
+        "tests/cases/pattern_scope_migration/main.rusk"
+      ]
+    },
+    "tests/patterns.rs::nested_enum_tuple_struct_and_literal_patterns": {
+      "status": "partial",
+      "note": "入れ子の Option と整数・文字・文字列・真偽値のリテラルを検証。ユーザー定義 enum・タプル・構造体のパターンは未移植。",
+      "tests": [
+        "tests/cases/option_patterns/main.rusk",
+        "tests/cases/string_literal_bytes/main.rusk"
+      ]
+    },
+    "tests/patterns.rs::while_let_rechecks_once_per_iteration_with_else_and_labeled_exits": {
+      "status": "partial",
+      "note": "入力消費回数、条件が偽のときの else、ラベル付き break・continue を検証。旧版のブロック式を含むケースは未移植。",
+      "tests": [
+        "tests/cases/option_guards/main.rusk"
       ]
     }
   }

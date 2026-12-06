@@ -1,0 +1,8 @@
+let value = 3;
+if let Some(n) = Some(value) { n += 1; }
+outer: loop {
+    if let Some(n) = Some(value) {
+        while true { wt n; break outer; }
+    }
+}
+wt value;

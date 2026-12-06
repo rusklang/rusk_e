@@ -921,6 +921,16 @@ mod tests {
         for (source, message) in [
             (r#"wt "あ";"#, "Str requires ASCII characters"),
             (r#"wt "\q";"#, "unsupported string escape"),
+            (
+                r#"wt "\u004";"#,
+                r"expected four hexadecimal digits after \u",
+            ),
+            (
+                r#"wt "\u00xz";"#,
+                r"expected four hexadecimal digits after \u",
+            ),
+            (r#"wt "\u0080";"#, "Str requires ASCII characters"),
+            (r#"wt "\uD800\uDC00";"#, "Str requires ASCII characters"),
             (r#"wt "abc"[true];"#, "expected Int"),
             (
                 r#"wt "abc"[0] == 1;"#,
