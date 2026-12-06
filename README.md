@@ -393,6 +393,10 @@ RUSK_LEGACY=/path/to/rusk-0.1.1 target/release/rusk --compat=0.1 compile main.ru
 
 `lib/algorithms/permutation.rusk` の `argsort(a)` は、値の昇順に並べた元の添字を返します。同じ値の添字は元の順序を保ちます。`inverse_permutation(p)` は 0 始まりの逆置換を返します。`a.reverse_range(left, right)` は半開区間を反転します。`a.next_permutation()` と `a.prev_permutation()` は配列を辞書順で次・前の順列に更新します。端に達するともう一方の端に戻して `false` を返します。
 
+`for row in permutations([2, 1, 1]) { wt row; }` は `1 1 2`、`1 2 1`、`2 1 1` を順に出力します。各回に独立した配列を返し、途中で `break` できます。空配列にも順列が 1 個あります。
+
+独自型を `for` で走査するには、走査元を受け取ってカーソルを返す `__iter__`、カーソルを受け取って `Bool` を返す `__iter_has_next__`、次の要素を返す `__iter_next__` を定義します。ループは最初に `__iter__` を 1 回呼び、返されたカーソルを保持します。位置を進める仮引数には `ref` を付けます。`for row in it` は順列カーソルのコピーを走査し、`__iter_next__(it)` は指定したカーソルを進めます。
+
 `lib/dp/longest-increasing-subsequence.rusk` は、比較できる要素の配列に対して `longest_increasing_subsequence(values, strict)` で全体の最長長、`longest_increasing_subsequence_lengths(values, strict)` で各位置を末尾とする最長長、`longest_increasing_subsequence_restore(values, strict)` で最長部分列の添字を返します。第2引数を省くか `true` を渡すと狭義単調増加、`false` を渡すと非減少です。
 
 `lib/graph/tree-queries.rusk` は整数配列の隣接リストで、根付き木の探索、最小共通祖先、祖先や経路上の頂点への移動を提供します。経路の範囲を外れる移動は `-1` を返します。`lib/graph/dijkstra.rusk` の `dijkstra_int` は、同じ隣接リストで非負の辺重みを扱い、距離と直前の頂点を参照引数に書き込みます。到達不能な頂点は `-1` です。距離の加算が `Int` の範囲を超えると実行時エラーになります。

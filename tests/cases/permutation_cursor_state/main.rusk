@@ -1,0 +1,10 @@
+let it = permutations([3, 2, 1]);
+let independent = __copy__(it);
+wt __iter_has_next__(it), it.available, it.busy, it.values;
+for item in it { wt item; break; }
+wt __iter_next__(it), __iter_next__(independent);
+let saved = __iter_next__(it);
+saved[0] = 99;
+wt it.values, saved;
+let large = permutations([14,13,12,11,10,9,8,7,6,5,4,3,2,1]);
+for item in large { wt item[0], item[-1]; break; }

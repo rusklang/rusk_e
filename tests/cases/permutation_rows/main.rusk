@@ -1,0 +1,10 @@
+in cases: Int;
+rep cases {
+    in n: Int, values(n): Vec<Int>;
+    let count = 0;
+    for row in permutations(values) {
+        wt row;
+        count += 1;
+    }
+    wt count;
+}

@@ -5,6 +5,7 @@ mod type_declarations;
 use calls::{ResolvedCall, lower_call};
 mod functions;
 mod generics;
+mod iteration;
 mod matches;
 mod patterns;
 mod readers;
@@ -15,7 +16,7 @@ use patterns::{lower_pattern, lower_test};
 
 use self::functions::{Signatures, collect_signatures, lower_functions};
 use self::generics::{TypeBindings, resolve_type};
-use super::{ComparisonOp, ForSource, IntegerOp, LocalId, Program, Statement, Type, Value};
+use super::{ComparisonOp, IntegerOp, LocalId, Program, Statement, Type, Value};
 use crate::{
     source::SourceFiles,
     syntax::{
@@ -485,48 +486,8 @@ fn lower_block<'ast>(
                 body,
                 else_block,
             } => {
-                let (source, element) = match source.as_ref() {
-                    ast::ForSource::Range {
-                        start,
-                        end,
-                        step,
-                        reverse,
-                    } => {
-                        let mut bound = |expr: &ast::Expression, message| {
-                            let value = lower_expression(expr, bindings, locals, context)?;
-                            if value.ty(locals) != Type::Int {
-                                return Err(expr.position().diagnostic(sources, message));
-                            }
-                            Ok(value)
-                        };
-                        let start = bound(start, "range start must be Int")?;
-                        let end = bound(end, "range end must be Int")?;
-                        let step = step
-                            .as_ref()
-                            .map(|expr| {
-                                bound(expr, "range step must be Int")
-                                    .map(|value| (value, expr.position()))
-                            })
-                            .transpose()?;
-                        (
-                            ForSource::Range {
-                                start,
-                                end,
-                                step,
-                                reverse: *reverse,
-                            },
-                            Type::Int,
-                        )
-                    }
-                    ast::ForSource::Sequence(expr) => {
-                        let value = lower_expression(expr, bindings, locals, context)?;
-                        let element = value.ty(locals).sequence_element().ok_or_else(|| {
-                            expr.position()
-                                .diagnostic(sources, "for expects a range, vector or Str")
-                        })?;
-                        (ForSource::Sequence(value), element)
-                    }
-                };
+                let (iteration, element) =
+                    iteration::lower(source, bindings, locals, context, &mut statements)?;
                 let destination = LocalId(locals.len());
                 locals.push(element);
                 let body = match binding {
@@ -564,12 +525,11 @@ fn lower_block<'ast>(
                         }]
                     }
                 };
-                Statement::For {
+                iteration.finish(
                     destination,
-                    source,
                     body,
-                    else_block: lower_block(else_block, bindings, locals, context)?,
-                }
+                    lower_block(else_block, bindings, locals, context)?,
+                )
             }
             ast::Statement::Break(position, label) => {
                 Statement::Break(jump_depth(context, *position, label.as_ref(), "break")?)

@@ -388,7 +388,7 @@ mod tests {
             ),
             (
                 "for i in 5 {}",
-                "example.rusk:1:10: for expects a range, vector or Str",
+                "example.rusk:1:10: for requires a matching '__iter__' for Int",
             ),
             (
                 "for c in \"a\" {} else { wt c; }",
@@ -408,6 +408,37 @@ mod tests {
             ),
         ] {
             assert_eq!(transpile(source, path).unwrap_err(), expected);
+        }
+    }
+
+    #[test]
+    fn diagnoses_incomplete_iterator_protocols() {
+        let path = Path::new("cursor.rusk");
+        let start = "fn __iter__(x: Int) -> Int { return x; }";
+        for (hooks, expected) in [
+            ("fn __iter__(x: Int) {}", "'__iter__' must return a value"),
+            (
+                "fn __iter__(ref x: Int) -> Int { return x; }",
+                "must be a variable for a 'ref' parameter",
+            ),
+            (start, "for requires a matching '__iter_has_next__' for Int"),
+            (
+                &format!("{start} fn __iter_has_next__(x: Int) -> Int {{ return x; }}"),
+                "'__iter_has_next__' must return Bool",
+            ),
+            (
+                &format!("{start} fn __iter_has_next__(x: Int) -> Bool {{ return false; }}"),
+                "for requires a matching '__iter_next__' for Int",
+            ),
+            (
+                &format!(
+                    "{start} fn __iter_has_next__(x: Int) -> Bool {{ return false; }} fn __iter_next__(x: Int) {{}}"
+                ),
+                "'__iter_next__' must return a value",
+            ),
+        ] {
+            let diagnostic = transpile(&format!("{hooks} for i in 3 {{}}"), path).unwrap_err();
+            assert!(diagnostic.contains(expected), "{diagnostic}");
         }
     }
 

@@ -1,0 +1,32 @@
+struct Source { limit: Int; starts: Int; }
+struct Cursor { n: Int; limit: Int; checks: Int; }
+fn __iter__(ref source: Source) -> Cursor {
+    source.starts += 1;
+    return Cursor {n: 0, limit: source.limit, checks: 0};
+}
+fn __iter_has_next__(ref cursor: Cursor) -> Bool {
+    cursor.checks += 1;
+    return cursor.n < cursor.limit;
+}
+fn __iter_next__(ref cursor: Cursor) -> (Int, Int) {
+    cursor.n += 1;
+    return (copy(cursor.n), copy(cursor.checks));
+}
+let source = Source {limit: 4, starts: 0};
+let values: Vec<(Int, Int)> = [];
+outer: for (i, checks) in source {
+    if i == 2 { continue outer; }
+    values.push_back((i, checks));
+    if i == 3 { break outer; }
+} else { wt "unexpected"; }
+wt values, source.starts;
+for let (2, checks) in source { wt checks; } else { wt source.starts; }
+source.limit = 0;
+for value in source { wt value; } else { wt "empty", source.starts; }
+fn make(ref count: Int) -> Permutations<Int> {
+    count += 1;
+    return permutations([2, 1]);
+}
+let count = 0;
+for p in make(count) { wt p; }
+wt count;

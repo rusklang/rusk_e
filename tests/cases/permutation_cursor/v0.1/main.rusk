@@ -1,0 +1,7 @@
+let input:=[2,1,1];let it:=permutations(input);let saved:Vec<Vec<Int>>:=[];
+for p in it {saved.push_back(p);wt p;}
+wt input,saved.len();saved[0][0]=9;wt saved[1];
+let empty:Vec<Int>:=[];wt permutations(empty).to_vec().len();
+let a:=[1,2,3];wt next_permutation(a),a;wt prev_permutation(a),a;wt prev_permutation(a),a;
+let original:=permutations([1,2,3]);__iter_next__(original);let detached=original;
+wt __iter_next__(original),__iter_next__(detached);

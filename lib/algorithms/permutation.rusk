@@ -86,3 +86,45 @@ fn advance_permutation<T>(ref values: Vec<T>, backward: Bool) -> Bool {
 
 fn next_permutation<T>(ref values: Vec<T>) -> Bool { return advance_permutation(values, false); }
 fn prev_permutation<T>(ref values: Vec<T>) -> Bool { return advance_permutation(values, true); }
+
+/// 辞書順で次に返す順列を保持します。
+struct Permutations<T> {
+    values: Vec<T>;
+    available: Bool;
+    busy: Bool;
+}
+
+fn permutations<T>(values: Vec<T>) -> Permutations<T> {
+    let initial = values;
+    initial.sort();
+    return Permutations::<T> {values: initial, available: true, busy: false};
+}
+
+fn __iter__<T>(it: Permutations<T>) -> Permutations<T> { return it; }
+
+fn __iter_has_next__<T>(it: Permutations<T>) -> Bool {
+    assert(!it.busy);
+    return it.available;
+}
+
+fn __iter_next__<T>(ref it: Permutations<T>) -> Vec<T> {
+    assert(!it.busy && it.available);
+    it.busy = true;
+    let result = it.values;
+    let next = it.values;
+    it.available = next_permutation(next);
+    it.values = next;
+    it.busy = false;
+    return result;
+}
+
+fn __copy__<T>(it: Permutations<T>) -> Permutations<T> {
+    assert(!it.busy);
+    return it;
+}
+
+fn to_vec<T>(it: Permutations<T>) -> Vec<Vec<T>> {
+    let values: Vec<Vec<T>> = [];
+    for item in it { values.push_back(item); }
+    return values;
+}

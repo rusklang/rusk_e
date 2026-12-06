@@ -2408,6 +2408,96 @@
         "tests/cases/rectangle_fields/main.rusk",
         "tests/cases/rectangle_errors/main.rusk"
       ]
+    },
+    "api-stdlib-44a288e50661b1ff": {
+      "status": "migration",
+      "note": "順列を遅延列挙。反復状態・出力は独立したコピー、明示的な __iter_next__ は ref で進む。空入力、重複、途中終了、使い切り、busy の診断を検証。",
+      "tests": [
+        "lib/algorithms/permutation.rusk",
+        "tests/cases/permutation_cursor/main.rusk",
+        "tests/cases/permutation_rows/main.rusk",
+        "tests/cases/permutation_cursor_state/main.rusk",
+        "tests/cases/permutation_cursor_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-575b4bed70811945": {
+      "status": "migration",
+      "note": "順列を遅延列挙。反復状態・出力は独立したコピー、明示的な __iter_next__ は ref で進む。空入力、重複、途中終了、使い切り、busy の診断を検証。",
+      "tests": [
+        "lib/algorithms/permutation.rusk",
+        "tests/cases/permutation_cursor/main.rusk",
+        "tests/cases/permutation_rows/main.rusk",
+        "tests/cases/permutation_cursor_state/main.rusk",
+        "tests/cases/permutation_cursor_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-59b6c7507e180e98": {
+      "status": "migration",
+      "note": "順列を遅延列挙。反復状態・出力は独立したコピー、明示的な __iter_next__ は ref で進む。空入力、重複、途中終了、使い切り、busy の診断を検証。",
+      "tests": [
+        "lib/algorithms/permutation.rusk",
+        "tests/cases/permutation_cursor/main.rusk",
+        "tests/cases/permutation_rows/main.rusk",
+        "tests/cases/permutation_cursor_state/main.rusk",
+        "tests/cases/permutation_cursor_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-5de94d62ac1488f2": {
+      "status": "migration",
+      "note": "順列を遅延列挙。反復状態・出力は独立したコピー、明示的な __iter_next__ は ref で進む。空入力、重複、途中終了、使い切り、busy の診断を検証。",
+      "tests": [
+        "lib/algorithms/permutation.rusk",
+        "tests/cases/permutation_cursor/main.rusk",
+        "tests/cases/permutation_rows/main.rusk",
+        "tests/cases/permutation_cursor_state/main.rusk",
+        "tests/cases/permutation_cursor_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-735e6b01d6ea02f7": {
+      "status": "migration",
+      "note": "順列を遅延列挙。反復状態・出力は独立したコピー、明示的な __iter_next__ は ref で進む。空入力、重複、途中終了、使い切り、busy の診断を検証。",
+      "tests": [
+        "lib/algorithms/permutation.rusk",
+        "tests/cases/permutation_cursor/main.rusk",
+        "tests/cases/permutation_rows/main.rusk",
+        "tests/cases/permutation_cursor_state/main.rusk",
+        "tests/cases/permutation_cursor_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-c28cd55937a08b04": {
+      "status": "migration",
+      "note": "順列を遅延列挙。反復状態・出力は独立したコピー、明示的な __iter_next__ は ref で進む。空入力、重複、途中終了、使い切り、busy の診断を検証。",
+      "tests": [
+        "lib/algorithms/permutation.rusk",
+        "tests/cases/permutation_cursor/main.rusk",
+        "tests/cases/permutation_rows/main.rusk",
+        "tests/cases/permutation_cursor_state/main.rusk",
+        "tests/cases/permutation_cursor_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-15ddc795bb8d1ea6": {
+      "status": "migration",
+      "note": "保持する順列、次要素の有無、実行中フラグのフィールドに対応。元の状態と独立したコピー、および busy 時の操作エラーを確認。",
+      "tests": [
+        "tests/cases/permutation_cursor_state/main.rusk",
+        "tests/cases/permutation_cursor_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-5b9bcd4f1c5e627e": {
+      "status": "migration",
+      "note": "保持する順列、次要素の有無、実行中フラグのフィールドに対応。元の状態と独立したコピー、および busy 時の操作エラーを確認。",
+      "tests": [
+        "tests/cases/permutation_cursor_state/main.rusk",
+        "tests/cases/permutation_cursor_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-abe6b6806e04313b": {
+      "status": "migration",
+      "note": "保持する順列、次要素の有無、実行中フラグのフィールドに対応。元の状態と独立したコピー、および busy 時の操作エラーを確認。",
+      "tests": [
+        "tests/cases/permutation_cursor_state/main.rusk",
+        "tests/cases/permutation_cursor_errors/main.rusk"
+      ]
     }
   },
   "verification": {
@@ -4643,7 +4733,7 @@
     },
     "docs/reference/control-flow.md:29": {
       "status": "partial",
-      "note": "整数範囲、入れ子を含む配列、Str の for と while に対応。0.2 の要素走査は開始時点の値をコピーし、元の要素の更新には添字を使う。共有、構造変更の診断、パターン走査、範囲値には差がある。",
+      "note": "整数範囲、配列、Str の for と while、および __iter__・__iter_has_next__・__iter_next__ による独自型の走査に対応。配列とカーソルはコピーし、反復状態の更新には ref を使う。旧版の共有と範囲値には差がある。",
       "tests": [
         "tests/cases/sequence_iteration/main.rusk",
         "tests/cases/sequence_iteration_copy/main.rusk",
@@ -4651,7 +4741,9 @@
         "tests/verify.py",
         "tests/cases/scalar_vectors/main.rusk",
         "tests/cases/vector_type_inference/main.rusk",
-        "tests/cases/nested_vectors/main.rusk"
+        "tests/cases/nested_vectors/main.rusk",
+        "src/hir/lower/iteration.rs",
+        "tests/cases/iterator_protocol/main.rusk"
       ]
     },
     "docs/reference/index.md:98": {
@@ -5055,6 +5147,25 @@
         "tests/cases/rectangle_snapshots/main.rusk",
         "tests/cases/rectangle_fields/main.rusk",
         "tests/cases/rectangle_errors/main.rusk"
+      ]
+    },
+    "docs/library/extended.md:5": {
+      "status": "partial",
+      "note": "辞書順の順列、逆置換、前後に進む操作、遅延列挙に対応。カスタム比較関数を値で渡す API は未移植。",
+      "tests": [
+        "lib/algorithms/permutation.rusk",
+        "tests/cases/permutation_cursor/main.rusk",
+        "tests/cases/permutation_rows/main.rusk",
+        "tests/cases/permutation_cursor_state/main.rusk",
+        "tests/cases/permutation_cursor_errors/main.rusk"
+      ]
+    },
+    "docs/reference/closures.md:143": {
+      "status": "partial",
+      "note": "独自カーソルと順列カーソルは値として独立にコピーする。0.1 の共有カーソルとの差を同じ入力で比較。クロージャーの捕捉環境は未対応。",
+      "tests": [
+        "tests/cases/permutation_cursor_state/main.rusk",
+        "tests/cases/iterator_protocol/main.rusk"
       ]
     }
   },
@@ -5646,6 +5757,15 @@
       "note": "不揃いの入力と範囲外の長方形で検証。旧版と ε の診断位置を個別に記録。元の複合テスト全体は未移植。",
       "tests": [
         "tests/cases/rectangle_errors/main.rusk"
+      ]
+    },
+    "tests/standard_expansion.rs::permutation_enumeration_is_lazy_independent_and_unique": {
+      "status": "migration",
+      "note": "元の回帰ソースの期待出力を LLVM -O0/-O2・C++20 と旧版で照合。ε の移植で := は = とする。",
+      "tests": [
+        "tests/cases/permutation_cursor/main.rusk",
+        "tests/cases/permutation_cursor/v0.1/main.rusk",
+        "tests/verify.py"
       ]
     }
   }
