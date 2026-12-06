@@ -292,13 +292,17 @@ def generated_input(name, rng):
     return f"{height} {width}\n" + "".join("".join(row) + "\n" for row in rows)
 
 
-def compare_ports(rusk, work, reference_root):
+def reference_compiler(reference_root):
     revision = command(
         "git", "-C", reference_root, "rev-parse", "HEAD", capture_output=True, text=True
     ).stdout.strip()
     if revision != REFERENCE:
         raise RuntimeError(f"Expected rusk_c revision {REFERENCE}, found {revision}")
-    original_compiler = reference_root / "target/release/rusk"
+    return reference_root / "target/release/rusk"
+
+
+def compare_ports(rusk, work, reference_root):
+    original_compiler = reference_compiler(reference_root)
     cpp = work / "reference.cpp"
     legacy_cpp = work / "compat.cpp"
     old, new, unoptimized = (work / name for name in ("reference", "epsilon", "epsilon-o0"))
@@ -494,35 +498,52 @@ def digest(path):
         return hashlib.file_digest(file, "sha256").digest()
 
 
-def benchmark(rusk, work):
+def benchmark(rusk, work, reference):
     command(CLANG, "--version")
+    old = reference_compiler(reference) if reference else None
+    if old:
+        command(CXX, "--version")
     for name in ("static_range_sum", "binary_search", "grid_bfs"):
         stdin, expected, output, memory = (work / name for name in ("input", "expected", "output", "rss"))
         with stdin.open("w") as data, expected.open("w") as answers:
             dimensions = benchmark_input(name, data, answers)
         target = digest(expected)
-        program = {flag: work / flag[1:] for flag in ("-O0", "-O2")}
-        for flag, executable in program.items():
-            command(rusk, "compile", flag, CASES / name / "main.rusk", "-o", executable)
-        measurements = {flag: [] for flag in program}
+        source = CASES / name / "main.rusk"
+        program = {}
+        for flag in ("-O0", "-O2"):
+            executable = work / flag[1:]
+            command(rusk, "compile", flag, source, "-o", executable)
+            program["LLVM " + flag] = executable
+        if old:
+            cpp = work / "program.cpp"
+            for label, compiler_command in (
+                ("epsilon C++20", (rusk, "transpile", source, "--target", "cpp")),
+                ("0.1.1 C++20", (old, "compile", reference / PORTS[name])),
+            ):
+                command(*compiler_command, "-o", cpp)
+                executable = work / label
+                command(CXX, "-std=c++20", "-O2", cpp, "-o", executable)
+                program[label] = executable
+        measurements = {label: [] for label in program}
+        labels = list(program)
         for repeat in range(6):
-            flags = tuple(program) if repeat % 2 == 0 else tuple(reversed(program))
-            for flag in flags:
+            start = repeat % len(labels)
+            for label in labels[start:] + labels[:start]:
                 with stdin.open("rb") as data, output.open("wb") as answers:
                     started = perf_counter()
                     subprocess.run(
-                        ["/usr/bin/time", "-o", memory, "-f", "%M", program[flag]],
+                        ["/usr/bin/time", "-o", memory, "-f", "%M", program[label]],
                         stdin=data, stdout=answers, check=True,
                     )
                     elapsed = perf_counter() - started
                 if digest(output) != target:
-                    raise RuntimeError(f"{name} ({flag}) returned incorrect output")
+                    raise RuntimeError(f"{name} ({label}) returned incorrect output")
                 if repeat:
-                    measurements[flag].append((elapsed * 1000, int(memory.read_text()) / 1024))
+                    measurements[label].append((elapsed * 1000, int(memory.read_text()) / 1024))
         print(f"{name} ({dimensions})", flush=True)
-        for flag, times in measurements.items():
+        for label, times in measurements.items():
             wall, rss = zip(*times)
-            print(f"  {flag}: {median(wall):.1f} ms, {median(rss):.1f} MiB peak RSS", flush=True)
+            print(f"  {label}: {median(wall):.1f} ms, {median(rss):.1f} MiB peak RSS", flush=True)
 
 
 def main():
@@ -533,10 +554,11 @@ def main():
     sanitizers.add_argument("--backend", choices=("llvm", "cpp"), default="llvm")
     compare = modes.add_parser("compare", help="compare migrated examples with rusk_c 0.1.1")
     compare.add_argument("reference", type=Path, help="reference checkout with target/release/rusk built")
-    modes.add_parser("benchmark", help="compare -O0 and -O2 on three large synthetic inputs")
+    bench = modes.add_parser("benchmark", help="measure executable time and peak RSS on large inputs")
+    bench.add_argument("--reference", type=Path, help="also measure original 0.1.1 solutions and epsilon C++20")
     args = parser.parse_args()
     rusk = args.rusk.resolve()
-    reference = args.reference.resolve() if args.mode == "compare" else None
+    reference = args.reference.resolve() if getattr(args, "reference", None) else None
     os.chdir(ROOT)
     with TemporaryDirectory(prefix="rusk-epsilon-verify-") as directory:
         work = Path(directory)
@@ -548,7 +570,7 @@ def main():
         elif args.mode == "sanitizers":
             validate_programs(rusk, work, args.backend)
         else:
-            benchmark(rusk, work)
+            benchmark(rusk, work, reference)
 
 
 if __name__ == "__main__":
