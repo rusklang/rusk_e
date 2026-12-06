@@ -21,6 +21,7 @@ macro_rules! module {
 }
 
 const MODULES: &[Module] = &[
+    module!("core/objects.rusk"),
     module!("algorithms/aggregate.rusk", "sum_values", "extreme_index"),
     module!("algorithms/find.rusk"),
     module!("algorithms/scalar.rusk"),

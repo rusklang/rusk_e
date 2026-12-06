@@ -975,6 +975,15 @@
         "tests/cases/option_find/main.rusk",
         "lib/algorithms/find.rusk"
       ]
+    },
+    "api-stdlib-0f48ba9cc1e2af55": {
+      "status": "partial",
+      "note": "copy<T> を標準のコピー引数で実装。スカラー・文字列・入れ子の配列・Option を含む配列で独立性を旧版と照合。ユーザー定義型の __copy__ フックは未移植。",
+      "tests": [
+        "lib/core/objects.rusk",
+        "tests/cases/explicit_copy/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "verification": {
@@ -2431,6 +2440,38 @@
         "tests/cases/pattern_scope_migration/main.rusk",
         "tests/cases/pattern_scope_migration/v0.1/default.out",
         "tests/verify.py"
+      ]
+    },
+    "examples/atcoder/abc/abc340/abc340_d.rusk": {
+      "status": "partial",
+      "note": "隣接リストとヒープによる Dijkstra を共有ライブラリで呼び、公式サンプル3件を照合。旧版の Graph 型と Option 距離列の API は未移植。",
+      "tests": [
+        "examples/atcoder/abc/abc340/abc340_d.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/awc/awc0209/awc0209_d.rusk": {
+      "status": "partial",
+      "note": "2列の DP と旧版と同じ法による加算を使い、公式サンプル5件を照合。ModInt998244353 型は未移植。",
+      "tests": [
+        "examples/atcoder/awc/awc0209/awc0209_d.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/awc/awc0209/awc0209_e.rusk": {
+      "status": "partial",
+      "note": "元の copy 呼び出しと閉路走査を維持し、コピー代入で公式サンプル5件を照合。",
+      "tests": [
+        "examples/atcoder/awc/awc0209/awc0209_e.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/awc/awc0210/awc0210_d.rusk": {
+      "status": "partial",
+      "note": "環状の添字と 998244353 を法とする DP を維持し、公式サンプル5件を照合。定数引数の ModInt 型は未移植。",
+      "tests": [
+        "examples/atcoder/awc/awc0210/awc0210_d.rusk",
+        "tests/judge_samples.py"
       ]
     }
   },

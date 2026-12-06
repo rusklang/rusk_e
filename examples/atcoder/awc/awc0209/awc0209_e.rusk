@@ -1,0 +1,65 @@
+// E - Collection Port of a Circular Conveyor Network
+// https://atcoder.jp/contests/awc0209/tasks/awc0209_e
+in n: Int, next(n), loads(n): Vec<Int>;
+let indegree = [0; n];
+for v in 0 .. n {
+    next[v] -= 1;
+    indegree[next[v]] += 1;
+}
+
+let moves = [0; n];
+let ready: Vec<Int> = [];
+for v in 0 .. n {
+    if indegree[v] == 0 {
+        ready.push_back(copy(v));
+    }
+}
+
+// 閉路に着くまでの荷物の総数と移動回数を合流先に加える。
+let head = 0;
+while head < ready.len() {
+    let v = ready[head];
+    head += 1;
+    let to = next[v];
+    moves[to] += moves[v] + loads[v];
+    loads[to] += loads[v];
+    indegree[to] -= 1;
+    if indegree[to] == 0 {
+        ready.push_back(to);
+    }
+}
+
+let answer = 0;
+for start in 0 .. n {
+    if indegree[start] == 0 {
+        continue;
+    }
+
+    // 閉路外の回収口は送り先へ移すと得点が増えるので、閉路上だけを調べる。
+    let v = start;
+    let length = 0;
+    let total_load = 0;
+    let score = 0;
+    loop {
+        indegree[v] = 0;
+        total_load += loads[v];
+        score += moves[v] - length * loads[v];
+        length += 1;
+        v = next[v];
+        if v == start {
+            break;
+        }
+    }
+    // 開始頂点からi番目の他の頂点は、開始頂点へ戻るまでにlength-i回進む。
+    score += length * (total_load - loads[start]);
+    answer = max(answer, score);
+
+    // 回収口を1つ進めると、次の頂点へ流入する荷物の移動回数から一周分を引く。
+    v = next[start];
+    while v != start {
+        score += total_load - length * loads[v];
+        answer = max(answer, score);
+        v = next[v];
+    }
+}
+wt answer;

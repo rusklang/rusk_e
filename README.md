@@ -262,7 +262,7 @@ RUSK_LEGACY=/path/to/rusk-0.1.1 target/release/rusk --compat=0.1 compile main.ru
 
 `assert(condition)` は `Bool` を1個受け取り、偽ならその位置で `assertion failed` と報告して終了します。
 
-整数の `min`・`max`・`abs` と数論関数、配列の `sum`・整列・順列・最長増加部分列、接尾辞配列の `suffix_array`・`lcp_array`、文字列の `z_algorithm`・`longest_common_subsequence`、格子の `grid_shortest_path` はコンパイラーに同梱され、直接呼び出せます。明示的に同梱版と同じソースを `include` した場合はその実ファイルを使います。生成コードには呼び出した標準関数とその依存先が入ります。自作関数と標準関数は同じ名前でオーバーロードできます。引数型と優先順位が同じ候補が残る呼び出しはコンパイルエラーになります。
+明示的にコピーする `copy(value)`、整数の `min`・`max`・`abs` と数論関数、配列の `sum`・整列・順列・最長増加部分列、接尾辞配列の `suffix_array`・`lcp_array`、文字列の `z_algorithm`・`longest_common_subsequence`、格子の `grid_shortest_path` はコンパイラーに同梱され、直接呼び出せます。明示的に同梱版と同じソースを `include` した場合はその実ファイルを使います。生成コードには呼び出した標準関数とその依存先が入ります。自作関数と標準関数は同じ名前でオーバーロードできます。引数型と優先順位が同じ候補が残る呼び出しはコンパイルエラーになります。
 
 `values.sum()` は要素型の初期値から順に加算し、`values.sum(seed)` は指定した値から加算します。整数の途中和が範囲を超えると実行時エラーです。文字列と配列の加算では左から連結します。ε は空配列を初期値にできるため、`[[1, 2], [3]].sum()` の結果は `[1, 2, 3]` です。
 

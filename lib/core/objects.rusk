@@ -1,0 +1,3 @@
+fn copy<T>(value: T) -> T {
+    return value;
+}

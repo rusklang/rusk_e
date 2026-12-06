@@ -1,0 +1,11 @@
+let original = [[1, 2], [3]];
+let duplicate = copy(original);
+duplicate[0][0] = 9;
+wt original[0], duplicate[0];
+let names = [Some("cat"), None::<Str>()];
+let snapshot = names.copy();
+names[0] = Some("dog");
+wt snapshot[0]?!, names[0]?!, snapshot[1].is_none();
+let letters = copy::<Str>("ab");
+letters[0] = 'z';
+wt letters, copy(true), copy('!'), copy(-9);
