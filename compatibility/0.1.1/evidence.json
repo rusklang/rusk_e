@@ -2754,6 +2754,15 @@
         "tests/cases/value_array_set/main.rusk",
         "src/compiler.rs"
       ]
+    },
+    "tests/local_types.rs": {
+      "status": "partial",
+      "note": "型別名のスコープ、型パラメーターとの相互作用、無効な宣言の診断を検証。ローカル構造体、enum、extern の型参照は未対応。",
+      "tests": [
+        "tests/cases/type_aliases/main.rusk",
+        "src/compiler.rs",
+        "tests/verify.py"
+      ]
     }
   },
   "operators": {
@@ -3498,6 +3507,15 @@
         "tests/cases/value_arrays/main.rusk",
         "tests/cases/value_array_set/main.rusk"
       ]
+    },
+    "docs/reference/types.md:205": {
+      "status": "partial",
+      "note": "同じブロックの前方参照、宣言位置での解決、関数の引数・戻り型・型引数、別名と同名の関数に対応。構造体・enum の別名による構築は未移植。",
+      "tests": [
+        "tests/cases/type_aliases/main.rusk",
+        "tests/cases/type_aliases/rows.rusk",
+        "src/compiler.rs"
+      ]
     }
   },
   "regressions": {
@@ -3742,6 +3760,35 @@
       "note": "IntArray の入力と空白区切りの出力、総和を照合。BigInt の入出力は未移植。",
       "tests": [
         "tests/cases/value_arrays/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/local_types.rs::concrete_alias_targets_are_not_captured_by_generic_parameters": {
+      "status": "partial",
+      "note": "Int と Vec を型パラメーター名にした関数でも外側で宣言した Numbers は Vec<Int> として解決する。Holder 構造体を含む経路は未移植。",
+      "tests": [
+        "tests/cases/type_aliases/main.rusk"
+      ]
+    },
+    "tests/local_types.rs::aliases_keep_lexical_bindings_and_support_local_forward_references": {
+      "status": "partial",
+      "note": "ブロック内の前方参照と同名型のシャドーイング、ジェネリック関数内の type Local = T を照合。ローカル構造体・enum は未移植。",
+      "tests": [
+        "tests/cases/type_aliases/main.rusk"
+      ]
+    },
+    "tests/local_types.rs::aliases_share_the_target_type_and_work_as_generic_arguments": {
+      "status": "partial",
+      "note": "別名とその型を同一視してジェネリック関数の型引数に指定できる。旧版の ModInt と値による型引数は未移植。",
+      "tests": [
+        "tests/cases/type_aliases/main.rusk"
+      ]
+    },
+    "tests/local_types.rs::invalid_type_aliases_are_rejected_even_when_unused": {
+      "status": "partial",
+      "note": "循環、未知の型、重複、閉じたスコープからの参照、別名への型引数を診断。構造体との同名宣言は未検証。",
+      "tests": [
+        "src/compiler.rs",
         "tests/verify.py"
       ]
     }

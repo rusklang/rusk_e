@@ -6,12 +6,32 @@ use crate::{
 };
 use std::collections::{HashMap, HashSet};
 
-pub(super) type TypeBindings<'a> = HashMap<&'a str, Type>;
+pub(super) type TypeBindings<'a> = HashMap<&'a str, TypeBinding>;
 
-fn builtin_type(name: &str) -> Option<Type> {
+#[derive(Clone)]
+pub(super) enum TypeBinding {
+    Alias(Type),
+    Parameter(Type),
+}
+
+impl TypeBinding {
+    fn ty(&self) -> &Type {
+        match self {
+            Self::Alias(ty) | Self::Parameter(ty) => ty,
+        }
+    }
+
+    pub(super) fn parameter(&self) -> Option<&Type> {
+        match self {
+            Self::Parameter(ty) => Some(ty),
+            Self::Alias(_) => None,
+        }
+    }
+}
+
+pub(super) fn builtin_type(name: &str) -> Option<Type> {
     match name {
         "Int" => Some(Type::Int),
-        "IntArray" => Some(Type::value_array_of(Type::Int)),
         "Char" => Some(Type::Char),
         "Bool" => Some(Type::Bool),
         "Str" => Some(Type::Str),
@@ -26,10 +46,11 @@ pub(super) fn resolve_type(
 ) -> Result<Type, String> {
     if let Some(element) = &ty.argument {
         let item = resolve_type(element, bindings, sources)?;
-        return Ok(Layer::named(&ty.name.text).wrap(item));
+        return Ok(Layer::of(&ty.name, sources)?.wrap(item));
     }
     bindings
         .get(ty.name.text.as_str())
+        .map(TypeBinding::ty)
         .cloned()
         .or_else(|| builtin_type(&ty.name.text))
         .ok_or_else(|| {
@@ -49,12 +70,16 @@ pub(super) enum Layer {
 }
 
 impl Layer {
-    fn named(name: &str) -> Self {
-        match name {
-            "Option" => Self::Option,
-            "Vec" => Self::Vector,
-            "ValueArray" => Self::ValueArray,
-            _ => unreachable!("grammar accepted unknown container"),
+    fn of(name: &ast::Lexeme, sources: &SourceFiles) -> Result<Self, String> {
+        match name.text.as_str() {
+            "Option" => Ok(Self::Option),
+            "Vec" => Ok(Self::Vector),
+            "ValueArray" => Ok(Self::ValueArray),
+            _ => Err(error(
+                sources,
+                name,
+                format!("type '{}' does not take type arguments", name.text),
+            )),
         }
     }
     fn wrap(self, inner: Type) -> Type {
@@ -84,23 +109,29 @@ impl Pattern {
     fn parse(
         mut ty: &ast::TypeName,
         params: &[ast::Lexeme],
+        aliases: &TypeBindings<'_>,
         sources: &SourceFiles,
     ) -> Result<Self, String> {
         let mut layers = Vec::new();
         while let Some(inner) = &ty.argument {
-            layers.push(Layer::named(&ty.name.text));
+            layers.push(Layer::of(&ty.name, sources)?);
             ty = inner;
         }
         if let Some(index) = params.iter().position(|p| p.text == ty.name.text) {
             return Ok(Self::Parameter { index, layers });
         }
-        let base = builtin_type(&ty.name.text).ok_or_else(|| {
-            error(
-                sources,
-                &ty.name,
-                format!("unknown type '{}'", ty.name.text),
-            )
-        })?;
+        let base = aliases
+            .get(ty.name.text.as_str())
+            .map(TypeBinding::ty)
+            .cloned()
+            .or_else(|| builtin_type(&ty.name.text))
+            .ok_or_else(|| {
+                error(
+                    sources,
+                    &ty.name,
+                    format!("unknown type '{}'", ty.name.text),
+                )
+            })?;
         Ok(Self::Concrete(
             layers.iter().rev().fold(base, |t, l| l.wrap(t)),
         ))
@@ -144,6 +175,7 @@ impl<'ast> Declaration<'ast> {
     pub(super) fn parse(
         function: &'ast ast::Function,
         index: usize,
+        aliases: &TypeBindings<'_>,
         sources: &SourceFiles,
     ) -> Result<Self, String> {
         let mut names = HashSet::new();
@@ -166,7 +198,8 @@ impl<'ast> Declaration<'ast> {
                 ));
             }
         }
-        let parse = |ty: &ast::TypeName| Pattern::parse(ty, &function.type_parameters, sources);
+        let parse =
+            |ty: &ast::TypeName| Pattern::parse(ty, &function.type_parameters, aliases, sources);
         let parameters = function
             .parameters
             .iter()

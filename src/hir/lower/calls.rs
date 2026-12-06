@@ -269,7 +269,11 @@ pub(super) fn lower_call(
             ));
         }
     }
-    let builtin = match context.types.get(name.text.as_str()) {
+    let builtin = match context
+        .types
+        .get(name.text.as_str())
+        .and_then(super::generics::TypeBinding::parameter)
+    {
         Some(Type::Int) => "Int",
         Some(Type::Char) => "Char",
         Some(Type::Bool) => "Bool",

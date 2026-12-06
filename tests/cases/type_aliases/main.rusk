@@ -1,0 +1,26 @@
+type Numbers = Vec<Number>;
+type Number = Int;
+include "rows.rusk";
+fn identity<T>(x: T) -> T {
+    type Local = T;
+    let result: Local = x;
+    return result;
+}
+fn pick<Int, Vec>(numbers: Numbers, x: Int, y: Vec) -> Int {
+    wt numbers, y;
+    return x;
+}
+let rows: Rows = [[4, 3]];
+wt pick(rows[0], "outer", 5);
+{
+    let inner: Later = "local";
+    type Later = Number;
+    type Number = Str;
+    let outer: Numbers = [6, 7];
+    wt inner, identity::<Later>(inner), outer;
+}
+let n: Number = identity::<Number>(9);
+wt n;
+type Answer = Int;
+fn Answer(n: Int) -> Answer { return n + 1; }
+wt Answer(41);

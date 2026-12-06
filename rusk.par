@@ -3,6 +3,12 @@
 %line_comment "//"
 %on TypeColon, TypeArrow %push TYPE
 %on TypeScope %push TYPE_LIST
+%on TypeKeyword %push ALIAS
+%scanner ALIAS {
+    %line_comment "//"
+    %on AliasEquals %push TYPE
+    %on AliasEnd %pop
+}
 %scanner TYPE_LIST {
     %line_comment "//"
     %on TypeOpen, ListComma %push TYPE
@@ -39,13 +45,14 @@ TypeColon: ':';
 TypeArrow: '->';
 TypeName: ContainerType | Identifier;
 ContainerType: ContainerName TypeOpen TypeName TypeClose;
-ContainerName: <TYPE>/(Vec|ValueArray|Option)/ ?= /[^A-Za-z0-9_]/;
+ContainerName: <TYPE>/[_a-zA-Z][_a-zA-Z0-9]*/ ?= /(?:\s|\/\/[^\r\n]*[\r\n])*</;
 TypeOpen: <TYPE, TYPE_LIST>'<';
 TypeClose: <TYPE, TYPE_LIST>'>';
 
 // Statements and their blocks.
 Statement
-    : Declaration
+    : TypeAlias
+    | Declaration
     | Assignment
     | CallStatement
     | Input
@@ -59,6 +66,9 @@ Statement
     | BreakStatement
     | ContinueStatement
     ;
+TypeAlias: TypeKeyword Identifier@name AliasEquals TypeName@target AliasEnd;
+AliasEquals: <ALIAS>/[=]/;
+AliasEnd: <ALIAS>/[;]/;
 Declaration: LetKeyword Pattern [ Annotation ] '=' Expression DeclarationEnd ';';
 DeclarationEnd: [ ElseKeyword Block ];
 Annotation: TypeColon TypeName;
@@ -205,6 +215,7 @@ CallArguments: [ TypeArguments ] '(' [ Arguments ] ')';
 Arguments: Expression { ',' Expression };
 
 // Keywords must end at an identifier boundary.
+TypeKeyword: 'type' ?= /[^A-Za-z0-9_]/;
 RefKeyword: 'ref' ?= /[^A-Za-z0-9_]/;
 IncludeKeyword: 'include' ?= /[^A-Za-z0-9_]/;
 FnKeyword: 'fn' ?= /[^A-Za-z0-9_]/;
@@ -230,4 +241,4 @@ FalseLiteral: 'false' ?= /[^A-Za-z0-9_]/;
 IntLiteral: /[0-9]+/;
 CharLiteral: /'(\\.|[^'\\\r\n])'/;
 StringLiteral: /"(\\.|[^"\\\r\n])*"/;
-Identifier: <INITIAL, TYPE>/[A-Za-z_][A-Za-z0-9_]*/;
+Identifier: <INITIAL, TYPE, ALIAS>/[A-Za-z_][A-Za-z0-9_]*/;

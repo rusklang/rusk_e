@@ -66,7 +66,7 @@ pub(super) fn bundled_path(source: &str) -> Option<&'static str> {
 }
 
 pub(super) fn append(
-    functions: &mut Vec<ast::Function>,
+    program: &mut ast::Program,
     sources: &mut SourceFiles,
     explicit: &HashSet<&'static str>,
 ) -> Result<(), String> {
@@ -78,9 +78,13 @@ pub(super) fn append(
         let cst = syntax::parse_cst(module.source, sources.path(file))?;
         let unit = ast::lower(&cst, file, sources)?;
         for item in unit.items {
+            if let ast::Item::Statement(ast::Statement::TypeAlias(alias)) = item {
+                program.aliases.push(alias);
+                continue;
+            }
             let ast::Item::Function(mut function) = item else {
                 return Err(format!(
-                    "{}: expected a standard function declaration",
+                    "{}: expected a standard function or type alias declaration",
                     module.path
                 ));
             };
@@ -89,7 +93,7 @@ pub(super) fn append(
             } else {
                 ast::FunctionOrigin::Library
             };
-            functions.push(function);
+            program.functions.push(function);
         }
     }
     Ok(())

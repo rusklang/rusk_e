@@ -1,3 +1,4 @@
+mod aliases;
 mod calls;
 use calls::{ResolvedCall, lower_call};
 mod functions;
@@ -20,8 +21,8 @@ use crate::{
 use std::{collections::HashMap, fmt::Display};
 
 pub(crate) fn lower(ast: &ast::Program, sources: &SourceFiles) -> Result<Program, String> {
-    let signatures = collect_signatures(&ast.functions, sources)?;
-    let types = HashMap::new();
+    let types = aliases::scope(&HashMap::new(), ast.aliases.iter(), sources)?;
+    let signatures = collect_signatures(&ast.functions, &types, sources)?;
     let context = Lowering {
         sources,
         signatures: &signatures,
@@ -31,7 +32,7 @@ pub(crate) fn lower(ast: &ast::Program, sources: &SourceFiles) -> Result<Program
     };
     let mut locals = Vec::new();
     let statements = lower_block(&ast.statements, &mut HashMap::new(), &mut locals, &context)?;
-    let functions = lower_functions(&signatures, sources)?;
+    let functions = lower_functions(&signatures, &types, sources)?;
     Ok(Program {
         interactive: ast.interactive,
         locals,
@@ -117,10 +118,30 @@ fn lower_block<'ast>(
     context: &Lowering<'_, '_>,
 ) -> Result<Vec<Statement>, String> {
     let sources = context.sources;
+    let mut aliases = block
+        .iter()
+        .filter_map(|stmt| match stmt {
+            ast::Statement::TypeAlias(alias) => Some(alias),
+            _ => None,
+        })
+        .peekable();
+    let local_types;
+    let nested;
+    let context = if aliases.peek().is_some() {
+        local_types = aliases::scope(context.types, aliases, sources)?;
+        nested = Lowering {
+            types: &local_types,
+            ..context.clone()
+        };
+        &nested
+    } else {
+        context
+    };
     let mut declared = HashMap::new();
     let mut statements = Vec::with_capacity(block.len());
     for statement in block {
         let lowered = match statement {
+            ast::Statement::TypeAlias(_) => continue,
             ast::Statement::Match(m) => Statement::Match(matches::lower_match(
                 m,
                 bindings,

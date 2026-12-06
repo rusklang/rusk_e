@@ -148,6 +148,10 @@ impl Lowering<'_, '_> {
 
     fn lower_statement(&self, statement: &CstStatement<'_>) -> Statement {
         match statement {
+            CstStatement::TypeAlias(item) => Statement::TypeAlias(super::TypeAlias {
+                name: self.lexeme(&item.type_alias.name.identifier),
+                target: self.lower_type_name(&item.type_alias.target),
+            }),
             CstStatement::MatchStatement(node) => {
                 let m = &node.match_statement;
                 Statement::Match(super::Match {

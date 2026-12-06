@@ -342,7 +342,7 @@ def compare_regressions(rusk, work, reference_root):
     programs = [work / name for name in ("io-old", "io-llvm-o0", "io-llvm-o2", "io-cpp")]
     total = 0
     for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "io_integer_edge", "read_existing", "block_control",
-                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "match", "or_patterns", "value_arrays", "ref_migration", "rebind_slots", "ordered_extrema", "integer_extrema_division", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "scalar_math"):
+                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "match", "or_patterns", "value_arrays", "type_aliases", "ref_migration", "rebind_slots", "ordered_extrema", "integer_extrema_division", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "scalar_math"):
         group = CASES / name
         source = group / "main.rusk"
         original = reference_root / "tests/fixtures/language/control_flow.rusk" if name == "block_control" else source.resolve()
@@ -381,8 +381,17 @@ def compare_regressions(rusk, work, reference_root):
     print(f"legacy input and control-flow regressions: {total} cases checked with rusk_c, LLVM -O0/-O2 and C++20", flush=True)
 
 
-def compare_ambiguous_calls(rusk, work, reference_root):
+def compare_compile_failure(rusk, reference_root, source, diagnostic, line=None):
     old = reference_root / "target/release/rusk"
+    location = f"{source}:" if line is None else f"{source}:{line}:"
+    for compiler, mode, ext in [(old, "compile", ".cpp"), (rusk, "transpile", ".ll")]:
+        out = subprocess.run([compiler, mode, source, "-o", source.with_suffix(ext)],
+                             capture_output=True, text=True, timeout=30)
+        if out.returncode == 0 or diagnostic not in out.stderr or location not in out.stderr:
+            raise RuntimeError(f"{compiler}: expected {diagnostic!r} at {location}, got {out.stderr!r}")
+
+
+def compare_ambiguous_calls(rusk, work, reference_root):
     source = work / "ambiguous.rusk"
     cases = [
         ("fn f(a: Int) {} fn f(a: Int) {}", "f(1);", "ambiguous call"),
@@ -394,12 +403,24 @@ def compare_ambiguous_calls(rusk, work, reference_root):
     ]
     for declarations, call, diagnostic in cases:
         source.write_text(f"{declarations}\n{call}\n")
-        for compiler, mode, ext in [(old, "compile", "cpp"), (rusk, "transpile", "ll")]:
-            out = subprocess.run([compiler, mode, source, "-o", work / f"ambiguous.{ext}"],
-                                 capture_output=True, text=True, timeout=30)
-            if out.returncode == 0 or diagnostic not in out.stderr or f"{source}:2:" not in out.stderr:
-                raise RuntimeError(f"{compiler}: expected ambiguity at the call, got {out.stderr!r}")
+        compare_compile_failure(rusk, reference_root, source, diagnostic, line=2)
     print(f"overload diagnostics: {len(cases)} ambiguous calls checked against rusk_c", flush=True)
+
+
+def compare_type_alias_errors(rusk, work, reference_root):
+    source = work / "type_alias.rusk"
+    cases = [
+        ("type A = Vec<B>; type B = A;", "cyclic type alias"),
+        ("type A = Missing;", "unknown type 'Missing'"),
+        ("type A = Int; let a: A<Str> = 1;", "does not take type arguments"),
+        ("type Vec = Int;", "duplicate type"),
+        ("{ type A = Int; type A = Str; }", "duplicate type"),
+        ("{ type A = Int; } let a: A = 1;", "unknown type 'A'"),
+    ]
+    for program, diagnostic in cases:
+        source.write_text(program)
+        compare_compile_failure(rusk, reference_root, source, diagnostic)
+    print(f"type aliases: {len(cases)} invalid programs checked against rusk_c", flush=True)
 
 
 def compare_shared_integer_sources(rusk, work, reference_root):
@@ -566,6 +587,7 @@ def main():
             compare_ports(rusk, work, reference)
             compare_regressions(rusk, work, reference)
             compare_ambiguous_calls(rusk, work, reference)
+            compare_type_alias_errors(rusk, work, reference)
             compare_shared_integer_sources(rusk, work, reference)
         elif args.mode == "sanitizers":
             validate_programs(rusk, work, args.backend)

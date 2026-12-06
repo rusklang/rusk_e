@@ -17,6 +17,7 @@ pub(crate) enum Item {
 
 pub(crate) struct Program {
     pub(crate) interactive: bool,
+    pub(crate) aliases: Vec<TypeAlias>,
     pub(crate) statements: Vec<Statement>,
     pub(crate) functions: Vec<Function>,
 }
@@ -44,7 +45,13 @@ pub(crate) enum OutputMode {
     FlushLine,
 }
 
+pub(crate) struct TypeAlias {
+    pub(crate) name: Lexeme,
+    pub(crate) target: TypeName,
+}
+
 pub(crate) enum Statement {
+    TypeAlias(TypeAlias),
     Block(Vec<Statement>),
     Match(Match<Vec<Statement>>),
     Let {

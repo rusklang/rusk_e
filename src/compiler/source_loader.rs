@@ -20,6 +20,7 @@ pub(super) fn load(source: &str, path: &Path) -> Result<Loaded, String> {
             ast: ast::Program {
                 statements: Vec::new(),
                 functions: Vec::new(),
+                aliases: Vec::new(),
                 interactive: false,
             },
             sources: SourceFiles::default(),
@@ -32,7 +33,7 @@ pub(super) fn load(source: &str, path: &Path) -> Result<Loaded, String> {
     let canonical = path.canonicalize().unwrap_or_else(|_| path.to_owned());
     loader.expand(source, Some(path), canonical)?;
     super::stdlib::append(
-        &mut loader.loaded.ast.functions,
+        &mut loader.loaded.ast,
         &mut loader.loaded.sources,
         &loader.explicit_modules,
     )?;
@@ -77,6 +78,9 @@ impl Loader {
         for item in unit.items {
             match item {
                 ast::Item::Include(path) => self.include(&path)?,
+                ast::Item::Statement(ast::Statement::TypeAlias(alias)) => {
+                    self.loaded.ast.aliases.push(alias)
+                }
                 ast::Item::Statement(statement) => self.loaded.ast.statements.push(statement),
                 ast::Item::Function(function) => self.loaded.ast.functions.push(function),
             }

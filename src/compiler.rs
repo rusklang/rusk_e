@@ -892,6 +892,30 @@ mod tests {
     }
 
     #[test]
+    fn validates_unused_aliases_and_lexical_scope() {
+        for (program, message) in [
+            ("type A = Vec<B>; type B = A;", "cyclic type alias"),
+            ("type A = A;", "cyclic type alias"),
+            ("type A = Missing;", "unknown type 'Missing'"),
+            (
+                "type A = Int; let a: A<Str> = 0;",
+                "does not take type arguments",
+            ),
+            ("type Vec = Int;", "duplicate type"),
+            ("type Count = Int; wt Count(1);", "undefined function"),
+            (
+                "fn f<T>() { type T = Int; wt T(); } f::<Str>();",
+                "undefined function",
+            ),
+            ("{ type A = Int; type A = Str; }", "duplicate type"),
+            ("{ type A = Int; } let a: A = 1;", "unknown type 'A'"),
+        ] {
+            let diagnostic = transpile(program, Path::new("alias.rusk")).unwrap_err();
+            assert!(diagnostic.contains(message), "{program}: {diagnostic}");
+        }
+    }
+
+    #[test]
     fn checks_value_array_types_and_readonly_indices() {
         for (source, message) in [
             ("let a = IntArray(); a[0] = 2;", "readonly copy"),

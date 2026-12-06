@@ -1,4 +1,4 @@
-use super::generics::Declaration;
+use super::generics::{Declaration, TypeBinding, TypeBindings};
 use super::{Lowering, ReturnContext, check_new_binding, error, lower_block};
 use crate::{
     hir::{Function, FunctionId, LocalId, Type, flow},
@@ -88,6 +88,7 @@ impl Signatures<'_> {
 
 pub(super) fn collect_signatures<'ast>(
     functions: &'ast [ast::Function],
+    aliases: &TypeBindings<'ast>,
     sources: &SourceFiles,
 ) -> Result<Signatures<'ast>, String> {
     let mut signatures = Signatures::default();
@@ -103,7 +104,7 @@ pub(super) fn collect_signatures<'ast>(
         names.entry(&function.name.text).or_default().push(index);
         signatures
             .declarations
-            .push(Declaration::parse(function, index, sources)?);
+            .push(Declaration::parse(function, index, aliases, sources)?);
     }
     for decl in &signatures.declarations {
         if decl.concrete() && decl.function.origin == ast::FunctionOrigin::User {
@@ -113,8 +114,9 @@ pub(super) fn collect_signatures<'ast>(
     Ok(signatures)
 }
 
-pub(super) fn lower_functions(
-    signatures: &Signatures<'_>,
+pub(super) fn lower_functions<'ast>(
+    signatures: &Signatures<'ast>,
+    aliases: &TypeBindings<'ast>,
     sources: &SourceFiles,
 ) -> Result<Vec<Function>, String> {
     let mut lowered = Vec::new();
@@ -130,12 +132,14 @@ pub(super) fn lower_functions(
             break;
         };
         let function = signatures.declarations[signature.declaration].function;
-        let types = function
-            .type_parameters
-            .iter()
-            .zip(&signature.types)
-            .map(|(p, t)| (p.text.as_str(), t.clone()))
-            .collect();
+        let mut types = aliases.clone();
+        types.extend(
+            function
+                .type_parameters
+                .iter()
+                .zip(&signature.types)
+                .map(|(p, t)| (p.text.as_str(), TypeBinding::Parameter(t.clone()))),
+        );
         let context = Lowering {
             sources,
             signatures,

@@ -1,3 +1,5 @@
+type IntArray = ValueArray<Int>;
+
 // The single-Vec constructor copies the elements into packed storage.
 fn ValueArray<T>() -> ValueArray<T> { return ValueArray::<T>([]); }
 fn ValueArray<T>(n: Int, value: T) -> ValueArray<T> {
