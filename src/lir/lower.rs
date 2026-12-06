@@ -22,7 +22,7 @@ pub(crate) fn lower(
     hir: &hir::Program,
     sources: &crate::source::SourceFiles,
 ) -> Result<Program, String> {
-    let storage = Storage::default();
+    let storage = Storage::new(hir);
     let integer_output = FunctionId(hir.functions.len());
     let (entry, mut needs_integer_output) = lower_body(
         &storage,
@@ -34,12 +34,18 @@ pub(crate) fn lower(
         hir.interactive,
     );
     let mut functions = Vec::with_capacity(hir.functions.len());
-    for function in &hir.functions {
+    for (function, borrowed) in hir.functions.iter().zip(&storage.borrowed) {
+        let abi: Vec<_> = function
+            .ref_parameters
+            .iter()
+            .zip(borrowed)
+            .map(|(r, b)| *r || *b)
+            .collect();
         let (function, writes_integer) = lower_body(
             &storage,
             &function.locals,
             &function.statements,
-            &function.ref_parameters,
+            &abi,
             function.result.as_ref().map(|t| storage.ty(t)),
             integer_output,
             hir.interactive,
@@ -262,7 +268,7 @@ impl FunctionLowering<'_> {
                                 };
                                 CallArgument::Ref(local)
                             } else {
-                                CallArgument::Value(self.snapshot(value))
+                                self.value_argument(function, 0, value)
                             };
                             self.operations.push(Operation::Call {
                                 destination: None,
@@ -286,11 +292,14 @@ impl FunctionLowering<'_> {
                     return false;
                 }
                 hir::Statement::Call(call) => self.call(call, None),
-                hir::Statement::Assert(value, position) => {
+                hir::Statement::Assert(value, position, message) => {
                     let condition = self.value(value);
                     let failed =
                         self.binary(BinaryOp::Equal, condition, Operand::Bool(false), Type::Bool);
-                    self.fail_if(failed, RuntimeError::AssertionFailed(*position));
+                    self.fail_if(
+                        failed,
+                        RuntimeError::AssertionFailed(*position, message.clone()),
+                    );
                 }
                 hir::Statement::Discard(value) => {
                     self.value(value);
@@ -399,14 +408,39 @@ impl FunctionLowering<'_> {
         value
     }
 
+    fn value_argument(
+        &mut self,
+        function: hir::FunctionId,
+        index: usize,
+        value: Operand,
+    ) -> CallArgument {
+        if self.storage.borrowed[function.0][index] {
+            let Operand::Local(id) = value else {
+                unreachable!("aggregate argument has a slot")
+            };
+            CallArgument::Ref(id)
+        } else {
+            CallArgument::Value(self.snapshot(value))
+        }
+    }
+
     fn call(&mut self, call: &hir::Call, destination: Option<LocalId>) {
         let arguments = call
             .arguments
             .iter()
-            .map(|argument| match argument {
-                hir::Argument::Value(value) => {
-                    let value = self.value(value);
-                    CallArgument::Value(self.snapshot(value))
+            .enumerate()
+            .map(|(i, argument)| match argument {
+                hir::Argument::Value(arg) => {
+                    let mut value = self.value(arg);
+                    if self.storage.borrowed[call.function.0][i]
+                        && let Operand::Local(LocalId(id)) = value
+                        && call.arguments[i + 1..]
+                            .iter()
+                            .any(|later| later.may_write(hir::LocalId(id)))
+                    {
+                        value = self.snapshot(value);
+                    }
+                    self.value_argument(call.function, i, value)
                 }
                 hir::Argument::Ref(local) => CallArgument::Ref(LocalId(local.0)),
             })

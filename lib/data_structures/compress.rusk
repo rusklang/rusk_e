@@ -1,0 +1,50 @@
+//! 値を全順序で並べ、同順位の値に同じ番号を割り当てます。
+struct Compress<T> { keys: Vec<T>; }
+
+fn Compress<T>(values: Vec<T>) -> Compress<T> {
+    sort(values);
+    let keys: Vec<T> = [];
+    for i in 0..values.len() {
+        if i == 0 || __total_less__(values[i - 1], values[i]) {
+            keys.push_back(values[i]);
+        }
+    }
+    return Compress::<T> { keys: keys };
+}
+
+fn __copy__<T>(table: Compress<T>) -> Compress<T> { return table; }
+fn __assign__<T>(ref table: Compress<T>, source: Compress<T>) { table = source; }
+
+fn len<T>(table: Compress<T>) -> Int { return table.keys.len(); }
+fn is_empty<T>(table: Compress<T>) -> Bool { return table.len() == 0; }
+
+fn compress_boundary<T>(table: Compress<T>, key: T, upper: Bool) -> Int {
+    let lo = 0;
+    let hi = table.keys.len();
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2;
+        let before = if upper { !__total_less__(key, table.keys[mid]) }
+                     else { __total_less__(table.keys[mid], key) };
+        if before { lo = mid + 1; } else { hi = mid; }
+    }
+    return lo;
+}
+fn bisect_left<T>(table: Compress<T>, key: T) -> Int { return compress_boundary(table, key, false); }
+fn bisect_right<T>(table: Compress<T>, key: T) -> Int { return compress_boundary(table, key, true); }
+
+fn id<T>(table: Compress<T>, key: T) -> Int {
+    let i = compress_boundary(table, key, false);
+    __require__(i < table.keys.len() && !__total_less__(key, table.keys[i]), "value is not registered in Compress");
+    return i;
+}
+
+fn ids<T>(table: Compress<T>, values: Vec<T>) -> Vec<Int> {
+    let result: Vec<Int> = [];
+    for key in values { result.push_back(table.id(key)); }
+    return result;
+}
+
+fn __getitem__<T>(table: Compress<T>, index: Int) -> T {
+    __require__(0 <= index && index < table.keys.len(), "array index out of range");
+    return table.keys[index];
+}

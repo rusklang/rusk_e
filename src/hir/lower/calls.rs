@@ -55,15 +55,38 @@ pub(super) fn argument_hints(
         .iter()
         .map(|arg| known_argument_type(arg, bindings, locals))
         .collect();
+    let hints = parameter_hints(name, &known, explicit, expected, context, |i, hint| {
+        accepts_hint(&arguments[i], hint, bindings)
+    });
+    (known, hints)
+}
+
+fn accepts_hint(
+    expr: &ast::Expression,
+    hint: &Option<Type>,
+    bindings: &HashMap<&str, LocalId>,
+) -> bool {
+    // An unbound None is an Option constructor even before its element type is known.
+    !matches!(expr, ast::Expression::Name(n) if n.text == "None" && !bindings.contains_key("None"))
+        || matches!(hint, None | Some(Type::Option(_)))
+}
+
+fn parameter_hints(
+    name: &ast::Lexeme,
+    known: &[Option<Type>],
+    explicit: &[Type],
+    expected: Option<Type>,
+    context: &Lowering<'_, '_>,
+    accepts: impl Fn(usize, &Option<Type>) -> bool,
+) -> Vec<Option<Type>> {
     let mut candidates = context
         .signatures
         .named(name)
         // Option supplies its own contextual payload hint after user candidates.
         .filter(|d| d.function.origin != ast::FunctionOrigin::Intrinsic)
-        .filter_map(|d| d.argument_hints(&known, explicit, expected.clone()));
-    let mut hints = candidates
-        .next()
-        .unwrap_or_else(|| vec![None; arguments.len()]);
+        .filter_map(|d| d.argument_hints(known, explicit, expected.clone()))
+        .filter(|hints| hints.iter().enumerate().all(|(i, h)| accepts(i, h)));
+    let mut hints = candidates.next().unwrap_or_else(|| vec![None; known.len()]);
     for other in candidates {
         for (hint, ty) in hints.iter_mut().zip(other) {
             if *hint != ty {
@@ -71,7 +94,58 @@ pub(super) fn argument_hints(
             }
         }
     }
-    (known, hints)
+    hints
+}
+
+pub(super) fn index_hook(
+    position: crate::source::Position,
+    (receiver, index): (&ast::Expression, &ast::Expression),
+    operand: Value,
+    bindings: &HashMap<&str, LocalId>,
+    locals: &mut Vec<Type>,
+    context: &Lowering<'_, '_>,
+    expected: Option<Type>,
+) -> Result<Value, String> {
+    let name = ast::Lexeme {
+        text: "__getitem__".into(),
+        position,
+    };
+    let ty = operand.ty(locals);
+    let known = [
+        Some(ty.clone()),
+        known_argument_type(index, bindings, locals),
+    ];
+    let hint = parameter_hints(&name, &known, &[], expected.clone(), context, |i, h| {
+        i == 0 || accepts_hint(index, h, bindings)
+    })
+    .pop()
+    .flatten();
+    let key = lower_expected(index, bindings, locals, context, hint)?;
+    let types = [&operand, &key].map(|v| ArgumentType::from_value(v, locals));
+    let signature = resolve_overload(&name, &types, &[], expected, context)?.ok_or_else(|| {
+        receiver.position().diagnostic(
+            context.sources,
+            format!(
+                "indexing requires a vector or Str, a tuple or a matching '__getitem__' for {ty:?}"
+            ),
+        )
+    })?;
+    let result = signature.result.clone().ok_or_else(|| {
+        error(
+            context.sources,
+            &name,
+            "'__getitem__' does not return a value",
+        )
+    })?;
+    let call = bind_arguments(
+        &name,
+        [receiver, index].into_iter(),
+        &signature,
+        vec![operand, key],
+        locals,
+        context.sources,
+    )?;
+    Ok(Value::Call { call, result })
 }
 
 pub(super) fn lower_call(
@@ -145,6 +219,24 @@ pub(super) fn lower_call(
         .zip(hints)
         .map(|(arg, hint)| lower_expected(arg, bindings, locals, context, hint))
         .collect::<Result<Vec<_>, _>>()?;
+    if context.standard_library && name.text == "__require__" {
+        let [condition, Value::Str { bytes, .. }] = &values[..] else {
+            return Err(error(
+                sources,
+                name,
+                "library check expects a Bool and a literal diagnostic",
+            ));
+        };
+        if condition.ty(locals) != Type::Bool || !explicit.is_empty() {
+            return Err(error(sources, name, "invalid library check"));
+        }
+        let message = String::from_utf8(bytes.clone()).expect("ASCII Rusk literal");
+        return Ok(ResolvedCall::Statement(Box::new(super::Statement::Assert(
+            values.remove(0),
+            name.position,
+            message,
+        ))));
+    }
     let types: Vec<_> = values
         .iter()
         .map(|value| ArgumentType::from_value(value, locals))
@@ -426,6 +518,7 @@ pub(super) fn lower_call(
             return Ok(ResolvedCall::Statement(Box::new(super::Statement::Assert(
                 condition,
                 name.position,
+                "assertion failed".into(),
             ))));
         }
         ("assert", _) => return Err(error(sources, name, "'assert' expects one argument")),

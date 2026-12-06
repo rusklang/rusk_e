@@ -1,0 +1,14 @@
+// C - Reorder Cards
+// https://atcoder.jp/contests/abc213/tasks/abc213_c
+in h, w, n: Int, cells(n): Vec<(Int, Int)>;
+let row_values = [];
+let column_values = [];
+for (row, column) in cells {
+    row_values.push_back(row);
+    column_values.push_back(column);
+}
+let rows = Compress(row_values);
+let columns = Compress(column_values);
+for (row, column) in cells {
+    wt rows.id(row) + 1, columns.id(column) + 1;
+}

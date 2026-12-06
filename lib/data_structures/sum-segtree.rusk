@@ -46,7 +46,7 @@ fn set<T>(ref seg: SumSegTree<T>, position: Int, value: T) {
 }
 
 /// 半開区間[left,right)の集計を独立した値として返します。
-fn prod<T>(ref seg: SumSegTree<T>, left: Int, right: Int) -> T {
+fn prod<T>(seg: SumSegTree<T>, left: Int, right: Int) -> T {
     assert(0 <= left && left <= right && right <= seg.length);
     let l = left + seg.size;
     let r = right + seg.size;

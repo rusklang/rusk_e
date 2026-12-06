@@ -5,6 +5,9 @@ let seg = SumSegTree(initial, 0);
 assert(fw.zero == 0 && fw.tree.len() == n + 1);
 assert(seg.zero == 0 && seg.length == n);
 assert(seg.size >= n && seg.tree.len() == 2 * seg.size);
+assert(FenwickTree([1, 2], 0).prefix_prod(2) == 3);
+assert(FenwickTree([1, 2], 0).prod(1, 2) == 2);
+assert(SumSegTree(["a", "b"], "").prod(0, 2) == "ab");
 rep q {
     in kind, left, right: Int;
     if kind == 0 {

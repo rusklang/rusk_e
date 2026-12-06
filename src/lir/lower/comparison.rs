@@ -75,9 +75,10 @@ impl FunctionLowering<'_> {
         let arguments = [left, right]
             .into_iter()
             .zip(references)
-            .map(|(value, reference)| match reference {
+            .enumerate()
+            .map(|(i, (value, reference))| match reference {
                 Some(id) => CallArgument::Ref(LocalId(id.0)),
-                None => CallArgument::Value(self.snapshot(value)),
+                None => self.value_argument(function, i, value),
             })
             .collect();
         let destination = self.local(if matches!(hook_result, ComparisonResult::Ordering(_)) {

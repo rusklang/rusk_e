@@ -1227,7 +1227,7 @@
     },
     "api-stdlib-af97f3a819af6b57": {
       "status": "migration",
-      "note": "prefix_prod を変数の ref 受け手で実装。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。ε の失敗位置はライブラリ内の assert。",
+      "note": "prefix_prod は値引数で、構築式にも呼び出せる。読み取り専用の木は内部で借用する。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。ε の失敗位置はライブラリ内の assert。",
       "tests": [
         "lib/data_structures/fenwick-tree.rusk",
         "tests/cases/range_sum_trees/main.rusk",
@@ -1249,7 +1249,7 @@
     },
     "api-stdlib-a6e81d76a7fb2f2d": {
       "status": "migration",
-      "note": "prod を変数の ref 受け手で実装。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。ε の失敗位置はライブラリ内の assert。",
+      "note": "prod は値引数で、構築式にも呼び出せる。読み取り専用の木は内部で借用する。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。ε の失敗位置はライブラリ内の assert。",
       "tests": [
         "lib/data_structures/fenwick-tree.rusk",
         "tests/cases/range_sum_trees/main.rusk",
@@ -2068,7 +2068,7 @@
     },
     "api-stdlib-11f7fe0f63d9612d": {
       "status": "migration",
-      "note": "prod を変数の ref 受け手で実装。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。ε の失敗位置はライブラリ内の assert。",
+      "note": "prod は値引数で、構築式にも呼び出せる。読み取り専用の木は内部で借用する。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。ε の失敗位置はライブラリ内の assert。",
       "tests": [
         "lib/data_structures/sum-segtree.rusk",
         "tests/cases/range_sum_trees/main.rusk",
@@ -2133,6 +2133,127 @@
         "lib/data_structures/sum-segtree.rusk",
         "tests/cases/range_sum_queries/main.rusk",
         "tests/cases/range_sum_trees/main.rusk"
+      ]
+    },
+    "api-stdlib-1dccc60a541de852": {
+      "status": "migration",
+      "note": "入力順に順位の新しい配列を返す。存在しないキーは id と同じエラー。",
+      "tests": [
+        "lib/data_structures/compress.rusk",
+        "tests/cases/compress_api/main.rusk",
+        "tests/cases/compress_order/main.rusk",
+        "tests/cases/compress_queries/main.rusk",
+        "tests/cases/compress_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-2b3770a55b187e61": {
+      "status": "equivalent",
+      "note": "異なる順位の個数を返す。空表と、等号・小なりと全順序が一致しないユーザー型で検証。",
+      "tests": [
+        "lib/data_structures/compress.rusk",
+        "tests/cases/compress_api/main.rusk",
+        "tests/cases/compress_order/main.rusk",
+        "tests/cases/compress_queries/main.rusk",
+        "tests/cases/compress_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-310cc930e8ebe3bc": {
+      "status": "migration",
+      "note": "全順序による登録順位を返し、未登録は両版とも同じ理由でエラー。ε は標準ライブラリ内の検査位置を表示する。",
+      "tests": [
+        "lib/data_structures/compress.rusk",
+        "tests/cases/compress_api/main.rusk",
+        "tests/cases/compress_order/main.rusk",
+        "tests/cases/compress_queries/main.rusk",
+        "tests/cases/compress_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-50f2afe2f483979f": {
+      "status": "migration",
+      "note": "元の表に影響しない値を返す。負数と上限をエラーにし、両版の診断位置をそれぞれ検証。",
+      "tests": [
+        "lib/data_structures/compress.rusk",
+        "tests/cases/compress_api/main.rusk",
+        "tests/cases/compress_order/main.rusk",
+        "tests/cases/compress_queries/main.rusk",
+        "tests/cases/compress_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-60d92dd40c9249c1": {
+      "status": "migration",
+      "note": "不透明な型として登録し、コピーした値を全順序で圧縮。構造体の別名でもフィールドは外部から操作できない。ε では表の代入・引数渡しは値コピー。",
+      "tests": [
+        "lib/data_structures/compress.rusk",
+        "tests/cases/compress_api/main.rusk",
+        "tests/cases/compress_order/main.rusk",
+        "tests/cases/compress_queries/main.rusk",
+        "tests/cases/compress_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-9564e541da1b6c40": {
+      "status": "migration",
+      "note": "表のコピーを作り、元の表を置き換えても番号とキーを維持。",
+      "tests": [
+        "lib/data_structures/compress.rusk",
+        "tests/cases/compress_api/main.rusk",
+        "tests/cases/compress_order/main.rusk",
+        "tests/cases/compress_queries/main.rusk",
+        "tests/cases/compress_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-9d2782a755fed6a3": {
+      "status": "equivalent",
+      "note": "指定値より小さい順位の個数を返す。121配列と未登録の境界、独自の全順序を照合。",
+      "tests": [
+        "lib/data_structures/compress.rusk",
+        "tests/cases/compress_api/main.rusk",
+        "tests/cases/compress_order/main.rusk",
+        "tests/cases/compress_queries/main.rusk",
+        "tests/cases/compress_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-bc23deddbaa19017": {
+      "status": "migration",
+      "note": "ref の代入先を更新し、保存済みのコピーは独立する。",
+      "tests": [
+        "lib/data_structures/compress.rusk",
+        "tests/cases/compress_api/main.rusk",
+        "tests/cases/compress_order/main.rusk",
+        "tests/cases/compress_queries/main.rusk",
+        "tests/cases/compress_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-e9d5eff2ebf1d2a9": {
+      "status": "equivalent",
+      "note": "空表と要素を持つ表を検証。",
+      "tests": [
+        "lib/data_structures/compress.rusk",
+        "tests/cases/compress_api/main.rusk",
+        "tests/cases/compress_order/main.rusk",
+        "tests/cases/compress_queries/main.rusk",
+        "tests/cases/compress_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-f1eff49f953accfe": {
+      "status": "equivalent",
+      "note": "指定値以下の順位の個数を返す。121配列と未登録の境界、独自の全順序を照合。",
+      "tests": [
+        "lib/data_structures/compress.rusk",
+        "tests/cases/compress_api/main.rusk",
+        "tests/cases/compress_order/main.rusk",
+        "tests/cases/compress_queries/main.rusk",
+        "tests/cases/compress_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-f25cecb892fb9d23": {
+      "status": "migration",
+      "note": "不透明な型として登録し、コピーした値を全順序で圧縮。構造体の別名でもフィールドは外部から操作できない。ε では表の代入・引数渡しは値コピー。",
+      "tests": [
+        "lib/data_structures/compress.rusk",
+        "tests/cases/compress_api/main.rusk",
+        "tests/cases/compress_order/main.rusk",
+        "tests/cases/compress_queries/main.rusk",
+        "tests/cases/compress_errors/main.rusk"
       ]
     }
   },
@@ -3763,6 +3884,24 @@
         "tests/cases/generic_record_layouts/main.rusk",
         "src/compiler.rs"
       ]
+    },
+    "examples/atcoder/abc/abc213/abc213_c.rusk": {
+      "status": "migration",
+      "note": "旧版と同じ Compress<T> で公式2サンプルを LLVM・提出用 C++20 で検証。行・列の抽出を配列への追加で表現。",
+      "tests": [
+        "examples/atcoder/abc/abc213/abc213_c.rusk",
+        "tests/judge_samples.py",
+        "lib/data_structures/compress.rusk"
+      ]
+    },
+    "examples/atcoder/abc/abc231/abc231_f.rusk": {
+      "status": "migration",
+      "note": "旧版と同じ Compress<T> で公式3サンプルを LLVM・提出用 C++20 で検証。組の列を添字付きループで構築。二重に数える同順位を含め、旧版と同じ FenwickTree を使う。",
+      "tests": [
+        "examples/atcoder/abc/abc231/abc231_f.rusk",
+        "tests/judge_samples.py",
+        "lib/data_structures/compress.rusk"
+      ]
     }
   },
   "operators": {
@@ -4162,7 +4301,7 @@
     },
     "a[i]": {
       "status": "partial",
-      "note": "入れ子を含む配列と Str の添字取得と更新に対応し、負の添字と右辺で長さが変化した場合の境界を検査。要素はコピーとして取得する。他のコンテナと共有取得は未対応。",
+      "note": "Vec・Str・タプルの組み込み添字に加え、__getitem__ のオーバーロードを解決。Compress では 0 始まりの値コピーを返し、負の番号を拒否。旧版の共有や任意の添字代入先への変換は未対応。",
       "tests": [
         "tests/cases/vector_copy/main.rusk",
         "tests/cases/vector_index_errors/main.rusk",
@@ -4171,7 +4310,10 @@
         "tests/cases/string_update/main.rusk",
         "tests/cases/scalar_vectors/main.rusk",
         "tests/cases/vector_type_inference/main.rusk",
-        "tests/cases/nested_vectors/main.rusk"
+        "tests/cases/nested_vectors/main.rusk",
+        "tests/cases/compress_api/main.rusk",
+        "tests/cases/compress_errors/main.rusk",
+        "tests/cases/index_hooks/main.rusk"
       ]
     },
     "f(...)": {
@@ -4694,7 +4836,7 @@
     },
     "docs/library/data-structures.md:41": {
       "status": "migration",
-      "note": "FenwickTree<T> の構築・更新と半開区間の照会、空区間、入力からの独立性、失敗位置を検証。更新と照会には ref で木の変数を受け取る。",
+      "note": "FenwickTree<T> の構築・更新と半開区間の照会、空区間、入力からの独立性、失敗位置を検証。更新は ref、照会は値引数で一時値にも対応。",
       "tests": [
         "lib/data_structures/fenwick-tree.rusk",
         "tests/cases/range_sum_trees/main.rusk",
@@ -4705,7 +4847,7 @@
     },
     "docs/library/data-structures.md:68": {
       "status": "migration",
-      "note": "SumSegTree<T> の構築・更新と半開区間の照会、空区間、入力からの独立性、失敗位置を検証。更新と照会には ref で木の変数を受け取る。",
+      "note": "SumSegTree<T> の構築・更新と半開区間の照会、空区間、入力からの独立性、失敗位置を検証。更新は ref、照会は値引数で一時値にも対応。",
       "tests": [
         "lib/data_structures/sum-segtree.rusk",
         "tests/cases/range_sum_trees/main.rusk",
@@ -4720,6 +4862,17 @@
       "tests": [
         "tests/cases/range_sum_trees/main.rusk",
         "src/compiler.rs"
+      ]
+    },
+    "docs/library/algorithms.md:347": {
+      "status": "migration",
+      "note": "Compress<T> の全 API、全順序、コピー、逆引きと未登録エラーを照合。0.1 の共有変数への再代入は ε では独立した値の更新になる。",
+      "tests": [
+        "lib/data_structures/compress.rusk",
+        "tests/cases/compress_api/main.rusk",
+        "tests/cases/compress_order/main.rusk",
+        "tests/cases/compress_queries/main.rusk",
+        "tests/cases/compress_errors/main.rusk"
       ]
     }
   },
@@ -5190,20 +5343,21 @@
       ]
     },
     "tests/standard_expansion.rs::contest_tables_preserve_their_order_and_own_their_results": {
-      "status": "partial",
-      "note": "RootedTree と PrimeSieve の順序・値の独立性に対応。Compress は未対応。",
+      "status": "migration",
+      "note": "固定版の原文と ε の移植で全出力が一致。Compress・PrimeSieve・RootedTree の保持値とコピー、構築式からの照会を検証。readonly let は ε の通常の値コピーに移植。",
       "tests": [
-        "tests/cases/tree_api/main.rusk",
-        "tests/cases/tree_errors/main.rusk",
-        "tests/cases/prime_sieve_api/main.rusk"
+        "tests/cases/contest_tables/main.rusk",
+        "tests/cases/contest_tables/v0.1/main.rusk",
+        "tests/verify.py"
       ]
     },
     "tests/standard_expansion.rs::contest_helpers_report_invalid_arguments": {
       "status": "partial",
-      "note": "RootedTree の無効な頂点・有向辺・閉路・非連結な辺列の診断を照合。その他の構造の検査は未完。",
+      "note": "木の不正な入力に加え、Compress での未登録キーと正負の範囲外添字を照合。定数型引数の ModInt・Combinations は未移植。",
       "tests": [
         "tests/cases/tree_api/main.rusk",
-        "tests/cases/tree_errors/main.rusk"
+        "tests/cases/tree_errors/main.rusk",
+        "tests/cases/compress_errors/main.rusk"
       ]
     },
     "tests/library_migration.rs::coalesce_and_unwrap_resolve_ordinary_operations_for_unrelated_types": {
@@ -5272,6 +5426,22 @@
       "tests": [
         "tests/cases/range_sum_tree_errors/main.rusk",
         "tests/verify.py"
+      ]
+    },
+    "tests/atcoder.rs::abc213_c": {
+      "status": "equivalent",
+      "note": "固定版の全2サンプルを照合。終了状態・標準エラーと、空白を正規化した正答を検証。",
+      "tests": [
+        "examples/atcoder/abc/abc213/abc213_c.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "tests/atcoder.rs::abc231_f": {
+      "status": "equivalent",
+      "note": "固定版の全3サンプルを照合。終了状態・標準エラーと、空白を正規化した正答を検証。",
+      "tests": [
+        "examples/atcoder/abc/abc231/abc231_f.rusk",
+        "tests/judge_samples.py"
       ]
     }
   }

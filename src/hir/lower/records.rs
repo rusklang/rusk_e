@@ -74,6 +74,13 @@ pub(super) fn field(
             format!("{owner:?} has no field '{}'", name.text),
         ));
     };
+    if definition.opaque && definition.position.file != name.position.file {
+        return Err(error(
+            context.sources,
+            name,
+            format!("fields of '{}' are private", definition.name),
+        ));
+    }
     context.records.borrow()[definition.id]
         .iter()
         .enumerate()
@@ -116,6 +123,16 @@ pub(super) fn construct(
     let Type::Record { definition, .. } = &ty else {
         unreachable!()
     };
+    if definition.opaque && definition.position.file != name.position.file {
+        return Err(error(
+            context.sources,
+            name,
+            format!(
+                "cannot initialize opaque type '{}' with fields",
+                definition.name
+            ),
+        ));
+    }
     let mut seen = vec![false; context.records.borrow()[definition.id].len()];
     let mut values = Vec::new();
     for (label, expr) in fields {

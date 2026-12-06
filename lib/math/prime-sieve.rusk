@@ -64,13 +64,13 @@ fn PrimeSieve(limit: Int) -> PrimeSieve {
     return PrimeSieve { smallest_prime: IntArray(smallest_prime_factors(limit)) };
 }
 
-fn is_prime(ref sieve: PrimeSieve, n: Int) -> Bool {
+fn is_prime(sieve: PrimeSieve, n: Int) -> Bool {
     assert(0 <= n && n < sieve.smallest_prime.len());
     return n >= 2 && sieve.smallest_prime[n] == n;
 }
 
 /// 素因数と指数の組を素数の昇順で返します。
-fn factorize(ref sieve: PrimeSieve, n: Int) -> Vec<(Int, Int)> {
+fn factorize(sieve: PrimeSieve, n: Int) -> Vec<(Int, Int)> {
     assert(1 <= n && n < sieve.smallest_prime.len());
     let factors: Vec<(Int, Int)> = [];
     while n > 1 {
@@ -85,7 +85,7 @@ fn factorize(ref sieve: PrimeSieve, n: Int) -> Vec<(Int, Int)> {
     return factors;
 }
 
-fn divisors(ref sieve: PrimeSieve, n: Int) -> Vec<Int> {
+fn divisors(sieve: PrimeSieve, n: Int) -> Vec<Int> {
     let result = [1];
     for (prime, exponent) in sieve.factorize(n) {
         let count = result.len();

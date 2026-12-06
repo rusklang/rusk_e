@@ -1,0 +1,18 @@
+struct Box { xs: Vec<Int>; }
+fn change(ref b: Box) -> Int { b.xs[0] += 10; return b.xs[0]; }
+fn observe(b: Box, n: Int) -> (Int, Int) { return (b.xs[0], n); }
+fn keep<T>(x: T) -> T { return x; }
+fn mutate_other(a: Box, ref b: Box) -> Int { b.xs[0] += 1; return a.xs[0]; }
+fn update_copy(b: Box) -> Int { change(b); return b.xs[0]; }
+fn __write__(ref b: Box) { b.xs[0] += 2; wr b.xs[0]; }
+fn print_copy(b: Box) { wt b; }
+fn before(ref b: Box) -> (Int, Int) { return observe(b, change(b)); }
+let box = Box {xs: [3]};
+wt before(box), box.xs[0];
+wt mutate_other(box, box), box.xs[0];
+wt update_copy(box), box.xs[0];
+let result = keep(box);
+result.xs[0] = 20;
+wt result.xs[0], box.xs[0];
+print_copy(box);
+wt box.xs[0], observe(Box {xs: [4]}, 8);

@@ -1,0 +1,11 @@
+struct Key { rank: Int; tag: Int; }
+fn __cmp__(a: Key, b: Key) -> Ordering { return a.rank <=> b.rank; }
+fn __lt__(a: Key, b: Key) -> Bool { return a.tag < b.tag; }
+let a = Key {rank: 2, tag: 0};
+let b = Key {rank: 1, tag: 8};
+let c = Key {rank: 2, tag: 6};
+let d = Key {rank: 5, tag: 1};
+let keys = Compress([a, b, c, d]);
+wt keys.len(), keys.ids([c, a, b, d]);
+wt keys.bisect_left(c), keys.bisect_right(c), keys[1].rank;
+wt keys.bisect_left(Key {rank: 0, tag: 7}), keys.bisect_right(Key {rank: 6, tag: 2});

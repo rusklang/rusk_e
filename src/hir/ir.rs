@@ -109,7 +109,7 @@ pub(crate) enum Statement {
     Return(Option<Value>),
     Call(Call),
     Discard(Value),
-    Assert(Value, Position),
+    Assert(Value, Position, String),
     Push {
         vector: SequenceTarget,
         value: Value,
@@ -179,7 +179,7 @@ pub(crate) enum Pattern {
 }
 
 impl Pattern {
-    fn binds(&self, local: LocalId) -> bool {
+    pub(super) fn binds(&self, local: LocalId) -> bool {
         match self {
             Self::Bind(id) => *id == local,
             Self::Tuple(items) => items.iter().any(|(_, item)| item.binds(local)),
@@ -449,10 +449,7 @@ impl Value {
 
     pub(crate) fn may_write(&self, local: LocalId) -> bool {
         match self {
-            Self::Call { call, .. } => call.arguments.iter().any(|argument| match argument {
-                Argument::Value(value) => value.may_write(local),
-                Argument::Ref(target) => *target == local,
-            }),
+            Self::Call { call, .. } => call.arguments.iter().any(|arg| arg.may_write(local)),
             Self::Compare {
                 op,
                 left,

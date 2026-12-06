@@ -59,6 +59,7 @@ pub(crate) enum TypeDefinition {
 }
 
 pub(crate) struct TypeDeclaration {
+    pub(crate) opaque: bool,
     pub(crate) name: Lexeme,
     pub(crate) definition: TypeDefinition,
 }

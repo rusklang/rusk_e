@@ -143,6 +143,8 @@ wt a.x, b.x; // 2 7
 
 配列フィールドは `node.children.push_back(child)` や `rows[i].pop_back()` で直接更新できます。添字は引数より先に一度だけ評価します。引数の評価が配列を置き換えた場合は、確定済みの添字を新しい配列でも検査してから更新します。
 
+座標圧縮は `let c = Compress([40, 10, 40]);` と書きます。`c.ids([40, 10, 40])` は `[1, 0, 1]`、`c[0]` は `10` を返します。番号は `sort` と同じ全順序で決まり、`bisect_left(x)` と `bisect_right(x)` はそれぞれ x 未満・x 以下の登録値の個数を返します。`id(x)` に未登録の値を渡した場合や、負の番号・範囲外の番号で逆引きした場合は実行時エラーです。構築後に入力や逆引きした値を書き換えても、表は変わりません。
+
 区間和には `FenwickTree(values, zero)` と `SumSegTree(values, zero)` を使えます。`fw.apply(i, delta)` は一点加算、`seg.set(i, value)` は一点更新です。どちらも `prod(left, right)` で半開区間の集計を返します。`SumSegTree` は結合順を保つため、文字列の連結も扱えます。独自の構造体では加算を `__add__`、Fenwick 木で使う減算を `__sub__` で定義します。木のコピーを更新しても、元の木には影響しません。
 
 標準の `UnionFind` と `RollbackUnionFind` は `uf.unite(a, b)` で集合を併合します。`let checkpoint = uf.snapshot();` と `uf.rollback(checkpoint);` で後者の状態を復元できます。ε は併合時の頂点番号を履歴にコピーします。0.1.1 は引数との共有が残り得るため、両版で使うコードで併合後に頂点変数を書き換える場合は `uf.unite(copy(a), copy(b))` と書けます。

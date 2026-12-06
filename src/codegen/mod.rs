@@ -9,8 +9,8 @@ impl RuntimeError {
             RuntimeError::AbsentOption(position) => {
                 position.diagnostic(sources, "absent Option value")
             }
-            RuntimeError::AssertionFailed(position) => {
-                position.diagnostic(sources, "assertion failed")
+            RuntimeError::AssertionFailed(position, ref message) => {
+                position.diagnostic(sources, message)
             }
             RuntimeError::InvalidStringToChar(position) => {
                 position.diagnostic(sources, "Char conversion requires one ASCII character")

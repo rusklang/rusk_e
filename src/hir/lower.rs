@@ -38,6 +38,7 @@ pub(crate) fn lower(ast: &ast::Program, sources: &SourceFiles) -> Result<Program
         signatures: &signatures,
         types: &types,
         ordering: library["Ordering"].ty().expect("standard Ordering type"),
+        standard_library: false,
         result: ReturnContext::TopLevel,
         loop_labels: &[],
     };
@@ -60,6 +61,7 @@ struct Lowering<'context, 'ast> {
     signatures: &'context Signatures<'ast>,
     types: &'context TypeBindings<'ast>,
     ordering: &'context Type,
+    standard_library: bool,
     result: ReturnContext,
     loop_labels: &'context [Option<&'context str>],
 }
@@ -920,11 +922,17 @@ fn lower_expected(
                     ty,
                 });
             }
-            let element = operand.ty(locals).sequence_element().ok_or_else(|| {
-                vector
-                    .position()
-                    .diagnostic(sources, "indexing requires a vector or Str")
-            })?;
+            let Some(element) = operand.ty(locals).sequence_element() else {
+                return calls::index_hook(
+                    *position,
+                    (vector, index),
+                    operand,
+                    bindings,
+                    locals,
+                    context,
+                    expected,
+                );
+            };
             let index = lower_int(index, bindings, locals, context)?;
             Ok(Value::Index {
                 position: *position,

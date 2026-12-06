@@ -212,7 +212,7 @@ pub(crate) enum Operation {
 }
 
 pub(crate) enum RuntimeError {
-    AssertionFailed(Position),
+    AssertionFailed(Position, String),
     AbsentOption(Position),
     InvalidRangeStep(Position),
     IntegerOverflow(Position),

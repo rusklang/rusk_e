@@ -1,0 +1,6 @@
+in op: Int;
+if op == 0 { wt Compress([10]).id(9); }
+if op == 1 { wt Compress([10])[1]; }
+if op == 2 { wt Compress([10])[-1]; }
+if op == 3 { wt Compress::<Int>([]).id(0); }
+if op == 4 { wt Compress([10]).id(11); }

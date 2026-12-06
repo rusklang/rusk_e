@@ -1,0 +1,6 @@
+struct Catalog<T> { item: T; }
+fn __getitem__<T>(c: Catalog<T>, key: Option<Int>) -> T { return c.item; }
+fn __getitem__(ref c: Catalog<Int>, key: Bool) -> Int { c.item += 1; return c.item; }
+let c = Catalog::<Int> {item: 7};
+wt c[None], c[true], c.item;
+wt Catalog::<Str> {item: "a"}[Some(3)];

@@ -66,7 +66,7 @@ fn RootedTree(n: Int, edges: Vec<(Int, Int)>, root: Int) -> RootedTree {
 }
 
 /// 親の頂点番号です。根にはNoneを返します。
-fn parent(ref tree: RootedTree, vertex: Int) -> Option<Int> {
+fn parent(tree: RootedTree, vertex: Int) -> Option<Int> {
     assert(0 <= vertex && vertex < tree.parents.len());
     let p = tree.parents.get(vertex);
     if p < 0 {
@@ -76,13 +76,13 @@ fn parent(ref tree: RootedTree, vertex: Int) -> Option<Int> {
 }
 
 /// 根からの辺数です。
-fn depth(ref tree: RootedTree, vertex: Int) -> Int {
+fn depth(tree: RootedTree, vertex: Int) -> Int {
     assert(0 <= vertex && vertex < tree.depths.len());
     return tree.depths.get(vertex);
 }
 
 /// 子の頂点番号を入力辺の順に返します。
-fn children(ref tree: RootedTree, vertex: Int) -> Vec<Int> {
+fn children(tree: RootedTree, vertex: Int) -> Vec<Int> {
     assert(0 <= vertex && vertex < tree.child_lists.len());
     return tree.child_lists[vertex];
 }

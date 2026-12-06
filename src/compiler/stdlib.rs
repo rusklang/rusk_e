@@ -9,6 +9,7 @@ pub(super) struct Module {
     pub(super) path: &'static str,
     source: &'static str,
     private: &'static [&'static str],
+    opaque: &'static [&'static str],
     intrinsics: &'static [&'static str],
 }
 
@@ -19,6 +20,7 @@ macro_rules! module {
             source: include_str!(concat!("../../lib/", $path)),
             private: &[$($helper),*],
             intrinsics: &[],
+            opaque: &[],
         }
     };
 }
@@ -34,6 +36,10 @@ const MODULES: &[Module] = &[
     module!("collections/value-array.rusk"),
     module!("collections/potential-union-find.rusk"),
     module!("data_structures/unionfind.rusk"),
+    Module {
+        opaque: &["Compress"],
+        ..module!("data_structures/compress.rusk", "compress_boundary")
+    },
     module!("data_structures/fenwick-tree.rusk"),
     module!("data_structures/sum-segtree.rusk"),
     module!("data_structures/rollback-unionfind.rusk"),
@@ -100,7 +106,8 @@ impl Module {
         program: &mut ast::Program,
     ) -> Result<(), String> {
         match item {
-            ast::Item::Statement(ast::Statement::TypeDeclaration(ty)) => {
+            ast::Item::Statement(ast::Statement::TypeDeclaration(mut ty)) => {
+                ty.opaque = self.opaque.contains(&ty.name.text.as_str());
                 program.library_types.push(ty)
             }
             ast::Item::Function(mut function) => {

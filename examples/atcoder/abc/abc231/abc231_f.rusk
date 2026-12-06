@@ -1,0 +1,26 @@
+// F - Jealous Two
+// https://atcoder.jp/contests/abc231/tasks/abc231_f
+in n: Int, a(n): Vec<Int>, b(n): Vec<Int>;
+let gifts: Vec<(Int, Int)> = [];
+rep i, n { gifts.push_back((a[i], b[i])); }
+gifts.sort();
+let keys = Compress(b);
+let counts = FenwickTree(keys.len(), 0);
+
+let answer = 0;
+let left = 0;
+while left < n {
+    let right = left + 1;
+    while right < n && gifts[right][0] == gifts[left][0] {
+        right += 1;
+    }
+    // 同じ A の候補同士も数えるため、このグループの B を先に全て登録する。
+    rep i, left, right {
+        counts.apply(keys.id(gifts[i][1]), 1);
+    }
+    rep i, left, right {
+        answer += right - counts.prefix_prod(keys.id(gifts[i][1]));
+    }
+    left = right;
+}
+wt answer;

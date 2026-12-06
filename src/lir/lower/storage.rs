@@ -10,12 +10,23 @@ struct Layouts {
     types: Vec<hir::Type>,
 }
 
-#[derive(Default)]
 pub(super) struct Storage {
     layouts: RefCell<Layouts>,
+    pub(super) borrowed: Vec<Vec<bool>>,
 }
 
 impl Storage {
+    pub(super) fn new(hir: &hir::Program) -> Self {
+        Self {
+            layouts: Default::default(),
+            borrowed: hir
+                .functions
+                .iter()
+                .map(hir::Function::borrowed_parameters)
+                .collect(),
+        }
+    }
+
     pub(super) fn ty(&self, ty: &hir::Type) -> Type {
         use hir::Type as H;
         match ty {

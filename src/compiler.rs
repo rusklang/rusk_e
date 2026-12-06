@@ -951,6 +951,73 @@ mod tests {
     }
 
     #[test]
+    fn keeps_compression_keys_private_and_checks_index_signatures() {
+        let path = Path::new("lookup.rusk");
+        for (source, message) in [
+            (
+                "let c=Compress([9]); wt c.keys[0];",
+                "fields of 'Compress' are private",
+            ),
+            (
+                "let c=Compress([9]); c.keys.push(0);",
+                "fields of 'Compress' are private",
+            ),
+            (
+                "type C=Compress<Int>; let c=C {keys:[3,2]};",
+                "cannot initialize opaque type",
+            ),
+            (
+                "let c=Compress([9]); c[0]=1;",
+                "indexed assignment requires",
+            ),
+            (
+                "struct A{} fn __getitem__(a:A,i:Int){} let a=A(); wt a[1];",
+                "does not return a value",
+            ),
+            (
+                "struct A{} fn __getitem__(ref a:A,i:Int)->Bool{return true;} wt A()[1];",
+                "must be a variable",
+            ),
+        ] {
+            let error = transpile(source, path).unwrap_err();
+            assert!(error.contains(message), "{error}");
+        }
+        transpile(
+            "struct Compress<T>{keys:T;} let x=Compress::<Int>{keys:5}; wt x.keys;",
+            path,
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn borrows_read_only_value_parameters_and_snapshots_before_later_writes() {
+        let source = "fn first(xs:Vec<Int>, n:Int)->Int{return xs[0];} fn bump(ref xs:Vec<Int>)->Int{xs[0]+=1;return 0;} let xs=[1]; wt first(xs,3),first(xs,bump(xs));";
+        let unit = load(source, Path::new("borrow.rusk")).unwrap();
+        let hir = hir::lower(&unit.0.ast, &unit.0.sources).unwrap();
+        let program = lir::lower(&hir, &unit.0.sources).unwrap();
+        let slots: Vec<_> = program
+            .entry
+            .blocks
+            .iter()
+            .flat_map(|b| &b.operations)
+            .filter_map(|op| match op {
+                lir::Operation::Call {
+                    function: lir::FunctionId(0),
+                    arguments,
+                    ..
+                } => match arguments[0] {
+                    lir::CallArgument::Ref(id) => Some(id.0),
+                    _ => panic!("expected a borrowed slot"),
+                },
+                _ => None,
+            })
+            .collect();
+        assert_eq!(slots.len(), 2);
+        assert_eq!(slots[0], 0);
+        assert_ne!(slots[1], 0);
+    }
+
+    #[test]
     fn validates_arithmetic_hooks_for_record_values() {
         let path = Path::new("operator.rusk");
         for (source, message) in [

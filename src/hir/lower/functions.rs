@@ -164,6 +164,7 @@ pub(super) fn lower_functions<'ast>(
             ordering: library_types["Ordering"]
                 .ty()
                 .expect("standard Ordering type"),
+            standard_library: function.origin != ast::FunctionOrigin::User,
             result: ReturnContext::Function(signature.result.clone()),
             loop_labels: &[],
         };

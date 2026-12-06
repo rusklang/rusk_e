@@ -1,0 +1,9 @@
+in cases: Int;
+rep cases {
+    in n: Int, values(n): Vec<Int>, q: Int, queries(q): Vec<Int>;
+    let table = Compress(values);
+    wt table.len(), table.is_empty();
+    wt table.ids(values);
+    rep i, table.len() { wt i, table[i]; }
+    for key in queries { wt table.bisect_left(key), table.bisect_right(key); }
+}
