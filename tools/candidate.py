@@ -29,7 +29,20 @@ def digest(file):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def smoke(archive, work, stage, manifest):
+def build_legacy_cli_tests(reference, work):
+    # libtest invokes this path for every CLI command in the original integration test.
+    launcher = work / "compat-cli"
+    launcher.write_text('#!/bin/sh\nexec "$RUSK_CANDIDATE" --compat=0.1 "$@"\n')
+    launcher.chmod(0o755)
+    package = tomllib.loads((reference / "Cargo.toml").read_text())["package"]
+    env = os.environ | {"CARGO_BIN_EXE_rusk": str(launcher), "CARGO_PKG_VERSION": package["version"]}
+    harness = work / "legacy-cli-tests"
+    subprocess.run(["rustc", "--edition", package["edition"], "--test", reference / "tests/cli.rs",
+                    "-o", harness], check=True, env=env)
+    return harness
+
+
+def smoke(archive, work, stage, manifest, legacy_tests):
     installed = work / "installed"
     with tarfile.open(archive) as tar:
         tar.extractall(installed, filter="data")
@@ -55,6 +68,13 @@ def smoke(archive, work, stage, manifest):
     for flags, name in [([], "rusk"), (["--compat=0.1"], "rusk-0.1")]:
         if output(rusk, *flags, "--version").decode().strip() != manifest["compilers"][name]["version"]:
             raise ValueError(f"unexpected version for {name}")
+
+    for no_opt in (False, True):
+        test_env = env | {"RUSK_CANDIDATE": str(rusk)}
+        test_env.pop("RUSK_TEST_NO_OPT", None)
+        if no_opt:
+            test_env["RUSK_TEST_NO_OPT"] = "1"
+        subprocess.run([legacy_tests], cwd=project, env=test_env, check=True, timeout=300)
 
     source = project / "main.rusk"
     source.write_text("in a, b: Int; wt [a, b].sum();\n")
@@ -109,9 +129,10 @@ def build_candidate(reference, output, offline):
         with tarfile.open(archive, "w:gz") as tar:
             for path in sorted(stage.iterdir()):
                 tar.add(path, arcname=path.name)
+        legacy_tests = build_legacy_cli_tests(roots[1], work)
         for src in roots:
             shutil.rmtree(src)
-        smoke(archive, work, stage, manifest)
+        smoke(archive, work, stage, manifest, legacy_tests)
         checksum = digest(archive)
         name = f"rusk-epsilon-{head[:12]}-{TARGET}-{checksum[:12]}.tar.gz"
         sha = artifacts / "archive.sha256"

@@ -218,7 +218,7 @@ Python 3.12 以上、Git、Cargo・rustc（標準ライブラリのライセン�
 python3 tools/candidate.py ../rusk/target/rusk_c
 ```
 
-`target/candidates/` に検証済みのアーカイブと対応する `.sha256` ができます。配布先では同じディレクトリで `sha256sum -c <アーカイブ名>.sha256` を実行してから展開し、`rusk` と `rusk-0.1` を同じ場所に置きます。`candidate.json` に両コンパイラのコミット・版・SHA-256 とビルドに使った Rust の情報、`THIRD-PARTY-LICENSES/` に双方の依存ライセンスを収録します。作成時の検証では、展開先の `rusk compile`、単一 C++20 出力、`rusk --compat=0.1 compile` で同じ入力を処理し、互換経路の生成コードも旧版の直接実行と照合します。
+`target/candidates/` に検証済みのアーカイブと対応する `.sha256` ができます。配布先では同じディレクトリで `sha256sum -c <アーカイブ名>.sha256` を実行してから展開し、`rusk` と `rusk-0.1` を同じ場所に置きます。`candidate.json` に両コンパイラのコミット・版・SHA-256 とビルドに使った Rust の情報、`THIRD-PARTY-LICENSES/` に双方の依存ライセンスを収録します。作成時の検証では、展開先の `rusk compile`、単一 C++20 出力、`rusk --compat=0.1 compile` で同じ入力を処理し、互換経路の生成コードも旧版の直接実行と照合します。さらに固定した 0.1.1 の `tests/cli.rs` をそのままビルドし、両方のビルド用チェックアウトを取り除いてから、展開済みの `rusk --compat=0.1` に対して通常・無最適化の両設定で実行します。
 
 ## テスト
 
