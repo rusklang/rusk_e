@@ -69,6 +69,32 @@ def fixtures(group):
         ]):
             error = f"{group}/main.rusk:1:4: {message}\n".encode()
             yield f"invalid-at-edge-{index}", b" " * 65530 + token, 1, b"", error
+    elif group.name == "rebind_slots":
+        # rusk_c tests/e2e.rs uses these exact 300 operations and prints after every one.
+        seed = 314
+        def next_word():
+            nonlocal seed
+            seed = (seed * 6364136223846793005 + 1) % (1 << 64)
+            return seed >> 32
+
+        cells = [[0] for _ in range(8)]
+        data = ["300"]
+        output = []
+        for _ in range(300):
+            op, a, b, value = next_word() % 5, next_word() % 8, next_word() % 8, next_word() % 21 - 10
+            data.append(f"{op} {a} {b} {value}")
+            if op == 0:
+                cells[a] = [value]
+            elif op == 1:
+                cells[a][0] = value
+            elif op == 2:
+                cells[a] = cells[b]
+            elif op == 3:
+                cells[a][0] += value
+            else:
+                cells[a] = cells[b].copy()
+            output.append(" ".join(str(cell[0]) for cell in cells))
+        yield "object-model", ("\n".join(data) + "\n").encode(), 0, ("\n".join(output) + "\n").encode(), b""
     elif group.name == "integer_extrema_division":
         pairs = [(a, b) for a in range(-12, 13) for b in range(-12, 13)]
         data = [str(len(pairs))]
@@ -312,10 +338,12 @@ def compare_regressions(rusk, work, reference_root):
     programs = [work / name for name in ("io-old", "io-llvm-o0", "io-llvm-o2", "io-cpp")]
     total = 0
     for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "io_integer_edge", "read_existing", "block_control",
-                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "match", "or_patterns", "ordered_extrema", "integer_extrema_division", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "scalar_math"):
+                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "match", "or_patterns", "ref_migration", "rebind_slots", "ordered_extrema", "integer_extrema_division", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "scalar_math"):
         group = CASES / name
         source = group / "main.rusk"
         original = reference_root / "tests/fixtures/language/control_flow.rusk" if name == "block_control" else source.resolve()
+        if (legacy_source := group / "v0.1/main.rusk").is_file():
+            original = legacy_source.resolve()
         if name in ("generic_order", "permutation", "scalar_math"):
             # rusk_c loads these standard functions implicitly.
             original = work / (name + ".rusk")

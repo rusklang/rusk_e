@@ -2920,6 +2920,17 @@
         "tests/cases/option_values/main.rusk",
         "tests/cases/option_unwrap_error/main.rusk"
       ]
+    },
+    ":=": {
+      "status": "migration",
+      "note": "旧版の結び直しは --compat=0.1 で利用できる。ε では所有する配列と添字で動的な共有先を表現し、仮引数の更新は ref で表現する。独立したモデルで元テストの 300 操作を照合。",
+      "tests": [
+        "tests/cases/rebind_slots/v0.1/main.rusk",
+        "tests/cases/rebind_slots/main.rusk",
+        "tests/cases/ref_migration/v0.1/main.rusk",
+        "tests/cases/ref_migration/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "features": {
@@ -3214,6 +3225,17 @@
         "src/compiler.rs",
         "tests/verify.py"
       ]
+    },
+    "docs/reference/operators.md:95": {
+      "status": "partial",
+      "note": "変数・配列要素の更新と結び直しについて、元の操作列を明示した共有先と ref で移植。代入式の連鎖と利用者定義フックは未移植。",
+      "tests": [
+        "tests/cases/rebind_slots/v0.1/main.rusk",
+        "tests/cases/rebind_slots/main.rusk",
+        "tests/cases/ref_migration/v0.1/main.rusk",
+        "tests/cases/ref_migration/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "regressions": {
@@ -3409,6 +3431,24 @@
       "tests": [
         "tests/cases/or_patterns/main.rusk",
         "src/compiler.rs",
+        "tests/verify.py"
+      ]
+    },
+    "tests/e2e.rs::sharing_matches_an_independent_object_model": {
+      "status": "migration",
+      "note": "固定した旧版テストの同じシード、300 操作と各操作後の全出力を再現。旧版は元のプログラム、ε はコピーと添字による実装を使用する。",
+      "tests": [
+        "tests/cases/rebind_slots/v0.1/main.rusk",
+        "tests/cases/rebind_slots/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/e2e.rs::function_arguments_and_returns_preserve_sharing": {
+      "status": "migration",
+      "note": "旧版で元のプログラムを実行し、ε 側では呼び出し元の更新を ref、返された要素への代入を配列への更新操作で表現し同じ全出力を照合。",
+      "tests": [
+        "tests/cases/ref_migration/v0.1/main.rusk",
+        "tests/cases/ref_migration/main.rusk",
         "tests/verify.py"
       ]
     }

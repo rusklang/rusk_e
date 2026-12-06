@@ -1,0 +1,17 @@
+fn update(ref x: Int) { x = 5; }
+fn set_first(ref a: Vec<Int>, value: Int) { a[0] = value; }
+fn make() -> Vec<Int> { return [1, 2]; }
+fn reset(ref a: Vec<Int>) { a = [7, 8]; }
+
+let x = 1;
+update(x);
+wt x;
+let a = make();
+set_first(a, 4);
+let held = a[0];
+wt a, held;
+reset(a);
+wt a, held;
+let saved = make()[0];
+saved += 1;
+wt saved;

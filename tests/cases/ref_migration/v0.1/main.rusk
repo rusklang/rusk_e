@@ -1,0 +1,9 @@
+fn update(x: Int) { x=5; x:=99; }
+fn first(a: Vec<Int>) -> Int { return a[0]; }
+fn make() -> Vec<Int> { let a := [1,2]; return a; }
+fn reset(a: Vec<Int>) { a=[7,8]; a:=[9]; }
+let x:=1; update(x); wt x;
+let a:=make(); let held:=a[0];
+first(a)=4; wt a,held;
+reset(a); wt a,held;
+let saved:=make()[0]; saved+=1; wt saved;

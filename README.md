@@ -273,6 +273,19 @@ python3 tests/compatibility.py check /path/to/rusk-c-0.1.1
 RUSK_LEGACY=/path/to/rusk-0.1.1 target/release/rusk --compat=0.1 compile main.rusk -o main.cpp
 ```
 
+### 旧版の共有を使うコードの移植
+
+0.1 の `a := b` は、以後の更新が両方の名前から見えるようにします。ε の `a = b` はその時点の値をコピーします。旧ソースで何を共有していたかに応じて書き換えます。
+
+| 旧版で共有を使う目的 | ε での書き方 |
+|---|---|
+| 関数で呼び出し元の変数を更新する | 定義を `fn update(ref x: Int) { x = 5; }` とし、呼び出し側は `update(x);` と書く。 |
+| 関数が返す配列要素を通じて元の配列を更新する | 配列と添字を更新関数に渡す。たとえば `fn set_first(ref a: Vec<Int>, value: Int) { a[0] = value; }` と書ける。 |
+| 複数の場所から同じ値を指し、実行中に共有先を変える | 値は配列に一つずつ格納し、利用する側は添字を持つ。共有先を変えるときは添字を代入し、中身を変えるときはその添字の要素を更新する。 |
+| 後の更新から独立した値を保持する | `let saved = value;` と書く。配列の入れ子もコピーされる。 |
+
+旧版の回帰プログラムと移植後のコードを対で収録しています。[関数・戻り値の移植例](tests/cases/ref_migration/)では配列の更新と置き換えを、[共有先を変更する移植例](tests/cases/rebind_slots/)では添字による共有を扱います。各例の `v0.1/main.rusk` を旧版で、`main.rusk` を ε で実行し、同じ入力について出力を照合します。
+
 トップレベルの `include "relative/path.rusk";` は、そのファイルの位置に別の Rusk ファイルの内容を読み込みます。相対パスは記述したファイルの実体のディレクトリを基準に解決します。同じ実体は一度だけ読み込み、循環は経路付きで診断します。`rusk dependencies main.rusk` は入力ファイルと読み込んだファイルの絶対パスを一覧にします。`#interactive` は起点のファイルで指定します。
 
 `assert(condition)` は `Bool` を1個受け取り、偽ならその位置で `assertion failed` と報告して終了します。

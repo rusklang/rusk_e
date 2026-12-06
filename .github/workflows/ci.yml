@@ -96,6 +96,11 @@ jobs:
       - run: cargo build --release --locked
         working-directory: target/rusk-c-reference
       - run: python tests/compatibility.py check target/rusk-c-reference
+      - run: cargo build --release --locked
+      - name: Compare native outputs and migration cases with Rusk 0.1.1
+        env:
+          CLANG: clang-18
+        run: python tests/verify.py compare target/rusk-c-reference
 
   public-library-checker:
     runs-on: ubuntu-24.04

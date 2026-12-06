@@ -1,0 +1,11 @@
+let slots := [0;8];
+in n:Int;
+for i in 0..n {
+    in op,a,b,value:Int;
+    if op==0 { slots[a]:=value; }
+    if op==1 { slots[a]=value; }
+    if op==2 { slots[a]:=slots[b]; }
+    if op==3 { slots[a]+=value; }
+    if op==4 { slots[a]:=copy(slots[b]); }
+    wt slots;
+}

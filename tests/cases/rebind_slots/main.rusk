@@ -1,0 +1,20 @@
+let objects = [0; 8];
+let slots = [0, 1, 2, 3, 4, 5, 6, 7];
+in n: Int;
+rep n {
+    in op, a, b, value: Int;
+    match op {
+        0 | 4 => {
+            let next = if op == 0 { value } else { objects[slots[b]] };
+            slots[a] = objects.len();
+            objects.push_back(next);
+        }
+        1 => { objects[slots[a]] = value; }
+        2 => { slots[a] = slots[b]; }
+        3 => { objects[slots[a]] += value; }
+        _ => {}
+    }
+    let values: Vec<Int> = [];
+    for id in slots { values.push_back(objects[id]); }
+    wt values;
+}
