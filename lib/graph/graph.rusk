@@ -1,0 +1,153 @@
+//! グラフの構築と隣接辺の取得です。
+
+/// 0始まりの頂点と、Intの重みを持つグラフです。
+struct Graph {
+    /// 各頂点から出る辺の内部表です。直接変更しないでください。
+    adjacency: Vec<Vec<(Int, Int)>>;
+    /// 辺を追加順に4整数ずつ格納する内部表です。直接変更しないでください。
+    registered_edges: IntArray;
+    /// 負の重みがあるかを保持します。直接変更しないでください。
+    has_negative_weight: Bool;
+}
+
+/// n頂点の空のグラフを作ります。
+fn Graph(n: Int) -> Graph {
+    assert(n >= 0);
+    let rows: Vec<Vec<(Int, Int)>> = [[]; n];
+    return Graph {
+        adjacency: rows,
+        registered_edges: IntArray(),
+        has_negative_weight: false
+    };
+}
+
+/// 重み付き辺列をコピーしてグラフを作ります。directedの既定値はfalseです。
+fn Graph(n: Int, edges: Vec<(Int, Int, Int)>, directed: Bool) -> Graph {
+    let graph = Graph(n);
+    for (from, to, weight) in edges {
+        graph_add_edge(graph, from, to, weight, directed);
+    }
+    return graph;
+}
+fn Graph(n: Int, edges: Vec<(Int, Int, Int)>) -> Graph {
+    return Graph(n, edges, false);
+}
+
+fn __read__(n: Int, m: Int, padding: Int, weighted: Bool, directed: Bool) -> Graph {
+    assert(m >= 0);
+    let graph = Graph(n);
+    rep m {
+        in from, to: Int;
+        let weight = 1;
+        if weighted { rd weight; }
+        graph_add_edge(graph, from + padding, to + padding, weight, directed);
+    }
+    return graph;
+}
+fn __read__(n: Int, m: Int, padding: Int, weighted: Bool) -> Graph {
+    return __read__(n, m, padding, weighted, false);
+}
+fn __read__(n: Int, m: Int, padding: Int) -> Graph {
+    return __read__(n, m, padding, false, false);
+}
+fn __read__(n: Int, m: Int) -> Graph {
+    return __read__(n, m, -1, false, false);
+}
+
+/// 頂点数を返します。
+fn len(ref graph: Graph) -> Int {
+    return graph.adjacency.len();
+}
+
+/// 頂点を一つも持たない場合にtrueを返します。
+fn is_empty(ref graph: Graph) -> Bool {
+    return graph.len() == 0;
+}
+
+/// 追加した辺を数えます。無向辺は1本と数えます。
+fn edge_count(ref graph: Graph) -> Int {
+    return graph.registered_edges.len() / 4;
+}
+
+fn graph_add_edge(ref graph: Graph, from: Int, to: Int, weight: Int, directed: Bool) {
+    assert(0 <= from && from < graph.len());
+    assert(0 <= to && to < graph.len());
+    graph.adjacency[from].push_back((to, weight));
+    if !directed && from != to {
+        graph.adjacency[to].push_back((from, weight));
+    }
+    graph.registered_edges.push_back(from);
+    graph.registered_edges.push_back(to);
+    graph.registered_edges.push_back(weight);
+    graph.registered_edges.push_back(Int(directed));
+    if weight < 0 {
+        graph.has_negative_weight = true;
+    }
+}
+
+/// 重み付きの無向辺を追加します。
+fn add_edge(ref graph: Graph, from: Int, to: Int, weight: Int) {
+    graph_add_edge(graph, from, to, weight, false);
+}
+
+/// 重み1の無向辺を追加します。
+fn add_edge(ref graph: Graph, from: Int, to: Int) {
+    graph.add_edge(from, to, 1);
+}
+
+/// 重み付きの有向辺を追加します。
+fn add_directed_edge(ref graph: Graph, from: Int, to: Int, weight: Int) {
+    graph_add_edge(graph, from, to, weight, true);
+}
+
+/// 重み1の有向辺を追加します。
+fn add_directed_edge(ref graph: Graph, from: Int, to: Int) {
+    graph.add_directed_edge(from, to, 1);
+}
+
+/// 頂点から出る各辺の(行き先, 重み)を追加順で返します。結果は独立した配列です。
+fn neighbors(ref graph: Graph, vertex: Int) -> Vec<(Int, Int)> {
+    assert(0 <= vertex && vertex < graph.len());
+    return graph.adjacency[vertex];
+}
+
+/// 追加順に(始点, 終点, 重み, 有向か)を返します。結果は独立した配列です。
+fn edges(ref graph: Graph) -> Vec<(Int, Int, Int, Bool)> {
+    let result: Vec<(Int, Int, Int, Bool)> = [];
+    for i in 0 .. graph.edge_count() {
+        result.push_back(graph_edge_at(graph, i));
+    }
+    return result;
+}
+
+fn graph_edge_at(ref graph: Graph, i: Int) -> (Int, Int, Int, Bool) {
+    let offset = 4 * i;
+    return (
+        graph.registered_edges[offset],
+        graph.registered_edges[offset + 1],
+        graph.registered_edges[offset + 2],
+        graph.registered_edges[offset + 3] != 0
+    );
+}
+
+fn graph_endpoints(ref graph: Graph) -> Vec<(Int, Int)> {
+    let result: Vec<(Int, Int)> = [];
+    for i in 0 .. graph.edge_count() {
+        let (from, to, _, directed) = graph_edge_at(graph, i);
+        result.push_back((from, to));
+        if !directed && from != to {
+            result.push_back((to, from));
+        }
+    }
+    return result;
+}
+
+/// グラフをトポロジカルソートします。無向辺は両方向にたどれるため閉路になります。
+fn topological_sort(ref graph: Graph) -> Option<Vec<Int>> {
+    return topological_sort(graph.len(), graph_endpoints(graph));
+}
+
+/// グラフの強連結成分を縮約グラフのトポロジカル順で返します。
+fn strongly_connected_components(ref graph: Graph) -> Vec<Vec<Int>> {
+    return strongly_connected_components(graph.len(), graph_endpoints(graph));
+}

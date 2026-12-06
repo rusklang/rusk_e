@@ -1,0 +1,3 @@
+in n, m, padding: Int;
+in g(n, m, padding, true, false): Graph;
+wt g.edge_count();

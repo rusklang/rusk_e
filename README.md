@@ -356,6 +356,10 @@ RUSK_LEGACY=/path/to/rusk-0.1.1 target/release/rusk --compat=0.1 compile main.ru
 
 `longest_common_subsequence(x, y)` は2つの文字列の最長共通部分列の長さを返します。`grid_shortest_path(grid, h, w)` は長さ `w` の文字列 `h` 行を受け取り、上下左右に移動して左上から右下までにかかる最少歩数を返します。`#` は壁で、到達不能なら `-1` です。行数と列数は正で、全行が指定した幅であることを検査します。
 
+標準の `Graph(n)` は頂点番号が 0 から始まるグラフを作ります。`g.add_edge(u, v)` は重み 1 の無向辺を、`g.add_directed_edge(u, v, w)` は重み付き有向辺を追加します。`g.neighbors(u)` と `g.edges()` は追加順のコピーを返します。グラフを変数に束縛すると、`topological_sort(g)` は閉路があれば `None`、`strongly_connected_components(g)` は縮約グラフのトポロジカル順で成分を返します。
+
+`in g(n, m): Graph;` は 1 始まりの無向辺を m 本読みます。0 始まりの重み付き有向辺は `in g(n, m, 0, true, true): Graph;` と書きます。末尾の位置引数は順に頂点番号に加える値、重みの有無、有向辺かどうかです。`rd g(...);` でグラフ全体を読み直せます。
+
 標準の `let sieve = PrimeSieve(limit);` は上限を含む最小素因数表を `IntArray` に格納します。`sieve.is_prime(n)` は定数時間で判定し、`sieve.factorize(72)` は `[(2, 3), (3, 2)]`、`sieve.divisors(12)` は `[1, 2, 3, 4, 6, 12]` を返します。3つの問い合わせは篩を `ref` で受け取るため、先に変数に束縛します。
 
 `lib/math/prime-sieve.rusk` の `smallest_prime_factors(limit)` は、上限を含む最小素因数の表を `Vec<Int>` で返します。表を作った後は `sieve_is_prime(table, n)` で定数時間の素数判定ができます。`prime_factorization(table, n)` は素数と指数を交互に並べます。たとえば 72 の結果は `[2, 3, 3, 2]` です。`divisors(table, n)` は正の約数を昇順に返します。

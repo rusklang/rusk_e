@@ -463,8 +463,14 @@ mod tests {
             ("let x:(Int,Str)=(1,2);", "expected (Int, Str)"),
             ("type A=(Int,B); type B=Vec<A>;", "cyclic type alias"),
             ("type A=Tuple<Int>;", "at least two"),
-            ("struct Handle{} in v:(Handle,Int);", "no input reader for Handle"),
-            ("struct S{} fn __read__()->S{return S();} fn __read__()->S{return S();} in v:(S,Int);", "ambiguous call"),
+            (
+                "struct Handle{} in v:(Handle,Int);",
+                "no input reader for Handle",
+            ),
+            (
+                "struct S{} fn __read__()->S{return S();} fn __read__()->S{return S();} in v:(S,Int);",
+                "ambiguous call",
+            ),
             ("type A=Vec<Int,Bool>;", "one type argument"),
             (
                 "match (true,true) { (true,_) => {} (_,false) => {} }",

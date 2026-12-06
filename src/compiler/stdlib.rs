@@ -45,6 +45,17 @@ const MODULES: &[Module] = &[
         "modular_add",
         "modular_multiply"
     ),
+    module!(
+        "graph/graph.rusk",
+        "graph_add_edge",
+        "graph_edge_at",
+        "graph_endpoints"
+    ),
+    module!(
+        "graph/general-graph.rusk",
+        "graph_check_vertex",
+        "graph_adjacency"
+    ),
     module!("graph/grid-graph.rusk", "grid_visit"),
     module!("dp/longest-common-subsequence.rusk"),
     module!("algorithms/int-order.rusk", "int_merge_sort", "int_bisect"),

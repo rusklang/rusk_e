@@ -49,6 +49,25 @@ def fixtures(group):
             stderr.read_bytes().replace(b"@ROOT@/", os.fsencode(ROOT) + b"/") if stderr.exists() else b"",
         )
 
+    if group.name == "graph_partitions":
+        # Compute an independent oracle using transitive closure on all directed
+        # graphs of up to three vertices, including every choice of self-loops.
+        cases, answers = [], []
+        for n in range(4):
+            for mask in range(1 << (n * n)):
+                edges = [(i, j) for i in range(n) for j in range(n) if mask >> (i * n + j) & 1]
+                reachable = [[(i, j) in edges for j in range(n)] for i in range(n)]
+                for k in range(n):
+                    for i in range(n):
+                        for j in range(n):
+                            reachable[i][j] |= reachable[i][k] and reachable[k][j]
+                cyclic = any(reachable[i][i] for i in range(n))
+                parts = [tuple(j for j in range(n) if i == j or reachable[i][j] and reachable[j][i])
+                         for i in range(n)]
+                same = sum(1 << (i * n + j) for i, part in enumerate(parts) for j in part)
+                cases.append(" ".join(map(str, [n, len(edges), *(v for edge in edges for v in edge)])))
+                answers.append(f"{'No' if cyclic else 'Yes'} {len(set(parts))} {same}")
+        yield "all-directed-graphs", ("\n".join([str(len(cases)), *cases]) + "\n").encode(), 0, ("\n".join(answers) + "\n").encode(), b""
     # Generated cases reproduce the byte counts from rusk_c tests/buffered_io.rs.
     if group.name == "io_token_boundary":
         token = b"x" * 131100
@@ -342,7 +361,7 @@ def compare_regressions(rusk, work, reference_root):
     programs = [work / name for name in ("io-old", "io-llvm-o0", "io-llvm-o2", "io-cpp")]
     total = 0
     for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "io_integer_edge", "read_existing", "block_control",
-                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "match", "or_patterns", "ordering", "enum_tags", "union_find", "rollback_union_find", "rollback_history_copy", "prime_sieve_api", "tuple_iteration_copy", "tuple_binding_copy", "tuple_assignments", "custom_tuple_readers", "tuple_input_errors", "potential_union_find", "value_arrays", "type_aliases", "ref_migration", "rebind_slots", "ordered_extrema", "integer_extrema_division", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "scalar_math"):
+                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "match", "or_patterns", "ordering", "enum_tags", "union_find", "rollback_union_find", "rollback_history_copy", "prime_sieve_api", "graph_api", "graph_input", "graph_input_errors", "graph_partitions", "tuple_iteration_copy", "tuple_binding_copy", "tuple_assignments", "custom_tuple_readers", "tuple_input_errors", "potential_union_find", "value_arrays", "type_aliases", "ref_migration", "rebind_slots", "ordered_extrema", "integer_extrema_division", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "scalar_math"):
         group = CASES / name
         source = group / "main.rusk"
         original = reference_root / "tests/fixtures/language/control_flow.rusk" if name == "block_control" else source.resolve()

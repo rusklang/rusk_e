@@ -1,0 +1,22 @@
+struct Entry { label: Str; count: Int; }
+struct Code { number: Int; }
+fn __read__(label: Str, ref calls: Int) -> Entry {
+    calls += 1;
+    in count: Int;
+    return Entry {label: label, count: count};
+}
+fn __read__(label: Str, ref calls: Int) -> Code {
+    calls += 10;
+    return Code {number: label.len() + calls};
+}
+fn __read__<T>(sample: T, items: Vec<T>) -> (T, Vec<T>) { return (sample, items); }
+fn advance(ref i: Int) -> Int { i += 1; return i; }
+let calls = 0;
+in entry("start", calls): Entry, code("x", calls): Code;
+wt entry.label, entry.count, calls, code.number;
+rd entry("again", calls);
+wt entry.label, entry.count, calls;
+let i = 0;
+in pair(advance(i), [advance(i)]): (Int,Vec<Int>);
+in bytes('c', []): (Char,Vec<Char>);
+wt i, pair, bytes[0], bytes[1].len();

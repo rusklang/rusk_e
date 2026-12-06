@@ -1,0 +1,100 @@
+fn graph_check_vertex(n: Int, vertex: Int) {
+    assert(0 <= vertex && vertex < n);
+}
+
+fn graph_adjacency(n: Int, ref edges: Vec<(Int, Int)>, reverse: Bool) -> Vec<Vec<Int>> {
+    assert(n >= 0);
+    let rows: Vec<Vec<Int>> = [[]; n];
+    for (from, to) in edges {
+        graph_check_vertex(n, from);
+        graph_check_vertex(n, to);
+        if reverse {
+            rows[to].push_back(from);
+        } else {
+            rows[from].push_back(to);
+        }
+    }
+    return rows;
+}
+
+/// 有向グラフをトポロジカルソートします。閉路があればNoneを返します。
+fn topological_sort(n: Int, edges: Vec<(Int, Int)>) -> Option<Vec<Int>> {
+    let rows = graph_adjacency(n, edges, false);
+    let incoming = [0; n];
+    for (_, to) in edges {
+        incoming[to] += 1;
+    }
+    let order: Vec<Int> = [];
+    for vertex in 0 .. n {
+        if incoming[vertex] == 0 {
+            order.push_back(vertex);
+        }
+    }
+    let head = 0;
+    while head < order.len() {
+        let vertex = order[head];
+        head += 1;
+        for to in rows[vertex] {
+            incoming[to] -= 1;
+            if incoming[to] == 0 {
+                order.push_back(to);
+            }
+        }
+    }
+    if order.len() == n {
+        return Some(order);
+    }
+    return None::<Vec<Int>>();
+}
+
+/// 強連結成分を縮約グラフのトポロジカル順に返します。
+fn strongly_connected_components(n: Int, edges: Vec<(Int, Int)>) -> Vec<Vec<Int>> {
+    let rows = graph_adjacency(n, edges, false);
+    let reverse = graph_adjacency(n, edges, true);
+    let seen = [false; n];
+    let cursor = [0; n];
+    let finish: Vec<Int> = [];
+    let stack: Vec<Int> = [];
+    for root in 0 .. n {
+        if !seen[root] {
+            seen[root] = true;
+            stack.push_back(root);
+            while stack.len() > 0 {
+                let vertex = stack[stack.len() - 1];
+                let index = cursor[vertex];
+                if index == rows[vertex].len() {
+                    finish.push_back(stack.pop_back());
+                } else {
+                    cursor[vertex] += 1;
+                    let to = rows[vertex][index];
+                    if !seen[to] {
+                        seen[to] = true;
+                        stack.push_back(to);
+                    }
+                }
+            }
+        }
+    }
+    let assigned = [false; n];
+    let components: Vec<Vec<Int>> = [];
+    while finish.len() > 0 {
+        let root = finish.pop_back();
+        if !assigned[root] {
+            let component: Vec<Int> = [];
+            assigned[root] = true;
+            stack.push_back(root);
+            while stack.len() > 0 {
+                let vertex = stack.pop_back();
+                component.push_back(vertex);
+                for to in reverse[vertex] {
+                    if !assigned[to] {
+                        assigned[to] = true;
+                        stack.push_back(to);
+                    }
+                }
+            }
+            components.push_back(component);
+        }
+    }
+    return components;
+}

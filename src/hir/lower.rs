@@ -370,51 +370,25 @@ fn lower_block<'ast>(
                         (locals[local.0].clone(), Some(local))
                     };
                     let position = input.name.position;
-                    let item = ty.input_element().ok_or_else(|| {
-                        position.diagnostic(sources, format!("no input reader for {ty:?}"))
-                    })?;
-                    let reader = readers::resolve(item, position, context)?;
-                    let depth = ty.input_depth();
-                    if input.lengths.len() != depth {
-                        if input.lengths.is_empty() {
-                            return Err(error(
-                                sources,
-                                &input.name,
-                                "array input requires a length",
-                            ));
-                        }
-                        if depth == 0 {
-                            return Err(input.lengths[0]
-                                .position()
-                                .diagnostic(sources, "scalar input cannot specify a length"));
-                        }
-                        return Err(error(
-                            sources,
-                            &input.name,
-                            format!("array input requires {depth} lengths"),
-                        ));
-                    }
-                    let lengths = input
-                        .lengths
-                        .iter()
-                        .map(|n| lower_int(n, bindings, locals, context))
-                        .collect::<Result<Vec<_>, _>>()?;
+                    let read = readers::lower_input(input, &ty, bindings, locals, context)?;
                     let destination = existing.unwrap_or_else(|| {
                         declare(&input.name, ty, bindings, locals, &mut declared)
                     });
-                    statements.push(if lengths.is_empty() {
-                        Statement::ReadScalar {
-                            reader,
-                            destination,
-                            position,
+                    statements.push(match read {
+                        readers::Input::Call(value) => Statement::Assign { destination, value },
+                        readers::Input::Tokens { reader, lengths } if lengths.is_empty() => {
+                            Statement::ReadScalar {
+                                reader,
+                                destination,
+                                position,
+                            }
                         }
-                    } else {
-                        Statement::ReadVector {
+                        readers::Input::Tokens { reader, lengths } => Statement::ReadVector {
                             reader,
                             destination,
                             lengths,
                             position,
-                        }
+                        },
                     });
                 }
                 continue;

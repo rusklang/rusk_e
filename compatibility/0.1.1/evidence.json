@@ -1654,6 +1654,175 @@
         "tests/cases/rollback_union_find/main.rusk",
         "lib/data_structures/rollback-unionfind.rusk"
       ]
+    },
+    "api-stdlib-0509689704a4cf7e": {
+      "status": "partial",
+      "note": "有向指定を第3位置引数で受ける。旧版の directed: 構文は未対応。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk"
+      ]
+    },
+    "api-stdlib-07b23b39f595443f": {
+      "status": "migration",
+      "note": "グラフを変数に束縛して呼ぶ。並行辺・自己ループ・方向・追加順と取り出した配列の独立性を照合する。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk"
+      ]
+    },
+    "api-stdlib-28210e601e03f9ca": {
+      "status": "equivalent",
+      "note": "頂点3個以下の全有向グラフで閉路と強連結成分を到達可能性から検証し、旧版の順序も固定例で照合する。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk",
+        "tests/cases/graph_partitions/main.rusk"
+      ]
+    },
+    "api-stdlib-30356c42903d46f5": {
+      "status": "equivalent",
+      "note": "頂点数から空のグラフを構築し、旧版と同じ隣接表・辺表・負の重みフラグを保持する。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk"
+      ]
+    },
+    "api-stdlib-45f069236a7e6cd6": {
+      "status": "migration",
+      "note": "グラフを変数に束縛して呼ぶ。並行辺・自己ループ・方向・追加順と取り出した配列の独立性を照合する。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk"
+      ]
+    },
+    "api-stdlib-4950e9f2aecc0d5e": {
+      "status": "migration",
+      "note": "グラフを変数に束縛して呼ぶ。並行辺・自己ループ・方向・追加順と取り出した配列の独立性を照合する。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk"
+      ]
+    },
+    "api-stdlib-4ca725a810764a18": {
+      "status": "partial",
+      "note": "位置引数で頂点数・辺数・頂点番号の補正・重み・方向を指定できる。名前付き引数とエラーの報告位置に差がある。",
+      "tests": [
+        "tests/cases/graph_input/main.rusk",
+        "tests/cases/graph_input_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-4fa940392c6284d2": {
+      "status": "migration",
+      "note": "公開フィールドの型と表現を維持し、グラフの代入は 0.2 のコピー仕様に従う。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk"
+      ]
+    },
+    "api-stdlib-574356836f13c96f": {
+      "status": "migration",
+      "note": "公開フィールドの型と表現を維持し、グラフの代入は 0.2 のコピー仕様に従う。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk"
+      ]
+    },
+    "api-stdlib-73a8eccaa77af418": {
+      "status": "equivalent",
+      "note": "頂点3個以下の全有向グラフで閉路と強連結成分を到達可能性から検証し、旧版の順序も固定例で照合する。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk",
+        "tests/cases/graph_partitions/main.rusk"
+      ]
+    },
+    "api-stdlib-76850d61ed30694b": {
+      "status": "migration",
+      "note": "グラフを変数に束縛して呼ぶ。並行辺・自己ループ・方向・追加順と取り出した配列の独立性を照合する。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk"
+      ]
+    },
+    "api-stdlib-788ab805fe0b4dce": {
+      "status": "partial",
+      "note": "位置引数で頂点数・辺数・頂点番号の補正・重み・方向を指定できる。名前付き引数とエラーの報告位置に差がある。",
+      "tests": [
+        "tests/cases/graph_input/main.rusk",
+        "tests/cases/graph_input_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-8270924033e75315": {
+      "status": "migration",
+      "note": "Graph を変数に束縛して呼ぶ。追加順と方向を保つ辺列に変換する。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk",
+        "tests/cases/graph_partitions/main.rusk"
+      ]
+    },
+    "api-stdlib-8279b08336d36bbc": {
+      "status": "migration",
+      "note": "公開フィールドの型と表現を維持し、グラフの代入は 0.2 のコピー仕様に従う。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk"
+      ]
+    },
+    "api-stdlib-8415674832f9d25a": {
+      "status": "migration",
+      "note": "グラフを変数に束縛して呼ぶ。並行辺・自己ループ・方向・追加順と取り出した配列の独立性を照合する。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk"
+      ]
+    },
+    "api-stdlib-abeb7593a9e17f51": {
+      "status": "partial",
+      "note": "位置引数で頂点数・辺数・頂点番号の補正・重み・方向を指定できる。名前付き引数とエラーの報告位置に差がある。",
+      "tests": [
+        "tests/cases/graph_input/main.rusk",
+        "tests/cases/graph_input_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-b00fa79ca90987db": {
+      "status": "migration",
+      "note": "公開フィールドの型と表現を維持し、グラフの代入は 0.2 のコピー仕様に従う。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk"
+      ]
+    },
+    "api-stdlib-b0981bf49d1f6b8b": {
+      "status": "migration",
+      "note": "グラフを変数に束縛して呼ぶ。並行辺・自己ループ・方向・追加順と取り出した配列の独立性を照合する。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk"
+      ]
+    },
+    "api-stdlib-bf789ab47b4f9348": {
+      "status": "migration",
+      "note": "グラフを変数に束縛して呼ぶ。並行辺・自己ループ・方向・追加順と取り出した配列の独立性を照合する。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk"
+      ]
+    },
+    "api-stdlib-cc4845f215edc281": {
+      "status": "migration",
+      "note": "Graph を変数に束縛して呼ぶ。追加順と方向を保つ辺列に変換する。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk",
+        "tests/cases/graph_partitions/main.rusk"
+      ]
+    },
+    "api-stdlib-cef72db4f9a6901c": {
+      "status": "migration",
+      "note": "グラフを変数に束縛して呼ぶ。並行辺・自己ループ・方向・追加順と取り出した配列の独立性を照合する。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk"
+      ]
+    },
+    "api-stdlib-d325c8a2817d5023": {
+      "status": "partial",
+      "note": "位置引数で頂点数・辺数・頂点番号の補正・重み・方向を指定できる。名前付き引数とエラーの報告位置に差がある。",
+      "tests": [
+        "tests/cases/graph_input/main.rusk",
+        "tests/cases/graph_input_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-d86bf68b6c14eff0": {
+      "status": "migration",
+      "note": "グラフを変数に束縛して呼ぶ。並行辺・自己ループ・方向・追加順と取り出した配列の独立性を照合する。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk"
+      ]
     }
   },
   "verification": {
@@ -4102,6 +4271,29 @@
         "tests/cases/tuple_iteration_copy/main.rusk",
         "src/compiler.rs"
       ]
+    },
+    "docs/library/algorithms.md:231": {
+      "status": "partial",
+      "note": "グラフの構築、追加、列挙を移植した。名前付き引数には未対応。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk"
+      ]
+    },
+    "docs/library/algorithms.md:275": {
+      "status": "partial",
+      "note": "トポロジカルソートと強連結成分分解の2形式を移植した。Int128 を使う最短路・最小全域森は未対応。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk",
+        "tests/cases/graph_partitions/main.rusk"
+      ]
+    },
+    "docs/library/input-output.md:54": {
+      "status": "partial",
+      "note": "位置引数の in と rd に対応。名前付き引数と入力エラーの報告位置に差がある。",
+      "tests": [
+        "tests/cases/graph_input/main.rusk",
+        "tests/cases/graph_input_errors/main.rusk"
+      ]
     }
   },
   "regressions": {
@@ -4524,6 +4716,35 @@
       "tests": [
         "src/compiler.rs",
         "tests/verify.py"
+      ]
+    },
+    "tests/buffered_io.rs::graph_input_rejects_invalid_parameters_and_incomplete_edges": {
+      "status": "partial",
+      "note": "不正な辺数・頂点・加算オーバーフロー・重み不足の終了状態を照合する。ε は標準ライブラリ内の位置を報告する。",
+      "tests": [
+        "tests/cases/graph_input_errors/main.rusk"
+      ]
+    },
+    "tests/buffered_io.rs::graph_input_supports_edge_formats_and_rebinding": {
+      "status": "partial",
+      "note": "重み、方向、頂点番号の補正、既存変数への再入力を照合する。旧版の名前付き引数と最短路問い合わせは未対応。",
+      "tests": [
+        "tests/cases/graph_input/main.rusk"
+      ]
+    },
+    "tests/standard_expansion.rs::graph_algorithms_cover_disconnected_vertices_cycles_and_wide_weights": {
+      "status": "partial",
+      "note": "独立頂点、多重辺、自己ループ、閉路と成分順に対応。Int128 を用いる重み付きアルゴリズムは未対応。",
+      "tests": [
+        "tests/cases/graph_partitions/main.rusk",
+        "tests/cases/graph_api/main.rusk"
+      ]
+    },
+    "tests/standard_expansion.rs::graph_keeps_edge_directions_and_returns_independent_snapshots": {
+      "status": "partial",
+      "note": "辺の向き、重み、追加順と取得結果の独立性を確認する。木・経路復元の問い合わせは別途移植する。",
+      "tests": [
+        "tests/cases/graph_api/main.rusk"
       ]
     }
   }

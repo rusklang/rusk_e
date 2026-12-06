@@ -42,6 +42,36 @@ fn known_argument_type(
     }
 }
 
+pub(super) fn argument_hints(
+    name: &ast::Lexeme,
+    arguments: &[ast::Expression],
+    bindings: &HashMap<&str, LocalId>,
+    locals: &[Type],
+    explicit: &[Type],
+    expected: Option<Type>,
+    context: &Lowering<'_, '_>,
+) -> (Vec<Option<Type>>, Vec<Option<Type>>) {
+    let known: Vec<_> = arguments
+        .iter()
+        .map(|arg| known_argument_type(arg, bindings, locals))
+        .collect();
+    let mut candidates = context
+        .signatures
+        .named(name)
+        .filter_map(|d| d.argument_hints(&known, explicit, expected.clone()));
+    let mut hints = candidates
+        .next()
+        .unwrap_or_else(|| vec![None; arguments.len()]);
+    for other in candidates {
+        for (hint, ty) in hints.iter_mut().zip(other) {
+            if *hint != ty {
+                *hint = None;
+            }
+        }
+    }
+    (known, hints)
+}
+
 pub(super) fn lower_call(
     expression: &ast::Call,
     bindings: &HashMap<&str, LocalId>,
@@ -58,24 +88,15 @@ pub(super) fn lower_call(
         .iter()
         .map(|ty| super::resolve_type(ty, context.types, sources))
         .collect::<Result<Vec<_>, _>>()?;
-    let known: Vec<_> = arguments
-        .iter()
-        .map(|arg| known_argument_type(arg, bindings, locals))
-        .collect();
-    let mut candidates = context
-        .signatures
-        .named(name)
-        .filter_map(|d| d.argument_hints(&known, &explicit, expected.clone()));
-    let mut hints = candidates
-        .next()
-        .unwrap_or_else(|| vec![None; arguments.len()]);
-    for other in candidates {
-        for (hint, ty) in hints.iter_mut().zip(other) {
-            if *hint != ty {
-                *hint = None;
-            }
-        }
-    }
+    let (known, mut hints) = argument_hints(
+        name,
+        arguments,
+        bindings,
+        locals,
+        &explicit,
+        expected.clone(),
+        context,
+    );
     let packed_hint = explicit.first().cloned().or_else(|| match &expected {
         Some(Type::ValueArray(t)) => Some(t.as_ref().clone()),
         _ => None,
@@ -639,9 +660,8 @@ pub(super) fn resolve_overload(
                 .map(|types| (decl, types))
         })
         .collect::<Vec<_>>();
-    // Zero-argument reader overloads are selected by the requested result.
+    // Input reader overloads are selected by the requested result.
     if name.text == "__read__"
-        && values.is_empty()
         && let Some(expected) = &expected
     {
         matches.retain(|(decl, types)| {
@@ -689,9 +709,27 @@ fn bind_call(
     locals: &[Type],
     sources: &SourceFiles,
 ) -> Result<ResolvedCall, String> {
-    let ast::Call {
-        name, arguments, ..
-    } = expression;
+    Ok(ResolvedCall::Function {
+        call: bind_arguments(
+            &expression.name,
+            &expression.arguments,
+            signature,
+            lowered,
+            locals,
+            sources,
+        )?,
+        result: signature.result.clone(),
+    })
+}
+
+pub(super) fn bind_arguments(
+    name: &ast::Lexeme,
+    arguments: &[ast::Expression],
+    signature: &Signature,
+    lowered: Vec<Value>,
+    locals: &[Type],
+    sources: &SourceFiles,
+) -> Result<Call, String> {
     if arguments.len() != signature.parameters.len() {
         return Err(error(
             sources,
@@ -738,12 +776,9 @@ fn bind_call(
             values.push(Argument::Value(value));
         }
     }
-    Ok(ResolvedCall::Function {
-        call: Call {
-            function: signature.id,
-            arguments: values,
-        },
-        result: signature.result.clone(),
+    Ok(Call {
+        function: signature.id,
+        arguments: values,
     })
 }
 

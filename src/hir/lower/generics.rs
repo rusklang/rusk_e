@@ -348,10 +348,19 @@ impl<'ast> Declaration<'ast> {
             return None;
         }
         let mut types = self.initial_types(explicit)?;
-        if let (Some(result), Some(expected)) = (self.result.as_ref(), expected)
-            && !result.infer(expected, &mut types)
-        {
-            return None;
+        if let Some(expected) = expected {
+            if let Some(result) = &self.result {
+                if !result.infer(expected.clone(), &mut types) {
+                    return None;
+                }
+                if self.function.name.text == "__read__"
+                    && result.substitute(&types).is_some_and(|ty| ty != expected)
+                {
+                    return None;
+                }
+            } else if self.function.name.text == "__read__" {
+                return None;
+            }
         }
         for ((pattern, _), actual) in self.parameters.iter().zip(known) {
             if let Some(ty) = actual.clone()

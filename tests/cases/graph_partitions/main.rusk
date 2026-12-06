@@ -1,0 +1,32 @@
+in q: Int;
+rep q {
+    in n, m: Int, edges(m): Vec<(Int,Int)>;
+    let order = topological_sort(n, edges);
+    if let Some(vertices) = order {
+        assert(vertices.len() == n);
+        let position = [-1; n];
+        rep i, n {
+            assert(position[vertices[i]] == -1);
+            position[vertices[i]] = i;
+        }
+        for (a,b) in edges { assert(position[a] < position[b]); }
+    }
+    let parts = strongly_connected_components(n, edges);
+    let id = [-1; n];
+    rep i, parts.len() {
+        assert(parts[i].len() > 0);
+        for v in parts[i] {
+            assert(id[v] == -1);
+            id[v] = i;
+        }
+    }
+    for (a,b) in edges { assert(id[a] <= id[b]); }
+    let mask = 0;
+    rep a, n {
+        assert(id[a] >= 0);
+        rep b, n {
+            if id[a] == id[b] { mask |= 1 << (a*n+b); }
+        }
+    }
+    wt order.is_some(), parts.len(), mask;
+}
