@@ -1,38 +1,12 @@
 // verification-helper: PROBLEM https://judge.yosupo.jp/problem/unionfind
-fn root(ref parents: Vec<Int>, node: Int) -> Int {
-    let leader = node;
-    while parents[leader] >= 0 {
-        leader = parents[leader];
-    }
-    let current = node;
-    while current != leader {
-        let next = parents[current];
-        parents[current] = leader;
-        current = next;
-    }
-    return leader;
-}
 
-fn join(ref parents: Vec<Int>, a: Int, b: Int) {
-    let x = root(parents, a);
-    let y = root(parents, b);
-    if x == y { return; }
-    if parents[x] > parents[y] {
-        let tmp = x;
-        x = y;
-        y = tmp;
-    }
-    parents[x] += parents[y];
-    parents[y] = x;
-}
-
-in n: Int, q: Int;
-let parents = [-1; n];
-for i in 0..q {
-    in kind: Int, a: Int, b: Int;
+in n, q: Int;
+let uf = UnionFind(n);
+for query in 0 .. q {
+    in kind, u, v: Int;
     if kind == 0 {
-        join(parents, a, b);
+        uf.unite(u, v);
     } else {
-        wt if root(parents, a) == root(parents, b) { 1 } else { 0 };
+        wt Int(uf.same(u, v));
     }
 }

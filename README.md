@@ -112,6 +112,17 @@ wt label;
 
 配列の要素には `Int`、`Bool`、`Char`、`Str`、配列、`Option<T>` を使えます。`[1, 2, 3]` は要素を順に並べ、`[false; n]` は同じ値で指定個数の要素を初期化します。`let flags: Vec<Bool> = [];` のように型を指定して空の配列を作れます。空配列は代入先・仮引数・戻り値や同じ式の他の配列から要素型を決定し、手がかりのない `let xs = [];` は従来どおり `Vec<Int>` になります。
 
+構造体はフィールドの型を宣言し、初期化時にすべてのフィールドを名前で指定します。初期化式は記述順に評価します。構造体を代入したり通常の引数に渡したりすると、入れ子の構造体や配列もコピーします。呼び出し元の値を変更する関数には `ref` を付けます。
+
+```rusk
+struct Point { x: Int; y: Int; }
+fn shift(ref p: Point, dx: Int) { p.x += dx; }
+let a = Point { y: 3, x: 2 };
+let b = a;
+shift(b, 5);
+wt a.x, b.x; // 2 7
+```
+
 値を持たない列挙型は `enum State { Off, Ready, Done }` と宣言します。`State::Ready` で値を作り、`match state { Off => 0, Ready => 1, Done => 2, }` で分岐できます。コンパイラーは未処理の variant と到達不能な分岐を検査します。別のブロックで宣言した同名の列挙型は独立した型です。代入・引数渡しでは値をコピーし、呼び出し元を更新する関数は `ref` 引数を取ります。
 
 `a <=> b` は三方比較です。結果の型は `Ordering` で、値は `Ordering::Less`、`Ordering::Equal`、`Ordering::Greater` のいずれかです。`wt 2 <=> 3;` は `Less` と改行を出力します。`Int`・`Char`・`Bool`・`Str`・`Ordering` と、比較可能な要素を持つ `Vec<T>` に対応します。配列は先頭から辞書順に比較します。`1 + 2 <=> 3 == Ordering::Equal` は真です。`a <=> b <=> c` はコンパイルエラーになります。

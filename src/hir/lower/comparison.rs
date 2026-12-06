@@ -2,7 +2,7 @@ use super::calls::{reference_argument, resolve_overload};
 use super::generics::ArgumentType;
 use super::{Lowering, error, lower_expression};
 use crate::{
-    hir::{ComparisonOp, LocalId, Relation, Type, Value},
+    hir::{ComparisonOp, ComparisonResult, LocalId, Relation, Type, Value},
     syntax::ast,
 };
 use std::collections::{HashMap, HashSet};
@@ -88,14 +88,26 @@ fn resolve(
         ArgumentType::known(right.clone()),
     ];
     let equality = matches!(part.op, Equal | NotEqual);
-    let (signature, hook, compare_to_equal) = if let Some(signature) = resolve_overload(
+    let (signature, hook, result) = if let Some(signature) = resolve_overload(
         &name(direct),
         &argument_types,
         &[],
         Some(Type::Bool),
         context,
     )? {
-        (signature, direct, None)
+        (signature, direct, ComparisonResult::Predicate)
+    } else if matches!(part.op, NotEqual)
+        && matches!(left, Type::Record { .. })
+        && left == right
+        && let Some(signature) = resolve_overload(
+            &name("__eq__"),
+            &argument_types,
+            &[],
+            Some(Type::Bool),
+            context,
+        )?
+    {
+        (signature, "__eq__", ComparisonResult::NegatedPredicate)
     } else if left == right && (equality || left.supports_order(context.ordering)) {
         return Ok(Relation::Native(part.op));
     } else if !equality
@@ -107,7 +119,7 @@ fn resolve(
             context,
         )?
     {
-        (signature, "__cmp__", Some(part.op))
+        (signature, "__cmp__", ComparisonResult::Ordering(part.op))
     } else {
         let message = if left != right {
             format!(
@@ -119,7 +131,7 @@ fn resolve(
         };
         return Err(error(context.sources, &part.operator, message));
     };
-    let expected = if compare_to_equal.is_some() {
+    let expected = if matches!(result, ComparisonResult::Ordering(_)) {
         context.ordering
     } else {
         &Type::Bool
@@ -151,6 +163,6 @@ fn resolve(
     Ok(Relation::Hook {
         function: signature.id,
         references,
-        compare_to_equal,
+        result,
     })
 }

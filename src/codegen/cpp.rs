@@ -4,6 +4,23 @@ use std::fmt::Write;
 
 pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
     let mut output = include_str!("cpp/runtime.hpp").to_owned();
+    if !program.records.is_empty() {
+        output.push_str(include_str!("cpp/records.hpp"));
+        for id in program.records.keys() {
+            writeln!(output, "struct Record{id};").unwrap();
+        }
+        for (id, fields) in &program.records {
+            writeln!(output, "struct Record{id} {{").unwrap();
+            for (index, &ty) in fields.iter().enumerate() {
+                writeln!(output, "    {} f{index}{{}};", type_name(ty)).unwrap();
+            }
+            writeln!(
+                output,
+                "    bool operator==(const Record{id}&) const = default;\n}};"
+            )
+            .unwrap();
+        }
+    }
     for (index, function) in program.functions.iter().enumerate() {
         signature(&mut output, &format!("fn{index}"), function);
         output.push_str(";\n");
@@ -20,6 +37,7 @@ pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
 
 fn type_name(ty: Type) -> String {
     match ty {
+        Type::Record(id) => format!("record_box<Record{id}>"),
         Type::Int => "i64".into(),
         Type::Char => "byte".into(),
         Type::Bool => "bool".into(),
@@ -128,7 +146,13 @@ fn string_literal(value: &str) -> String {
 fn sequence_path(path: &SequencePath) -> String {
     let mut result = operand(path.root);
     for &index in &path.indices {
-        write!(result, "[static_cast<std::size_t>({})]", operand(index)).unwrap();
+        match index {
+            PathStep::Index(index) => {
+                write!(result, "[static_cast<std::size_t>({})]", operand(index))
+            }
+            PathStep::Field { index, .. } => write!(result, ".value->f{index}"),
+        }
+        .unwrap();
     }
     result
 }
@@ -163,6 +187,42 @@ fn binary(op: BinaryOp, left: Operand, right: Operand) -> String {
 
 fn emit_operation(output: &mut String, operation: &Operation, locals: &[Type]) {
     match operation {
+        Operation::Record {
+            destination: LocalId(dst),
+            fields,
+        } => {
+            let Type::Record(id) = locals[*dst] else {
+                unreachable!()
+            };
+            let args = fields
+                .iter()
+                .map(|&field| operand(field))
+                .collect::<Vec<_>>()
+                .join(", ");
+            writeln!(
+                output,
+                "    v{dst} = record_box<Record{id}>(Record{id}{{{args}}});"
+            )
+        }
+        Operation::FieldLoad {
+            destination: LocalId(dst),
+            record,
+            index,
+        } => writeln!(
+            output,
+            "    v{dst} = {}.value->f{index};",
+            sequence_path(record)
+        ),
+        Operation::FieldStore {
+            record,
+            index,
+            value,
+        } => writeln!(
+            output,
+            "    {}.value->f{index} = {};",
+            sequence_path(record),
+            operand(*value)
+        ),
         Operation::Assign {
             destination: LocalId(dst),
             value,
@@ -244,7 +304,7 @@ fn emit_operation(output: &mut String, operation: &Operation, locals: &[Type]) {
                     output.push_str(", ");
                 }
                 match *argument {
-                    CallArgument::Value(value) if value.ty(locals).sequence_element().is_some() => {
+                    CallArgument::Value(value) if value.ty(locals).owned() => {
                         write!(output, "std::move({})", operand(value)).unwrap();
                     }
                     CallArgument::Value(value) => output.push_str(&operand(value)),

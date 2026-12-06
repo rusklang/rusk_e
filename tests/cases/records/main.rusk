@@ -1,0 +1,51 @@
+struct Node {
+    label: Str;
+    children: Vec<Node>;
+}
+type Tree = Node;
+struct Empty {}
+fn rename(ref node: Tree, label: Str) { node.label = label; }
+fn renamed(node: Node) -> Node {
+    rename(node, "copy");
+    return node;
+}
+fn advance(ref n: Int) -> Int { n += 1; return n; }
+struct Pair { first: Int; second: Int; }
+let n = 0;
+let pair = Pair { second: advance(n), first: advance(n), };
+wt pair.first, pair.second;
+let leaf = Node { children: [], label: "leaf" };
+let tree = Node { label: "root", children: [leaf] };
+let forest = [[tree]];
+let saved = forest;
+forest[0][0].children[0].label[0] = 'L';
+wt saved[0][0].children[0].label, forest[0][0].children[0].label;
+wt saved == [[tree]], saved == forest, Empty() == Empty();
+let copy = renamed(tree);
+wt copy.label, tree.label;
+rename(tree, "new");
+wt tree.label, forest[0][0].label;
+let nodes: Vec<Node> = [];
+nodes.push(tree);
+let last = nodes.pop();
+wt last.label, nodes.len();
+let enabled = true;
+if enabled { again: loop { wt 9; break again; } }
+struct Entry { value: Int; }
+let forbidden = 7;
+wt Entry{value:forbidden}.value;
+outer // label
+: // colon
+for i in 0..2 { wt i; break outer; }
+struct Local { value: Int; }
+fn __eq__(a: Local, b: Local) -> Bool { return a.value % 10 == b.value % 10; }
+let one = Local {value: 1};
+let eleven = Local {value: 11};
+wt one == eleven, one != eleven, [one] == [eleven];
+{
+    let local: Entry = Entry { position: 5 };
+    struct Entry { position: Int; }
+    let detached = local;
+    detached.position = 6;
+    wt local.position, detached.position;
+}

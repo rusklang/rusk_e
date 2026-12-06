@@ -1,0 +1,49 @@
+/// 連結成分を管理するUnion-Findです。
+struct UnionFind {
+    /// 根では負の成分サイズ、それ以外では親頂点を保持します。
+    parents: Vec<Int>;
+}
+
+/// 要素数nのUnion-Findを構築します。
+fn UnionFind(n: Int) -> UnionFind {
+    return UnionFind {
+        parents: [-1; n]
+    };
+}
+
+/// 頂点の代表を返し、経路を圧縮します。
+fn leader(ref uf: UnionFind, vertex: Int) -> Int {
+    let root = vertex;
+    while uf.parents[root] >= 0 {
+        root = uf.parents[root];
+    }
+    let current = vertex;
+    while current != root {
+        let next = uf.parents[current];
+        uf.parents[current] = root;
+        current = next;
+    }
+    return root;
+}
+
+/// 2頂点の連結成分をサイズの小さい側から併合し、併合した場合はtrueを返します。
+fn unite(ref uf: UnionFind, u: Int, v: Int) -> Bool {
+    let a = uf.leader(u);
+    let b = uf.leader(v);
+    if a == b {
+        return false;
+    }
+    if uf.parents[a] > uf.parents[b] {
+        let held = a;
+        a = b;
+        b = held;
+    }
+    uf.parents[a] += uf.parents[b];
+    uf.parents[b] = a;
+    return true;
+}
+
+/// 2頂点が同じ連結成分に属するか返します。
+fn same(ref uf: UnionFind, u: Int, v: Int) -> Bool {
+    return uf.leader(u) == uf.leader(v);
+}

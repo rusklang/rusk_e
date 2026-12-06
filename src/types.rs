@@ -12,6 +12,7 @@ pub(crate) enum Scalar {
     Char,
     Bool,
     Str,
+    Record(usize),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -20,12 +21,14 @@ pub(crate) enum Type {
     Char,
     Bool,
     Str,
+    Record(usize),
     Vector { base: Scalar, depth: usize },
 }
 
 impl Type {
     pub(crate) fn vector_of(element: Self) -> Self {
         let base = match element {
+            Self::Record(id) => Scalar::Record(id),
             Self::Int => Scalar::Int,
             Self::Char => Scalar::Char,
             Self::Bool => Scalar::Bool,
@@ -40,9 +43,24 @@ impl Type {
         Self::Vector { base, depth: 1 }
     }
 
+    pub(crate) fn owned(self) -> bool {
+        matches!(self, Self::Record(_) | Self::Str | Self::Vector { .. })
+    }
+    pub(crate) fn record_leaf(self) -> Option<(usize, usize)> {
+        match self {
+            Self::Record(id) => Some((id, 0)),
+            Self::Vector {
+                base: Scalar::Record(id),
+                depth,
+            } => Some((id, depth)),
+            _ => None,
+        }
+    }
+
     pub(crate) fn sequence_element(self) -> Option<Self> {
         match self {
             Self::Vector { base, depth: 1 } => Some(match base {
+                Scalar::Record(id) => Self::Record(id),
                 Scalar::Int => Self::Int,
                 Scalar::Char => Self::Char,
                 Scalar::Bool => Self::Bool,
@@ -71,6 +89,7 @@ impl fmt::Debug for Type {
                 }
                 Ok(())
             }
+            Self::Record(id) => write!(f, "record{id}"),
             Self::Int => f.write_str("Int"),
             Self::Bool => f.write_str("Bool"),
             Self::Char => f.write_str("Char"),

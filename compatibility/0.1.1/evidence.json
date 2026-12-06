@@ -1466,6 +1466,60 @@
         "tests/cases/nested_order/main.rusk"
       ],
       "note": "要素の等値・大小を使う配列比較。独自順序を持つ列挙型を含め旧版の演算子と照合。0.2 の要素はコピー渡し。"
+    },
+    "api-stdlib-34a8570f4f765a7d": {
+      "status": "equivalent",
+      "note": "旧版の負の根サイズと親番号を保持する。ε の値コピーで状態を複製する。",
+      "tests": [
+        "lib/data_structures/unionfind.rusk",
+        "tests/cases/union_find/main.rusk",
+        "verification/library_checker/unionfind.test.rusk"
+      ]
+    },
+    "api-stdlib-5e9ea46e1f7eb5bf": {
+      "status": "migration",
+      "note": "経路圧縮と併合は ref 引数の元の状態に反映する。",
+      "tests": [
+        "lib/data_structures/unionfind.rusk",
+        "tests/cases/union_find/main.rusk",
+        "verification/library_checker/unionfind.test.rusk"
+      ]
+    },
+    "api-stdlib-6f36dc8a0aaf076f": {
+      "status": "equivalent",
+      "note": "旧版の負の根サイズと親番号を保持する。ε の値コピーで状態を複製する。",
+      "tests": [
+        "lib/data_structures/unionfind.rusk",
+        "tests/cases/union_find/main.rusk",
+        "verification/library_checker/unionfind.test.rusk"
+      ]
+    },
+    "api-stdlib-8a825b85eae465c0": {
+      "status": "equivalent",
+      "note": "旧版の負の根サイズと親番号を保持する。ε の値コピーで状態を複製する。",
+      "tests": [
+        "lib/data_structures/unionfind.rusk",
+        "tests/cases/union_find/main.rusk",
+        "verification/library_checker/unionfind.test.rusk"
+      ]
+    },
+    "api-stdlib-8e8b47c701869be6": {
+      "status": "migration",
+      "note": "経路圧縮と併合は ref 引数の元の状態に反映する。",
+      "tests": [
+        "lib/data_structures/unionfind.rusk",
+        "tests/cases/union_find/main.rusk",
+        "verification/library_checker/unionfind.test.rusk"
+      ]
+    },
+    "api-stdlib-a371d4006c9f3117": {
+      "status": "migration",
+      "note": "経路圧縮と併合は ref 引数の元の状態に反映する。",
+      "tests": [
+        "lib/data_structures/unionfind.rusk",
+        "tests/cases/union_find/main.rusk",
+        "verification/library_checker/unionfind.test.rusk"
+      ]
     }
   },
   "verification": {
@@ -1495,9 +1549,10 @@
     },
     "verification/library_checker/unionfind.test.rusk": {
       "status": "equivalent",
-      "note": "ε 上の解答が公式チェッカーの全 18 ケースを通過。データ構造は解答内で定義。",
+      "note": "同梱の UnionFind で旧版の検証ソースを移植。LLVM と単一 C++20 とも公式チェッカーの18ケースに合格。",
       "tests": [
         "verification/library_checker/unionfind.test.rusk",
+        "lib/data_structures/unionfind.rusk",
         "tests/library_checker.py"
       ]
     },
@@ -3035,6 +3090,23 @@
         "tests/cases/comparator_evaluation/main.rusk",
         "src/compiler.rs"
       ]
+    },
+    "verification/aoj/alds1_2_c.test.rusk": {
+      "status": "partial",
+      "note": "構造体 Card と Vec<Card> で安定性を比較。LLVM と単一 C++20 で公式サンプル2件に合格。",
+      "tests": [
+        "verification/aoj/alds1_2_c.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc120/abc120_d.rusk": {
+      "status": "partial",
+      "note": "辺を構造体に格納し、旧解答の逆順処理と UnionFind を移植。LLVM と単一 C++20 で公式サンプル3件に合格。",
+      "tests": [
+        "examples/atcoder/abc/abc120/abc120_d.rusk",
+        "lib/data_structures/unionfind.rusk",
+        "tests/judge_samples.py"
+      ]
     }
   },
   "operators": {
@@ -3487,6 +3559,14 @@
         "tests/cases/comparator_evaluation/main.rusk",
         "src/compiler.rs"
       ]
+    },
+    "a.field": {
+      "status": "partial",
+      "note": "名前付き構造体のフィールド読み書き、複合代入、添字との連鎖を検証。ε は読み出した値をコピーする。旧版のフィールド共有、ジェネリック構造体は別途移行対象。",
+      "tests": [
+        "tests/cases/records/main.rusk",
+        "verification/aoj/alds1_2_c.test.rusk"
+      ]
     }
   },
   "features": {
@@ -3839,6 +3919,24 @@
         "tests/cases/comparator_evaluation/main.rusk"
       ],
       "note": "比較と出力の関数をオーバーロード解決する。他の演算フックは未移植。"
+    },
+    "docs/reference/records.md:7": {
+      "status": "partial",
+      "note": "非ジェネリック構造体、空の型、局所宣言、再帰型、初期化順、型検査、値コピーと ref を検証。0.1 の共有・手動コピー・ハッシュには未対応。",
+      "tests": [
+        "tests/cases/records/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "docs/library/data-structures.md:7": {
+      "status": "migration",
+      "note": "旧版と同じ構造、成分サイズによる併合、経路圧縮。更新関数は ε の ref で受け、呼び出し側の記法は共通。",
+      "tests": [
+        "tests/cases/union_find/main.rusk",
+        "lib/data_structures/unionfind.rusk",
+        "verification/library_checker/unionfind.test.rusk",
+        "examples/atcoder/abc/abc120/abc120_d.rusk"
+      ]
     }
   },
   "regressions": {
@@ -4150,6 +4248,53 @@
         "tests/cases/comparator_evaluation/main.rusk"
       ],
       "note": "独自 enum で専用関数の優先、関数の呼び出し順・回数、短絡、ソートで三方比較を使うことを確認。旧版の構造体・オブジェクト共有は未移植。"
+    },
+    "tests/includes.rs::union_find_library_uses_structs_and_deep_copy": {
+      "status": "equivalent",
+      "note": "旧テストと同じ結合・複製操作の Yes No Yes、および公開 parents の内容を比較。",
+      "tests": [
+        "tests/cases/union_find/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/records.rs::record_vectors_and_nested_copies_are_independent": {
+      "status": "partial",
+      "note": "再帰型の配列をコピーして片方だけの孫要素を書き換える。共有要素と走査中の共有更新は0.1経路。",
+      "tests": [
+        "tests/cases/records/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "tests/records.rs::invalid_records_are_diagnosed_before_cpp": {
+      "status": "partial",
+      "note": "重複宣言、存在しないフィールド、欠けた初期値、重複・型違いの初期値を検査。",
+      "tests": [
+        "tests/cases/records/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "tests/records.rs::automatic_equality_compares_record_fields_enum_tags_and_recursive_payloads": {
+      "status": "partial",
+      "note": "空の構造体と再帰的な配列の比較、手動 __eq__ に対応する != を検証。ユーザー列挙型のペイロードは未移植。",
+      "tests": [
+        "tests/cases/records/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "tests/local_types.rs::local_records_support_forward_names_shadowing_and_ordinary_copy": {
+      "status": "partial",
+      "note": "宣言前の局所型名の参照、外側の型との同名宣言、値コピーを検証。",
+      "tests": [
+        "tests/cases/records/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "tests/blocks_labels.rs::labels_accept_comments_and_do_not_capture_record_field_prefixes": {
+      "status": "equivalent",
+      "note": "コロン前後のコメント、名前付きフィールドでの forbidden、ブロック先頭のループラベルを検証。",
+      "tests": [
+        "tests/cases/records/main.rusk"
+      ]
     }
   }
 }

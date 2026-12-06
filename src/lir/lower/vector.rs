@@ -1,4 +1,5 @@
 use super::FunctionLowering;
+use crate::lir::PathStep;
 use crate::{
     hir,
     lir::{BinaryOp, LocalId, Operand, Operation, RuntimeError, SequencePath, Terminator, Type},
@@ -269,32 +270,53 @@ impl FunctionLowering {
     }
 
     pub(super) fn index_path(&mut self, value: &hir::Value) -> SequencePath {
+        enum Step<'a> {
+            Index(&'a hir::Value, Position),
+            Field(usize, Type),
+        }
         let mut base = value;
-        let mut indices = Vec::new();
-        while let hir::Value::Index {
-            vector,
-            index,
-            position,
-            ..
-        } = base
-        {
-            indices.push((index.as_ref(), *position));
-            base = vector;
+        let mut steps = Vec::new();
+        loop {
+            match base {
+                hir::Value::Index {
+                    vector,
+                    index,
+                    position,
+                    ..
+                } => {
+                    steps.push(Step::Index(index, *position));
+                    base = vector;
+                }
+                hir::Value::Field {
+                    receiver,
+                    index,
+                    ty,
+                } => {
+                    steps.push(Step::Field(*index, ty.storage()));
+                    base = receiver;
+                }
+                _ => break,
+            }
         }
         let mut root = self.value(base);
         if let Operand::Local(LocalId(id)) = root
             && id < self.named_locals
-            && indices
+            && steps
                 .iter()
-                .any(|(index, _)| index.may_write(hir::LocalId(id)))
+                .any(|s| matches!(s,Step::Index(expr,_) if expr.may_write(hir::LocalId(id))))
         {
             root = self.snapshot(root);
         }
         let mut path: SequencePath = root.into();
-        for (index, position) in indices.into_iter().rev() {
-            let raw = self.value(index);
-            let index = self.checked_index(&path, raw, position);
-            path.indices.push(index);
+        for step in steps.into_iter().rev() {
+            let step = match step {
+                Step::Index(expr, pos) => {
+                    let raw = self.value(expr);
+                    PathStep::Index(self.checked_index(&path, raw, pos))
+                }
+                Step::Field(index, ty) => PathStep::Field { index, ty },
+            };
+            path.indices.push(step);
         }
         path
     }
@@ -302,47 +324,82 @@ impl FunctionLowering {
     pub(super) fn indexed_value(&mut self, value: &hir::Value) -> Operand {
         let mut path = self.index_path(value);
         let last = path.indices.pop().expect("indexed expression");
-        self.path_load(&path, last)
+        let PathStep::Index(index) = last else {
+            unreachable!()
+        };
+        self.path_load(&path, index)
     }
 
-    fn recheck_path(&mut self, path: &SequencePath, indices: &[(Position, hir::Value)]) {
+    pub(super) fn field_load(&mut self, record: SequencePath, index: usize, ty: Type) -> Operand {
+        let destination = self.local(ty);
+        self.operations.push(Operation::FieldLoad {
+            destination,
+            record,
+            index,
+        });
+        Operand::Local(destination)
+    }
+
+    fn recheck_path(&mut self, path: &SequencePath, projections: &[hir::Projection]) {
         let mut parent: SequencePath = path.root.into();
-        for (&index, (position, _)) in path.indices.iter().zip(indices) {
-            let length = self.path_length(&parent);
-            self.check_index_bounds(parent.ty(&self.locals), index, length, *position);
-            parent.indices.push(index);
+        for (&step, projection) in path.indices.iter().zip(projections) {
+            if let (PathStep::Index(index), hir::Projection::Index(position, _)) =
+                (step, projection)
+            {
+                let length = self.path_length(&parent);
+                self.check_index_bounds(parent.ty(&self.locals), index, length, *position);
+            }
+            parent.indices.push(step);
         }
     }
 
     pub(super) fn set_index(
         &mut self,
         root: hir::LocalId,
-        indices: &[(Position, hir::Value)],
+        projections: &[hir::Projection],
         compound: Option<(hir::IntegerOp, Position)>,
         value: &hir::Value,
     ) {
         let mut path: SequencePath = Operand::Local(LocalId(root.0)).into();
-        for (position, expr) in indices {
-            let raw = self.value(expr);
-            if expr.may_write(root) {
-                self.recheck_path(&path, indices);
-            }
-            let index = self.checked_index(&path, raw, *position);
-            path.indices.push(index);
+        for projection in projections {
+            let step = match projection {
+                hir::Projection::Index(position, expr) => {
+                    let raw = self.value(expr);
+                    if expr.may_write(root) {
+                        self.recheck_path(&path, projections);
+                    }
+                    PathStep::Index(self.checked_index(&path, raw, *position))
+                }
+                hir::Projection::Field { index, ty } => PathStep::Field {
+                    index: *index,
+                    ty: ty.storage(),
+                },
+            };
+            path.indices.push(step);
         }
-        let last = path.indices.pop().expect("indexed assignment");
-        let left = compound.map(|_| self.path_load(&path, last));
+        let last = path.indices.pop().expect("assignment projection");
+        let left = compound.map(|_| match last {
+            PathStep::Index(i) => self.path_load(&path, i),
+            PathStep::Field { index, ty } => self.field_load(path.clone(), index, ty),
+        });
         let right = self.value(value);
         let store = |this: &mut Self, result| {
             if value.may_write(root) {
                 path.indices.push(last);
-                this.recheck_path(&path, indices);
+                this.recheck_path(&path, projections);
                 path.indices.pop();
             }
-            this.operations.push(Operation::VectorStore {
-                vector: path,
-                index: last,
-                value: result,
+            this.operations.push(match last {
+                PathStep::Index(index) => Operation::VectorStore {
+                    vector: path,
+                    index,
+                    value: result,
+                },
+                PathStep::Field { index, .. } => Operation::FieldStore {
+                    record: path,
+                    index,
+                    value: result,
+                },
             });
         };
         if let (Some((op, position)), Some(left)) = (compound, left) {

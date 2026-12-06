@@ -47,12 +47,18 @@ pub(crate) enum OutputMode {
 
 pub(crate) enum TypeDefinition {
     Alias(TypeName),
+    Record(Vec<(Lexeme, TypeName)>),
     Enum(Vec<Lexeme>),
 }
 
 pub(crate) struct TypeDeclaration {
     pub(crate) name: Lexeme,
     pub(crate) definition: TypeDefinition,
+}
+
+pub(crate) enum Projection {
+    Index(Position, Expression),
+    Field(Lexeme),
 }
 
 pub(crate) enum Statement {
@@ -72,7 +78,7 @@ pub(crate) enum Statement {
     },
     SetIndex {
         name: Lexeme,
-        indices: Vec<(Position, Expression)>,
+        indices: Vec<Projection>,
         compound: Option<(IntegerOp, Position)>,
         value: Expression,
     },
@@ -189,6 +195,14 @@ pub(crate) enum Expression {
         position: Position,
     },
     Name(Lexeme),
+    Record {
+        name: Lexeme,
+        fields: Vec<(Lexeme, Expression)>,
+    },
+    Field {
+        receiver: Box<Expression>,
+        name: Lexeme,
+    },
     Variant {
         owner: Lexeme,
         variant: Lexeme,
@@ -261,6 +275,7 @@ impl Expression {
             | Self::Unwrap { position, .. }
             | Self::Coalesce { position, .. }
             | Self::Index { position, .. } => *position,
+            Self::Record { name, .. } | Self::Field { name, .. } => name.position,
             Self::Variant { owner, .. } => owner.position,
             Self::Call(call) | Self::ThreeWay(call) => call.name.position,
             Self::Match(expr) => expr.position,

@@ -504,6 +504,32 @@ mod tests {
     }
 
     #[test]
+    fn diagnoses_invalid_record_fields() {
+        let path = Path::new("example.rusk");
+        for (source, message) in [
+            ("struct R { x:Int; x:Char; }", "duplicate field"),
+            ("struct R { x:Int; } let r=R { y:1 };", "unknown field"),
+            (
+                "struct R { x:Int; y:Bool; } let r=R { x:1 };",
+                "missing field",
+            ),
+            (
+                "struct R { x:Int; } let r=R { x:1, x:2 };",
+                "duplicate initializer",
+            ),
+            ("struct R { x:Int; } let r=R { x:true };", "expects Int"),
+            (
+                "struct R { x:Int; } let r=R { x:1 }; wt r.y;",
+                "unknown field",
+            ),
+            ("let n=1; wt n.x;", "has no field"),
+        ] {
+            let error = transpile(source, path).unwrap_err();
+            assert!(error.contains(message), "{source}: {error}");
+        }
+    }
+
+    #[test]
     fn rejects_invalid_option_operations() {
         let path = Path::new("example.rusk");
         for (source, message) in [
@@ -725,6 +751,7 @@ mod tests {
         assert_eq!(compilation.dependencies().len(), 1);
         let program = hir::lower(&compilation.0.ast, &compilation.0.sources).unwrap();
         assert_eq!(program.functions.len(), 3);
+        assert!(lir::lower(&program).records.is_empty());
 
         for (source, error) in [
             (

@@ -3,6 +3,7 @@ pub(crate) use crate::syntax::ast::{ComparisonOp, OutputMode};
 use crate::types::BitCount;
 
 pub(crate) struct Program {
+    pub(crate) records: Vec<Vec<(String, Type)>>,
     pub(crate) interactive: bool,
     pub(crate) locals: Vec<Type>,
     pub(crate) statements: Vec<Statement>,
@@ -36,13 +37,19 @@ pub(crate) struct MatchArm<T> {
 }
 
 #[derive(Clone, Copy)]
+pub(crate) enum ComparisonResult {
+    Predicate,
+    NegatedPredicate,
+    Ordering(ComparisonOp),
+}
+
+#[derive(Clone, Copy)]
 pub(crate) enum Relation {
     Native(ComparisonOp),
     Hook {
         function: FunctionId,
         references: [Option<LocalId>; 2],
-        // A dedicated predicate returns Bool. A three-way hook returns Ordering.
-        compare_to_equal: Option<ComparisonOp>,
+        result: ComparisonResult,
     },
 }
 
@@ -55,6 +62,11 @@ impl Relation {
 pub(crate) struct OutputValue {
     pub(crate) value: Value,
     pub(crate) writer: Option<(FunctionId, bool)>,
+}
+
+pub(crate) enum Projection {
+    Index(Position, Value),
+    Field { index: usize, ty: Type },
 }
 
 pub(crate) enum Statement {
@@ -77,7 +89,7 @@ pub(crate) enum Statement {
     },
     SetIndex {
         vector: LocalId,
-        indices: Vec<(Position, Value)>,
+        indices: Vec<Projection>,
         compound: Option<(IntegerOp, Position)>,
         value: Value,
     },
@@ -191,6 +203,15 @@ pub(crate) enum Value {
         position: Position,
     },
     ReadLine(Position),
+    Record {
+        ty: Type,
+        fields: Vec<(usize, Value)>,
+    },
+    Field {
+        receiver: Box<Value>,
+        index: usize,
+        ty: Type,
+    },
     Variant {
         kind: std::rc::Rc<super::types::EnumType>,
         index: usize,
@@ -438,6 +459,8 @@ impl Value {
                     || then_value.may_write(local)
                     || else_value.may_write(local)
             }
+            Self::Record { fields, .. } => fields.iter().any(|(_, value)| value.may_write(local)),
+            Self::Field { receiver, .. } => receiver.may_write(local),
             Self::Index { vector, index, .. } => vector.may_write(local) || index.may_write(local),
             Self::RepeatVector { value, length, .. } => {
                 value.may_write(local) || length.may_write(local)
@@ -479,6 +502,7 @@ impl Value {
                 Type::option_of(element.clone())
             }
             Self::Unwrap { element, .. } | Self::Coalesce { element, .. } => element.clone(),
+            Self::Record { ty, .. } | Self::Field { ty, .. } => ty.clone(),
             Self::Variant { kind, .. } => Type::Enum(kind.clone()),
             Self::Int(_) | Self::Length(_) | Self::CountBits(_, _) => Type::Int,
             Self::Pop { vector, .. } => locals[vector.0]

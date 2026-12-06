@@ -10,6 +10,7 @@ pub(crate) struct EnumType {
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub(crate) enum Type {
     Enum(Rc<EnumType>),
+    Record { id: usize, name: Rc<str> },
     Int,
     Char,
     Bool,
@@ -48,7 +49,7 @@ impl Type {
     }
     pub(crate) fn supports_order(&self, ordering: &Type) -> bool {
         match self {
-            Self::Option(_) => false,
+            Self::Record { .. } | Self::Option(_) => false,
             Self::Enum(_) => self == ordering,
             Self::Vector(child) | Self::ValueArray(child) => child.supports_order(ordering),
             _ => true,
@@ -56,7 +57,7 @@ impl Type {
     }
     pub(crate) fn supports_io(&self) -> bool {
         match self {
-            Self::Option(_) | Self::Enum(_) => false,
+            Self::Record { .. } | Self::Option(_) | Self::Enum(_) => false,
             Self::ValueArray(t) => **t == Self::Int,
             Self::Vector(t) => t.supports_io(),
             _ => true,
@@ -82,6 +83,7 @@ impl fmt::Debug for Type {
             Self::Vector(t) => write!(f, "Vec<{t:?}>"),
             Self::Option(t) => write!(f, "Option<{t:?}>"),
             Self::ValueArray(t) => write!(f, "ValueArray<{t:?}>"),
+            Self::Record { name, .. } => f.write_str(name),
             Self::Enum(kind) => f.write_str(&kind.name),
             Self::Int => f.write_str("Int"),
             Self::Char => f.write_str("Char"),

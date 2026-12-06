@@ -117,6 +117,7 @@ pub(super) fn collect_signatures<'ast>(
 pub(super) fn lower_functions<'ast>(
     signatures: &Signatures<'ast>,
     aliases: &TypeBindings<'ast>,
+    records: &super::records::Records,
     sources: &SourceFiles,
 ) -> Result<Vec<Function>, String> {
     let mut lowered = Vec::new();
@@ -141,6 +142,7 @@ pub(super) fn lower_functions<'ast>(
                 .map(|(p, t)| (p.text.as_str(), TypeBinding::Parameter(t.clone()))),
         );
         let context = Lowering {
+            records,
             sources,
             signatures,
             types: &types,

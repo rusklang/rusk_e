@@ -20,6 +20,7 @@ impl hir::Type {
     // At the LIR boundary an option owns a zero- or one-element sequence.
     fn storage(&self) -> Type {
         match self {
+            Self::Record { id, .. } => Type::Record(*id),
             Self::Enum(_) | Self::Int => Type::Int,
             Self::Char => Type::Char,
             Self::Bool => Type::Bool,
@@ -57,7 +58,31 @@ pub(crate) fn lower(hir: &hir::Program) -> Program {
     if needs_integer_output {
         functions.extend(integer_output::functions(FunctionId(integer_output.0 + 1)));
     }
-    Program { entry, functions }
+    // Library declarations also enter HIR. Emit layouts only for reachable types,
+    // including records reachable solely through another record's fields.
+    let mut pending: Vec<_> = std::iter::once(&entry)
+        .chain(&functions)
+        .flat_map(|f| f.locals.iter().copied().chain(f.return_type))
+        .filter_map(|ty| ty.record_leaf().map(|(id, _)| id))
+        .collect();
+    let mut records = std::collections::BTreeMap::new();
+    while let Some(id) = pending.pop() {
+        if records.contains_key(&id) {
+            continue;
+        }
+        let fields: Vec<_> = hir.records[id].iter().map(|(_, ty)| ty.storage()).collect();
+        pending.extend(
+            fields
+                .iter()
+                .filter_map(|ty| ty.record_leaf().map(|(id, _)| id)),
+        );
+        records.insert(id, fields);
+    }
+    Program {
+        entry,
+        functions,
+        records,
+    }
 }
 
 fn lower_body(
@@ -486,6 +511,27 @@ impl FunctionLowering {
                 value,
                 length,
             } => self.repeat_vector(ty.storage(), value, length, *position),
+            hir::Value::Record { ty, fields } => {
+                let mut placed = vec![Operand::Int(0); fields.len()];
+                for (index, field) in fields {
+                    let operand = self.value(field);
+                    placed[*index] = self.snapshot(operand);
+                }
+                let destination = self.local(ty.storage());
+                self.operations.push(Operation::Record {
+                    destination,
+                    fields: placed,
+                });
+                Operand::Local(destination)
+            }
+            hir::Value::Field {
+                receiver,
+                index,
+                ty,
+            } => {
+                let record = self.index_path(receiver);
+                self.field_load(record, *index, ty.storage())
+            }
             hir::Value::Index { .. } => self.indexed_value(value),
             hir::Value::Contains { sequence, needle } => {
                 let sequence = self.value_before(sequence, needle);
@@ -675,6 +721,7 @@ impl FunctionLowering {
                     .operations
                     .push(Operation::Write(CharOperand::Local(local))),
                 Type::Bool => self.write_bool(value),
+                Type::Record(_) => unreachable!("custom record writer resolved in HIR"),
                 Type::Vector { .. } => self.write_vector(value),
                 Type::Str => self.write_string(value),
             },

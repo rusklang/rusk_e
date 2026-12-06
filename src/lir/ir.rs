@@ -76,10 +76,16 @@ pub(crate) enum CallArgument {
     Ref(LocalId),
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum PathStep {
+    Index(Operand),
+    Field { index: usize, ty: Type },
+}
+
 #[derive(Clone)]
 pub(crate) struct SequencePath {
     pub(crate) root: Operand,
-    pub(crate) indices: Vec<Operand>,
+    pub(crate) indices: Vec<PathStep>,
 }
 
 impl From<Operand> for SequencePath {
@@ -93,13 +99,30 @@ impl From<Operand> for SequencePath {
 
 impl SequencePath {
     pub(crate) fn ty(&self, locals: &[Type]) -> Type {
-        self.indices.iter().fold(self.root.ty(locals), |ty, _| {
-            ty.sequence_element().expect("indexed sequence")
-        })
+        self.indices
+            .iter()
+            .fold(self.root.ty(locals), |ty, step| match step {
+                PathStep::Index(_) => ty.sequence_element().expect("indexed sequence"),
+                PathStep::Field { ty, .. } => *ty,
+            })
     }
 }
 
 pub(crate) enum Operation {
+    Record {
+        destination: LocalId,
+        fields: Vec<Operand>,
+    },
+    FieldLoad {
+        destination: LocalId,
+        record: SequencePath,
+        index: usize,
+    },
+    FieldStore {
+        record: SequencePath,
+        index: usize,
+        value: Operand,
+    },
     Assign {
         destination: LocalId,
         value: Operand,
@@ -249,6 +272,7 @@ impl Function {
 }
 
 pub(crate) struct Program {
+    pub(crate) records: std::collections::BTreeMap<usize, Vec<Type>>,
     pub(crate) entry: Function,
     pub(crate) functions: Vec<Function>,
 }

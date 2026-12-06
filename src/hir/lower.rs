@@ -6,6 +6,7 @@ mod functions;
 mod generics;
 mod matches;
 mod patterns;
+mod records;
 mod value_arrays;
 use patterns::{lower_pattern, lower_test};
 
@@ -22,10 +23,17 @@ use crate::{
 use std::{collections::HashMap, fmt::Display};
 
 pub(crate) fn lower(ast: &ast::Program, sources: &SourceFiles) -> Result<Program, String> {
-    let types = type_declarations::scope(&HashMap::new(), ast.type_declarations.iter(), sources)?;
+    let records = records::Records::default();
+    let types = type_declarations::scope(
+        &HashMap::new(),
+        ast.type_declarations.iter(),
+        &records,
+        sources,
+    )?;
     let signatures = collect_signatures(&ast.functions, &types, sources)?;
     let context = Lowering {
         sources,
+        records: &records,
         signatures: &signatures,
         types: &types,
         ordering: types["Ordering"].ty(),
@@ -34,8 +42,9 @@ pub(crate) fn lower(ast: &ast::Program, sources: &SourceFiles) -> Result<Program
     };
     let mut locals = Vec::new();
     let statements = lower_block(&ast.statements, &mut HashMap::new(), &mut locals, &context)?;
-    let functions = lower_functions(&signatures, &types, sources)?;
+    let functions = lower_functions(&signatures, &types, &records, sources)?;
     Ok(Program {
+        records: records.into_inner(),
         interactive: ast.interactive,
         locals,
         statements,
@@ -45,6 +54,7 @@ pub(crate) fn lower(ast: &ast::Program, sources: &SourceFiles) -> Result<Program
 
 #[derive(Clone)]
 struct Lowering<'context, 'ast> {
+    records: &'context records::Records,
     sources: &'context SourceFiles,
     signatures: &'context Signatures<'ast>,
     types: &'context TypeBindings<'ast>,
@@ -131,7 +141,8 @@ fn lower_block<'ast>(
     let local_types;
     let nested;
     let context = if declarations.peek().is_some() {
-        local_types = type_declarations::scope(context.types, declarations, sources)?;
+        local_types =
+            type_declarations::scope(context.types, declarations, context.records, sources)?;
         nested = Lowering {
             types: &local_types,
             ..context.clone()
@@ -266,7 +277,16 @@ fn lower_block<'ast>(
                 let vector = resolve(name, bindings, sources)?;
                 let mut element = locals[vector.0].clone();
                 let mut path = Vec::new();
-                for (position, index) in indices {
+                for projection in indices {
+                    let ast::Projection::Index(position, index) = projection else {
+                        let ast::Projection::Field(field) = projection else {
+                            unreachable!()
+                        };
+                        let (index, ty) = records::field(&element, field, context)?;
+                        element = ty.clone();
+                        path.push(super::Projection::Field { index, ty });
+                        continue;
+                    };
                     if matches!(element, Type::ValueArray(_)) {
                         return Err(position.diagnostic(
                             sources,
@@ -276,7 +296,10 @@ fn lower_block<'ast>(
                     element = element.sequence_element().ok_or_else(|| {
                         error(sources, name, "indexed assignment requires a vector or Str")
                     })?;
-                    path.push((*position, lower_int(index, bindings, locals, context)?));
+                    path.push(super::Projection::Index(
+                        *position,
+                        lower_int(index, bindings, locals, context)?,
+                    ));
                 }
                 let position_of_value = value.position();
                 let mut value = lower_expected(
@@ -631,6 +654,9 @@ fn truth(
         Value::Int(value) => return Ok(Value::Bool(value != 0)),
         Value::Char(value) => return Ok(Value::Bool(value != 0)),
         _ => match value.ty(locals) {
+            Type::Record { name, .. } => {
+                return Err(position.diagnostic(sources, format!("no truth conversion for {name}")));
+            }
             Type::Enum(kind) => {
                 return Err(
                     position.diagnostic(sources, format!("no truth conversion for {}", kind.name))
@@ -695,6 +721,18 @@ fn lower_expected(
     match expression {
         ast::Expression::Match(m) => {
             matches::lower_match_value(m, bindings, locals, context, expected)
+        }
+        ast::Expression::Record { name, fields } => {
+            records::construct(name, fields, bindings, locals, context)
+        }
+        ast::Expression::Field { receiver, name } => {
+            let receiver = lower_expression(receiver, bindings, locals, context)?;
+            let (index, ty) = records::field(&receiver.ty(locals), name, context)?;
+            Ok(Value::Field {
+                receiver: Box::new(receiver),
+                index,
+                ty,
+            })
         }
         ast::Expression::Variant { owner, variant } => {
             let Some(Type::Enum(kind)) = context

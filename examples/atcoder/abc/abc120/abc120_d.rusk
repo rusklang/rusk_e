@@ -1,0 +1,29 @@
+// D - Decayed Bridges
+// https://atcoder.jp/contests/abc120/tasks/abc120_d
+struct Bridge { u: Int; v: Int; }
+in n, m: Int;
+let bridges: Vec<Bridge> = [];
+rep m {
+    in u, v: Int;
+    bridges.push(Bridge { u: u, v: v });
+}
+let components = UnionFind(n);
+let sizes = [1; n];
+let answers = [0; m];
+let disconnected = n * (n - 1) / 2;
+rrep i, m {
+    answers[i] = disconnected;
+    let edge = bridges[i];
+    let a = components.leader(edge.u - 1);
+    let b = components.leader(edge.v - 1);
+    if a != b {
+        let size_a = sizes[a];
+        let size_b = sizes[b];
+        disconnected -= size_a * size_b;
+        components.unite(a, b);
+        sizes[components.leader(a)] = size_a + size_b;
+    }
+}
+for answer in answers {
+    wt answer;
+}

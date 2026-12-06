@@ -1,0 +1,37 @@
+// verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/ALDS1_2_C
+struct Card { text: Str; value: Char; position: Int; }
+fn swap_cards(ref cards: Vec<Card>, i: Int, j: Int) {
+    let held = cards[i];
+    cards[i] = cards[j];
+    cards[j] = held;
+}
+fn print_cards(ref cards: Vec<Card>) {
+    let labels: Vec<Str> = [];
+    for card in cards { labels.push(card.text); }
+    wt labels;
+}
+in n: Int;
+let cards: Vec<Card> = [];
+for i in 0 .. n {
+    in token: Str;
+    cards.push(Card { text: token, value: token[1], position: i });
+}
+let stable = cards;
+for i in 0 .. n {
+    let j = n - 1;
+    while j > i {
+        if stable[j].value < stable[j - 1].value { swap_cards(stable, j, j - 1); }
+        j -= 1;
+    }
+}
+print_cards(stable);
+wt "Stable";
+for i in 0 .. n {
+    let minimum = i;
+    for j in i .. n {
+        if cards[j].value < cards[minimum].value { minimum = j; }
+    }
+    swap_cards(cards, i, minimum);
+}
+print_cards(cards);
+if cards == stable { wt "Stable"; } else { wt "Not stable"; }

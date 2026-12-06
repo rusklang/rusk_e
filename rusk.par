@@ -1,26 +1,6 @@
 %start Rusk
 %title "Rusk epsilon"
 %line_comment "//"
-%on TypeColon, TypeArrow %push TYPE
-%on TypeScope %push TYPE_LIST
-%on TypeKeyword %push ALIAS
-%scanner ALIAS {
-    %line_comment "//"
-    %on AliasEquals %push TYPE
-    %on AliasEnd %pop
-}
-%scanner TYPE_LIST {
-    %line_comment "//"
-    %on TypeOpen, ListComma %push TYPE
-    %on TypeClose %pop
-}
-%scanner TYPE {
-    %line_comment "//"
-    %on TypeOpen %push TYPE
-    // A colon also introduces a loop label. Its loop keyword resumes ordinary scanning.
-    %on Identifier, TypeClose, DoKeyword, WhileKeyword, LoopKeyword, ForKeyword, RepKeyword, RrepKeyword %pop
-}
-
 %%
 
 // Program and function declarations.
@@ -34,27 +14,29 @@ FunctionDeclaration
     : FnKeyword Identifier@name [ TypeParameters ] '(' [ Bindings ] ')'
       [ FunctionResult ] Block@body
     ;
-TypeParameters: '<' Identifier { ',' Identifier } '>';
+TypeParameters: '<' Identifier { ',' Identifier } RightAngle;
 TypeArguments: TypeScope TypeOpen TypeName { ListComma TypeName } TypeClose;
 TypeScope: '::' ?= /(?:\s|\/\/[^\r\n]*[\r\n])*</;
 VariantScope: /[:][:]/ ?= /(?:\s|\/\/[^\r\n]*[\r\n])*[A-Za-z_]/;
 VariantPath: Identifier@owner VariantScope Identifier@variant;
 VariantValue: VariantPath [ '(' ')' ];
-ListComma: <TYPE_LIST>',';
+ListComma: ',';
 FunctionResult: TypeArrow TypeName;
 Bindings: TypedBinding { ',' TypedBinding };
 TypedBinding: [ RefKeyword ] Identifier@name TypeColon TypeName@ty;
 TypeColon: ':';
 TypeArrow: '->';
-TypeName: ContainerType | Identifier;
-ContainerType: ContainerName TypeOpen TypeName TypeClose;
-ContainerName: <TYPE>/[_a-zA-Z][_a-zA-Z0-9]*/ ?= /(?:\s|\/\/[^\r\n]*[\r\n])*</;
-TypeOpen: <TYPE, TYPE_LIST>'<';
-TypeClose: <TYPE, TYPE_LIST>'>';
+TypeName: Identifier [ TypeOpen TypeName TypeClose ];
+TypeOpen: '<';
+// A closing angle may also be the first byte of >>, >= or >>=.
+TypeClose: RightAngle | JointRight;
+RightAngle: '>' ?! /[>=]/;
+JointRight: '>' ?= /[>=]/;
 
 // Statements and their blocks.
 Statement
-    : EnumDeclaration
+    : StructDeclaration
+    | EnumDeclaration
     | TypeAlias
     | Declaration
     | Assignment
@@ -70,17 +52,26 @@ Statement
     | BreakStatement
     | ContinueStatement
     ;
-EnumDeclaration: EnumKeyword Identifier@name '{' { EnumMember } [ Identifier@last ] '}';
+StructDeclaration: StructKeyword Identifier@name StructOpen { StructField } '}';
+// A field name and a colon distinguish a record literal from the block after a condition.
+// A block starting with a loop label uses the same brace, then a LoopLabelName token.
+PlainBrace: '{' ?! /(?:\s|\/\/[^\r\n]*[\r\n])*[A-Za-z_][A-Za-z0-9_]*(?:\s|\/\/[^\r\n]*[\r\n])*:[^:]/;
+StructOpen: PlainBrace | RecordBrace;
+RecordBrace: '{' ?= /(?:\s|\/\/[^\r\n]*[\r\n])*[A-Za-z_][A-Za-z0-9_]*(?:\s|\/\/[^\r\n]*[\r\n])*:[^:]/;
+StructField: Identifier@name TypeColon TypeName@ty ';';
+EnumDeclaration: EnumKeyword Identifier@name PlainBrace { EnumMember } [ Identifier@last ] '}';
 EnumMember: Identifier ',';
-TypeAlias: TypeKeyword Identifier@name AliasEquals TypeName@target AliasEnd;
-AliasEquals: <ALIAS>/[=]/;
-AliasEnd: <ALIAS>/[;]/;
+TypeAlias: TypeKeyword Identifier@name '=' TypeName@target ';';
 Declaration: LetKeyword Pattern [ Annotation ] '=' Expression DeclarationEnd ';';
 DeclarationEnd: [ ElseKeyword Block ];
 Annotation: TypeColon TypeName;
-Assignment: Identifier { Index } AssignmentOperator Expression ';';
-AssignmentOperator: '=' | CompoundOperator;
-CompoundOperator: /(?:<<|>>|\*\*|<\?|>\?|[+\-*\/%&|^])=/;
+Assignment: Identifier { PlaceStep } AssignmentOperator Expression ';';
+PlaceStep: Index | Field;
+Field: FieldDot Identifier;
+FieldDot: '.' ?! /(?:\s|\/\/[^\r\n]*[\r\n])*[A-Za-z_][A-Za-z0-9_]*(?:\s|\/\/[^\r\n]*[\r\n])*(?:\(|::)/;
+AssignmentOperator: '=' | CompoundOperator | RightShiftAssign;
+RightShiftAssign: JointRight JointRight '=';
+CompoundOperator: /(?:<<|\*\*|<\?|>\?|[+\-*\/%&|^])=/;
 Input: InputKeyword InputBindings ';';
 InputBindings: InputBinding { ',' InputBinding };
 InputBinding: InputTarget { ',' InputTarget } TypeColon TypeName@ty;
@@ -106,7 +97,8 @@ IfStatement: IfKeyword Condition@condition Block@then_block [ ElseClause ];
 ElseClause: ElseKeyword ElseBranch;
 ElseBranch: Block | IfStatement;
 Iteration: [ LoopLabel ] LoopForm;
-LoopLabel: Identifier TypeColon;
+LoopLabel: LoopLabelName TypeColon;
+LoopLabelName: /[_A-Za-z][_A-Za-z0-9]*/ ?= /(?:\s|\/\/[^\r\n]*[\r\n])*:(?:\s|\/\/[^\r\n]*[\r\n])*(?:while|do|for|rep|rrep|loop)[^A-Za-z0-9_]/;
 LoopForm: DoStatement | WhileStatement | LoopStatement | RepStatement | ForStatement;
 DoStatement: DoKeyword Block@body WhileKeyword Expression@condition DoEnd;
 DoEnd: LoopElse | ';';
@@ -129,7 +121,9 @@ RangeEnd: '..' Expression@end;
 LoopElse: ElseKeyword Block;
 BreakStatement: BreakKeyword [ Identifier ] ';';
 ContinueStatement: ContinueKeyword [ Identifier ] ';';
-Block: '{' { Statement } '}';
+Block: BlockHead { Statement } '}';
+BlockHead: PlainBrace | LabelledBlockHead;
+LabelledBlockHead: RecordBrace LoopLabel LoopForm;
 
 // Expression precedence, from lowest to highest.
 Expression: LogicalAnd { Disjunction } [ Coalescing ];
@@ -152,8 +146,8 @@ Equal: '==' ThreeWay;
 NotEqual: '!=' ThreeWay;
 Less: '<' ThreeWay;
 LessEqual: '<=' ThreeWay;
-Greater: '>' ThreeWay;
-GreaterEqual: '>=' ThreeWay;
+Greater: RightAngle ThreeWay;
+GreaterEqual: JointRight '=' ThreeWay;
 
 ThreeWay: Extremum [ ThreeWayTail ];
 ThreeWayTail: Spaceship Extremum;
@@ -167,7 +161,7 @@ Maximum: '>?' Shift;
 Shift: Sum { ShiftOperator };
 ShiftOperator: ShiftLeft | ShiftRight;
 ShiftLeft: '<<' Sum;
-ShiftRight: '>>' Sum;
+ShiftRight: JointRight RightAngle Sum;
 
 Sum: Product { Additive };
 Additive: Add | Subtract;
@@ -184,9 +178,11 @@ Unary: Negation | UnaryPlus | BitNot | LogicalNot | Power;
 Power: Postfix [ Exponent ];
 Exponent: '**' Unary;
 Postfix: Primary { PostfixPart };
-PostfixPart: Index | MethodCall | Unwrap;
+PostfixPart: Index | MethodCall | Field | Unwrap;
 Unwrap: '?!';
-MethodCall: '.' Identifier CallArguments;
+MethodCall: MethodDot Identifier CallArguments;
+// A method name is followed by its arguments or explicit type arguments.
+MethodDot: '.' ?= /(?:\s|\/\/[^\r\n]*[\r\n])*[A-Za-z_][A-Za-z0-9_]*(?:\s|\/\/[^\r\n]*[\r\n])*(?:\(|::)/;
 Index: '[' Expression ']';
 LogicalNot: '!' Unary;
 Negation: '-' Unary;
@@ -196,15 +192,16 @@ Literal: IntLiteral | CharLiteral | StringLiteral | TrueLiteral | FalseLiteral;
 Primary
     : Literal
     | VariantValue
+    | RecordValue
     | NamedValue
     | Parenthesized
     | IfExpression
     | MatchExpression
     | VectorLiteral
     ;
-MatchStatement: MatchKeyword Expression '{' { StatementArm } '}' [ ';' ];
+MatchStatement: MatchKeyword Expression PlainBrace { StatementArm } '}' [ ';' ];
 StatementArm: ArmHead Block [ ',' ];
-MatchExpression: MatchKeyword Expression '{' { ValueArm } '}';
+MatchExpression: MatchKeyword Expression PlainBrace { ValueArm } '}';
 ValueArm: ArmHead ArmValue;
 ArmHead: Pattern PatternGuard '=>';
 ArmValue: ValueBlock [ ',' ] | Expression ',';
@@ -218,14 +215,17 @@ IfExpression
     : IfKeyword@keyword Condition@condition ValueBlock@then_value
       ElseKeyword ElseValue
     ;
-ValueBlock: '{' Expression '}';
+ValueBlock: PlainBrace Expression '}';
 ElseValue: ValueBlock | IfExpression;
 
+RecordValue: Identifier RecordBrace RecordEntry { ',' RecordEntry } [ ',' ] '}';
+RecordEntry: Identifier TypeColon Expression;
 NamedValue: Identifier [ CallArguments ];
 CallArguments: [ TypeArguments ] '(' [ Arguments ] ')';
 Arguments: Expression { ',' Expression };
 
 // Keywords must end at an identifier boundary.
+StructKeyword: 'struct' ?= /[^A-Za-z0-9_]/;
 EnumKeyword: 'enum' ?= /[^A-Za-z0-9_]/;
 TypeKeyword: 'type' ?= /[^A-Za-z0-9_]/;
 RefKeyword: 'ref' ?= /[^A-Za-z0-9_]/;
@@ -239,12 +239,12 @@ ReturnKeyword: 'return' ?= /[^A-Za-z0-9_]/;
 MatchKeyword: 'match' ?= /[^A-Za-z0-9_]/;
 IfKeyword: 'if' ?= /[^A-Za-z0-9_]/;
 ElseKeyword: 'else' ?= /[^A-Za-z0-9_]/;
-DoKeyword: <INITIAL, TYPE>'do' ?= /[^A-Za-z0-9_]/;
-WhileKeyword: <INITIAL, TYPE>'while' ?= /[^A-Za-z0-9_]/;
-LoopKeyword: <INITIAL, TYPE>'loop' ?= /[^A-Za-z0-9_]/;
-RepKeyword: <INITIAL, TYPE>'rep' ?= /[^A-Za-z0-9_]/;
-RrepKeyword: <INITIAL, TYPE>'rrep' ?= /[^A-Za-z0-9_]/;
-ForKeyword: <INITIAL, TYPE>'for' ?= /[^A-Za-z0-9_]/;
+DoKeyword: 'do' ?= /[^A-Za-z0-9_]/;
+WhileKeyword: 'while' ?= /[^A-Za-z0-9_]/;
+LoopKeyword: 'loop' ?= /[^A-Za-z0-9_]/;
+RepKeyword: 'rep' ?= /[^A-Za-z0-9_]/;
+RrepKeyword: 'rrep' ?= /[^A-Za-z0-9_]/;
+ForKeyword: 'for' ?= /[^A-Za-z0-9_]/;
 BreakKeyword: 'break' ?= /[^A-Za-z0-9_]/;
 ContinueKeyword: 'continue' ?= /[^A-Za-z0-9_]/;
 TrueLiteral: 'true' ?= /[^A-Za-z0-9_]/;
@@ -253,4 +253,4 @@ FalseLiteral: 'false' ?= /[^A-Za-z0-9_]/;
 IntLiteral: /[0-9]+/;
 CharLiteral: /'(\\.|[^'\\\r\n])'/;
 StringLiteral: /"(\\.|[^"\\\r\n])*"/;
-Identifier: <INITIAL, TYPE, ALIAS>/[A-Za-z_][A-Za-z0-9_]*/;
+Identifier: /[A-Za-z_][A-Za-z0-9_]*/;

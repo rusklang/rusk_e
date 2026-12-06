@@ -1,6 +1,6 @@
 use super::FunctionLowering;
 use crate::{
-    hir::{ComparisonOp, Relation, Value},
+    hir::{ComparisonOp, ComparisonResult, Relation, Value},
     lir::{
         BinaryOp, CallArgument, FunctionId, LocalId, Operand, Operation, SequencePath, Terminator,
         Type,
@@ -51,13 +51,13 @@ impl FunctionLowering {
         reuse: bool,
     ) -> (Operand, Operand) {
         let right = self.value(right);
-        let (function, references, compare_to_equal) = match method {
+        let (function, references, hook_result) = match method {
             Relation::Native(op) => return (right, self.compare(op, left, right)),
             Relation::Hook {
                 function,
                 references,
-                compare_to_equal,
-            } => (function, references, compare_to_equal),
+                result: hook_result,
+            } => (function, references, hook_result),
         };
         // Keep a middle operand alive if the hook can mutate its local or consume its
         // temporary sequence. The next comparison must see the value evaluated here.
@@ -66,7 +66,7 @@ impl FunctionLowering {
             && (method.may_write(crate::hir::LocalId(id.0))
                 || (id.0 >= self.named_locals
                     && references[1].is_none()
-                    && right.ty(&self.locals).sequence_element().is_some()))
+                    && right.ty(&self.locals).owned()))
         {
             self.copy_operand(right)
         } else {
@@ -80,7 +80,7 @@ impl FunctionLowering {
                 None => CallArgument::Value(self.snapshot(value)),
             })
             .collect();
-        let destination = self.local(if compare_to_equal.is_some() {
+        let destination = self.local(if matches!(hook_result, ComparisonResult::Ordering(_)) {
             Type::Int
         } else {
             Type::Bool
@@ -92,10 +92,12 @@ impl FunctionLowering {
         });
         let result = Operand::Local(destination);
         // The three standard Ordering variants have ascending tags; Equal is the middle one.
-        let result = if let Some(op) = compare_to_equal {
-            self.compare(op, result, Operand::Int(1))
-        } else {
-            result
+        let result = match hook_result {
+            ComparisonResult::Ordering(op) => self.compare(op, result, Operand::Int(1)),
+            ComparisonResult::Predicate => result,
+            ComparisonResult::NegatedPredicate => {
+                self.binary(BinaryOp::Equal, result, Operand::Bool(false), Type::Bool)
+            }
         };
         (middle, result)
     }
@@ -109,6 +111,9 @@ impl FunctionLowering {
             ComparisonOp::Greater => BinaryOp::GreaterThan,
             ComparisonOp::GreaterEqual => BinaryOp::GreaterEqual,
         };
+        if left.ty(&self.locals).record_leaf().is_some() {
+            return self.binary(op, left, right, Type::Bool);
+        }
         if left.ty(&self.locals).sequence_element().is_some() {
             let order = self.sequence_order(left.into(), right.into());
             return self.binary(op, order, Operand::Int(0), Type::Bool);
@@ -136,10 +141,10 @@ impl FunctionLowering {
             });
         }
         self.any_index(length, |this, index| {
-            if needle_type.sequence_element().is_some() {
+            if needle_type.sequence_element().is_some() && needle_type.record_leaf().is_none() {
                 let row = SequencePath {
                     root: sequence,
-                    indices: vec![index],
+                    indices: vec![crate::lir::PathStep::Index(index)],
                 };
                 let order = this.sequence_order(row, needle.into());
                 this.binary(BinaryOp::Equal, order, Operand::Int(0), Type::Bool)
@@ -214,8 +219,8 @@ impl FunctionLowering {
             .sequence_element()
             .expect("expected sequence");
         let order = if element.sequence_element().is_some() {
-            left.indices.push(index);
-            right.indices.push(index);
+            left.indices.push(crate::lir::PathStep::Index(index));
+            right.indices.push(crate::lir::PathStep::Index(index));
             self.sequence_order(left, right)
         } else {
             let a = self.path_load(&left, index);

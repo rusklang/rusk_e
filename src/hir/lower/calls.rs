@@ -123,6 +123,19 @@ pub(super) fn lower_call(
         return bind_call(expression, &signature, values, locals, sources);
     }
 
+    if let Some(ty @ Type::Record { id, .. }) = context
+        .types
+        .get(name.text.as_str())
+        .map(super::generics::TypeBinding::ty)
+        && explicit.is_empty()
+        && values.is_empty()
+        && context.records.borrow()[*id].is_empty()
+    {
+        return Ok(ResolvedCall::BuiltinValue(Value::Record {
+            ty: ty.clone(),
+            fields: Vec::new(),
+        }));
+    }
     if name.text == "__write__"
         && explicit.is_empty()
         && values.len() == 1
@@ -190,7 +203,11 @@ pub(super) fn lower_call(
         let result = if name.text == "try_read" {
             if matches!(
                 element,
-                Type::Enum(_) | Type::Option(_) | Type::Vector(_) | Type::ValueArray(_)
+                Type::Record { .. }
+                    | Type::Enum(_)
+                    | Type::Option(_)
+                    | Type::Vector(_)
+                    | Type::ValueArray(_)
             ) {
                 return Err(error(
                     sources,
@@ -415,7 +432,7 @@ pub(super) fn lower_call(
             let source = value.ty(locals);
             if matches!(
                 source,
-                Type::Enum(_) | Type::Option(_) | Type::ValueArray(_)
+                Type::Record { .. } | Type::Enum(_) | Type::Option(_) | Type::ValueArray(_)
             ) {
                 return Err(error(
                     sources,

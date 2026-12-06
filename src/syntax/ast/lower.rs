@@ -8,13 +8,13 @@ use crate::{
         Cst,
         rusk_grammar_trait::{
             Additive, Arguments, ArmValue, AssignmentOperator, Bindings, BitAnd, BitOr, BitXor,
-            Block, CallArguments, CallStatementTail, Compared, Comparison, DoEnd, ElseBranch,
-            ElseValue, Expression as CstExpression, Extremum, ExtremumOperator, ForHead,
-            FunctionDeclaration, IfExpression, IfStatement, IndexedRep, InputTarget, Item, Literal,
-            LogicalAnd, LoopForm, MethodCall, Multiplicative, NamedValue, Pattern as CstPattern,
-            PatternAtom, PatternGuard, Postfix, PostfixPart, Primary, Product, RepBounds, RepHead,
-            Shift, ShiftOperator, Statement as CstStatement, Sum, TypeName as CstTypeName, Unary,
-            VectorLiteral, VectorTail,
+            Block, BlockHead, CallArguments, CallStatementTail, Compared, Comparison, DoEnd,
+            ElseBranch, ElseValue, Expression as CstExpression, Extremum, ExtremumOperator,
+            ForHead, FunctionDeclaration, IfExpression, IfStatement, IndexedRep, InputTarget, Item,
+            Literal, LogicalAnd, LoopForm, MethodCall, Multiplicative, NamedValue,
+            Pattern as CstPattern, PatternAtom, PatternGuard, PlaceStep, Postfix, PostfixPart,
+            Primary, Product, RepBounds, RepHead, Shift, ShiftOperator, Statement as CstStatement,
+            Sum, TypeName as CstTypeName, Unary, VectorLiteral, VectorTail,
         },
     },
 };
@@ -148,6 +148,24 @@ impl Lowering<'_, '_> {
 
     fn lower_statement(&self, statement: &CstStatement<'_>) -> Statement {
         match statement {
+            CstStatement::StructDeclaration(item) => {
+                let decl = &item.struct_declaration;
+                Statement::TypeDeclaration(super::TypeDeclaration {
+                    name: self.lexeme(&decl.name.identifier),
+                    definition: super::TypeDefinition::Record(
+                        decl.struct_declaration_list
+                            .iter()
+                            .map(|item| {
+                                let field = &item.struct_field;
+                                (
+                                    self.lexeme(&field.name.identifier),
+                                    self.lower_type_name(&field.ty),
+                                )
+                            })
+                            .collect(),
+                    ),
+                })
+            }
             CstStatement::EnumDeclaration(item) => {
                 let decl = &item.enum_declaration;
                 let variants = decl
@@ -218,6 +236,10 @@ impl Lowering<'_, '_> {
                 let name = self.lexeme(&statement.identifier.identifier);
                 let compound = match statement.assignment_operator.as_ref() {
                     AssignmentOperator::Equ(_) => None,
+                    AssignmentOperator::RightShiftAssign(op) => Some((
+                        IntegerOp::ShiftRight,
+                        self.position(&op.right_shift_assign.joint_right.right_angle),
+                    )),
                     AssignmentOperator::CompoundOperator(operator) => {
                         let token = &operator.compound_operator.compound_operator;
                         let op = match self.cst.text(token) {
@@ -230,7 +252,6 @@ impl Lowering<'_, '_> {
                             "|=" => IntegerOp::BitOr,
                             "^=" => IntegerOp::BitXor,
                             "<<=" => IntegerOp::ShiftLeft,
-                            ">>=" => IntegerOp::ShiftRight,
                             "**=" => IntegerOp::Power,
                             "<?=" => IntegerOp::Minimum,
                             ">?=" => IntegerOp::Maximum,
@@ -246,11 +267,14 @@ impl Lowering<'_, '_> {
                         indices: statement
                             .assignment_list
                             .iter()
-                            .map(|part| {
-                                (
-                                    self.position(&part.index.l_bracket),
-                                    self.lower_expression(&part.index.expression),
-                                )
+                            .map(|part| match part.place_step.as_ref() {
+                                PlaceStep::Index(p) => super::Projection::Index(
+                                    self.position(&p.index.l_bracket),
+                                    self.lower_expression(&p.index.expression),
+                                ),
+                                PlaceStep::Field(p) => super::Projection::Field(
+                                    self.lexeme(&p.field.identifier.identifier),
+                                ),
                             })
                             .collect(),
                         compound,
@@ -347,7 +371,7 @@ impl Lowering<'_, '_> {
                 let label = iteration
                     .iteration_opt
                     .as_ref()
-                    .map(|part| self.lexeme(&part.loop_label.identifier.identifier));
+                    .map(|part| self.lexeme(&part.loop_label.loop_label_name.loop_label_name));
                 self.lower_loop(label, &iteration.loop_form)
             }
             CstStatement::BreakStatement(statement) => Statement::Break(
@@ -564,25 +588,32 @@ impl Lowering<'_, '_> {
     }
 
     fn lower_type_name(&self, name: &CstTypeName<'_>) -> TypeName {
-        match name {
-            CstTypeName::Identifier(scalar) => TypeName {
-                name: self.lexeme(&scalar.identifier.identifier),
-                argument: None,
-            },
-            CstTypeName::ContainerType(container) => TypeName {
-                name: self.lexeme(&container.container_type.container_name.container_name),
-                argument: Some(Box::new(
-                    self.lower_type_name(&container.container_type.type_name),
-                )),
-            },
+        TypeName {
+            name: self.lexeme(&name.identifier.identifier),
+            argument: name
+                .type_name_opt
+                .as_ref()
+                .map(|part| Box::new(self.lower_type_name(&part.type_name))),
         }
     }
 
     fn lower_block(&self, block: &Block<'_>) -> Vec<Statement> {
-        block
-            .block_list
-            .iter()
-            .map(|item| self.lower_statement(&item.statement))
+        let first = match block.block_head.as_ref() {
+            BlockHead::LabelledBlockHead(p) => {
+                let prefix = &p.labelled_block_head;
+                let label = self.lexeme(&prefix.loop_label.loop_label_name.loop_label_name);
+                Some(self.lower_loop(Some(label), &prefix.loop_form))
+            }
+            _ => None,
+        };
+        first
+            .into_iter()
+            .chain(
+                block
+                    .block_list
+                    .iter()
+                    .map(|item| self.lower_statement(&item.statement)),
+            )
             .collect()
     }
 
@@ -725,18 +756,25 @@ impl Lowering<'_, '_> {
             ),
             Comparison::Greater(tail) => (
                 ComparisonOp::Greater,
-                &tail.greater.type_close,
+                &tail.greater.right_angle.right_angle,
                 &tail.greater.three_way,
             ),
             Comparison::GreaterEqual(tail) => (
                 ComparisonOp::GreaterEqual,
-                &tail.greater_equal.g_t_equ,
+                &tail.greater_equal.joint_right.right_angle,
                 &tail.greater_equal.three_way,
             ),
         };
         super::Comparison {
             op,
-            operator: self.lexeme(operator),
+            operator: if matches!(op, ComparisonOp::GreaterEqual) {
+                super::Lexeme {
+                    text: ">=".into(),
+                    position: self.position(operator),
+                }
+            } else {
+                self.lexeme(operator)
+            },
             right: self.lower_three_way(right),
         }
     }
@@ -791,7 +829,7 @@ impl Lowering<'_, '_> {
                 ),
                 ShiftOperator::ShiftRight(tail) => (
                     IntegerOp::ShiftRight,
-                    &tail.shift_right.g_t_g_t,
+                    &tail.shift_right.joint_right.right_angle,
                     &tail.shift_right.sum,
                 ),
             };
@@ -848,7 +886,14 @@ impl Lowering<'_, '_> {
     ) -> Expression {
         Expression::Binary {
             op,
-            operator: self.lexeme(operator),
+            operator: if matches!(op, IntegerOp::ShiftRight) {
+                super::Lexeme {
+                    text: ">>".into(),
+                    position: self.position(operator),
+                }
+            } else {
+                self.lexeme(operator)
+            },
             left: Box::new(left),
             right: Box::new(right),
         }
@@ -911,6 +956,10 @@ impl Lowering<'_, '_> {
         let mut value = self.lower_primary(&postfix.primary);
         for tail in &postfix.postfix_list {
             value = match tail.postfix_part.as_ref() {
+                PostfixPart::Field(part) => Expression::Field {
+                    receiver: Box::new(value),
+                    name: self.lexeme(&part.field.identifier.identifier),
+                },
                 PostfixPart::Unwrap(part) => Expression::Unwrap {
                     position: self.position(&part.unwrap.unwrap),
                     option: Box::new(value),
@@ -1039,6 +1088,26 @@ impl Lowering<'_, '_> {
             }
             Primary::VectorLiteral(literal) => self.lower_vector(&literal.vector_literal),
             Primary::Literal(part) => self.lower_literal(&part.literal),
+            Primary::RecordValue(item) => {
+                let record = &item.record_value;
+                Expression::Record {
+                    name: self.lexeme(&record.identifier.identifier),
+                    fields: iter::once(record.record_entry.as_ref())
+                        .chain(
+                            record
+                                .record_value_list
+                                .iter()
+                                .map(|p| p.record_entry.as_ref()),
+                        )
+                        .map(|field| {
+                            (
+                                self.lexeme(&field.identifier.identifier),
+                                self.lower_expression(&field.expression),
+                            )
+                        })
+                        .collect(),
+                }
+            }
             Primary::NamedValue(value) => self.lower_named_value(&value.named_value),
             Primary::IfExpression(expression) => {
                 self.lower_if_expression(&expression.if_expression)
