@@ -1,0 +1,15 @@
+let items = [Some(Some(-2)), Some(None::<Int>()), None::<Option<Int>>(), Some(Some(3))];
+for let Some(Some(n)) in items if n < 0 { wt n; }
+for let Some(None) in items { wt "inner none"; }
+for let None in items { wt "outer none"; }
+wt if let Some(Some(3)) = items[3] { true } else { false };
+wt if let Some(Some(_)) = items[1] { 0 } else { 9 };
+if let -9223372036854775808 = -9223372036854775808 { wt "min"; }
+for let 2 in [2, 0, 1, 2] { wt "two"; }
+if let Some("a\n") = Some("a\n") { wt "string"; }
+if let Some('\n') = Some('\n') { wt "char"; }
+if let Some(false) = Some(true) { wt "bad"; } else { wt "false"; }
+fn subject() -> Int { wt "once"; return 14; }
+if let _ = subject() { wt "wild"; }
+let n = 1;
+wt if let n = subject() if n == 14 { n } else { n }, n;

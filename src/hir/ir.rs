@@ -102,6 +102,24 @@ pub(crate) enum Argument {
     Ref(LocalId),
 }
 
+pub(crate) enum Pattern {
+    Bind(LocalId),
+    Wildcard,
+    Literal(Box<Value>),
+    Some(Box<Pattern>),
+    None,
+}
+
+impl Pattern {
+    fn binds(&self, local: LocalId) -> bool {
+        match self {
+            Self::Bind(id) => *id == local,
+            Self::Some(inner) => inner.binds(local),
+            _ => false,
+        }
+    }
+}
+
 pub(crate) enum Value {
     Optional {
         element: Type,
@@ -118,9 +136,9 @@ pub(crate) enum Value {
         option: Box<Value>,
         fallback: Box<Value>,
     },
-    BindSome {
-        option: Box<Value>,
-        destination: LocalId,
+    Matches {
+        subject: Box<Value>,
+        pattern: Pattern,
     },
     TryRead {
         element: Type,
@@ -360,10 +378,7 @@ impl Value {
             Self::Coalesce {
                 option, fallback, ..
             } => option.may_write(local) || fallback.may_write(local),
-            Self::BindSome {
-                option,
-                destination,
-            } => *destination == local || option.may_write(local),
+            Self::Matches { subject, pattern } => pattern.binds(local) || subject.may_write(local),
             Self::TryRead { .. }
             | Self::ReadLine(_)
             | Self::Local(_)
@@ -389,10 +404,9 @@ impl Value {
             Self::Char(_) => Type::Char,
             Self::ReadLine(_) | Self::Str { .. } => Type::Str,
             Self::Index { element, .. } => element.clone(),
-            Self::BindSome { .. }
-            | Self::Bool(_)
-            | Self::Compare { .. }
-            | Self::Contains { .. } => Type::Bool,
+            Self::Matches { .. } | Self::Bool(_) | Self::Compare { .. } | Self::Contains { .. } => {
+                Type::Bool
+            }
             Self::Local(LocalId(index)) => locals[*index].clone(),
             Self::Call { result, .. } | Self::If { result, .. } => result.clone(),
         }

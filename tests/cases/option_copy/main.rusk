@@ -22,3 +22,7 @@ wt letter, text, kept?!, kept.is_some(), !kept;
 kept = None;
 text.push_back('!');
 wt text;
+fn allow(ref candidate: Vec<Int>) -> Bool { candidate.push_back(5); return true; }
+let option = Some([1]);
+let selected = if let Some(copy) = option if allow(copy) { copy } else { [] };
+wt selected, option?!;

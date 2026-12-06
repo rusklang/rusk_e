@@ -42,7 +42,7 @@ impl FunctionLowering {
         Operand::Local(result)
     }
 
-    fn compare(&mut self, op: ComparisonOp, left: Operand, right: Operand) -> Operand {
+    pub(super) fn compare(&mut self, op: ComparisonOp, left: Operand, right: Operand) -> Operand {
         let op = match op {
             ComparisonOp::Equal => BinaryOp::Equal,
             ComparisonOp::NotEqual => BinaryOp::NotEqual,

@@ -45,7 +45,7 @@ fn known_argument_type(
 pub(super) fn lower_call(
     expression: &ast::Call,
     bindings: &HashMap<&str, LocalId>,
-    locals: &[Type],
+    locals: &mut Vec<Type>,
     context: &Lowering<'_, '_>,
     expected: Option<Type>,
 ) -> Result<ResolvedCall, String> {

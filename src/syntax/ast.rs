@@ -47,7 +47,8 @@ pub(crate) enum OutputMode {
 pub(crate) enum Statement {
     Block(Vec<Statement>),
     Let {
-        name: Lexeme,
+        pattern: Pattern,
+        failure: Option<(Position, Vec<Statement>)>,
         ty: Option<TypeName>,
         value: Expression,
     },
@@ -78,7 +79,7 @@ pub(crate) enum Statement {
     },
     For {
         label: Option<Lexeme>,
-        name: Option<Lexeme>,
+        binding: ForBinding,
         source: Box<ForSource>,
         body: Vec<Statement>,
         else_block: Vec<Statement>,
@@ -95,10 +96,33 @@ pub(crate) enum Statement {
 pub(crate) enum Condition {
     Expression(Expression),
     Pattern {
-        variant: Lexeme,
-        binding: Option<Lexeme>,
+        pattern: GuardedPattern,
         value: Expression,
     },
+}
+
+pub(crate) struct GuardedPattern {
+    pub(crate) pattern: Pattern,
+    pub(crate) guard: Option<Box<Expression>>,
+}
+
+pub(crate) enum Pattern {
+    Named(Lexeme, Option<Box<Pattern>>),
+    Literal(Expression),
+}
+
+impl Pattern {
+    pub(crate) fn position(&self) -> Position {
+        match self {
+            Self::Named(name, _) => name.position,
+            Self::Literal(value) => value.position(),
+        }
+    }
+}
+
+pub(crate) enum ForBinding {
+    Name(Option<Lexeme>),
+    Pattern(GuardedPattern),
 }
 
 pub(crate) enum ForSource {
@@ -160,7 +184,7 @@ pub(crate) enum Expression {
     Call(Call),
     If {
         origin: IfOrigin,
-        condition: Box<Expression>,
+        condition: Box<Condition>,
         then_value: Box<Expression>,
         else_value: Box<Expression>,
     },

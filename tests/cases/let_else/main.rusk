@@ -1,0 +1,28 @@
+fn unwrap_or<T>(item: Option<T>, fallback: T) -> T {
+    let Some(value): Option<T> = item else { return fallback; };
+    return value;
+}
+wt unwrap_or(Some(3), 5), unwrap_or(None::<Str>(), "empty");
+let x = "outer";
+let items = [None::<Int>(), Some(2), Some(4)];
+outer: for item in items {
+    let Some(x) = item else { wt x; continue outer; };
+    wt x;
+} else { wt "done", x; }
+let list = Some([1, 2]);
+loop {
+    let Some(x) = list else { break; };
+    x[0] = 7;
+    wt x, list?!;
+    break;
+}
+wt x;
+loop {
+    let Some(Some(n)) = Some(None::<Int>()) else { wt "absent"; break; };
+    wt n;
+}
+fn only_zero(n: Int) -> Bool {
+    let 0 = n else { return false; };
+    return true;
+}
+wt only_zero(0), only_zero(1);

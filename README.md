@@ -75,7 +75,7 @@ wt n * 2;
 
 `Str(n)` は整数を符号付き10進表記に変換し、`Int(text)` は文字列全体を10進整数として読みます。先頭の `+`・`-` と先頭のゼロに対応し、空白・数字以外の文字・範囲外の値は実行時エラーになります。`Str(flag)` は `"Yes"` または `"No"`、`Str(c)` は NUL を含めて長さ1の文字列です。
 
-`contains(a, x)` は `a.contains(x)` とも書けます。配列では等しい要素を検索し、`["abc"].contains("bc")` は偽です。文字列では1文字または部分文字列を検索し、`"abc".contains("bc")` は真です。空文字列はすべての文字列に含まれます。
+`contains(a, x)` は `a.contains(x)` とも書けます。配列では等しい要素を検索し、`["abc"].contains("bc")` は偽です。文字列では1文字または部分文字列を検索し、`"abc".contains("bc")` は真です。空文字列はすべての文字列に含まれます。配列の `a.find(x)` は等しい最初の要素の添字を `Some(i)` として返し、見つからなければ `None` を返します。
 
 文字列同士、または要素型が同じ配列同士の `a + b` は独立した連結結果を返します。`a += b` は末尾に追加し、`a += a` は元の内容を2回並べます。`push_back` または `push` は文字列に1文字、配列に1要素を追加します。
 
@@ -88,6 +88,10 @@ let scores: Vec<Int> = [];
 while let Some(n) = try_read::<Int>() { scores.push_back(n); }
 if let Some(i) = scores.argmax() { wt i, scores[i]; }
 ```
+
+`if let` は式としても使えます。たとえば `let first = if let Some(i) = scores.argmax() { scores[i] } else { 0 };` は空配列に既定値を与えます。`for let Some(n) in values if n > 0 { wt n; }` は存在する正の値だけを出力します。パターンには `Some(Some(n))` のような入れ子や、`Some(0)` のような定数も書けます。ガードはパターンが一致した場合だけ評価し、取り出した値はガードと本体で使えます。ガードが偽のとき、`for let` は次の要素へ進み、`while let` は自然終了して `else` を実行します。
+
+`let Some(value) = item else { return fallback; };` では、成功後は同じブロックの残りで `value` を使えます。不一致時の `else` は `return`・`break`・`continue` などでその先への実行を打ち切る必要があります。取り出した配列はコピーされます。
 
 `try_read` は `Int`、`Char`、`Bool`、`Str` に対応します。空白を読み飛ばして入力の終端に達すると `None` を返し、指定の型で読めないトークンは通常の入力と同じエラーになります。配列の `min()`・`max()` は値、`argmin()`・`argmax()` は最初にその値が現れた位置を返し、空の場合はすべて `None` を返します。
 

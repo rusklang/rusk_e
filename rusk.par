@@ -58,7 +58,8 @@ Statement
     | BreakStatement
     | ContinueStatement
     ;
-Declaration: LetKeyword Identifier [ Annotation ] '=' Expression ';';
+Declaration: LetKeyword Pattern [ Annotation ] '=' Expression DeclarationEnd ';';
+DeclarationEnd: [ ElseKeyword Block ];
 Annotation: TypeColon TypeName;
 Assignment: Identifier { Index } AssignmentOperator Expression ';';
 AssignmentOperator: '=' | CompoundOperator;
@@ -74,9 +75,14 @@ ReturnStatement: ReturnKeyword [ Expression ] ';';
 CallStatement: Identifier CallStatementTail ';';
 CallStatementTail: CallArguments | MethodCall;
 
-Condition: OptionPattern | Expression;
-OptionPattern: LetKeyword Identifier@variant [ PayloadBinding ] '=' Expression;
-PayloadBinding: '(' Identifier ')';
+Condition: PatternCondition | Expression;
+PatternCondition: LetPattern '=' Expression PatternGuard;
+LetPattern: LetKeyword Pattern;
+Pattern: NamedPattern | Literal | NegativePattern;
+NamedPattern: Identifier [ PayloadPattern ];
+PayloadPattern: '(' Pattern ')';
+NegativePattern: '-' IntLiteral;
+PatternGuard: [ IfKeyword Expression ];
 IfStatement: IfKeyword Condition@condition Block@then_block [ ElseClause ];
 ElseClause: ElseKeyword ElseBranch;
 ElseBranch: Block | IfStatement;
@@ -87,7 +93,10 @@ DoStatement: DoKeyword Block@body WhileKeyword Expression@condition DoEnd;
 DoEnd: LoopElse | ';';
 WhileStatement: WhileKeyword Condition@condition Block@body [ LoopElse ];
 LoopStatement: LoopKeyword Block;
-ForStatement: ForKeyword Identifier@name InputKeyword ForSource Block@body [ LoopElse ];
+ForStatement: ForKeyword ForHead Block@body [ LoopElse ];
+ForHead: NamedFor | PatternFor;
+NamedFor: Identifier@name InputKeyword ForSource;
+PatternFor: LetPattern InputKeyword ForSource PatternGuard;
 RepStatement: RepHead Block@body [ LoopElse ];
 RepHead: ForwardRep | ReverseRep;
 ForwardRep: RepKeyword RepBounds;
@@ -160,12 +169,9 @@ LogicalNot: '!' Unary;
 Negation: '-' Unary;
 UnaryPlus: '+' Unary;
 BitNot: '~' Unary;
+Literal: IntLiteral | CharLiteral | StringLiteral | TrueLiteral | FalseLiteral;
 Primary
-    : IntLiteral
-    | CharLiteral
-    | StringLiteral
-    | TrueLiteral
-    | FalseLiteral
+    : Literal
     | NamedValue
     | Parenthesized
     | IfExpression
@@ -178,7 +184,7 @@ RepeatElements: ';' Expression;
 MoreElements: ',' Expression { ',' Expression };
 Parenthesized: '(' Expression ')';
 IfExpression
-    : IfKeyword@keyword Expression@condition ValueBlock@then_value
+    : IfKeyword@keyword Condition@condition ValueBlock@then_value
       ElseKeyword ElseValue
     ;
 ValueBlock: '{' Expression '}';

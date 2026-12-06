@@ -967,6 +967,14 @@
         "tests/cases/bitwise/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "api-stdlib-eaf43b7bc78e3166": {
+      "status": "partial",
+      "note": "Vec の先頭から等値検索し Option<Int> を返す。空・重複・入れ子配列・Option の要素型を確認。比較の利用者定義は未移植。",
+      "tests": [
+        "tests/cases/option_find/main.rusk",
+        "lib/algorithms/find.rusk"
+      ]
     }
   },
   "verification": {
@@ -2384,6 +2392,37 @@
         "examples/atcoder/abc/abc081/abc081_b.rusk",
         "tests/judge_samples.py"
       ]
+    },
+    "tests/patterns.rs": {
+      "status": "partial",
+      "note": "Option の if let 式と文、while let・for let のガード、短絡、名前のスコープとループ脱出を検証。ガード内の ref 更新はコピーした束縛に反映する。一般の match・ブロック式は未移植。",
+      "tests": [
+        "tests/cases/option_guards/main.rusk",
+        "tests/cases/option_patterns/main.rusk",
+        "tests/cases/option_copy/main.rusk",
+        "tests/verify.py",
+        "src/compiler.rs"
+      ]
+    },
+    "tests/conditional_expressions.rs": {
+      "status": "partial",
+      "note": "Option の if let 式と文、while let・for let のガード、短絡、名前のスコープとループ脱出を検証。ガード内の ref 更新はコピーした束縛に反映する。一般の match・ブロック式は未移植。 let ... else の分岐・型注釈・コピーと診断も照合。",
+      "tests": [
+        "tests/cases/option_guards/main.rusk",
+        "tests/cases/option_patterns/main.rusk",
+        "tests/cases/option_copy/main.rusk",
+        "tests/verify.py",
+        "src/compiler.rs",
+        "tests/cases/let_else/main.rusk"
+      ]
+    },
+    "examples/atcoder/abc/abc191/abc191_b.rusk": {
+      "status": "partial",
+      "note": "filter と to_vec による抽出をガード付き for let と出力配列に展開。2 件の公式サンプルで確認。元の高階 API の検証は未移植。",
+      "tests": [
+        "examples/atcoder/abc/abc191/abc191_b.rusk",
+        "tests/judge_samples.py"
+      ]
     }
   },
   "operators": {
@@ -3001,19 +3040,64 @@
     },
     "docs/reference/patterns.md:101": {
       "status": "partial",
-      "note": "文の Some・None パターン、束縛のスコープ、EOF によるループ終了を検証。式、ガード、一般のパターンは未移植。",
+      "note": "Some・None で、対象を一度だけ評価し、一致時だけガードを評価する。ガード・成功側の束縛と else 側の外部変数を確認。入れ子の Some/None・定数・変数・ワイルドカードを検証。タプル・or パターンとブロック式は未移植。",
       "tests": [
-        "tests/cases/option_values/main.rusk",
-        "tests/cases/option_input/main.rusk",
+        "tests/cases/option_guards/main.rusk",
+        "tests/cases/option_patterns/main.rusk",
+        "tests/cases/option_copy/main.rusk",
         "src/compiler.rs"
       ]
     },
     "docs/reference/patterns.md:128": {
       "status": "partial",
-      "note": "文の Some・None パターン、束縛のスコープ、EOF によるループ終了を検証。式、ガード、一般のパターンは未移植。",
+      "note": "Some・None で、対象を一度だけ評価し、一致時だけガードを評価する。ガード・成功側の束縛と else 側の外部変数を確認。入れ子の Some/None・定数・変数・ワイルドカードを検証。タプル・or パターンとブロック式は未移植。",
       "tests": [
-        "tests/cases/option_values/main.rusk",
-        "tests/cases/option_input/main.rusk",
+        "tests/cases/option_guards/main.rusk",
+        "tests/cases/option_patterns/main.rusk",
+        "tests/cases/option_copy/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "docs/reference/patterns.md:58": {
+      "status": "partial",
+      "note": "Some・None で、対象を一度だけ評価し、一致時だけガードを評価する。ガード・成功側の束縛と else 側の外部変数を確認。入れ子の Some/None・定数・変数・ワイルドカードを検証。タプル・or パターンとブロック式は未移植。",
+      "tests": [
+        "tests/cases/option_guards/main.rusk",
+        "tests/cases/option_patterns/main.rusk",
+        "tests/cases/option_copy/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "docs/reference/patterns.md:144": {
+      "status": "partial",
+      "note": "Some・None で、対象を一度だけ評価し、一致時だけガードを評価する。ガード・成功側の束縛と else 側の外部変数を確認。入れ子の Some/None・定数・変数・ワイルドカードを検証。タプル・or パターンとブロック式は未移植。",
+      "tests": [
+        "tests/cases/option_guards/main.rusk",
+        "tests/cases/option_patterns/main.rusk",
+        "tests/cases/option_copy/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "docs/library/collections.md:87": {
+      "status": "partial",
+      "note": "Vec の先頭から等値検索し Option<Int> を返す。比較の利用者定義は未移植。",
+      "tests": [
+        "tests/cases/option_find/main.rusk"
+      ]
+    },
+    "docs/reference/patterns.md:5": {
+      "status": "partial",
+      "note": "Int・Char・Str・Bool リテラル、変数、ワイルドカードと入れ子の標準 Option を照合。タプル・構造体・利用者定義 enum は未移植。",
+      "tests": [
+        "tests/cases/option_patterns/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "docs/reference/patterns.md:159": {
+      "status": "partial",
+      "note": "一致した値の型注釈とコピー、失敗側の可視範囲、return・break・continue と正常に抜ける else の拒否を検証。タプル・修飾付きの共有宣言は未移植。",
+      "tests": [
+        "tests/cases/let_else/main.rusk",
         "src/compiler.rs"
       ]
     }

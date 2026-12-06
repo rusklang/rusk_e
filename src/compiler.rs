@@ -323,7 +323,7 @@ mod tests {
                 then_value,
                 else_value,
             }] if (position.line, position.column) == (1, 10)
-                && matches!(condition.as_ref(), Expression::Bool { value: false, .. })
+                && matches!(condition.as_ref(), syntax::ast::Condition::Expression(Expression::Bool { value: false, .. }))
                 && matches!(then_value.as_ref(), Expression::Bool { value: true, .. })
                 && matches!(else_value.as_ref(), Expression::Bool { value: false, .. })
         ));
@@ -449,6 +449,47 @@ mod tests {
             ("let x: Option<Int> = [1];", "expected Option<Int>"),
             ("wt Int(Some(3));", "cannot convert"),
             ("let x = None;", "cannot infer"),
+            (
+                "let Some(x) = Some(1) else { wt 0; };",
+                "let ... else block must exit",
+            ),
+            (
+                "fn f(o: Option<Int>) { let Some(x) = o else { wt x; return; }; }",
+                "undefined variable 'x'",
+            ),
+            (
+                "loop { let Some(x) = Some(1) else { break; }; let x = 2; }",
+                "duplicate variable 'x'",
+            ),
+            ("let Some(x) = Some(1);", "requires else"),
+            (
+                "loop { let Some(x): Option<Bool> = Some(1) else { break; }; }",
+                "expected Bool",
+            ),
+            ("if let Some(Some(n)) = Some(1) {}", "expected an Option"),
+            ("if let Some(2) = Some(true) {}", "pattern expects Bool"),
+            (
+                "if let None(x) = Some(1) {}",
+                "invalid Option pattern payload",
+            ),
+            ("if let Foo(n) = Some(1) {}", "invalid pattern payload"),
+            ("for let Some(x) in [1] {}", "expected an Option in pattern"),
+            (
+                "for let Some(x) in [Some(1)] {} else { wt x; }",
+                "undefined variable 'x'",
+            ),
+            (
+                "wt if let Some(x) = Some(1) { x } else { x };",
+                "undefined variable 'x'",
+            ),
+            (
+                "wt if let Some(x) = Some(1) { x } else { false };",
+                "if branches must have the same type",
+            ),
+            (
+                "if let None = None::<Int>() if missing {}",
+                "undefined variable 'missing'",
+            ),
             ("let x = 1 ?? 2;", "expected an Option"),
             ("wt Some(1) ?? true;", "incompatible Option fallback"),
             (

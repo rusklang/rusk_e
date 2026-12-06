@@ -1,0 +1,21 @@
+test
+outer
+test
+guard 0
+outer
+test
+guard 7
+8 outer
+guard 4
+absent
+done outer
+outer -1
+source
+guard -1
+guard 1
+guard 2
+2
+exhausted outer
+source
+-1 3
+skipped

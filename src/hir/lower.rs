@@ -2,6 +2,8 @@ mod calls;
 use calls::{ResolvedCall, lower_call};
 mod functions;
 mod generics;
+mod patterns;
+use patterns::{lower_pattern, lower_test};
 
 use self::functions::{Signatures, collect_signatures, lower_functions};
 use self::generics::{TypeBindings, resolve_type};
@@ -113,7 +115,7 @@ fn lower_block<'ast>(
     context: &Lowering<'_, '_>,
 ) -> Result<Vec<Statement>, String> {
     let sources = context.sources;
-    let mut declared = Vec::new();
+    let mut declared = HashMap::new();
     let mut statements = Vec::with_capacity(block.len());
     for statement in block {
         let lowered = match statement {
@@ -121,25 +123,63 @@ fn lower_block<'ast>(
                 statements.extend(lower_block(body, bindings, locals, context)?);
                 continue;
             }
-            ast::Statement::Let { name, ty, value } => {
-                check_new_binding(name, bindings, sources)?;
+            ast::Statement::Let {
+                pattern,
+                ty,
+                value,
+                failure,
+            } => {
                 let expected = ty
                     .as_ref()
                     .map(|ty| resolve_type(ty, context.types, sources))
                     .transpose()?;
+                if failure.is_none()
+                    && let ast::Pattern::Named(name, None) = pattern
+                {
+                    check_new_binding(name, bindings, sources)?;
+                }
                 let mut value = lower_expected(value, bindings, locals, context, expected.clone())?;
                 if let Some(expected) = expected {
                     value.infer_vector_type(expected.clone());
                     if value.ty(locals) != expected {
-                        return Err(error(
+                        return Err(pattern.position().diagnostic(
                             sources,
-                            name,
                             format!("expected {expected:?}, got {:?}", value.ty(locals)),
                         ));
                     }
                 }
-                let destination = declare(name, value.ty(locals), bindings, locals, &mut declared);
-                Statement::Assign { destination, value }
+                if let Some((position, failure)) = failure {
+                    let (test, names) =
+                        patterns::match_subject(pattern, value, bindings, locals, context)?;
+                    let failure = lower_block(failure, bindings, locals, context)?;
+                    if super::flow(&failure).next {
+                        return Err(position.diagnostic(sources, "let ... else block must exit"));
+                    }
+                    for binding in names {
+                        let name = binding.name.text.as_str();
+                        if declared.contains_key(name) {
+                            return Err(error(
+                                sources,
+                                binding.name,
+                                format!("duplicate variable '{name}'"),
+                            ));
+                        }
+                        declared.insert(name, bindings.insert(name, binding.local));
+                    }
+                    Statement::If {
+                        condition: test,
+                        then_block: Vec::new(),
+                        else_block: failure,
+                    }
+                } else if let ast::Pattern::Named(name, None) = pattern {
+                    let destination =
+                        declare(name, value.ty(locals), bindings, locals, &mut declared);
+                    Statement::Assign { destination, value }
+                } else {
+                    return Err(pattern
+                        .position()
+                        .diagnostic(sources, "refutable declaration pattern requires else"));
+                }
             }
             ast::Statement::Assign {
                 name,
@@ -361,22 +401,24 @@ fn lower_block<'ast>(
                 body,
                 else_block,
             } => {
-                let (test, binding) =
-                    lower_statement_condition(condition, bindings, locals, context)?;
-                let body = lower_loop_body(label.as_ref(), body, bindings, locals, context)?;
-                if let Some(name) = binding {
-                    bindings.remove(name);
-                }
+                let mut matched = lower_test(condition, bindings, locals, context)?;
+                let body = lower_loop_body(
+                    label.as_ref(),
+                    body,
+                    matched.scope.as_mut().unwrap_or(bindings),
+                    locals,
+                    context,
+                )?;
                 Statement::While {
                     test_after_body: *test_after_body,
-                    condition: test,
+                    condition: matched.test,
                     body,
                     else_block: lower_block(else_block, bindings, locals, context)?,
                 }
             }
             ast::Statement::For {
                 label,
-                name,
+                binding,
                 source,
                 body,
                 else_block,
@@ -388,7 +430,7 @@ fn lower_block<'ast>(
                         step,
                         reverse,
                     } => {
-                        let bound = |expr: &ast::Expression, message| {
+                        let mut bound = |expr: &ast::Expression, message| {
                             let value = lower_expression(expr, bindings, locals, context)?;
                             if value.ty(locals) != Type::Int {
                                 return Err(expr.position().diagnostic(sources, message));
@@ -425,14 +467,41 @@ fn lower_block<'ast>(
                 };
                 let destination = LocalId(locals.len());
                 locals.push(element);
-                if let Some(name) = name {
-                    check_new_binding(name, bindings, sources)?;
-                    bindings.insert(name.text.as_str(), destination);
-                }
-                let body = lower_loop_body(label.as_ref(), body, bindings, locals, context)?;
-                if let Some(name) = name {
-                    bindings.remove(name.text.as_str());
-                }
+                let body = match binding {
+                    ast::ForBinding::Name(name) => {
+                        if let Some(name) = name {
+                            check_new_binding(name, bindings, sources)?;
+                            bindings.insert(name.text.as_str(), destination);
+                        }
+                        let body =
+                            lower_loop_body(label.as_ref(), body, bindings, locals, context)?;
+                        if let Some(name) = name {
+                            bindings.remove(name.text.as_str());
+                        }
+                        body
+                    }
+                    ast::ForBinding::Pattern(pattern) => {
+                        let mut matched = lower_pattern(
+                            pattern,
+                            Value::Local(destination),
+                            bindings,
+                            locals,
+                            context,
+                        )?;
+                        let then_block = lower_loop_body(
+                            label.as_ref(),
+                            body,
+                            matched.scope.as_mut().unwrap_or(bindings),
+                            locals,
+                            context,
+                        )?;
+                        vec![Statement::If {
+                            condition: matched.test,
+                            then_block,
+                            else_block: Vec::new(),
+                        }]
+                    }
+                };
                 Statement::For {
                     destination,
                     source,
@@ -451,14 +520,15 @@ fn lower_block<'ast>(
                 then_block,
                 else_block,
             } => {
-                let (test, binding) =
-                    lower_statement_condition(condition, bindings, locals, context)?;
-                let then_block = lower_block(then_block, bindings, locals, context)?;
-                if let Some(name) = binding {
-                    bindings.remove(name);
-                }
+                let mut matched = lower_test(condition, bindings, locals, context)?;
+                let then_block = lower_block(
+                    then_block,
+                    matched.scope.as_mut().unwrap_or(bindings),
+                    locals,
+                    context,
+                )?;
                 Statement::If {
-                    condition: test,
+                    condition: matched.test,
                     then_block,
                     else_block: lower_block(else_block, bindings, locals, context)?,
                 }
@@ -466,8 +536,12 @@ fn lower_block<'ast>(
         };
         statements.push(lowered);
     }
-    for name in declared {
-        bindings.remove(name);
+    for (name, previous) in declared {
+        if let Some(local) = previous {
+            bindings.insert(name, local);
+        } else {
+            bindings.remove(name);
+        }
     }
     Ok(statements)
 }
@@ -492,73 +566,19 @@ fn declare<'ast>(
     ty: Type,
     bindings: &mut HashMap<&'ast str, LocalId>,
     locals: &mut Vec<Type>,
-    declared: &mut Vec<&'ast str>,
+    declared: &mut HashMap<&'ast str, Option<LocalId>>,
 ) -> LocalId {
     let destination = LocalId(locals.len());
     locals.push(ty);
-    bindings.insert(name.text.as_str(), destination);
-    declared.push(name.text.as_str());
+    let name = name.text.as_str();
+    declared.insert(name, bindings.insert(name, destination));
     destination
-}
-
-fn lower_statement_condition<'ast>(
-    condition: &'ast ast::Condition,
-    bindings: &mut HashMap<&'ast str, LocalId>,
-    locals: &mut Vec<Type>,
-    context: &Lowering<'_, '_>,
-) -> Result<(Value, Option<&'ast str>), String> {
-    let (variant, binding, value) = match condition {
-        ast::Condition::Pattern {
-            variant,
-            binding,
-            value,
-        } => (variant, binding, value),
-        ast::Condition::Expression(expr) => {
-            return Ok((lower_condition(expr, bindings, locals, context)?, None));
-        }
-    };
-    let option = lower_expression(value, bindings, locals, context)?;
-    let element = option.ty(locals).option_element().ok_or_else(|| {
-        value
-            .position()
-            .diagnostic(context.sources, "expected an Option in pattern")
-    })?;
-    match (variant.text.as_str(), binding) {
-        ("Some", Some(name)) if name.text == "_" => Ok((truth(option, locals), None)),
-        ("Some", Some(name)) => {
-            check_new_binding(name, bindings, context.sources)?;
-            let destination = LocalId(locals.len());
-            locals.push(element);
-            bindings.insert(&name.text, destination);
-            Ok((
-                Value::BindSome {
-                    option: Box::new(option),
-                    destination,
-                },
-                Some(name.text.as_str()),
-            ))
-        }
-        ("None", None) => Ok((
-            Value::Compare {
-                op: ComparisonOp::Equal,
-                left: Box::new(Value::Length(Box::new(option))),
-                right: Box::new(Value::Int(0)),
-                rest: Vec::new(),
-            },
-            None,
-        )),
-        _ => Err(error(
-            context.sources,
-            variant,
-            "expected Some(binding) or None",
-        )),
-    }
 }
 
 fn lower_condition(
     condition: &ast::Expression,
     bindings: &HashMap<&str, LocalId>,
-    locals: &[Type],
+    locals: &mut Vec<Type>,
     context: &Lowering<'_, '_>,
 ) -> Result<Value, String> {
     Ok(truth(
@@ -614,7 +634,7 @@ fn lower_integer_op(op: ast::IntegerOp) -> IntegerOp {
 fn lower_expression(
     expression: &ast::Expression,
     bindings: &HashMap<&str, LocalId>,
-    locals: &[Type],
+    locals: &mut Vec<Type>,
     context: &Lowering<'_, '_>,
 ) -> Result<Value, String> {
     lower_expected(expression, bindings, locals, context, None)
@@ -623,7 +643,7 @@ fn lower_expression(
 fn lower_expected(
     expression: &ast::Expression,
     bindings: &HashMap<&str, LocalId>,
-    locals: &[Type],
+    locals: &mut Vec<Type>,
     context: &Lowering<'_, '_>,
     expected: Option<Type>,
 ) -> Result<Value, String> {
@@ -779,10 +799,15 @@ fn lower_expected(
             then_value,
             else_value,
         } => {
-            let test = lower_condition(condition, bindings, locals, context)?;
+            let matched = lower_test(condition, bindings, locals, context)?;
             let expected = expected.filter(|_| matches!(origin, ast::IfOrigin::Written(_)));
-            let mut consequent =
-                lower_expected(then_value, bindings, locals, context, expected.clone())?;
+            let mut consequent = lower_expected(
+                then_value,
+                matched.scope.as_ref().unwrap_or(bindings),
+                locals,
+                context,
+                expected.clone(),
+            )?;
             let mut alternative = lower_expected(else_value, bindings, locals, context, expected)?;
             if matches!(origin, ast::IfOrigin::Logical(_)) {
                 consequent = truth(consequent, locals);
@@ -802,7 +827,7 @@ fn lower_expected(
                 ));
             }
             Ok(Value::If {
-                condition: Box::new(test),
+                condition: Box::new(matched.test),
                 then_value: Box::new(consequent),
                 else_value: Box::new(alternative),
                 result,
@@ -969,7 +994,7 @@ fn lower_expected(
 fn lower_int(
     expression: &ast::Expression,
     bindings: &HashMap<&str, LocalId>,
-    locals: &[Type],
+    locals: &mut Vec<Type>,
     context: &Lowering<'_, '_>,
 ) -> Result<Value, String> {
     let value = lower_expression(expression, bindings, locals, context)?;

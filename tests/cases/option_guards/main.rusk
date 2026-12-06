@@ -1,0 +1,26 @@
+fn traced(value: Option<Int>) -> Option<Int> { wt "test"; return value; }
+fn positive(n: Int) -> Bool { wt "guard", n; return n > 0; }
+let x = "outer";
+if let Some(x) = traced(None::<Int>()) if positive(x) { wt x; } else { wt x; }
+let rejected = if let Some(x) = traced(Some(0)) if positive(x) { "bad" } else { x };
+wt rejected;
+let result = if false { 0 } else if let Some(x) = traced(Some(7)) if positive(x) { x + 1 } else { 0 };
+wt result, x;
+if let None = None::<Int>() if positive(4) { wt "absent"; }
+if let Some(_) = None::<Int>() if positive(99) { wt "bad"; }
+outer: while let Some(x) = try_read::<Int>() if positive(x) {
+    if x == 1 { continue outer; }
+    if x == 3 { break outer; }
+    wt x;
+} else { wt "done", x; }
+wt x, try_read::<Int>() ?? -1;
+
+fn numbers() -> Vec<Option<Int>> { wt "source"; return [None::<Int>(), Some(-1), Some(1), Some(2)]; }
+for let Some(x) in numbers() if positive(x) {
+    if x == 1 { continue; }
+    wt x;
+} else { wt "exhausted", x; }
+outer: for let Some(x) in numbers() {
+    for let Some(y) in [Some(3)] { wt x, y; break outer; }
+} else { wt "bad"; }
+for let None in [Some(0)] { wt "bad"; } else { wt "skipped"; }

@@ -1,0 +1,6 @@
+// B - Remove It
+// https://atcoder.jp/contests/abc191/tasks/abc191_b
+in n, x: Int, values(n): Vec<Int>;
+let kept: Vec<Int> = [];
+for let value in values if value != x { kept.push_back(value); }
+wt kept;

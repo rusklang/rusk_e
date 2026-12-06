@@ -1,0 +1,6 @@
+fn find<T>(values: Vec<T>, target: T) -> Option<Int> {
+    for i in 0 .. values.len() {
+        if values[i] == target { return Some(i); }
+    }
+    return None;
+}

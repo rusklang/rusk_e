@@ -1,6 +1,6 @@
 use super::{
-    Call, ComparisonOp, Expression, File, ForSource, Function, IfOrigin, InputBinding, IntegerOp,
-    Lexeme, Statement, TypeName, TypedBinding,
+    Call, ComparisonOp, Expression, File, ForBinding, ForSource, Function, GuardedPattern,
+    IfOrigin, InputBinding, IntegerOp, Lexeme, Statement, TypeName, TypedBinding,
 };
 use crate::{
     source::{Position, SourceFiles, SourceId},
@@ -9,11 +9,12 @@ use crate::{
         rusk_grammar_trait::{
             Additive, Arguments, AssignmentOperator, Bindings, BitAnd, BitOr, BitXor, Block,
             CallArguments, CallStatementTail, Compared, Comparison, DoEnd, ElseBranch, ElseValue,
-            Expression as CstExpression, Extremum, ExtremumOperator, FunctionDeclaration,
-            IfExpression, IfStatement, IndexedRep, InputTarget, Item, LogicalAnd, LoopForm,
-            MethodCall, Multiplicative, NamedValue, Postfix, PostfixPart, Primary, Product,
-            RepBounds, RepHead, Shift, ShiftOperator, Statement as CstStatement, Sum,
-            TypeName as CstTypeName, Unary, VectorLiteral, VectorTail,
+            Expression as CstExpression, Extremum, ExtremumOperator, ForHead, FunctionDeclaration,
+            IfExpression, IfStatement, IndexedRep, InputTarget, Item, LetPattern, Literal,
+            LogicalAnd, LoopForm, MethodCall, Multiplicative, NamedValue, Pattern as CstPattern,
+            PatternGuard, Postfix, PostfixPart, Primary, Product, RepBounds, RepHead, Shift,
+            ShiftOperator, Statement as CstStatement, Sum, TypeName as CstTypeName, Unary,
+            VectorLiteral, VectorTail,
         },
     },
 };
@@ -148,7 +149,18 @@ impl Lowering<'_, '_> {
     fn lower_statement(&self, statement: &CstStatement<'_>) -> Statement {
         match statement {
             CstStatement::Declaration(statement) => Statement::Let {
-                name: self.lexeme(&statement.declaration.identifier.identifier),
+                pattern: self.pattern(&statement.declaration.pattern),
+                failure: statement
+                    .declaration
+                    .declaration_end
+                    .declaration_end_opt
+                    .as_ref()
+                    .map(|part| {
+                        (
+                            self.position(&part.else_keyword.else_keyword),
+                            self.lower_block(&part.block),
+                        )
+                    }),
                 ty: statement
                     .declaration
                     .declaration_opt
@@ -329,17 +341,27 @@ impl Lowering<'_, '_> {
             Condition::Expression(part) => {
                 super::Condition::Expression(self.lower_expression(&part.expression))
             }
-            Condition::OptionPattern(part) => {
-                let pattern = &part.option_pattern;
+            Condition::PatternCondition(part) => {
+                let pattern = &part.pattern_condition;
                 super::Condition::Pattern {
-                    variant: self.lexeme(&pattern.variant.identifier),
-                    binding: pattern
-                        .option_pattern_opt
-                        .as_ref()
-                        .map(|part| self.lexeme(&part.payload_binding.identifier.identifier)),
+                    pattern: self.guarded_pattern(&pattern.let_pattern, &pattern.pattern_guard),
                     value: self.lower_expression(&pattern.expression),
                 }
             }
+        }
+    }
+
+    fn guarded_pattern(
+        &self,
+        pattern: &LetPattern<'_>,
+        guard: &PatternGuard<'_>,
+    ) -> GuardedPattern {
+        GuardedPattern {
+            pattern: self.pattern(&pattern.pattern),
+            guard: guard
+                .pattern_guard_opt
+                .as_ref()
+                .map(|part| Box::new(self.lower_expression(&part.expression))),
         }
     }
 
@@ -404,7 +426,7 @@ impl Lowering<'_, '_> {
                 };
                 Statement::For {
                     label,
-                    name,
+                    binding: ForBinding::Name(name),
                     source: Box::new(source),
                     body: self.lower_block(&statement.body),
                     else_block: statement
@@ -415,12 +437,30 @@ impl Lowering<'_, '_> {
             }
             LoopForm::ForStatement(statement) => {
                 let statement = &statement.for_statement;
+                let (binding, source) = match statement.for_head.as_ref() {
+                    ForHead::NamedFor(head) => {
+                        let head = &head.named_for;
+                        (
+                            ForBinding::Name(Some(self.lexeme(&head.name.identifier))),
+                            &head.for_source,
+                        )
+                    }
+                    ForHead::PatternFor(head) => {
+                        let head = &head.pattern_for;
+                        (
+                            ForBinding::Pattern(
+                                self.guarded_pattern(&head.let_pattern, &head.pattern_guard),
+                            ),
+                            &head.for_source,
+                        )
+                    }
+                };
                 Statement::For {
                     label,
-                    name: Some(self.lexeme(&statement.name.identifier)),
+                    binding,
                     source: Box::new({
-                        let first = self.lower_expression(&statement.for_source.first);
-                        match &statement.for_source.for_source_opt {
+                        let first = self.lower_expression(&source.first);
+                        match &source.for_source_opt {
                             Some(tail) => ForSource::Range {
                                 start: first,
                                 end: self.lower_expression(&tail.range_end.end),
@@ -821,26 +861,54 @@ impl Lowering<'_, '_> {
         value
     }
 
-    fn lower_primary(&self, primary: &Primary<'_>) -> Expression {
-        match primary {
-            Primary::VectorLiteral(literal) => self.lower_vector(&literal.vector_literal),
-            Primary::IntLiteral(literal) => {
+    fn lower_literal(&self, literal: &Literal<'_>) -> Expression {
+        match literal {
+            Literal::IntLiteral(literal) => {
                 Expression::Int(self.lexeme(&literal.int_literal.int_literal))
             }
-            Primary::CharLiteral(literal) => {
+            Literal::CharLiteral(literal) => {
                 Expression::Char(self.lexeme(&literal.char_literal.char_literal))
             }
-            Primary::StringLiteral(literal) => {
+            Literal::StringLiteral(literal) => {
                 Expression::Str(self.lexeme(&literal.string_literal.string_literal))
             }
-            Primary::TrueLiteral(literal) => Expression::Bool {
+            Literal::TrueLiteral(literal) => Expression::Bool {
                 value: true,
                 position: self.position(&literal.true_literal.true_literal),
             },
-            Primary::FalseLiteral(literal) => Expression::Bool {
+            Literal::FalseLiteral(literal) => Expression::Bool {
                 value: false,
                 position: self.position(&literal.false_literal.false_literal),
             },
+        }
+    }
+
+    fn pattern(&self, pattern: &CstPattern<'_>) -> super::Pattern {
+        match pattern {
+            CstPattern::Literal(part) => super::Pattern::Literal(self.lower_literal(&part.literal)),
+            CstPattern::NegativePattern(part) => {
+                let p = &part.negative_pattern;
+                super::Pattern::Literal(Expression::Negate {
+                    operator: self.lexeme(&p.minus),
+                    operand: Box::new(Expression::Int(self.lexeme(&p.int_literal.int_literal))),
+                })
+            }
+            CstPattern::NamedPattern(part) => {
+                let p = &part.named_pattern;
+                super::Pattern::Named(
+                    self.lexeme(&p.identifier.identifier),
+                    p.named_pattern_opt
+                        .as_ref()
+                        .map(|part| Box::new(self.pattern(&part.payload_pattern.pattern))),
+                )
+            }
+        }
+    }
+
+    fn lower_primary(&self, primary: &Primary<'_>) -> Expression {
+        match primary {
+            Primary::VectorLiteral(literal) => self.lower_vector(&literal.vector_literal),
+            Primary::Literal(part) => self.lower_literal(&part.literal),
             Primary::NamedValue(value) => self.lower_named_value(&value.named_value),
             Primary::IfExpression(expression) => {
                 self.lower_if_expression(&expression.if_expression)
@@ -896,7 +964,7 @@ impl Lowering<'_, '_> {
         };
         Expression::If {
             origin: IfOrigin::Written(self.position(&expression.keyword.if_keyword)),
-            condition: Box::new(self.lower_expression(&expression.condition)),
+            condition: Box::new(self.lower_test(&expression.condition)),
             then_value: Box::new(self.lower_expression(&expression.then_value.expression)),
             else_value: Box::new(else_value),
         }
@@ -984,7 +1052,7 @@ fn logical_if(
 ) -> Expression {
     Expression::If {
         origin: IfOrigin::Logical(position),
-        condition: Box::new(condition),
+        condition: Box::new(super::Condition::Expression(condition)),
         then_value: Box::new(then_value),
         else_value: Box::new(else_value),
     }

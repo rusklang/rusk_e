@@ -4,6 +4,7 @@ mod control;
 mod decimal;
 mod input;
 mod option;
+mod patterns;
 mod vector;
 
 use self::control::LoopTargets;
@@ -396,25 +397,9 @@ impl FunctionLowering {
                 fallback,
                 element,
             } => self.coalesce(option, fallback, element.storage()),
-            hir::Value::BindSome {
-                option,
-                destination,
-            } => {
-                let option = self.value(option);
-                let length = self.vector_length(option);
-                let present = self.binary(BinaryOp::NotEqual, length, Operand::Int(0), Type::Bool);
-                let bind = self.new_block();
-                let done = self.new_block();
-                self.branch(present, bind, done);
-                self.start_block(bind);
-                let value = self.vector_load(option, Operand::Int(0));
-                self.operations.push(Operation::Assign {
-                    destination: LocalId(destination.0),
-                    value,
-                });
-                self.end_block(Terminator::Jump(done));
-                self.start_block(done);
-                present
+            hir::Value::Matches { subject, pattern } => {
+                let subject = self.value(subject);
+                self.match_pattern(subject, pattern)
             }
             hir::Value::TryRead { element, position } => {
                 self.try_read(element.storage(), *position)
