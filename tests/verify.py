@@ -359,7 +359,8 @@ def compare_ambiguous_calls(rusk, work, reference_root):
 def compare_shared_integer_sources(rusk, work, reference_root):
     old = reference_root / "target/release/rusk"
     cpp = work / "integers.cpp"
-    expected_program, epsilon_o0, epsilon_o2 = (work / name for name in ("old-int", "new-int-o0", "new-int-o2"))
+    expected_program = work / "old-int"
+    epsilon_o0, epsilon_o2, epsilon_cpp = (work / name for name in ("new-int-o0", "new-int-o2", "new-int-cpp"))
     bounds = [-2**63, -65, -64, -63, -1, 0, 1, 63, 64, 65, 2**63 - 1]
     rng = random.Random(20261205)
     inputs = {
@@ -374,7 +375,8 @@ def compare_shared_integer_sources(rusk, work, reference_root):
         "characters": [(kind, n) for kind in range(4)
                        for n in (-2**63, -128, -66, -65, -62, -1, 0, 1, 62, 65, 127, 128, 2**63 - 1)],
         "comparisons": [(x, y) for x in bounds for y in bounds],
-        "bitwise": [(x, y) for x in bounds for y in bounds] + [
+        "bitwise": [(x, y) for x in bounds for y in bounds]
+                   + [(1 << bit, -(1 << bit)) for bit in range(63)] + [
             (rng.randrange(-2**63, 2**63), rng.randrange(-70, 71)) for _ in range(100)
         ],
         "integer_power": [(x, y) for x in (-2**63, -10, -2, -1, 0, 1, 2, 10, 2**63 - 1)
@@ -399,16 +401,18 @@ for d in sieve.divisors(n) { wt d; }
         command(CXX, "-std=c++20", "-O2", cpp, "-o", expected_program)
         for flag, program in (("-O0", epsilon_o0), ("-O2", epsilon_o2)):
             command(rusk, "compile", flag, source, "-o", program)
+        command(rusk, "transpile", source, "--target", "cpp", "-o", cpp)
+        command(CXX, "-std=c++20", "-O2", cpp, "-o", epsilon_cpp)
         for case in cases:
             stdin = (" ".join(map(str, case)) + "\n").encode()
             expected = execute(expected_program, stdin)
-            for program in (epsilon_o0, epsilon_o2):
+            for program in (epsilon_o0, epsilon_o2, epsilon_cpp):
                 actual = execute(program, stdin)
                 if (actual.returncode, actual.stdout) != (expected.returncode, expected.stdout):
                     raise RuntimeError(f"{name} {stdin!r}: {expected!r} != {actual!r}")
                 if expected.returncode and expected.stderr.split(b": ")[-1] != actual.stderr.split(b": ")[-1]:
                     raise RuntimeError(f"{name} {stdin!r}: error differs: {expected.stderr!r} != {actual.stderr!r}")
-        print(f"{name}: {len(cases)} inputs matched rusk_c (output and exit status)", flush=True)
+        print(f"{name}: {len(cases)} inputs matched rusk_c with LLVM -O0/-O2 and C++20 (output and exit status)", flush=True)
 
 
 def benchmark_input(name, stdin, expected):

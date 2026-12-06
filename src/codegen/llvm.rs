@@ -1,3 +1,4 @@
+use crate::types::BitCount;
 mod runtime_error;
 mod vector;
 
@@ -45,6 +46,8 @@ pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
         "declare i32 @putchar(i32)\n",
         "declare i32 @fflush(ptr)\n",
         "declare void @exit(i32) noreturn\n",
+        "declare i64 @llvm.ctpop.i64(i64)\n",
+        "declare i64 @llvm.cttz.i64(i64, i1 immarg)\n",
         "declare { i64, i1 } @llvm.sadd.with.overflow.i64(i64, i64)\n",
         "declare { i64, i1 } @llvm.ssub.with.overflow.i64(i64, i64)\n",
         "declare { i64, i1 } @llvm.smul.with.overflow.i64(i64, i64)\n\n",
@@ -343,6 +346,22 @@ impl FunctionEmitter<'_, '_> {
                 let result =
                     self.temporary(format_args!("{instruction} {input_type} {left}, {right}"));
                 self.store(destination, output_type, &result);
+            }
+            Operation::CountBits {
+                destination,
+                op,
+                value,
+            } => {
+                let value = self.operand(value, Type::Int);
+                let result = match op {
+                    BitCount::Ones => {
+                        self.temporary(format_args!("call i64 @llvm.ctpop.i64(i64 {value})"))
+                    }
+                    BitCount::TrailingZeros => self.temporary(format_args!(
+                        "call i64 @llvm.cttz.i64(i64 {value}, i1 false)"
+                    )),
+                };
+                self.store(destination, Type::Int, &result);
             }
             Operation::CheckedBinary {
                 destination,

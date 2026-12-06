@@ -272,6 +272,8 @@ RUSK_LEGACY=/path/to/rusk-0.1.1 target/release/rusk --compat=0.1 compile main.ru
 
 `z_algorithm(text)` は各接尾辞と文字列全体の共通接頭辞長を返します。
 
+`popcount(x)` は Int の64ビット表現で立っているビット数、`trailing_zeros(x)` は下位から連続するゼロの数を返します。`trailing_zeros(0)` の結果は64です。
+
 `lib/algorithms/scalar.rusk` は整数の `min(a, b)`、`max(a, b)`、`abs(x)` を提供します。`abs` に `Int` の最小値を渡すとオーバーフローの実行時エラーになります。
 
 `lib/algorithms/int-order.rusk` は `Int`・`Char`・`Bool`・`Str` と、それらの入れ子配列を要素に持つ配列を扱います。`a.sort()` と `a.reverse()` は元の配列を更新し、`a.sorted()` は昇順のコピーを返します。`a.unique()` は隣り合う同値要素を一つにまとめて新しい長さを返します。昇順の配列変数に対する `a.bisect_left(x)` と `a.bisect_right(x)` は、それぞれ初めて `x` 以上、または `x` より大きくなる添字を返します。該当要素がなければどちらも配列長を返します。`inversion_number(a)` は元の配列を保持し、転倒数を `Int` で返します。

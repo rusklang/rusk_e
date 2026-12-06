@@ -1,5 +1,6 @@
 use crate::source::Position;
 pub(crate) use crate::syntax::ast::{ComparisonOp, OutputMode};
+use crate::types::BitCount;
 
 pub(crate) struct Program {
     pub(crate) interactive: bool,
@@ -153,6 +154,7 @@ pub(crate) enum Value {
         element: Type,
     },
     Length(Box<Value>),
+    CountBits(BitCount, Box<Value>),
     Contains {
         sequence: Box<Value>,
         needle: Box<Value>,
@@ -348,7 +350,9 @@ impl Value {
             Self::RepeatVector { value, length, .. } => {
                 value.may_write(local) || length.may_write(local)
             }
-            Self::Length(value) | Self::Convert { value, .. } => value.may_write(local),
+            Self::Length(value) | Self::CountBits(_, value) | Self::Convert { value, .. } => {
+                value.may_write(local)
+            }
             Self::Pop { vector, .. } => *vector == local,
             Self::Vector { elements, .. } => elements.iter().any(|value| value.may_write(local)),
             Self::Optional { value, .. } => value.as_ref().is_some_and(|v| v.may_write(local)),
@@ -377,7 +381,7 @@ impl Value {
                 Type::option_of(element.clone())
             }
             Self::Unwrap { element, .. } | Self::Coalesce { element, .. } => element.clone(),
-            Self::Int(_) | Self::Length(_) => Type::Int,
+            Self::Int(_) | Self::Length(_) | Self::CountBits(_, _) => Type::Int,
             Self::Pop { vector, .. } => locals[vector.0]
                 .sequence_element()
                 .expect("pop target must be a vector"),

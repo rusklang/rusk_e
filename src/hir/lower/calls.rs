@@ -1,5 +1,6 @@
 use super::functions::Signature;
 use super::{Lowering, error, lower_expected, require_type, resolve, truth};
+use crate::types::BitCount;
 use crate::{
     hir::{Argument, Call, ComparisonOp, LocalId, Type, Value},
     source::SourceFiles,
@@ -277,6 +278,25 @@ pub(super) fn lower_call(
         return Ok(ResolvedCall::BuiltinValue(result));
     }
     match (builtin, arguments.as_slice()) {
+        ("popcount" | "trailing_zeros", [argument]) => {
+            let value = require_type(
+                lowered.next().unwrap(),
+                Type::Int,
+                locals,
+                argument.position(),
+                sources,
+                "bit count expects an Int",
+            )?;
+            let op = if builtin == "popcount" {
+                BitCount::Ones
+            } else {
+                BitCount::TrailingZeros
+            };
+            return Ok(ResolvedCall::BuiltinValue(Value::CountBits(
+                op,
+                Box::new(value),
+            )));
+        }
         ("contains", [sequence, needle]) => {
             let mut collection = lowered.next().expect("arity checked");
             let mut sought = lowered.next().expect("arity checked");

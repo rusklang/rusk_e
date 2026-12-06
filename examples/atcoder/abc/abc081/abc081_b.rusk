@@ -1,0 +1,6 @@
+// B - Shift only
+// https://atcoder.jp/contests/abc081/tasks/abc081_b
+in n: Int, values(n): Vec<Int>;
+let zeros: Vec<Int> = [];
+for value in values { zeros.push_back(trailing_zeros(value)); }
+wt zeros.min()?!;

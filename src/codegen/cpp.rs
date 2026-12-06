@@ -1,3 +1,4 @@
+use crate::types::BitCount;
 use crate::{lir::*, source::SourceFiles};
 use std::fmt::Write;
 
@@ -175,6 +176,21 @@ fn emit_operation(output: &mut String, operation: &Operation, locals: &[Type]) {
             right,
         } => {
             writeln!(output, "    v{dst} = {};", binary(*op, *left, *right))
+        }
+        Operation::CountBits {
+            destination: LocalId(dst),
+            op,
+            value,
+        } => {
+            let function = match op {
+                BitCount::Ones => "std::popcount",
+                BitCount::TrailingZeros => "std::countr_zero",
+            };
+            writeln!(
+                output,
+                "    v{dst} = {function}(bits({}));",
+                operand(*value)
+            )
         }
         Operation::CheckedBinary {
             destination: LocalId(dst),

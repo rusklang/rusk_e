@@ -5,3 +5,4 @@ wt 4 | 3 ^ 1 & 6;
 wt 4 + 1 << 3 + 1, 8 >> 1 >> 1;
 wt 1 << 3 < 9 && 6 & 3;
 wt value << count, value >> count;
+wt value.popcount(), trailing_zeros(value), count.popcount(), count.trailing_zeros();

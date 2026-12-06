@@ -55,7 +55,7 @@
     },
     "api-stdlib-71cf3669a78d3e45": {
       "status": "partial",
-      "note": "整数配列の倍増表を取る tree_ancestor を用意。根を越える場合は -1 を返す。Lca と Option<Int> は未対応。",
+      "note": "整数配列の倍増表を取る tree_ancestor を用意。根を越える場合は -1 を返す。Lca 型と ancestor の Option<Int> 戻り値は未移植。",
       "tests": [
         "tests/cases/tree_queries/main.rusk",
         "verification/library_checker/jump_on_tree.test.rusk"
@@ -950,6 +950,22 @@
       "tests": [
         "tests/cases/option_aggregate/main.rusk",
         "examples/atcoder/awc/awc0209/awc0209_b.rusk"
+      ]
+    },
+    "api-stdlib-e3460d2c17cbb0b0": {
+      "status": "equivalent",
+      "note": "Int の64ビット表現を使用し、0・符号ビット・負数・乱数を固定版と照合。",
+      "tests": [
+        "tests/cases/bitwise/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-f483e02ba2943e12": {
+      "status": "equivalent",
+      "note": "Int の64ビット表現を使用し、0・符号ビット・負数・乱数を固定版と照合。",
+      "tests": [
+        "tests/cases/bitwise/main.rusk",
+        "tests/verify.py"
       ]
     }
   },
@@ -2359,6 +2375,14 @@
       "tests": [
         "tests/cases/option_copy/main.rusk",
         "tests/cases/option_input/main.rusk"
+      ]
+    },
+    "examples/atcoder/abc/abc081/abc081_b.rusk": {
+      "status": "partial",
+      "note": "map をループに展開。trailing_zeros と min で元と同じ計算を行い、公式サンプル 3 件を検証。",
+      "tests": [
+        "examples/atcoder/abc/abc081/abc081_b.rusk",
+        "tests/judge_samples.py"
       ]
     }
   },

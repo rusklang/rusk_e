@@ -1,5 +1,11 @@
 use std::fmt;
 
+#[derive(Clone, Copy)]
+pub(crate) enum BitCount {
+    Ones,
+    TrailingZeros,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum Scalar {
     Int,

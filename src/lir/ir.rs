@@ -1,4 +1,5 @@
 use crate::source::Position;
+use crate::types::BitCount;
 
 pub(crate) use crate::types::Type;
 
@@ -115,6 +116,11 @@ pub(crate) enum Operation {
         op: CheckedOp,
         left: Operand,
         right: Operand,
+    },
+    CountBits {
+        destination: LocalId,
+        op: BitCount,
+        value: Operand,
     },
     ZeroExtendToInt {
         destination: LocalId,

@@ -362,6 +362,16 @@ impl FunctionLowering {
     fn value(&mut self, value: &hir::Value) -> Operand {
         match value {
             hir::Value::Int(value) => Operand::Int(*value),
+            hir::Value::CountBits(op, value) => {
+                let value = self.value(value);
+                let destination = self.local(Type::Int);
+                self.operations.push(Operation::CountBits {
+                    destination,
+                    op: *op,
+                    value,
+                });
+                Operand::Local(destination)
+            }
             hir::Value::Optional {
                 element,
                 value,
