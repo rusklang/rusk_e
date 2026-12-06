@@ -1,0 +1,10 @@
+in which: Int;
+if which == 0 { let p = PrefixSum2D([[1], [2, 3]]); }
+if which == 1 { let t = Imos2D(-1, 0); }
+if which == 2 { let t = Imos2D(0, -1); }
+let p = PrefixSum2D([[1]]);
+if which == 3 { wt p.prod(1, 0, 0, 0); }
+if which == 4 { wt p.prod(0, -1, 0, 0); }
+let t = Imos2D(0, 3);
+if which == 5 { t.add(0, 3, 0, 4, 1); }
+if which == 6 { t.add(0, 0, 1, 0, 1); }

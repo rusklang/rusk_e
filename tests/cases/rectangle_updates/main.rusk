@@ -1,0 +1,31 @@
+for h in 0 .. 4 {
+    for w in 0 .. 4 {
+        let table = Imos2D(h, w);
+        let cells = [[0; w]; h];
+        let delta = 0;
+        for top in 0 .. (h + 1) {
+            for bottom in top .. (h + 1) {
+                for left in 0 .. (w + 1) {
+                    for right in left .. (w + 1) {
+                        delta = (delta + 3) % 7;
+                        table.add(top, left, bottom, right, delta - 3);
+                        for row in top .. bottom {
+                            for col in left .. right { cells[row][col] += delta - 3; }
+                        }
+                        let result = table.build();
+                        assert(result == cells);
+                        if h > 0 {
+                            let prefix = PrefixSum2D(result);
+                            let total = 0;
+                            for row in top .. bottom {
+                                for col in left .. right { total += cells[row][col]; }
+                            }
+                            assert(prefix.prod(top, left, bottom, right) == total);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+wt "OK";

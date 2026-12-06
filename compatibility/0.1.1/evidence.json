@@ -2255,6 +2255,159 @@
         "tests/cases/compress_queries/main.rusk",
         "tests/cases/compress_errors/main.rusk"
       ]
+    },
+    "api-stdlib-12b3c8ee79b24adf": {
+      "status": "migration",
+      "note": "公開フィールドの具体型と値を確認。0.2 のコピー仕様で、複製した表と構築済みの盤面は独立。",
+      "tests": [
+        "lib/data_structures/prefix-sum-2d.rusk",
+        "tests/cases/rectangle_fields/main.rusk",
+        "tests/cases/rectangle_snapshots/main.rusk"
+      ]
+    },
+    "api-stdlib-2efcebb53c5a07d6": {
+      "status": "migration",
+      "note": "整数または加減算を定義した型で半開長方形の構築・加算・照会を検証。値はコピーし、add の受け手は ref。",
+      "tests": [
+        "lib/data_structures/prefix-sum-2d.rusk",
+        "tests/cases/rectangle_updates/main.rusk",
+        "tests/cases/rectangle_snapshots/main.rusk",
+        "tests/cases/rectangle_fields/main.rusk",
+        "tests/cases/rectangle_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-41da679bcd0978b3": {
+      "status": "equivalent",
+      "note": "境界を検査してから空区間を扱い、行・列方向に累積する。0～3 行・列の全長方形で直接計算と照合。",
+      "tests": [
+        "lib/data_structures/prefix-sum-2d.rusk",
+        "tests/cases/rectangle_updates/main.rusk",
+        "tests/cases/rectangle_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-4a69603d485fef6a": {
+      "status": "equivalent",
+      "note": "境界を検査してから空区間を扱い、行・列方向に累積する。0～3 行・列の全長方形で直接計算と照合。",
+      "tests": [
+        "lib/data_structures/prefix-sum-2d.rusk",
+        "tests/cases/rectangle_updates/main.rusk",
+        "tests/cases/rectangle_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-5b8e39a221838fde": {
+      "status": "migration",
+      "note": "整数または加減算を定義した型で半開長方形の構築・加算・照会を検証。値はコピーし、add の受け手は ref。",
+      "tests": [
+        "lib/data_structures/prefix-sum-2d.rusk",
+        "tests/cases/rectangle_updates/main.rusk",
+        "tests/cases/rectangle_snapshots/main.rusk",
+        "tests/cases/rectangle_fields/main.rusk",
+        "tests/cases/rectangle_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-61a02e69b0316ee6": {
+      "status": "migration",
+      "note": "公開フィールドの具体型と値を確認。0.2 のコピー仕様で、複製した表と構築済みの盤面は独立。",
+      "tests": [
+        "lib/data_structures/prefix-sum-2d.rusk",
+        "tests/cases/rectangle_fields/main.rusk",
+        "tests/cases/rectangle_snapshots/main.rusk"
+      ]
+    },
+    "api-stdlib-652929492b056270": {
+      "status": "migration",
+      "note": "整数または加減算を定義した型で半開長方形の構築・加算・照会を検証。値はコピーし、add の受け手は ref。",
+      "tests": [
+        "lib/data_structures/prefix-sum-2d.rusk",
+        "tests/cases/rectangle_updates/main.rusk",
+        "tests/cases/rectangle_snapshots/main.rusk",
+        "tests/cases/rectangle_fields/main.rusk",
+        "tests/cases/rectangle_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-8e98bc957220ee7f": {
+      "status": "migration",
+      "note": "公開フィールドの具体型と値を確認。0.2 のコピー仕様で、複製した表と構築済みの盤面は独立。",
+      "tests": [
+        "lib/data_structures/prefix-sum-2d.rusk",
+        "tests/cases/rectangle_fields/main.rusk",
+        "tests/cases/rectangle_snapshots/main.rusk"
+      ]
+    },
+    "api-stdlib-a51c441ef4f452ce": {
+      "status": "migration",
+      "note": "整数または加減算を定義した型で半開長方形の構築・加算・照会を検証。値はコピーし、add の受け手は ref。",
+      "tests": [
+        "lib/data_structures/prefix-sum-2d.rusk",
+        "tests/cases/rectangle_updates/main.rusk",
+        "tests/cases/rectangle_snapshots/main.rusk",
+        "tests/cases/rectangle_fields/main.rusk",
+        "tests/cases/rectangle_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-c487ca55d73f7427": {
+      "status": "migration",
+      "note": "整数または加減算を定義した型で半開長方形の構築・加算・照会を検証。値はコピーし、add の受け手は ref。",
+      "tests": [
+        "lib/data_structures/prefix-sum-2d.rusk",
+        "tests/cases/rectangle_updates/main.rusk",
+        "tests/cases/rectangle_snapshots/main.rusk",
+        "tests/cases/rectangle_fields/main.rusk",
+        "tests/cases/rectangle_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-cfbafc45ebb5af03": {
+      "status": "migration",
+      "note": "整数または加減算を定義した型で半開長方形の構築・加算・照会を検証。値はコピーし、add の受け手は ref。",
+      "tests": [
+        "lib/data_structures/prefix-sum-2d.rusk",
+        "tests/cases/rectangle_updates/main.rusk",
+        "tests/cases/rectangle_snapshots/main.rusk",
+        "tests/cases/rectangle_fields/main.rusk",
+        "tests/cases/rectangle_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-d25dd5c572439c2c": {
+      "status": "migration",
+      "note": "整数または加減算を定義した型で半開長方形の構築・加算・照会を検証。値はコピーし、add の受け手は ref。",
+      "tests": [
+        "lib/data_structures/prefix-sum-2d.rusk",
+        "tests/cases/rectangle_updates/main.rusk",
+        "tests/cases/rectangle_snapshots/main.rusk",
+        "tests/cases/rectangle_fields/main.rusk",
+        "tests/cases/rectangle_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-ebfe7d93165a1017": {
+      "status": "migration",
+      "note": "整数または加減算を定義した型で半開長方形の構築・加算・照会を検証。値はコピーし、add の受け手は ref。",
+      "tests": [
+        "lib/data_structures/prefix-sum-2d.rusk",
+        "tests/cases/rectangle_updates/main.rusk",
+        "tests/cases/rectangle_snapshots/main.rusk",
+        "tests/cases/rectangle_fields/main.rusk",
+        "tests/cases/rectangle_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-f5a46748dc3e5b39": {
+      "status": "migration",
+      "note": "公開フィールドの具体型と値を確認。0.2 のコピー仕様で、複製した表と構築済みの盤面は独立。",
+      "tests": [
+        "lib/data_structures/prefix-sum-2d.rusk",
+        "tests/cases/rectangle_fields/main.rusk",
+        "tests/cases/rectangle_snapshots/main.rusk"
+      ]
+    },
+    "api-stdlib-f7715690def5cfdf": {
+      "status": "migration",
+      "note": "整数または加減算を定義した型で半開長方形の構築・加算・照会を検証。値はコピーし、add の受け手は ref。",
+      "tests": [
+        "lib/data_structures/prefix-sum-2d.rusk",
+        "tests/cases/rectangle_updates/main.rusk",
+        "tests/cases/rectangle_snapshots/main.rusk",
+        "tests/cases/rectangle_fields/main.rusk",
+        "tests/cases/rectangle_errors/main.rusk"
+      ]
     }
   },
   "verification": {
@@ -3902,6 +4055,24 @@
         "tests/judge_samples.py",
         "lib/data_structures/compress.rusk"
       ]
+    },
+    "verification/aoj/dsl_5_b.test.rusk": {
+      "status": "migration",
+      "note": "旧版の二次元表と同じアルゴリズムを使用。LLVM と提出用 C++20 で公式 3 サンプルを確認。",
+      "tests": [
+        "verification/aoj/dsl_5_b.test.rusk",
+        "lib/data_structures/prefix-sum-2d.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_7_c_prefix_sum.test.rusk": {
+      "status": "migration",
+      "note": "旧版の二次元表と同じアルゴリズムを使用。LLVM と提出用 C++20 で公式 1 サンプルを確認。",
+      "tests": [
+        "verification/aoj/itp1_7_c_prefix_sum.test.rusk",
+        "lib/data_structures/prefix-sum-2d.rusk",
+        "tests/judge_samples.py"
+      ]
     }
   },
   "operators": {
@@ -4874,6 +5045,17 @@
         "tests/cases/compress_queries/main.rusk",
         "tests/cases/compress_errors/main.rusk"
       ]
+    },
+    "docs/library/data-structures.md:183": {
+      "status": "migration",
+      "note": "長方形の集計・一括加算、空盤面と境界、独立した結果、ユーザー定義要素の加減算を検証。",
+      "tests": [
+        "lib/data_structures/prefix-sum-2d.rusk",
+        "tests/cases/rectangle_updates/main.rusk",
+        "tests/cases/rectangle_snapshots/main.rusk",
+        "tests/cases/rectangle_fields/main.rusk",
+        "tests/cases/rectangle_errors/main.rusk"
+      ]
     }
   },
   "regressions": {
@@ -5442,6 +5624,28 @@
       "tests": [
         "examples/atcoder/abc/abc231/abc231_f.rusk",
         "tests/judge_samples.py"
+      ]
+    },
+    "tests/contest_algorithms.rs::rectangular_queries_and_updates_preserve_snapshots_and_empty_ranges": {
+      "status": "migration",
+      "note": "元の入力、期待出力、旧版ソースで比較。ModInt<7> の部分は 0.2 のユーザー定義剰余型で同じ値を確認。",
+      "tests": [
+        "tests/cases/rectangle_snapshots/main.rusk",
+        "tests/cases/rectangle_snapshots/v0.1/main.rusk"
+      ]
+    },
+    "tests/contest_algorithms.rs::mex_and_rectangle_updates_match_direct_simulation": {
+      "status": "partial",
+      "note": "長方形の加算と和を 0～3 行・列の全長方形で直接シミュレーションと比較。MexUpdate の組み合わせは未移植。",
+      "tests": [
+        "tests/cases/rectangle_updates/main.rusk"
+      ]
+    },
+    "tests/contest_algorithms.rs::contest_algorithms_reject_invalid_inputs_at_runtime": {
+      "status": "partial",
+      "note": "不揃いの入力と範囲外の長方形で検証。旧版と ε の診断位置を個別に記録。元の複合テスト全体は未移植。",
+      "tests": [
+        "tests/cases/rectangle_errors/main.rusk"
       ]
     }
   }

@@ -1,0 +1,16 @@
+struct Weight { n: Int; }
+fn __add__(a: Weight, b: Weight) -> Weight { return Weight {n: a.n + b.n}; }
+fn __sub__(a: Weight, b: Weight) -> Weight { return Weight {n: a.n - b.n}; }
+let zero = Weight {n: 0};
+let table = Imos2D(2, 2, zero);
+let increment = Weight {n: 5};
+table.add(0, 0, 1, 1, increment);
+increment.n = 6;
+let second = table;
+second.add(0, 0, 2, 2, Weight {n: 2});
+let image = table.build();
+image[0][0].n = 99;
+wt table.width, table.zero.n, table.deltas[0][1].n;
+wt table.build()[0][0].n, second.build()[0][0].n, second.build()[1][1].n;
+let prefix = PrefixSum2D(table.build(), zero);
+wt prefix.sums[2][2].n, prefix.prod(1, 0, 2, 2).n;

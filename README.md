@@ -147,6 +147,8 @@ wt a.x, b.x; // 2 7
 
 区間和には `FenwickTree(values, zero)` と `SumSegTree(values, zero)` を使えます。`fw.apply(i, delta)` は一点加算、`seg.set(i, value)` は一点更新です。どちらも `prod(left, right)` で半開区間の集計を返します。`SumSegTree` は結合順を保つため、文字列の連結も扱えます。独自の構造体では加算を `__add__`、Fenwick 木で使う減算を `__sub__` で定義します。木のコピーを更新しても、元の木には影響しません。
 
+二次元では `PrefixSum2D(grid).prod(top, left, bottom, right)` で半開区間の長方形の和を求めます。`Imos2D(height, width)` に `add(top, left, bottom, right, value)` で長方形への加算を登録し、`build()` でその時点の盤面を独立した二次元配列として取得できます。整数以外の型では、どちらのコンストラクターにも最後の引数に加算の単位元を渡します。
+
 標準の `UnionFind` と `RollbackUnionFind` は `uf.unite(a, b)` で集合を併合します。`let checkpoint = uf.snapshot();` と `uf.rollback(checkpoint);` で後者の状態を復元できます。ε は併合時の頂点番号を履歴にコピーします。0.1.1 は引数との共有が残り得るため、両版で使うコードで併合後に頂点変数を書き換える場合は `uf.unite(copy(a), copy(b))` と書けます。
 
 値を持たない列挙型は `enum State { Off, Ready, Done }` と宣言します。`State::Ready` で値を作り、`match state { Off => 0, Ready => 1, Done => 2, }` で分岐できます。コンパイラーは未処理の variant と到達不能な分岐を検査します。別のブロックで宣言した同名の列挙型は独立した型です。代入・引数渡しでは値をコピーし、呼び出し元を更新する関数は `ref` 引数を取ります。

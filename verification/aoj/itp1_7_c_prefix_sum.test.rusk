@@ -1,0 +1,13 @@
+// verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/ITP1_7_C
+
+in height, width: Int;
+in grid(height, width): Vec<Vec<Int>>;
+let table = PrefixSum2D(grid);
+for row in 0 .. height {
+    wt grid[row], table.prod(row, 0, row + 1, width);
+}
+let column_totals: Vec<Int> = [];
+for column in 0 .. width {
+    column_totals.push_back(table.prod(0, column, height, column + 1));
+}
+wt column_totals, table.prod(0, 0, height, width);

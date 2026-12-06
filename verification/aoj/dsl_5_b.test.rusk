@@ -1,0 +1,13 @@
+// verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/DSL_5_B
+
+in n: Int;
+let coverage = Imos2D(1000, 1000);
+for rectangle in 0 .. n {
+    in left, top, right, bottom: Int;
+    coverage.add(top, left, bottom, right, 1);
+}
+let answer = 0;
+for row in coverage.build() {
+    answer >?= row.max()?!;
+}
+wt answer;

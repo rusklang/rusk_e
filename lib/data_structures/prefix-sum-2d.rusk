@@ -1,0 +1,113 @@
+//! 長方形の区間和と一括加算です。
+
+fn __accumulate_grid__<T>(ref grid: Vec<Vec<T>>, zero: T) {
+    for row in 0 .. grid.len() {
+        let sum = zero;
+        for column in 0 .. grid[row].len() {
+            sum = sum + grid[row][column];
+            grid[row][column] = if row == 0 {
+                sum
+            } else {
+                sum + grid[row - 1][column]
+            };
+        }
+    }
+}
+
+fn __check_rectangle__(height: Int, width: Int, top: Int, left: Int, bottom: Int, right: Int) {
+    assert(0 <= top && top <= bottom && bottom <= height);
+    assert(0 <= left && left <= right && right <= width);
+}
+
+/// 長方形の和を求める2次元累積和です。
+struct PrefixSum2D<T> {
+    /// 境界に単位元を置いた内部表です。直接変更しないでください。
+    sums: Vec<Vec<T>>;
+}
+
+/// 長方形の配列をコピーしてO(HW+H+W+1)時間・領域で表を作ります。zeroは加法の単位元です。
+fn PrefixSum2D<T>(values: Vec<Vec<T>>, zero: T) -> PrefixSum2D<T> {
+    let h = values.len();
+    let w = if h == 0 {
+        0
+    } else {
+        values[0].len()
+    };
+    let sums = [[zero; w + 1]; h + 1];
+    for row in 0 .. h {
+        assert(values[row].len() == w);
+        for column in 0 .. w {
+            sums[row + 1][column + 1] = values[row][column];
+        }
+    }
+    __accumulate_grid__(sums, zero);
+    return PrefixSum2D::<T> {
+        sums: sums
+    };
+}
+
+/// 整数の表を作ります。
+fn PrefixSum2D(values: Vec<Vec<Int>>) -> PrefixSum2D<Int> {
+    return PrefixSum2D(values, 0);
+}
+
+/// [top,bottom)×[left,right)の和をO(1)で返します。空の長方形は単位元です。
+fn prod<T>(table: PrefixSum2D<T>, top: Int, left: Int, bottom: Int, right: Int) -> T {
+    __check_rectangle__(table.sums.len() - 1, table.sums[0].len() - 1, top, left, bottom, right);
+    if top == bottom || left == right {
+        return copy(table.sums[0][0]);
+    }
+    return (table.sums[bottom][right] - table.sums[bottom][left]) - (table.sums[top][right] - table.sums[top][left]);
+}
+
+/// 長方形への加算を蓄積する2次元いもす法の表です。
+struct Imos2D<T> {
+    /// 差分の内部表です。直接変更しないでください。
+    deltas: Vec<Vec<T>>;
+    /// 表の列数です。直接変更しないでください。
+    width: Int;
+    /// 加法の単位元です。直接変更しないでください。
+    zero: T;
+}
+
+/// height行width列の表を作ります。zeroは加法の単位元です。
+fn Imos2D<T>(height: Int, width: Int, zero: T) -> Imos2D<T> {
+    assert(height >= 0 && width >= 0);
+    return Imos2D::<T> {
+        deltas: [[zero; width]; height],
+        width: copy(width),
+        zero: copy(zero)
+    };
+}
+
+/// height行width列の整数の表を作ります。
+fn Imos2D(height: Int, width: Int) -> Imos2D<Int> {
+    return Imos2D(height, width, 0);
+}
+
+/// [top,bottom)×[left,right)にvalueをO(1)で加えます。空の長方形には何もしません。
+fn add<T>(ref table: Imos2D<T>, top: Int, left: Int, bottom: Int, right: Int, value: T) {
+    let height = table.deltas.len();
+    let width = table.width;
+    __check_rectangle__(height, width, top, left, bottom, right);
+    if top == bottom || left == right {
+        return;
+    }
+    table.deltas[top][left] = table.deltas[top][left] + value;
+    if right < width {
+        table.deltas[top][right] = table.deltas[top][right] - value;
+    }
+    if bottom < height {
+        table.deltas[bottom][left] = table.deltas[bottom][left] - value;
+        if right < width {
+            table.deltas[bottom][right] = table.deltas[bottom][right] + value;
+        }
+    }
+}
+
+/// 加算結果を独立した配列で返します。O(HW+H+1)時間で、加算とbuildを繰り返せます。
+fn build<T>(table: Imos2D<T>) -> Vec<Vec<T>> {
+    let result = table.deltas;
+    __accumulate_grid__(result, table.zero);
+    return result;
+}

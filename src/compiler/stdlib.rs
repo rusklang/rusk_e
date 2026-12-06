@@ -41,6 +41,11 @@ const MODULES: &[Module] = &[
         ..module!("data_structures/compress.rusk", "compress_boundary")
     },
     module!("data_structures/fenwick-tree.rusk"),
+    module!(
+        "data_structures/prefix-sum-2d.rusk",
+        "__accumulate_grid__",
+        "__check_rectangle__"
+    ),
     module!("data_structures/sum-segtree.rusk"),
     module!("data_structures/rollback-unionfind.rusk"),
     module!("algorithms/aggregate.rusk", "sum_values", "extreme_index"),
