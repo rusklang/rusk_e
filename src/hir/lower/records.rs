@@ -5,25 +5,86 @@ use crate::{
 };
 use std::{cell::RefCell, collections::HashMap};
 
-pub(super) type Records = RefCell<Vec<Vec<(String, Type)>>>;
+pub(in crate::hir) type RecordFields = Vec<(String, super::generics::Pattern)>;
+pub(super) type Records = RefCell<Vec<RecordFields>>;
+
+pub(super) fn record_type(
+    name: &ast::Lexeme,
+    arguments: &[Type],
+    context: &Lowering<'_, '_>,
+) -> Result<Option<Type>, String> {
+    use super::generics::TypeBinding;
+    let Some(binding) = context.types.get(name.text.as_str()) else {
+        return Ok(None);
+    };
+    match binding {
+        TypeBinding::RecordTemplate(definition) if definition.arity == arguments.len() => {
+            Ok(Some(Type::Record {
+                definition: definition.clone(),
+                arguments: arguments.into(),
+            }))
+        }
+        TypeBinding::RecordTemplate(definition) => Err(error(
+            context.sources,
+            name,
+            format!(
+                "type '{}' expects {} type arguments",
+                name.text, definition.arity
+            ),
+        )),
+        _ if matches!(binding.ty(), Some(Type::Record { .. })) && arguments.is_empty() => {
+            Ok(binding.ty().cloned())
+        }
+        _ => Ok(None),
+    }
+}
+
+impl crate::hir::Program {
+    pub(crate) fn record_layout(&self, ty: &Type) -> Vec<Type> {
+        match ty {
+            Type::Tuple(items) => items.to_vec(),
+            Type::Record {
+                definition,
+                arguments,
+            } => {
+                let bindings: Vec<_> = arguments.iter().cloned().map(Some).collect();
+                self.records[definition.id]
+                    .iter()
+                    .map(|(_, p)| p.substitute(&bindings).expect("concrete record layout"))
+                    .collect()
+            }
+            _ => unreachable!("expected aggregate type"),
+        }
+    }
+}
 
 pub(super) fn field(
     owner: &Type,
     name: &ast::Lexeme,
     context: &Lowering<'_, '_>,
 ) -> Result<(usize, Type), String> {
-    let Type::Record { id, .. } = owner else {
+    let Type::Record {
+        definition,
+        arguments,
+    } = owner
+    else {
         return Err(error(
             context.sources,
             name,
             format!("{owner:?} has no field '{}'", name.text),
         ));
     };
-    context.records.borrow()[*id]
+    context.records.borrow()[definition.id]
         .iter()
         .enumerate()
         .find(|(_, (field, _))| *field == name.text)
-        .map(|(i, (_, ty))| (i, ty.clone()))
+        .map(|(i, (_, pattern))| {
+            let bindings: Vec<_> = arguments.iter().cloned().map(Some).collect();
+            (
+                i,
+                pattern.substitute(&bindings).expect("concrete field type"),
+            )
+        })
         .ok_or_else(|| {
             error(
                 context.sources,
@@ -35,26 +96,30 @@ pub(super) fn field(
 
 pub(super) fn construct(
     name: &ast::Lexeme,
+    type_arguments: &[ast::TypeName],
     fields: &[(ast::Lexeme, ast::Expression)],
     bindings: &HashMap<&str, LocalId>,
     locals: &mut Vec<Type>,
     context: &Lowering<'_, '_>,
 ) -> Result<Value, String> {
-    let Some(ty @ Type::Record { id, .. }) = context
-        .types
-        .get(name.text.as_str())
-        .map(super::generics::TypeBinding::ty)
-    else {
+    let arguments = type_arguments
+        .iter()
+        .map(|t| super::generics::resolve_type(t, context.types, context.sources))
+        .collect::<Result<Vec<_>, _>>()?;
+    let Some(ty) = record_type(name, &arguments, context)? else {
         return Err(error(
             context.sources,
             name,
             format!("expected struct type '{}'", name.text),
         ));
     };
-    let mut seen = vec![false; context.records.borrow()[*id].len()];
+    let Type::Record { definition, .. } = &ty else {
+        unreachable!()
+    };
+    let mut seen = vec![false; context.records.borrow()[definition.id].len()];
     let mut values = Vec::new();
     for (label, expr) in fields {
-        let (i, expected) = field(ty, label, context)?;
+        let (i, expected) = field(&ty, label, context)?;
         if std::mem::replace(&mut seen[i], true) {
             return Err(error(
                 context.sources,
@@ -77,11 +142,11 @@ pub(super) fn construct(
         return Err(error(
             context.sources,
             name,
-            format!("missing field '{}'", context.records.borrow()[*id][i].0),
+            format!(
+                "missing field '{}'",
+                context.records.borrow()[definition.id][i].0
+            ),
         ));
     }
-    Ok(Value::Record {
-        ty: ty.clone(),
-        fields: values,
-    })
+    Ok(Value::Record { ty, fields: values })
 }

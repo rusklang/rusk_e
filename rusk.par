@@ -56,7 +56,7 @@ Statement
     | BreakStatement
     | ContinueStatement
     ;
-StructDeclaration: StructKeyword Identifier@name StructOpen { StructField } '}';
+StructDeclaration: StructKeyword Identifier@name [ TypeParameters ] StructOpen { StructField } '}';
 // A field name and a colon distinguish a record literal from the block after a condition.
 // A block starting with a loop label uses the same brace, then a LoopLabelName token.
 PlainBrace: '{' ?! /(?:\s|\/\/[^\r\n]*[\r\n])*[A-Za-z_][A-Za-z0-9_]*(?:\s|\/\/[^\r\n]*[\r\n])*:[^:]/;
@@ -203,7 +203,6 @@ Literal: IntLiteral | CharLiteral | StringLiteral | TrueLiteral | FalseLiteral;
 Primary
     : Literal
     | VariantValue
-    | RecordValue
     | NamedValue
     | Parenthesized
     | IfExpression
@@ -229,10 +228,13 @@ IfExpression
 ValueBlock: PlainBrace Expression '}';
 ElseValue: ValueBlock | IfExpression;
 
-RecordValue: Identifier RecordBrace RecordEntry { ',' RecordEntry } [ ',' ] '}';
+RecordValue: RecordBrace RecordEntry { ',' RecordEntry } [ ',' ] '}';
 RecordEntry: Identifier TypeColon Expression;
-NamedValue: Identifier [ CallArguments ];
-CallArguments: [ TypeArguments ] '(' [ Arguments ] ')';
+NamedValue: Identifier [ NamedTail ];
+NamedTail: TypeArguments ValueBody | ValueBody;
+ValueBody: RecordValue | CallBody;
+CallArguments: [ TypeArguments ] CallBody;
+CallBody: '(' [ Arguments ] ')';
 Arguments: Expression { ',' Expression };
 
 // Keywords must end at an identifier boundary.

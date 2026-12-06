@@ -51,7 +51,10 @@ pub(crate) enum OutputMode {
 
 pub(crate) enum TypeDefinition {
     Alias(TypeName),
-    Record(Vec<(Lexeme, TypeName)>),
+    Record {
+        parameters: Vec<Lexeme>,
+        fields: Vec<(Lexeme, TypeName)>,
+    },
     Enum(Vec<Lexeme>),
 }
 
@@ -206,6 +209,7 @@ pub(crate) enum Expression {
     Name(Lexeme),
     Record {
         name: Lexeme,
+        type_arguments: Vec<TypeName>,
         fields: Vec<(Lexeme, Expression)>,
     },
     Field {

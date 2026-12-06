@@ -165,16 +165,13 @@ pub(super) fn lower_call(
             position: name.position,
         }));
     }
-    if let Some(ty @ Type::Record { id, .. }) = context
-        .types
-        .get(name.text.as_str())
-        .map(super::generics::TypeBinding::ty)
-        && explicit.is_empty()
-        && values.is_empty()
-        && context.records.borrow()[*id].is_empty()
+    if values.is_empty()
+        && let Some(ty) = super::records::record_type(name, &explicit, context)?
+        && let Type::Record { definition, .. } = &ty
+        && context.records.borrow()[definition.id].is_empty()
     {
         return Ok(ResolvedCall::BuiltinValue(Value::Record {
-            ty: ty.clone(),
+            ty,
             fields: Vec::new(),
         }));
     }
@@ -757,14 +754,37 @@ pub(super) fn bind_arguments(
         value.infer_vector_type(expected.clone());
         let actual = value.ty(locals);
         if &actual != expected {
-            return Err(argument.position().diagnostic(
+            let mut diagnostic = argument.position().diagnostic(
                 sources,
                 format!(
                     "argument {} of '{}' expects {expected:?}, got {actual:?}",
                     index + 1,
                     name.text
                 ),
-            ));
+            );
+            if let (
+                Type::Record {
+                    definition: expected,
+                    ..
+                },
+                Type::Record {
+                    definition: actual, ..
+                },
+            ) = (expected, &actual)
+                && expected.name == actual.name
+                && expected.id != actual.id
+            {
+                diagnostic.push_str(&format!(
+                    "\n{}\n{}",
+                    expected
+                        .position
+                        .diagnostic(sources, "expected struct declared here"),
+                    actual
+                        .position
+                        .diagnostic(sources, "argument struct declared here")
+                ));
+            }
+            return Err(diagnostic);
         }
         if *by_ref {
             let local = reference_argument(

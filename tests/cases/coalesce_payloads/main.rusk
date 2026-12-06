@@ -25,9 +25,9 @@ let saved = '?';
 }
 text.push_back('!');
 wt saved, text;
-struct Envelope { item: Vec<Int>; }
-fn __unwrap__(x: Envelope) -> Vec<Int> { return x.item; }
-let wrapper = Envelope {item: [4]};
+struct Envelope<T> { item: T; }
+fn __unwrap__<T>(x: Envelope<T>) -> T { return x.item; }
+let wrapper = Envelope::<Vec<Int>> {item: [4]};
 let detached = wrapper?!;
 detached[0] = 6;
 wt wrapper.item;

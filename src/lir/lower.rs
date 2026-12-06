@@ -5,9 +5,11 @@ mod decimal;
 mod input;
 mod option;
 mod patterns;
+mod storage;
 mod vector;
 
 use self::control::LoopTargets;
+use self::storage::Storage;
 
 use self::arithmetic::{DivisionResult, ShiftDirection};
 use super::{
@@ -16,49 +18,11 @@ use super::{
 };
 use crate::hir;
 
-#[derive(Default)]
-struct TupleLayouts {
-    ids: std::collections::HashMap<Vec<Type>, usize>,
-    fields: Vec<Vec<Type>>,
-}
-
-struct Storage {
-    nominal_count: usize,
-    tuples: std::cell::RefCell<TupleLayouts>,
-}
-
-impl Storage {
-    fn ty(&self, ty: &hir::Type) -> Type {
-        use hir::Type as H;
-        match ty {
-            H::Tuple(items) => {
-                let fields: Vec<_> = items.iter().map(|t| self.ty(t)).collect();
-                let mut tuples = self.tuples.borrow_mut();
-                if let Some(id) = tuples.ids.get(&fields) {
-                    return Type::Record(*id);
-                }
-                let id = self.nominal_count + tuples.fields.len();
-                tuples.ids.insert(fields.clone(), id);
-                tuples.fields.push(fields);
-                Type::Record(id)
-            }
-            H::Record { id, .. } => Type::Record(*id),
-            H::Enum(_) | H::Int => Type::Int,
-            H::Char => Type::Char,
-            H::Bool => Type::Bool,
-            H::Str => Type::Str,
-            H::Vector(child) | H::ValueArray(child) | H::Option(child) => {
-                Type::vector_of(self.ty(child))
-            }
-        }
-    }
-}
-
-pub(crate) fn lower(hir: &hir::Program) -> Program {
-    let storage = Storage {
-        nominal_count: hir.records.len(),
-        tuples: Default::default(),
-    };
+pub(crate) fn lower(
+    hir: &hir::Program,
+    sources: &crate::source::SourceFiles,
+) -> Result<Program, String> {
+    let storage = Storage::default();
     let integer_output = FunctionId(hir.functions.len());
     let (entry, mut needs_integer_output) = lower_body(
         &storage,
@@ -86,35 +50,12 @@ pub(crate) fn lower(hir: &hir::Program) -> Program {
     if needs_integer_output {
         functions.extend(integer_output::functions(FunctionId(integer_output.0 + 1)));
     }
-    // Library declarations also enter HIR. Emit layouts only for reachable types,
-    // including records reachable solely through another record's fields.
-    let mut pending: Vec<_> = std::iter::once(&entry)
-        .chain(&functions)
-        .flat_map(|f| f.locals.iter().copied().chain(f.return_type))
-        .filter_map(|ty| ty.record_leaf().map(|(id, _)| id))
-        .collect();
-    let mut records = std::collections::BTreeMap::new();
-    while let Some(id) = pending.pop() {
-        if records.contains_key(&id) {
-            continue;
-        }
-        let fields = if let Some(fields) = hir.records.get(id) {
-            fields.iter().map(|(_, t)| storage.ty(t)).collect()
-        } else {
-            storage.tuples.borrow().fields[id - storage.nominal_count].clone()
-        };
-        pending.extend(
-            fields
-                .iter()
-                .filter_map(|ty| ty.record_leaf().map(|(id, _)| id)),
-        );
-        records.insert(id, fields);
-    }
-    Program {
+    let records = storage.finish(hir, sources)?;
+    Ok(Program {
         entry,
         functions,
         records,
-    }
+    })
 }
 
 fn lower_body(

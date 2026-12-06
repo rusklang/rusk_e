@@ -1,0 +1,22 @@
+struct Pair<A, B> { first: A; second: B; }
+fn Pair<A, B>(first: A, second: B) -> Pair<A, B> {
+    return Pair::<A, B> { first: first, second: second };
+}
+fn first<A, B>(pair: Pair<A, B>) -> A { return pair.first; }
+fn set_first<A, B>(ref pair: Pair<A, B>, value: A) { pair.first = value; }
+fn second<A, B>(pair: (A, B)) -> B { return pair[1]; }
+
+let pair = Pair(1, "hello");
+set_first(pair, 2);
+wt pair.first(), pair.second;
+let detached = pair;
+detached.first = 3;
+wt pair.first, detached.first;
+let nested = Pair(Pair(4, 5), [6]);
+wt nested.first.first, nested.first.second, nested.second;
+let values: Vec<Pair<Int, Str>> = [];
+values.push_back(pair);
+let copied = values;
+copied[0].first = 9;
+wt pair.first, copied[0].first;
+wt second((1, "ok"));

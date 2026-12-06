@@ -1,0 +1,18 @@
+type Branch = Node<Str>;
+struct Node<T> { children: Vec<Node<T>>; item: T; }
+fn leaf<T>(value: T) -> Node<T> {
+    return Node::<T> { item: value, children: [] };
+}
+fn pick<T>(nodes: Vec<Node<T>>) -> T { return nodes[0].item; }
+let root: Branch = Node::<Str> {children: [leaf("child")], item: "root"};
+let copy = root;
+copy.children[0].item = "edited";
+wt root.item, pick(root.children), pick(copy.children), copy == root;
+let single = leaf(7);
+wt single.item, single.children.len();
+{
+    struct Node<T> { value: (T, Bool); }
+    let local = Node::<Int> {value: (4, true)};
+    let outer: Branch = root;
+    wt local.value, outer.item;
+}

@@ -7,11 +7,22 @@ pub(crate) struct EnumType {
     pub(crate) variants: Vec<String>,
 }
 
+#[derive(PartialEq, Eq, Hash)]
+pub(crate) struct RecordType {
+    pub(crate) id: usize,
+    pub(crate) name: String,
+    pub(crate) position: crate::source::Position,
+    pub(crate) arity: usize,
+}
+
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub(crate) enum Type {
     Tuple(Rc<[Type]>),
     Enum(Rc<EnumType>),
-    Record { id: usize, name: Rc<str> },
+    Record {
+        definition: Rc<RecordType>,
+        arguments: Rc<[Type]>,
+    },
     Int,
     Char,
     Bool,
@@ -30,6 +41,23 @@ impl Type {
     }
     pub(crate) fn option_of(element: Self) -> Self {
         Self::Option(Rc::new(element))
+    }
+
+    // Bound structural work before interning a specialization. Repeated parameters
+    // can double the expanded argument size at each level.
+    pub(crate) fn within_specialization_limit(&self) -> bool {
+        let mut pending = vec![self];
+        for _ in 0..16_384 {
+            match pending.pop() {
+                None => return true,
+                Some(Self::Record { arguments, .. } | Self::Tuple(arguments)) => {
+                    pending.extend(arguments.iter())
+                }
+                Some(Self::Vector(t) | Self::ValueArray(t) | Self::Option(t)) => pending.push(t),
+                _ => {}
+            }
+        }
+        pending.is_empty()
     }
 
     pub(crate) fn vector_depth(&self) -> usize {
@@ -102,7 +130,23 @@ impl fmt::Debug for Type {
                 }
                 f.write_str(")")
             }
-            Self::Record { name, .. } => f.write_str(name),
+            Self::Record {
+                definition,
+                arguments,
+            } => {
+                f.write_str(&definition.name)?;
+                if !arguments.is_empty() {
+                    f.write_str("<")?;
+                    for (i, ty) in arguments.iter().enumerate() {
+                        if i != 0 {
+                            f.write_str(", ")?;
+                        }
+                        write!(f, "{ty:?}")?;
+                    }
+                    f.write_str(">")?;
+                }
+                Ok(())
+            }
             Self::Enum(kind) => f.write_str(&kind.name),
             Self::Int => f.write_str("Int"),
             Self::Char => f.write_str("Char"),

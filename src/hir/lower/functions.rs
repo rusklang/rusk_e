@@ -50,6 +50,9 @@ impl Signatures<'_> {
         sources: &SourceFiles,
     ) -> Result<Rc<Signature>, String> {
         let mut instances = self.instances.borrow_mut();
+        if types.iter().any(|t| !t.within_specialization_limit()) {
+            return Err(site.diagnostic(sources, "generic function specialization limit exceeded"));
+        }
         let key = (decl.index, types);
         if let Some(id) = instances.ids.get(&key) {
             return Ok(Rc::clone(&instances.queue[id.0]));
@@ -158,7 +161,9 @@ pub(super) fn lower_functions<'ast>(
             sources,
             signatures,
             types: &types,
-            ordering: library_types["Ordering"].ty(),
+            ordering: library_types["Ordering"]
+                .ty()
+                .expect("standard Ordering type"),
             result: ReturnContext::Function(signature.result.clone()),
             loop_labels: &[],
         };

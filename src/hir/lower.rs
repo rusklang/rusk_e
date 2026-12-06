@@ -9,6 +9,7 @@ mod matches;
 mod patterns;
 mod readers;
 mod records;
+pub(super) use records::RecordFields;
 mod value_arrays;
 use patterns::{lower_pattern, lower_test};
 
@@ -36,7 +37,7 @@ pub(crate) fn lower(ast: &ast::Program, sources: &SourceFiles) -> Result<Program
         records: &records,
         signatures: &signatures,
         types: &types,
-        ordering: library["Ordering"].ty(),
+        ordering: library["Ordering"].ty().expect("standard Ordering type"),
         result: ReturnContext::TopLevel,
         loop_labels: &[],
     };
@@ -661,8 +662,11 @@ fn truth(
             Type::Tuple(_) => {
                 return Err(position.diagnostic(sources, "no truth conversion for tuple"));
             }
-            Type::Record { name, .. } => {
-                return Err(position.diagnostic(sources, format!("no truth conversion for {name}")));
+            Type::Record { definition, .. } => {
+                return Err(position.diagnostic(
+                    sources,
+                    format!("no truth conversion for {}", definition.name),
+                ));
             }
             Type::Enum(kind) => {
                 return Err(
@@ -768,9 +772,11 @@ fn lower_expected(
                 fields,
             })
         }
-        ast::Expression::Record { name, fields } => {
-            records::construct(name, fields, bindings, locals, context)
-        }
+        ast::Expression::Record {
+            name,
+            type_arguments,
+            fields,
+        } => records::construct(name, type_arguments, fields, bindings, locals, context),
         ast::Expression::Field { receiver, name } => {
             let receiver = lower_expression(receiver, bindings, locals, context)?;
             let (index, ty) = records::field(&receiver.ty(locals), name, context)?;
@@ -784,7 +790,7 @@ fn lower_expected(
             let Some(Type::Enum(kind)) = context
                 .types
                 .get(owner.text.as_str())
-                .map(generics::TypeBinding::ty)
+                .and_then(generics::TypeBinding::ty)
             else {
                 return Err(error(
                     sources,

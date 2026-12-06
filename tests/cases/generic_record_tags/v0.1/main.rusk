@@ -1,0 +1,15 @@
+struct Ascending {}
+struct Descending {}
+struct Marker<T> {}
+fn direction(tag:Ascending)->Int{return 1;}
+fn direction(tag:Descending)->Int{return -1;}
+fn marker(tag:Marker<Int>)->Int{return 10;}
+fn marker(tag:Marker<Str>)->Int{return 20;}
+fn zero<T>()->T{return T();}
+let made:Ascending:=zero();
+let tag:=Ascending();let copied=tag;copied=tag;
+let values:=[tag;2];let detached=values;
+wt direction(copied),direction(detached[0]),direction(Descending());
+wt marker(Marker::<Int>()),marker(Marker::<Str>());
+let local:={struct Local{}let value:=Local();let clone=value;clone};
+let clone=local;clone=local;

@@ -139,6 +139,8 @@ shift(b, 5);
 wt a.x, b.x; // 2 7
 ```
 
+型引数を持つ構造体は `struct Box<T> { item: T; }` と宣言し、`Box::<Int> { item: 7 }` で初期化します。`fn unbox<T>(box: Box<T>) -> T { return box.item; }` のような関数では引数から `T` を推論します。`Box<Int>` と `Box<Str>` は異なる型で、フィールドを持たない `struct Tag<T> {}` でも型引数を区別します。`Vec<Node<T>>` を介する再帰構造体も使えます。
+
 配列フィールドは `node.children.push_back(child)` や `rows[i].pop_back()` で直接更新できます。添字は引数より先に一度だけ評価します。引数の評価が配列を置き換えた場合は、確定済みの添字を新しい配列でも検査してから更新します。
 
 標準の `UnionFind` と `RollbackUnionFind` は `uf.unite(a, b)` で集合を併合します。`let checkpoint = uf.snapshot();` と `uf.rollback(checkpoint);` で後者の状態を復元できます。ε は併合時の頂点番号を履歴にコピーします。0.1.1 は引数との共有が残り得るため、両版で使うコードで併合後に頂点変数を書き換える場合は `uf.unite(copy(a), copy(b))` と書けます。

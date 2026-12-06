@@ -27,7 +27,7 @@ impl Compilation {
 
     pub(crate) fn transpile(&self, target: TranspileTarget) -> Result<String, String> {
         let hir = hir::lower(&self.0.ast, &self.0.sources)?;
-        let lir = lir::lower(&hir);
+        let lir = lir::lower(&hir, &self.0.sources)?;
         Ok(match target {
             TranspileTarget::LlvmIr => llvm::generate(&lir, &self.0.sources),
             TranspileTarget::Cpp => cpp::generate(&lir, &self.0.sources),
@@ -64,7 +64,7 @@ mod tests {
             hir.statements.as_slice(),
             [hir::Statement::Write(values, _)] if matches!(values.as_slice(), [hir::OutputValue { value: hir::Value::Int(42), writer: None }])
         ));
-        let lir = lir::lower(&hir);
+        let lir = lir::lower(&hir, &compilation.0.sources).unwrap();
         assert!(lir.entry.locals.is_empty());
         assert!(matches!(
             lir.entry.blocks[0].operations.as_slice(),
@@ -103,7 +103,7 @@ mod tests {
             hir.statements.as_slice(),
             [hir::Statement::Write(values, _)] if matches!(values.as_slice(), [hir::OutputValue { value: hir::Value::Char(b'A'), writer: None }])
         ));
-        let lir = lir::lower(&hir);
+        let lir = lir::lower(&hir, &compilation.0.sources).unwrap();
         assert!(lir.entry.locals.is_empty());
         assert!(matches!(
             lir.entry.blocks[0].operations.as_slice(),
@@ -194,7 +194,7 @@ mod tests {
         let compilation = load(source, path).unwrap();
         let ast = &compilation.0.ast;
         let hir = hir::lower(ast, &compilation.0.sources).unwrap();
-        let lir = lir::lower(&hir);
+        let lir = lir::lower(&hir, &compilation.0.sources).unwrap();
         let blocks = &lir.entry.blocks;
         assert!(matches!(
             blocks[0].operations.as_slice(),
@@ -823,7 +823,12 @@ mod tests {
         assert_eq!(compilation.dependencies().len(), 1);
         let program = hir::lower(&compilation.0.ast, &compilation.0.sources).unwrap();
         assert_eq!(program.functions.len(), 3);
-        assert!(lir::lower(&program).records.is_empty());
+        assert!(
+            lir::lower(&program, &compilation.0.sources)
+                .unwrap()
+                .records
+                .is_empty()
+        );
 
         for (source, error) in [
             (
@@ -890,6 +895,59 @@ mod tests {
         let compilation = load(source, path).unwrap();
         let program = hir::lower(&compilation.0.ast, &compilation.0.sources).unwrap();
         assert_eq!(program.functions.len(), 4);
+    }
+
+    #[test]
+    fn validates_generic_record_fields_arguments_and_identity() {
+        let path = Path::new("record.rusk");
+        for (source, message) in [
+            ("struct A<T,T>{}", "duplicate type parameter"),
+            ("struct A<T>{x:T; x:T;}", "duplicate field"),
+            ("struct A<T>{x:Missing;}", "unknown type 'Missing'"),
+            ("struct A<T>{} struct A{}", "duplicate type"),
+            (
+                "struct A<T>{x:T;} let x = A {x:1};",
+                "expects 1 type arguments",
+            ),
+            (
+                "struct A<T>{} fn f(x:A<Int,Int>){}",
+                "expects 1 type arguments",
+            ),
+            (
+                "struct A<T>{} fn f(x:Vec<A<Missing>>){}",
+                "unknown type 'Missing'",
+            ),
+            (
+                "struct A<T>{} let a=A::<Bool>(); a=A::<Int>();",
+                "cannot assign A<Int>",
+            ),
+            (
+                "struct A<T>{} fn f(x:A<Int>){} {struct A<T>{} f(A::<Int>());}",
+                "argument struct declared here",
+            ),
+            (
+                "struct A<T>{x:T;} let a=A::<Int>{x:true};",
+                "field 'x' expects Int",
+            ),
+            (
+                "struct A<T>{a:T;b:T;} let a=A::<Int>{a:1};",
+                "missing field 'b'",
+            ),
+            (
+                "struct Grow<T>{next:Grow<Vec<T>>;} fn f(x:Grow<Int>) {}",
+                "struct specialization limit",
+            ),
+            (
+                "struct Grow<T>{next:Grow<(T,T)>;} fn f(x:Grow<Int>) {}",
+                "struct specialization limit",
+            ),
+        ] {
+            let diagnostic = transpile(source, path).unwrap_err();
+            assert!(
+                diagnostic.starts_with("record.rusk:") && diagnostic.contains(message),
+                "{source}: {diagnostic}"
+            );
+        }
     }
 
     #[test]

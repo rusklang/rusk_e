@@ -1,30 +1,35 @@
 use super::error;
 use crate::{
-    hir::{Type, Value},
+    hir::{Type, Value, types::RecordType},
     source::SourceFiles,
     syntax::ast,
 };
-use std::collections::{HashMap, HashSet};
+use std::{
+    collections::{HashMap, HashSet},
+    rc::Rc,
+};
 
 pub(super) type TypeBindings<'a> = HashMap<&'a str, TypeBinding>;
 
 #[derive(Clone)]
 pub(super) enum TypeBinding {
     Declared(Type),
+    RecordTemplate(Rc<RecordType>),
     Parameter(Type),
 }
 
 impl TypeBinding {
-    pub(super) fn ty(&self) -> &Type {
+    pub(super) fn ty(&self) -> Option<&Type> {
         match self {
-            Self::Declared(ty) | Self::Parameter(ty) => ty,
+            Self::Declared(ty) | Self::Parameter(ty) => Some(ty),
+            Self::RecordTemplate(_) => None,
         }
     }
 
     pub(super) fn parameter(&self) -> Option<&Type> {
         match self {
             Self::Parameter(ty) => Some(ty),
-            Self::Declared(_) => None,
+            Self::Declared(_) | Self::RecordTemplate(_) => None,
         }
     }
 }
@@ -44,31 +49,8 @@ pub(super) fn resolve_type(
     bindings: &TypeBindings<'_>,
     sources: &SourceFiles,
 ) -> Result<Type, String> {
-    if ty.name.text == "Tuple" {
-        require_tuple(ty, sources)?;
-        let items = ty
-            .arguments
-            .iter()
-            .map(|item| resolve_type(item, bindings, sources))
-            .collect::<Result<Vec<_>, _>>()?;
-        return Ok(Type::Tuple(items.into()));
-    }
-    if let Some(first) = ty.arguments.first() {
-        let layer = unary_layer(ty, sources)?;
-        return Ok(layer.wrap(resolve_type(first, bindings, sources)?));
-    }
-    bindings
-        .get(ty.name.text.as_str())
-        .map(TypeBinding::ty)
-        .cloned()
-        .or_else(|| builtin_type(&ty.name.text))
-        .ok_or_else(|| {
-            error(
-                sources,
-                &ty.name,
-                format!("unknown type '{}'", ty.name.text),
-            )
-        })
+    let pattern = Pattern::parse(ty, &[], bindings, sources)?;
+    Ok(pattern.substitute(&[]).expect("fully bound type"))
 }
 
 fn require_tuple(ty: &ast::TypeName, sources: &SourceFiles) -> Result<(), String> {
@@ -95,7 +77,7 @@ fn unary_layer(ty: &ast::TypeName, sources: &SourceFiles) -> Result<Layer, Strin
 }
 
 #[derive(Clone, Copy)]
-pub(super) enum Layer {
+pub(in crate::hir) enum Layer {
     Vector,
     ValueArray,
     Option,
@@ -132,50 +114,82 @@ impl Layer {
 }
 
 #[derive(Clone)]
-pub(super) enum Pattern {
+pub(in crate::hir) enum Pattern {
     Concrete(Type),
     Parameter {
         index: usize,
         layers: Vec<Layer>,
     },
-    Tuple {
+    Aggregate {
+        record: Option<Rc<RecordType>>,
         fields: Vec<Pattern>,
         layers: Vec<Layer>,
     },
 }
 
 impl Pattern {
-    fn parse(
+    pub(super) fn parse(
         mut ty: &ast::TypeName,
         params: &[ast::Lexeme],
         aliases: &TypeBindings<'_>,
         sources: &SourceFiles,
     ) -> Result<Self, String> {
         let mut layers = Vec::new();
-        while ty.name.text != "Tuple"
+        while matches!(ty.name.text.as_str(), "Vec" | "Option" | "ValueArray")
             && let Some(inner) = ty.arguments.first()
         {
             layers.push(unary_layer(ty, sources)?);
             ty = inner;
         }
-        if ty.name.text == "Tuple" {
+        if let Some(index) = params.iter().position(|p| p.text == ty.name.text) {
+            if !ty.arguments.is_empty() {
+                return Err(error(
+                    sources,
+                    &ty.name,
+                    "type parameter does not take type arguments",
+                ));
+            }
+            return Ok(Self::Parameter { index, layers });
+        }
+        let record = match aliases.get(ty.name.text.as_str()) {
+            Some(TypeBinding::RecordTemplate(def)) => Some(def.clone()),
+            _ => None,
+        };
+        if let Some(def) = &record {
+            if ty.arguments.len() != def.arity {
+                return Err(error(
+                    sources,
+                    &ty.name,
+                    format!("type '{}' expects {} type arguments", def.name, def.arity),
+                ));
+            }
+        } else if ty.name.text == "Tuple" {
             require_tuple(ty, sources)?;
+        } else if !ty.arguments.is_empty() {
+            return Err(error(
+                sources,
+                &ty.name,
+                format!("type '{}' does not take type arguments", ty.name.text),
+            ));
+        }
+        if record.is_some() || ty.name.text == "Tuple" {
             let fields = ty
                 .arguments
                 .iter()
                 .map(|t| Self::parse(t, params, aliases, sources))
                 .collect::<Result<Vec<_>, _>>()?;
-            let tuple = Self::Tuple { fields, layers };
-            return Ok(tuple
+            let aggregate = Self::Aggregate {
+                record,
+                fields,
+                layers,
+            };
+            return Ok(aggregate
                 .substitute(&vec![None; params.len()])
-                .map_or(tuple, Self::Concrete));
-        }
-        if let Some(index) = params.iter().position(|p| p.text == ty.name.text) {
-            return Ok(Self::Parameter { index, layers });
+                .map_or(aggregate, Self::Concrete));
         }
         let base = aliases
             .get(ty.name.text.as_str())
-            .map(TypeBinding::ty)
+            .and_then(TypeBinding::ty)
             .cloned()
             .or_else(|| builtin_type(&ty.name.text))
             .ok_or_else(|| {
@@ -190,20 +204,26 @@ impl Pattern {
         ))
     }
 
-    pub(super) fn substitute(&self, types: &[Option<Type>]) -> Option<Type> {
+    pub(in crate::hir) fn substitute(&self, types: &[Option<Type>]) -> Option<Type> {
         match self {
             Self::Concrete(ty) => Some(ty.clone()),
-            Self::Tuple { fields, layers } => {
+            Self::Aggregate {
+                record,
+                fields,
+                layers,
+            } => {
                 let items = fields
                     .iter()
                     .map(|p| p.substitute(types))
                     .collect::<Option<Vec<_>>>()?;
-                Some(
-                    layers
-                        .iter()
-                        .rev()
-                        .fold(Type::Tuple(items.into()), |t, l| l.wrap(t)),
-                )
+                let base = match record {
+                    Some(definition) => Type::Record {
+                        definition: definition.clone(),
+                        arguments: items.into(),
+                    },
+                    None => Type::Tuple(items.into()),
+                };
+                Some(layers.iter().rev().fold(base, |t, l| l.wrap(t)))
             }
             Self::Parameter { index, layers } => Some(
                 layers
@@ -217,7 +237,7 @@ impl Pattern {
     fn infer(&self, mut actual: Type, types: &mut [Option<Type>]) -> bool {
         let layers = match self {
             Self::Concrete(_) => return true,
-            Self::Tuple { layers, .. } | Self::Parameter { layers, .. } => layers,
+            Self::Aggregate { layers, .. } | Self::Parameter { layers, .. } => layers,
         };
         for layer in layers {
             let Some(inner) = layer.inner(actual) else {
@@ -229,16 +249,24 @@ impl Pattern {
             Self::Parameter { index, .. } => {
                 types[*index].get_or_insert_with(|| actual.clone()) == &actual
             }
-            Self::Tuple { fields, .. } => match actual {
-                Type::Tuple(items) => {
-                    fields.len() == items.len()
-                        && fields
-                            .iter()
-                            .zip(items.iter())
-                            .all(|(p, t)| p.infer(t.clone(), types))
-                }
-                _ => false,
-            },
+            Self::Aggregate { record, fields, .. } => {
+                let items = match (record, actual) {
+                    (None, Type::Tuple(items)) => items,
+                    (
+                        Some(expected),
+                        Type::Record {
+                            definition,
+                            arguments,
+                        },
+                    ) if expected == &definition => arguments,
+                    _ => return false,
+                };
+                fields.len() == items.len()
+                    && fields
+                        .iter()
+                        .zip(items.iter())
+                        .all(|(p, t)| p.infer(t.clone(), types))
+            }
             Self::Concrete(_) => unreachable!(),
         }
     }
@@ -326,7 +354,7 @@ impl<'ast> Declaration<'ast> {
     pub(super) fn returns_option(&self) -> bool {
         match &self.result {
             Some(Pattern::Concrete(ty)) => ty.option_element().is_some(),
-            Some(Pattern::Parameter { layers, .. } | Pattern::Tuple { layers, .. }) => {
+            Some(Pattern::Parameter { layers, .. } | Pattern::Aggregate { layers, .. }) => {
                 matches!(layers.first(), Some(Layer::Option))
             }
             None => false,

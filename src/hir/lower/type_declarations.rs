@@ -1,6 +1,9 @@
 use super::error;
-use super::generics::{TypeBinding, TypeBindings, builtin_type, resolve_type};
-use crate::hir::{Type, types::EnumType};
+use super::generics::{Pattern, TypeBinding, TypeBindings, builtin_type, resolve_type};
+use crate::hir::{
+    Type,
+    types::{EnumType, RecordType},
+};
 use crate::{source::SourceFiles, syntax::ast};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
@@ -29,17 +32,35 @@ pub(super) fn scope<'ast>(
             ));
         }
         match &declaration.definition {
-            ast::TypeDefinition::Record(fields) => {
+            ast::TypeDefinition::Record { parameters, fields } => {
+                let mut seen = HashSet::new();
+                for parameter in parameters {
+                    if !seen.insert(&parameter.text) {
+                        return Err(error(
+                            sources,
+                            parameter,
+                            format!("duplicate type parameter '{}'", parameter.text),
+                        ));
+                    }
+                }
                 let id = records.borrow().len();
                 records.borrow_mut().push(Vec::new());
-                types.insert(
-                    name,
+                let definition = Rc::new(RecordType {
+                    id,
+                    name: name.into(),
+                    arity: parameters.len(),
+                    position: declaration.name.position,
+                });
+                let binding = if parameters.is_empty() {
                     TypeBinding::Declared(Type::Record {
-                        id,
-                        name: name.into(),
-                    }),
-                );
-                structs.push((id, fields));
+                        definition,
+                        arguments: Rc::from([]),
+                    })
+                } else {
+                    TypeBinding::RecordTemplate(definition)
+                };
+                types.insert(name, binding);
+                structs.push((id, parameters, fields));
             }
             ast::TypeDefinition::Enum(variants) => {
                 if variants.is_empty() {
@@ -103,7 +124,7 @@ pub(super) fn scope<'ast>(
             }
         }
     }
-    for (id, fields) in structs {
+    for (id, parameters, fields) in structs {
         let mut layout = Vec::new();
         let mut seen = HashSet::new();
         for (field, annotation) in fields {
@@ -116,7 +137,7 @@ pub(super) fn scope<'ast>(
             }
             layout.push((
                 field.text.clone(),
-                resolve_type(annotation, &types, sources)?,
+                Pattern::parse(annotation, parameters, &types, sources)?,
             ));
         }
         records.borrow_mut()[id] = layout;

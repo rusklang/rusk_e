@@ -24,3 +24,6 @@ wt n;
 type Answer = Int;
 fn Answer(n: Int) -> Answer { return n + 1; }
 wt Answer(41);
+struct Holder<Int> { numbers: Numbers; value: Int; }
+let held = Holder::<Str> {numbers: [4], value: "held"};
+wt pick(held.numbers, held.value, 5);

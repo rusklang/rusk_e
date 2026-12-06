@@ -3,7 +3,7 @@ pub(crate) use crate::syntax::ast::{ComparisonOp, OutputMode};
 use crate::types::BitCount;
 
 pub(crate) struct Program {
-    pub(crate) records: Vec<Vec<(String, Type)>>,
+    pub(super) records: Vec<super::lower::RecordFields>,
     pub(crate) interactive: bool,
     pub(crate) locals: Vec<Type>,
     pub(crate) statements: Vec<Statement>,

@@ -3306,12 +3306,13 @@
     },
     "tests/generics.rs": {
       "status": "partial",
-      "note": "型引数の推論・明示、再帰、型ごとの本体検査、宣言位置と呼び出し位置の診断を検証。構造体・タプルのケースは未移植。",
+      "note": "関数と構造体の型引数の推論・明示、入れ子、再帰、型ごとの本体検査と診断を検証。旧版の関数の戻り値を介した更新は ε の ref 引数に移植。",
       "tests": [
         "tests/cases/generic_functions/main.rusk",
         "tests/cases/generic_ref/main.rusk",
         "src/compiler.rs",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/generic_records/main.rusk"
       ]
     },
     "examples/atcoder/abc/abc226/abc226_b.rusk": {
@@ -3544,11 +3545,12 @@
     },
     "tests/local_types.rs": {
       "status": "partial",
-      "note": "型別名のスコープ、型パラメーターとの相互作用、無効な宣言の診断を検証。ローカル構造体、enum、extern の型参照は未対応。",
+      "note": "型別名の前方参照と名前解決、Holder<Int> が外側の別名を使う例、局所ジェネリック構造体の同名宣言と型の独立性を検証。型に関連する局所関数・ジェネリック enum・extern は未移植。",
       "tests": [
         "tests/cases/type_aliases/main.rusk",
         "src/compiler.rs",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/generic_record_layouts/main.rusk"
       ]
     },
     "examples/atcoder/abc/abc280/abc280_f.rusk": {
@@ -3615,10 +3617,19 @@
     },
     "tests/fixtures/runtime/coalesce_protocols.rusk": {
       "status": "partial",
-      "note": "固定版のジェネリック enum・構造体の原文を rusk_c で実行し、ε のタプル・構造体への対応移植と比較。未選択側の抑制、文脈からの型推論と取り出した値の寿命を検査。旧版は共有、ε はコピーで配列更新後の出力が異なる。ジェネリック enum・構造体の原文は ε 側で未対応。",
+      "note": "固定版の原文を rusk_c で実行。ε でも Envelope<T> の __unwrap__ を使用し、配列の共有とコピーによる出力差を照合。ジェネリック enum の Choice<T> は ε ではタプルに移植。",
       "tests": [
         "tests/cases/coalesce_payloads/main.rusk",
         "tests/verify.py"
+      ]
+    },
+    "tests/records.rs": {
+      "status": "partial",
+      "note": "空の構造体と型引数、異なる具体型のオーバーロード、再帰型、具体化が発散する場合のエラーを検証。手動コピーと共有オブジェクトの検査は未移植。",
+      "tests": [
+        "tests/cases/generic_record_tags/main.rusk",
+        "tests/cases/generic_record_layouts/main.rusk",
+        "src/compiler.rs"
       ]
     }
   },
@@ -4082,11 +4093,13 @@
     },
     "a.field": {
       "status": "partial",
-      "note": "名前付き構造体のフィールド読み書き、複合代入、添字との連鎖を検証。ε は読み出した値をコピーする。旧版のフィールド共有、ジェネリック構造体は別途移行対象。",
+      "note": "ジェネリック構造体を含むフィールドの読み書き、複合代入、入れ子の射影を検証。ε は値をコピーし、旧版で戻り値を通じて更新するコードは ref 引数またはフィールドへの代入に移す。",
       "tests": [
         "tests/cases/records/main.rusk",
         "verification/aoj/alds1_2_c.test.rusk",
-        "tests/cases/nested_push/main.rusk"
+        "tests/cases/nested_push/main.rusk",
+        "tests/cases/generic_records/main.rusk",
+        "tests/cases/generic_record_layouts/main.rusk"
       ]
     }
   },
@@ -4443,10 +4456,13 @@
     },
     "docs/reference/records.md:7": {
       "status": "partial",
-      "note": "非ジェネリック構造体、空の型、局所宣言、再帰型、初期化順、型検査、値コピーと ref を検証。0.1 の共有・手動コピー・ハッシュには未対応。",
+      "note": "通常・ジェネリック構造体、空の型、局所宣言、再帰型、初期化順、型検査、値コピーと ref を検証。0.1 の共有・手動コピー・ハッシュには未対応。",
       "tests": [
         "tests/cases/records/main.rusk",
-        "src/compiler.rs"
+        "src/compiler.rs",
+        "tests/cases/generic_records/main.rusk",
+        "tests/cases/generic_record_tags/main.rusk",
+        "tests/cases/generic_record_layouts/main.rusk"
       ]
     },
     "docs/library/data-structures.md:7": {
@@ -4528,6 +4544,16 @@
         "tests/cases/coalesce_ref/main.rusk",
         "tests/cases/coalesce_payloads/main.rusk",
         "tests/cases/coalesce_hook_error/main.rusk"
+      ]
+    },
+    "docs/reference/records.md:93": {
+      "status": "partial",
+      "note": "複数の型引数、明示的な構築、引数・戻り値からの推論、型ごとの具体化と上限を検証。旧版のブロック内関数と型に関連付けた名前探索は未移植。",
+      "tests": [
+        "tests/cases/generic_records/main.rusk",
+        "tests/cases/generic_record_tags/main.rusk",
+        "tests/cases/generic_record_layouts/main.rusk",
+        "src/compiler.rs"
       ]
     }
   },
@@ -4777,10 +4803,11 @@
       ]
     },
     "tests/local_types.rs::concrete_alias_targets_are_not_captured_by_generic_parameters": {
-      "status": "partial",
-      "note": "Int と Vec を型パラメーター名にした関数でも外側で宣言した Numbers は Vec<Int> として解決する。Holder 構造体を含む経路は未移植。",
+      "status": "equivalent",
+      "note": "Holder<Int> と pick<Int,Vec> の内側でも、外側の Numbers は Vec<Int> に解決される。両コンパイラーで同じコードと出力を照合。",
       "tests": [
-        "tests/cases/type_aliases/main.rusk"
+        "tests/cases/type_aliases/main.rusk",
+        "tests/verify.py"
       ]
     },
     "tests/local_types.rs::aliases_keep_lexical_bindings_and_support_local_forward_references": {
@@ -4798,10 +4825,9 @@
       ]
     },
     "tests/local_types.rs::invalid_type_aliases_are_rejected_even_when_unused": {
-      "status": "partial",
-      "note": "循環、未知の型、重複、閉じたスコープからの参照、別名への型引数を診断。構造体との同名宣言は未検証。",
+      "status": "migration",
+      "note": "固定版の全6項目を両コンパイラーで検証。ε の let には初期化式を付け、ブロック内の別名同士の重複も診断する。",
       "tests": [
-        "src/compiler.rs",
         "tests/verify.py"
       ]
     },
@@ -5016,7 +5042,7 @@
     },
     "tests/library_migration.rs::coalesce_and_unwrap_resolve_ordinary_operations_for_unrelated_types": {
       "status": "partial",
-      "note": "固定版のジェネリック enum・構造体の原文を rusk_c で実行し、ε のタプル・構造体への対応移植と比較。未選択側の抑制、文脈からの型推論と取り出した値の寿命を検査。旧版は共有、ε はコピーで配列更新後の出力が異なる。ジェネリック enum・構造体の原文は ε 側で未対応。",
+      "note": "固定版の原文を rusk_c で実行。ε でも Envelope<T> の __unwrap__ を使用し、配列の共有とコピーによる出力差を照合。ジェネリック enum の Choice<T> は ε ではタプルに移植。",
       "tests": [
         "tests/cases/coalesce_payloads/main.rusk",
         "tests/verify.py"
@@ -5029,6 +5055,32 @@
         "tests/cases/coalesce_hook_error/main.rusk",
         "src/compiler.rs",
         "tests/verify.py"
+      ]
+    },
+    "tests/generics.rs::generic_structs_and_functions_support_nested_types": {
+      "status": "migration",
+      "note": "固定版の Pair<A,B> と同じ入力・出力を照合。旧版の pair.first() への代入は ref 引数を持つ更新関数に移した。",
+      "tests": [
+        "tests/cases/generic_records/main.rusk",
+        "tests/cases/generic_records/v0.1/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/records.rs::empty_structs_support_tags_generic_identity_and_copying": {
+      "status": "migration",
+      "note": "空の型・型引数・オーバーロード・ジェネリックな既定構築・コピーを照合。旧版のブロック式のローカル型はブロック文で検証。異なる具体型同士の代入は診断する。",
+      "tests": [
+        "tests/cases/generic_record_tags/main.rusk",
+        "tests/cases/generic_record_tags/v0.1/main.rusk",
+        "src/compiler.rs",
+        "tests/verify.py"
+      ]
+    },
+    "tests/records.rs::expanding_recursive_record_specializations_fail_without_panicking": {
+      "status": "migration",
+      "note": "旧版の未初期化宣言をコンクリートな関数引数に移し、Vec<T> および (T,T) を介して増え続ける構造体がソース位置付きの具体化上限エラーになることを検証。",
+      "tests": [
+        "src/compiler.rs"
       ]
     }
   }

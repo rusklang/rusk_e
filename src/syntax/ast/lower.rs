@@ -8,13 +8,14 @@ use crate::{
         Cst,
         rusk_grammar_trait::{
             Additive, Arguments, ArmValue, AssignmentOperator, Bindings, BitAnd, BitOr, BitXor,
-            Block, BlockHead, CallArguments, Compared, Comparison, DoEnd, ElseBranch, ElseValue,
-            Expression as CstExpression, Extremum, ExtremumOperator, ForHead, FunctionDeclaration,
-            IfExpression, IfStatement, IndexedRep, InputTarget, Item, Literal, LogicalAnd,
-            LoopForm, MethodCall, Multiplicative, NamedValue, Pattern as CstPattern, PatternAtom,
-            PatternGuard, PlaceAction, PlaceStep, Postfix, PostfixPart, Primary, Product,
-            RepBounds, RepHead, Shift, ShiftOperator, Statement as CstStatement, Sum,
-            TypeName as CstTypeName, Unary, VectorLiteral, VectorTail,
+            Block, BlockHead, CallArguments, CallBody, Compared, Comparison, DoEnd, ElseBranch,
+            ElseValue, Expression as CstExpression, Extremum, ExtremumOperator, ForHead,
+            FunctionDeclaration, IfExpression, IfStatement, IndexedRep, InputTarget, Item, Literal,
+            LogicalAnd, LoopForm, MethodCall, Multiplicative, NamedTail, NamedValue,
+            Pattern as CstPattern, PatternAtom, PatternGuard, PlaceAction, PlaceStep, Postfix,
+            PostfixPart, Primary, Product, RepBounds, RepHead, Shift, ShiftOperator,
+            Statement as CstStatement, Sum, TypeArguments, TypeName as CstTypeName, TypeParameters,
+            Unary, ValueBody, VectorLiteral, VectorTail,
         },
     },
 };
@@ -133,21 +134,10 @@ impl Lowering<'_, '_> {
             origin: super::FunctionOrigin::User,
             name: self.lexeme(&function.name.identifier),
             parameters,
-            type_parameters: function.function_declaration_opt.as_ref().map_or_else(
-                Vec::new,
-                |part| {
-                    let params = &part.type_parameters;
-                    iter::once(params.identifier.as_ref())
-                        .chain(
-                            params
-                                .type_parameters_list
-                                .iter()
-                                .map(|item| item.identifier.as_ref()),
-                        )
-                        .map(|ident| self.lexeme(&ident.identifier))
-                        .collect()
-                },
-            ),
+            type_parameters: function
+                .function_declaration_opt
+                .as_ref()
+                .map_or_else(Vec::new, |part| self.type_parameters(&part.type_parameters)),
             result: function
                 .function_declaration_opt1
                 .as_ref()
@@ -171,6 +161,18 @@ impl Lowering<'_, '_> {
     // A single destructuring declaration snapshots the entire RHS. Its bindings
     // cannot collide with source identifiers. Evaluate each target only when
     // its assignment is reached, as for an ordinary field or subscript store.
+    fn type_parameters(&self, params: &TypeParameters<'_>) -> Vec<Lexeme> {
+        iter::once(params.identifier.as_ref())
+            .chain(
+                params
+                    .type_parameters_list
+                    .iter()
+                    .map(|p| p.identifier.as_ref()),
+            )
+            .map(|p| self.lexeme(&p.identifier))
+            .collect()
+    }
+
     fn assignment_pattern(
         &self,
         places: &crate::syntax::parser::rusk_grammar_trait::TuplePlaces<'_>,
@@ -233,8 +235,13 @@ impl Lowering<'_, '_> {
                 let decl = &item.struct_declaration;
                 Statement::TypeDeclaration(super::TypeDeclaration {
                     name: self.lexeme(&decl.name.identifier),
-                    definition: super::TypeDefinition::Record(
-                        decl.struct_declaration_list
+                    definition: super::TypeDefinition::Record {
+                        parameters: decl
+                            .struct_declaration_opt
+                            .as_ref()
+                            .map_or_else(Vec::new, |p| self.type_parameters(&p.type_parameters)),
+                        fields: decl
+                            .struct_declaration_list
                             .iter()
                             .map(|item| {
                                 let field = &item.struct_field;
@@ -244,7 +251,7 @@ impl Lowering<'_, '_> {
                                 )
                             })
                             .collect(),
-                    ),
+                    },
                 })
             }
             CstStatement::EnumDeclaration(item) => {
@@ -1258,26 +1265,6 @@ impl Lowering<'_, '_> {
             }
             Primary::VectorLiteral(literal) => self.lower_vector(&literal.vector_literal),
             Primary::Literal(part) => self.lower_literal(&part.literal),
-            Primary::RecordValue(item) => {
-                let record = &item.record_value;
-                Expression::Record {
-                    name: self.lexeme(&record.identifier.identifier),
-                    fields: iter::once(record.record_entry.as_ref())
-                        .chain(
-                            record
-                                .record_value_list
-                                .iter()
-                                .map(|p| p.record_entry.as_ref()),
-                        )
-                        .map(|field| {
-                            (
-                                self.lexeme(&field.identifier.identifier),
-                                self.lower_expression(&field.expression),
-                            )
-                        })
-                        .collect(),
-                }
-            }
             Primary::NamedValue(value) => self.lower_named_value(&value.named_value),
             Primary::IfExpression(expression) => {
                 self.lower_if_expression(&expression.if_expression)
@@ -1353,14 +1340,44 @@ impl Lowering<'_, '_> {
 
     fn lower_named_value(&self, value: &NamedValue<'_>) -> Expression {
         let name = self.lexeme(&value.identifier.identifier);
-        let Some(call) = &value.named_value_opt else {
+        let Some(tail) = &value.named_value_opt else {
             return Expression::Name(name);
         };
-        Expression::Call(Call {
-            name,
-            type_arguments: self.lower_type_arguments(&call.call_arguments),
-            arguments: self.lower_call_arguments(&call.call_arguments),
-        })
+        let (types, body) = match tail.named_tail.as_ref() {
+            NamedTail::TypeArgumentsValueBody(part) => {
+                (Some(part.type_arguments.as_ref()), &part.value_body)
+            }
+            NamedTail::ValueBody(part) => (None, &part.value_body),
+        };
+        let type_arguments = types.map_or_else(Vec::new, |t| self.type_arguments(t));
+        match body.as_ref() {
+            ValueBody::CallBody(part) => Expression::Call(Call {
+                name,
+                type_arguments,
+                arguments: self.call_body(&part.call_body),
+            }),
+            ValueBody::RecordValue(item) => {
+                let record = &item.record_value;
+                Expression::Record {
+                    name,
+                    type_arguments,
+                    fields: iter::once(record.record_entry.as_ref())
+                        .chain(
+                            record
+                                .record_value_list
+                                .iter()
+                                .map(|p| p.record_entry.as_ref()),
+                        )
+                        .map(|field| {
+                            (
+                                self.lexeme(&field.identifier.identifier),
+                                self.lower_expression(&field.expression),
+                            )
+                        })
+                        .collect(),
+                }
+            }
+        }
     }
 
     fn lower_method_call(&self, receiver: Expression, method: &MethodCall<'_>) -> Call {
@@ -1376,23 +1393,27 @@ impl Lowering<'_, '_> {
     fn lower_type_arguments(&self, args: &CallArguments<'_>) -> Vec<TypeName> {
         args.call_arguments_opt
             .as_ref()
-            .map_or_else(Vec::new, |part| {
-                let types = &part.type_arguments;
-                iter::once(types.type_name.as_ref())
-                    .chain(
-                        types
-                            .type_arguments_list
-                            .iter()
-                            .map(|item| item.type_name.as_ref()),
-                    )
-                    .map(|ty| self.lower_type_name(ty))
-                    .collect()
-            })
+            .map_or_else(Vec::new, |part| self.type_arguments(&part.type_arguments))
+    }
+
+    fn type_arguments(&self, types: &TypeArguments<'_>) -> Vec<TypeName> {
+        iter::once(types.type_name.as_ref())
+            .chain(
+                types
+                    .type_arguments_list
+                    .iter()
+                    .map(|item| item.type_name.as_ref()),
+            )
+            .map(|ty| self.lower_type_name(ty))
+            .collect()
     }
 
     fn lower_call_arguments(&self, arguments: &CallArguments<'_>) -> Vec<Expression> {
-        arguments
-            .call_arguments_opt0
+        self.call_body(&arguments.call_body)
+    }
+
+    fn call_body(&self, body: &CallBody<'_>) -> Vec<Expression> {
+        body.call_body_opt
             .as_ref()
             .map_or_else(Vec::new, |part| self.lower_arguments(&part.arguments))
     }
