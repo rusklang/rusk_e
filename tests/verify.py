@@ -509,6 +509,19 @@ def benchmark_input(name, stdin, expected):
         expected.write(f"{count}\n")
         return f"n={n}, q={n}"
 
+    if name == "unionfind":
+        # At each level the two halves are connected internally and still disjoint.
+        n = 1 << 17
+        stdin.write(f"{n} {3 * (n - 1)}\n")
+        half = 1
+        while half < n:
+            for start in range(0, n, 2 * half):
+                left, right = start + half - 1, start + half
+                stdin.write(f"1 {left} {right}\n0 {left} {right}\n1 {start} {right + half - 1}\n")
+                expected.write("0\n1\n")
+            half *= 2
+        return f"n={n}, q={3 * (n - 1)}"
+
     stdin.write("1200 1200\n" + ("." * 1200 + "\n") * 1200)
     expected.write("2398\n")
     return "1200 x 1200, all open"
@@ -524,12 +537,15 @@ def benchmark(rusk, work, reference):
     old = reference_compiler(reference) if reference else None
     if old:
         command(CXX, "--version")
-    for name in ("static_range_sum", "binary_search", "grid_bfs"):
+    benchmarks = [(name, CASES / name / "main.rusk", PORTS[name])
+                  for name in ("static_range_sum", "binary_search", "grid_bfs")]
+    unionfind = Path("verification/library_checker/unionfind.test.rusk")
+    benchmarks.append(("unionfind", unionfind, unionfind))
+    for name, source, original in benchmarks:
         stdin, expected, output, memory = (work / name for name in ("input", "expected", "output", "rss"))
         with stdin.open("w") as data, expected.open("w") as answers:
             dimensions = benchmark_input(name, data, answers)
         target = digest(expected)
-        source = CASES / name / "main.rusk"
         program = {}
         for flag in ("-O0", "-O2"):
             executable = work / flag[1:]
@@ -539,7 +555,7 @@ def benchmark(rusk, work, reference):
             cpp = work / "program.cpp"
             for label, compiler_command in (
                 ("epsilon C++20", (rusk, "transpile", source, "--target", "cpp")),
-                ("0.1.1 C++20", (old, "compile", reference / PORTS[name])),
+                ("0.1.1 C++20", (old, "compile", reference / original)),
             ):
                 command(*compiler_command, "-o", cpp)
                 executable = work / label
