@@ -35,6 +35,11 @@ pub(crate) struct MatchArm<T> {
     pub(crate) body: T,
 }
 
+pub(crate) struct OutputValue {
+    pub(crate) value: Value,
+    pub(crate) writer: Option<(FunctionId, bool)>,
+}
+
 pub(crate) enum Statement {
     Match(Match<Vec<Statement>>),
     Assign {
@@ -59,7 +64,7 @@ pub(crate) enum Statement {
         compound: Option<(IntegerOp, Position)>,
         value: Value,
     },
-    Write(Vec<Value>, OutputMode),
+    Write(Vec<OutputValue>, OutputMode),
     Return(Option<Value>),
     Call(Call),
     Discard(Value),
@@ -257,9 +262,11 @@ pub(crate) enum IntegerOp {
 }
 
 impl IntegerOp {
-    pub(super) fn result(self, left: Type, right: Type) -> Option<Type> {
+    pub(super) fn result(self, left: Type, right: Type, ordering: &Type) -> Option<Type> {
         match (self, left, right) {
-            (Self::Minimum | Self::Maximum, a, b) if a == b && a.supports_order() => Some(a),
+            (Self::Minimum | Self::Maximum, a, b) if a == b && a.supports_order(ordering) => {
+                Some(a)
+            }
             (Self::Add, a, b) if a == b && a.sequence_element().is_some() => Some(a),
             (_, Type::Int, Type::Int) => Some(Type::Int),
             (Self::Add | Self::Subtract, Type::Char, Type::Int) => Some(Type::Char),

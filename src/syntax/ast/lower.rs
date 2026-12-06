@@ -686,7 +686,7 @@ impl Lowering<'_, '_> {
     }
 
     fn lower_compared(&self, expression: &Compared<'_>) -> Expression {
-        let left = self.lower_extremum(&expression.extremum);
+        let left = self.lower_three_way(&expression.three_way);
         let mut comparisons = expression
             .compared_list
             .iter()
@@ -706,39 +706,58 @@ impl Lowering<'_, '_> {
             Comparison::Equal(tail) => (
                 ComparisonOp::Equal,
                 &tail.equal.equ_equ,
-                &tail.equal.extremum,
+                &tail.equal.three_way,
             ),
             Comparison::NotEqual(tail) => (
                 ComparisonOp::NotEqual,
                 &tail.not_equal.bang_equ,
-                &tail.not_equal.extremum,
+                &tail.not_equal.three_way,
             ),
             Comparison::Less(tail) => (
                 ComparisonOp::Less,
                 &tail.less.type_open,
-                &tail.less.extremum,
+                &tail.less.three_way,
             ),
             Comparison::LessEqual(tail) => (
                 ComparisonOp::LessEqual,
                 &tail.less_equal.l_t_equ,
-                &tail.less_equal.extremum,
+                &tail.less_equal.three_way,
             ),
             Comparison::Greater(tail) => (
                 ComparisonOp::Greater,
                 &tail.greater.type_close,
-                &tail.greater.extremum,
+                &tail.greater.three_way,
             ),
             Comparison::GreaterEqual(tail) => (
                 ComparisonOp::GreaterEqual,
                 &tail.greater_equal.g_t_equ,
-                &tail.greater_equal.extremum,
+                &tail.greater_equal.three_way,
             ),
         };
         super::Comparison {
             op,
             operator: self.lexeme(operator),
-            right: self.lower_extremum(right),
+            right: self.lower_three_way(right),
         }
+    }
+
+    fn lower_three_way(
+        &self,
+        expression: &crate::syntax::parser::rusk_grammar_trait::ThreeWay<'_>,
+    ) -> Expression {
+        let left = self.lower_extremum(&expression.extremum);
+        let Some(tail) = &expression.three_way_opt else {
+            return left;
+        };
+        let tail = &tail.three_way_tail;
+        Expression::ThreeWay(Call {
+            name: Lexeme {
+                text: "__cmp__".into(),
+                position: self.position(&tail.spaceship.spaceship),
+            },
+            type_arguments: Vec::new(),
+            arguments: vec![left, self.lower_extremum(&tail.extremum)],
+        })
     }
 
     fn lower_extremum(&self, expression: &Extremum<'_>) -> Expression {

@@ -1,0 +1,32 @@
+enum Ordering { Less, Equal, Greater }
+
+fn is_less(order: Ordering) -> Bool { return order == Ordering::Less; }
+fn is_equal(order: Ordering) -> Bool { return order == Ordering::Equal; }
+fn is_greater(order: Ordering) -> Bool { return order == Ordering::Greater; }
+
+fn Str(order: Ordering) -> Str {
+    return match order { Less => "Less", Equal => "Equal", Greater => "Greater", };
+}
+fn __write__(order: Ordering) { __write__(Str(order)); }
+
+fn ordering_rank(order: Ordering) -> Int {
+    return match order { Less => -1, Equal => 0, Greater => 1, };
+}
+fn compare_values<T>(a: T, b: T) -> Ordering {
+    if a < b { return Ordering::Less; }
+    if a > b { return Ordering::Greater; }
+    return Ordering::Equal;
+}
+fn __cmp__(a: Int, b: Int) -> Ordering { return compare_values(a, b); }
+fn __cmp__(a: Char, b: Char) -> Ordering { return compare_values(a, b); }
+fn __cmp__(a: Bool, b: Bool) -> Ordering { return compare_values(a, b); }
+fn __cmp__(a: Str, b: Str) -> Ordering { return compare_values(a, b); }
+fn __cmp__(a: Ordering, b: Ordering) -> Ordering { return ordering_rank(a) <=> ordering_rank(b); }
+
+fn __cmp__<T>(a: Vec<T>, b: Vec<T>) -> Ordering {
+    rep i, min(a.len(), b.len()) {
+        let order = a[i] <=> b[i];
+        if !is_equal(order) { return order; }
+    }
+    return a.len() <=> b.len();
+}

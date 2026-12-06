@@ -244,12 +244,28 @@ impl FunctionLowering {
                     });
                 }
                 hir::Statement::Write(values, mode) => {
-                    for (index, value) in values.iter().enumerate() {
-                        let value = self.value(value);
+                    for (index, output) in values.iter().enumerate() {
+                        let value = self.value(&output.value);
                         if index != 0 {
                             self.write_text(" ");
                         }
-                        self.write(value);
+                        if let Some((function, by_ref)) = output.writer {
+                            let argument = if by_ref {
+                                let Operand::Local(local) = value else {
+                                    unreachable!("checked ref writer");
+                                };
+                                CallArgument::Ref(local)
+                            } else {
+                                CallArgument::Value(self.snapshot(value))
+                            };
+                            self.operations.push(Operation::Call {
+                                destination: None,
+                                function: FunctionId(function.0),
+                                arguments: vec![argument],
+                            });
+                        } else {
+                            self.write(value);
+                        }
                     }
                     if !matches!(mode, hir::OutputMode::Raw) {
                         self.write_text("\n");

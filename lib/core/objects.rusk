@@ -1,3 +1,10 @@
 fn copy<T>(value: T) -> T {
     return value;
 }
+
+fn __write__<T>(items: Vec<T>) {
+    rep i, items.len() {
+        if i > 0 { wr ' '; }
+        wr items[i];
+    }
+}

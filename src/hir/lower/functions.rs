@@ -144,6 +144,7 @@ pub(super) fn lower_functions<'ast>(
             sources,
             signatures,
             types: &types,
+            ordering: aliases["Ordering"].ty(),
             result: ReturnContext::Function(signature.result.clone()),
             loop_labels: &[],
         };

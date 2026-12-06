@@ -1282,6 +1282,111 @@
         "examples/atcoder/abc/abc280/abc280_f.rusk",
         "verification/aoj/dsl_1_b.test.rusk"
       ]
+    },
+    "api-stdlib-2461feab6e04bdf5": {
+      "status": "equivalent",
+      "note": "値なし enum の三つの値を比較・判定・文字列化・出力する。旧版と同じソースと出力で照合。",
+      "tests": [
+        "tests/cases/ordering/main.rusk"
+      ]
+    },
+    "api-stdlib-2d0499f0df63e456": {
+      "status": "equivalent",
+      "note": "値なし enum の三つの値を比較・判定・文字列化・出力する。旧版と同じソースと出力で照合。",
+      "tests": [
+        "tests/cases/ordering/main.rusk"
+      ]
+    },
+    "api-stdlib-381d0d1203fd7599": {
+      "status": "equivalent",
+      "note": "値なし enum の三つの値を比較・判定・文字列化・出力する。旧版と同じソースと出力で照合。",
+      "tests": [
+        "tests/cases/ordering/main.rusk"
+      ]
+    },
+    "api-stdlib-668047e86ee8fb7e": {
+      "status": "equivalent",
+      "note": "値なし enum の三つの値を比較・判定・文字列化・出力する。旧版と同じソースと出力で照合。",
+      "tests": [
+        "tests/cases/ordering/main.rusk"
+      ]
+    },
+    "api-stdlib-751c5360808c4f12": {
+      "status": "equivalent",
+      "note": "値なし enum の三つの値を比較・判定・文字列化・出力する。旧版と同じソースと出力で照合。",
+      "tests": [
+        "tests/cases/ordering/main.rusk"
+      ]
+    },
+    "api-stdlib-7ca2958aceef0a71": {
+      "status": "equivalent",
+      "note": "値なし enum の三つの値を比較・判定・文字列化・出力する。旧版と同じソースと出力で照合。",
+      "tests": [
+        "tests/cases/ordering/main.rusk"
+      ]
+    },
+    "api-stdlib-7e8d39fc6b01e11e": {
+      "status": "partial",
+      "note": "要素の __cmp__ に従う辞書順比較。入れ子と独自の列挙型に対応。旧版の全要素型の移植は継続中。",
+      "tests": [
+        "tests/cases/ordering/main.rusk"
+      ]
+    },
+    "api-stdlib-95f8d5b4f12efa7e": {
+      "status": "equivalent",
+      "note": "値なし enum の三つの値を比較・判定・文字列化・出力する。旧版と同じソースと出力で照合。",
+      "tests": [
+        "tests/cases/ordering/main.rusk"
+      ]
+    },
+    "api-stdlib-9a8320b9e884ae02": {
+      "status": "equivalent",
+      "note": "値なし enum の三つの値を比較・判定・文字列化・出力する。旧版と同じソースと出力で照合。",
+      "tests": [
+        "tests/cases/ordering/main.rusk"
+      ]
+    },
+    "api-stdlib-b43c90736d07a178": {
+      "status": "equivalent",
+      "note": "値なし enum の三つの値を比較・判定・文字列化・出力する。旧版と同じソースと出力で照合。",
+      "tests": [
+        "tests/cases/ordering/main.rusk"
+      ]
+    },
+    "api-stdlib-b8b5d3120b2ef636": {
+      "status": "equivalent",
+      "note": "値なし enum の三つの値を比較・判定・文字列化・出力する。旧版と同じソースと出力で照合。",
+      "tests": [
+        "tests/cases/ordering/main.rusk"
+      ]
+    },
+    "api-stdlib-c7c2fa3f89335652": {
+      "status": "equivalent",
+      "note": "値なし enum の三つの値を比較・判定・文字列化・出力する。旧版と同じソースと出力で照合。",
+      "tests": [
+        "tests/cases/ordering/main.rusk"
+      ]
+    },
+    "api-stdlib-e9dcd9980d9fb360": {
+      "status": "equivalent",
+      "note": "値なし enum の三つの値を比較・判定・文字列化・出力する。旧版と同じソースと出力で照合。",
+      "tests": [
+        "tests/cases/ordering/main.rusk"
+      ]
+    },
+    "api-stdlib-f2f34c1b8a574bd3": {
+      "status": "equivalent",
+      "note": "値なし enum の三つの値を比較・判定・文字列化・出力する。旧版と同じソースと出力で照合。",
+      "tests": [
+        "tests/cases/ordering/main.rusk"
+      ]
+    },
+    "api-stdlib-fc3a43f193cf6e54": {
+      "status": "equivalent",
+      "note": "値なし enum の三つの値を比較・判定・文字列化・出力する。旧版と同じソースと出力で照合。",
+      "tests": [
+        "tests/cases/ordering/main.rusk"
+      ]
     }
   },
   "verification": {
@@ -2842,6 +2947,15 @@
         "tests/judge_samples.py",
         "tests/cases/potential_union_find/main.rusk"
       ]
+    },
+    "tests/ordering.rs": {
+      "status": "partial",
+      "note": "三方比較・標準 Ordering・配列の辞書順と不正な連鎖を移植。浮動小数、タプル、関係演算子のユーザー定義比較は未移植。",
+      "tests": [
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk",
+        "src/compiler.rs"
+      ]
     }
   },
   "operators": {
@@ -3272,6 +3386,15 @@
         "tests/cases/ref_migration/v0.1/main.rusk",
         "tests/cases/ref_migration/main.rusk",
         "tests/verify.py"
+      ]
+    },
+    "a <=> b": {
+      "status": "partial",
+      "note": "Int・Char・Bool・Str・Ordering と Vec および利用者定義の __cmp__ に対応。タプル、Int128 などは未対応。",
+      "tests": [
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/comparator_evaluation/main.rusk",
+        "src/compiler.rs"
       ]
     }
   },
@@ -3892,6 +4015,20 @@
       "note": "Vec と Option に値なしの列挙型を格納して照合。レコード、Dict、ユーザー定義の payload は未移植。",
       "tests": [
         "tests/cases/enum_tags/main.rusk"
+      ]
+    },
+    "tests/ordering.rs::total_and_partial_orders_drive_stable_sorting": {
+      "status": "partial",
+      "note": "整数の三方比較、Bool、配列の辞書順、Ordering のソートを検証。タプルと浮動小数の部分順序は未対応。",
+      "tests": [
+        "tests/cases/ordering/main.rusk"
+      ]
+    },
+    "tests/ordering.rs::missing_invalid_and_ambiguous_ordering_is_diagnosed": {
+      "status": "partial",
+      "note": "三方比較の連鎖、戻り値の型違いを診断。Float・タプル・関係演算子のフックを使う旧版のケースは未移植。",
+      "tests": [
+        "src/compiler.rs"
       ]
     }
   }

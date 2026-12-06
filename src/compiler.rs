@@ -62,7 +62,7 @@ mod tests {
         let hir = hir::lower(ast, &compilation.0.sources).unwrap();
         assert!(matches!(
             hir.statements.as_slice(),
-            [hir::Statement::Write(values, _)] if matches!(values.as_slice(), [hir::Value::Int(42)])
+            [hir::Statement::Write(values, _)] if matches!(values.as_slice(), [hir::OutputValue { value: hir::Value::Int(42), writer: None }])
         ));
         let lir = lir::lower(&hir);
         assert!(lir.entry.locals.is_empty());
@@ -101,7 +101,7 @@ mod tests {
         let hir = hir::lower(ast, &compilation.0.sources).unwrap();
         assert!(matches!(
             hir.statements.as_slice(),
-            [hir::Statement::Write(values, _)] if matches!(values.as_slice(), [hir::Value::Char(b'A')])
+            [hir::Statement::Write(values, _)] if matches!(values.as_slice(), [hir::OutputValue { value: hir::Value::Char(b'A'), writer: None }])
         ));
         let lir = lir::lower(&hir);
         assert!(lir.entry.locals.is_empty());
@@ -137,7 +137,7 @@ mod tests {
             let hir = hir::lower(ast, &compilation.0.sources).unwrap();
             assert!(matches!(
                 hir.statements.as_slice(),
-                [hir::Statement::Write(values, _)] if matches!(values.as_slice(), [hir::Value::Char(c)] if *c == value)
+                [hir::Statement::Write(values, _)] if matches!(values.as_slice(), [hir::OutputValue { value: hir::Value::Char(c), writer: None }] if *c == value)
             ));
         }
     }
@@ -344,12 +344,12 @@ mod tests {
         };
         assert!(matches!(
             values.as_slice(),
-            [hir::Value::If {
+            [hir::OutputValue {value: hir::Value::If {
                 condition,
                 then_value,
                 else_value,
                 result: hir::Type::Bool,
-            }] if matches!(condition.as_ref(), hir::Value::Bool(false))
+            },writer:None}] if matches!(condition.as_ref(), hir::Value::Bool(false))
                 && matches!(then_value.as_ref(), hir::Value::Bool(true))
                 && matches!(else_value.as_ref(), hir::Value::Bool(false))
         ));
@@ -888,6 +888,33 @@ mod tests {
             ),
         ] {
             assert_eq!(transpile(source, path).unwrap_err(), expected);
+        }
+    }
+
+    #[test]
+    fn checks_total_order_and_output_hooks() {
+        for (source, message) in [
+            ("wt 1 <=> 2 <=> 3;", "syntax error"),
+            ("wt Some(1) <=> Some(2);", "no matching overload"),
+            (
+                "enum E { A } fn __cmp__(a:E,b:E)->Int {return 0;} wt E::A <=> E::A;",
+                "expects Ordering",
+            ),
+            (
+                "enum E { A } fn __write__(a:E)->Int {return 0;} wt E::A;",
+                "must return Unit",
+            ),
+            (
+                "enum E { A } fn __write__(ref a:E) {} wt E::A;",
+                "requires a variable",
+            ),
+            (
+                "{ enum Ordering { Less, Equal, Greater } wt Ordering::Less < Ordering::Greater; }",
+                "do not support ordering",
+            ),
+        ] {
+            let error = transpile(source, Path::new("order.rusk")).unwrap_err();
+            assert!(error.contains(message), "{source}: {error}");
         }
     }
 

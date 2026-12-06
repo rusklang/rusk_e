@@ -114,29 +114,25 @@ pub(super) fn lower_call(
         .zip(hints)
         .map(|(arg, hint)| lower_expected(arg, bindings, locals, context, hint))
         .collect::<Result<Vec<_>, _>>()?;
-    let mut matches = context
-        .signatures
-        .named(name)
-        .filter_map(|decl| {
-            decl.infer(&values, locals, &explicit, expected.clone())
-                .map(|types| (decl, types))
-        })
-        .collect::<Vec<_>>();
-    if let Some(rank) = matches.iter().map(|(d, _)| d.rank).min() {
-        matches.retain(|(d, _)| d.rank == rank);
-        if matches.len() > 1 {
-            let kind = if matches.iter().all(|(d, _)| !d.concrete()) {
-                "ambiguous generic call"
-            } else {
-                "ambiguous call"
-            };
-            return Err(error(sources, name, format!("{kind} to '{}'", name.text)));
-        }
-        let (decl, types) = matches.pop().unwrap();
-        let signature = context
-            .signatures
-            .instantiate(decl, types, name.position, sources)?;
+    if let Some(signature) =
+        resolve_overload(name, &values, locals, &explicit, expected.clone(), context)?
+    {
         return bind_call(expression, &signature, values, locals, sources);
+    }
+
+    if name.text == "__write__"
+        && explicit.is_empty()
+        && values.len() == 1
+        && values[0].ty(locals).supports_io()
+    {
+        let output = crate::hir::OutputValue {
+            value: values.pop().unwrap(),
+            writer: None,
+        };
+        return Ok(ResolvedCall::Statement(Box::new(super::Statement::Write(
+            vec![output],
+            ast::OutputMode::Raw,
+        ))));
     }
 
     if name.text == "ValueArray" && values.len() == 1 && explicit.len() <= 1 {
@@ -539,6 +535,102 @@ pub(super) fn lower_call(
         name,
         format!("no matching overload of '{}' for ({types})", name.text),
     ))
+}
+
+pub(super) fn output_value(
+    expression: &ast::Expression,
+    value: Value,
+    locals: &[Type],
+    context: &Lowering<'_, '_>,
+) -> Result<crate::hir::OutputValue, String> {
+    use crate::hir::OutputValue;
+    let ty = value.ty(locals);
+    if ty.supports_io() {
+        return Ok(OutputValue {
+            value,
+            writer: None,
+        });
+    }
+    let name = ast::Lexeme {
+        text: "__write__".into(),
+        position: expression.position(),
+    };
+    let signature = resolve_overload(
+        &name,
+        std::slice::from_ref(&value),
+        locals,
+        &[],
+        None,
+        context,
+    )?
+    .ok_or_else(|| {
+        error(
+            context.sources,
+            &name,
+            format!("no output writer for {ty:?}"),
+        )
+    })?;
+    if signature.result.is_some() {
+        return Err(error(
+            context.sources,
+            &name,
+            "'__write__' must return Unit",
+        ));
+    }
+    let by_ref = signature.parameters[0].1;
+    if by_ref
+        && !matches!(
+            (expression, &value),
+            (ast::Expression::Name(_), Value::Local(_))
+        )
+    {
+        return Err(error(
+            context.sources,
+            &name,
+            "ref output writer requires a variable",
+        ));
+    }
+    Ok(OutputValue {
+        value,
+        writer: Some((signature.id, by_ref)),
+    })
+}
+
+fn resolve_overload(
+    name: &ast::Lexeme,
+    values: &[Value],
+    locals: &[Type],
+    explicit: &[Type],
+    expected: Option<Type>,
+    context: &Lowering<'_, '_>,
+) -> Result<Option<std::rc::Rc<Signature>>, String> {
+    let sources = context.sources;
+    let mut matches = context
+        .signatures
+        .named(name)
+        .filter_map(|decl| {
+            decl.infer(values, locals, explicit, expected.clone())
+                .map(|types| (decl, types))
+        })
+        .collect::<Vec<_>>();
+    if let Some(rank) = matches.iter().map(|(d, _)| d.rank).min() {
+        matches.retain(|(d, _)| d.rank == rank);
+        if matches.len() > 1 {
+            let kind = if matches.iter().all(|(d, _)| !d.concrete()) {
+                "ambiguous generic call"
+            } else {
+                "ambiguous call"
+            };
+            return Err(error(sources, name, format!("{kind} to '{}'", name.text)));
+        }
+        let (decl, types) = matches.pop().unwrap();
+        let signature = context
+            .signatures
+            .instantiate(decl, types, name.position, sources)?;
+        return Ok(Some(signature));
+    }
+
+    Ok(None)
 }
 
 fn bind_call(

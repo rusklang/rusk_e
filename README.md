@@ -114,6 +114,10 @@ wt label;
 
 値を持たない列挙型は `enum State { Off, Ready, Done }` と宣言します。`State::Ready` で値を作り、`match state { Off => 0, Ready => 1, Done => 2, }` で分岐できます。コンパイラーは未処理の variant と到達不能な分岐を検査します。別のブロックで宣言した同名の列挙型は独立した型です。代入・引数渡しでは値をコピーし、呼び出し元を更新する関数は `ref` 引数を取ります。
 
+`a <=> b` は三方比較です。結果の型は `Ordering` で、値は `Ordering::Less`、`Ordering::Equal`、`Ordering::Greater` のいずれかです。`wt 2 <=> 3;` は `Less` と改行を出力します。`Int`・`Char`・`Bool`・`Str`・`Ordering` と、比較可能な要素を持つ `Vec<T>` に対応します。配列は先頭から辞書順に比較します。`1 + 2 <=> 3 == Ordering::Equal` は真です。`a <=> b <=> c` はコンパイルエラーになります。
+
+独自の列挙型には `fn __cmp__(a: State, b: State) -> Ordering` で三方比較、`fn __write__(s: State)` で出力を定義できます。`wt` が区切りと改行を挿入するので、出力関数は `wr` か `__write__` で値だけを書きます。
+
 型に別名を付けるには `type Rows = Vec<Vec<Int>>;` と書きます。型注釈、関数の引数・戻り値、明示的な型引数で `Rows` を使えます。同じブロック内では宣言前から有効で、右辺の型名は宣言位置で解決します。ジェネリック関数内では `type Item = T;` のように型パラメーターを参照できます。
 
 `ValueArray<T>` は `Vec<T>` と区別される配列型で、`IntArray` は `ValueArray<Int>` の別名です。`ValueArray(xs)` で既存のベクターから作り、`a.to_vec()` でベクターに戻せます。どちらの変換でも入れ子の要素までコピーします。`a[i]` と `a.get(i)` で読み出した値は独立したコピーです。更新には `a.set(i, value)` を使います。たとえば旧版の `a[-1] := x;` は `a.set(-1, x);` と書けます。`in a(n): IntArray;` と `wt a;` は整数を空白区切りで読み書きします。

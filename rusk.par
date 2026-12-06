@@ -146,14 +146,18 @@ BitXorTail: '^' BitAnd;
 BitAnd: Compared { BitAndTail };
 BitAndTail: '&' Compared;
 
-Compared: Extremum { Comparison };
+Compared: ThreeWay { Comparison };
 Comparison: Equal | NotEqual | Less | LessEqual | Greater | GreaterEqual;
-Equal: '==' Extremum;
-NotEqual: '!=' Extremum;
-Less: '<' Extremum;
-LessEqual: '<=' Extremum;
-Greater: '>' Extremum;
-GreaterEqual: '>=' Extremum;
+Equal: '==' ThreeWay;
+NotEqual: '!=' ThreeWay;
+Less: '<' ThreeWay;
+LessEqual: '<=' ThreeWay;
+Greater: '>' ThreeWay;
+GreaterEqual: '>=' ThreeWay;
+
+ThreeWay: Extremum [ ThreeWayTail ];
+ThreeWayTail: Spaceship Extremum;
+Spaceship: '<=>';
 
 Extremum: Shift { ExtremumOperator };
 ExtremumOperator: Minimum | Maximum;

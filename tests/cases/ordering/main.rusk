@@ -1,0 +1,19 @@
+wt false < true, is_less(false <=> true), (3 <=> 3) == Ordering::Equal;
+wt 1 <=> 2, 2 <=> 2, 3 <=> 2;
+wt 1 + 2 <=> 2 * 2 == Ordering::Less, 1 <? 2 <=> 1;
+wt 'z' <=> 'a', "abc" <=> "abcd", false <=> true;
+wt [1, 2] <=> [1], [[1], [2, 4]] <=> [[1], [2, 3]];
+let orders = [Ordering::Greater, Ordering::Less, Ordering::Equal];
+sort(orders);
+wt orders, is_equal(orders[1]), is_greater(orders[-1]);
+wt orders[0] < orders[1] < orders[2], is_greater(orders[1] <=> orders[0]);
+wt Str(Ordering::Greater), match (5 <=> 2) { Less => 0, Equal => 1, Greater => 2, };
+enum Shade { Light, Dark }
+fn __cmp__(left: Shade, right: Shade) -> Ordering {
+    if left == right { return Ordering::Equal; }
+    if left == Shade::Dark { return Ordering::Less; }
+    return Ordering::Greater;
+}
+fn __write__(shade: Shade) { __write__(if shade == Shade::Light { "light" } else { "dark" }); }
+wt Shade::Dark <=> Shade::Light, [Shade::Light] <=> [Shade::Dark];
+wt Shade::Light, [Shade::Dark, Shade::Light];

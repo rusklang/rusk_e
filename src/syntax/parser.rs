@@ -70,6 +70,7 @@ mod tests {
             .bit_xor
             .bit_and
             .compared
+            .three_way
             .extremum
             .shift
             .sum

@@ -1,0 +1,14 @@
+fn take(ref state: Int) -> Int {
+    let before = state;
+    state += 1;
+    return before;
+}
+let state = 0;
+wt take(state) <=> take(state), state;
+let high = 9223372036854775807;
+let low = -9223372036854775808;
+wt low <=> high, high <=> low;
+enum Mark { Clear, Seen }
+fn __write__(ref mark: Mark) { wr "seen"; mark = Mark::Seen; }
+let mark = Mark::Clear;
+wt mark, mark == Mark::Seen;

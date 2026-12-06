@@ -27,6 +27,7 @@ pub(crate) fn lower(ast: &ast::Program, sources: &SourceFiles) -> Result<Program
         sources,
         signatures: &signatures,
         types: &types,
+        ordering: types["Ordering"].ty(),
         result: ReturnContext::TopLevel,
         loop_labels: &[],
     };
@@ -46,6 +47,7 @@ struct Lowering<'context, 'ast> {
     sources: &'context SourceFiles,
     signatures: &'context Signatures<'ast>,
     types: &'context TypeBindings<'ast>,
+    ordering: &'context Type,
     result: ReturnContext,
     loop_labels: &'context [Option<&'context str>],
 }
@@ -228,7 +230,9 @@ fn lower_block<'ast>(
                 value.infer_vector_type(expected.clone());
                 let actual = value.ty(locals);
                 if let Some((op, position)) = compound {
-                    if lower_integer_op(*op).result(expected.clone(), actual) != Some(expected) {
+                    if lower_integer_op(*op).result(expected.clone(), actual, context.ordering)
+                        != Some(expected)
+                    {
                         return Err(position
                             .diagnostic(sources, "invalid operand types for compound assignment"));
                     }
@@ -284,7 +288,9 @@ fn lower_block<'ast>(
                 value.infer_vector_type(element.clone());
                 let actual = value.ty(locals);
                 if let Some((op, position)) = compound {
-                    if lower_integer_op(*op).result(element.clone(), actual) != Some(element) {
+                    if lower_integer_op(*op).result(element.clone(), actual, context.ordering)
+                        != Some(element)
+                    {
                         return Err(position
                             .diagnostic(sources, "invalid operand types for compound assignment"));
                     }
@@ -414,13 +420,7 @@ fn lower_block<'ast>(
                     .iter()
                     .map(|expression| {
                         let value = lower_expression(expression, bindings, locals, context)?;
-                        let ty = value.ty(locals);
-                        if !ty.supports_io() {
-                            return Err(expression
-                                .position()
-                                .diagnostic(sources, format!("no output writer for {ty:?}")));
-                        }
-                        Ok(value)
+                        calls::output_value(expression, value, locals, context)
                     })
                     .collect::<Result<_, _>>()?,
                 *mode,
@@ -907,13 +907,29 @@ fn lower_expected(
                 result,
             })
         }
-        ast::Expression::Call(expression) => {
-            match lower_call(expression, bindings, locals, context, expected)? {
+        ast::Expression::Call(call) | ast::Expression::ThreeWay(call) => {
+            let three_way = matches!(expression, ast::Expression::ThreeWay(_));
+            let expected = if three_way {
+                Some(context.ordering.clone())
+            } else {
+                expected
+            };
+            let lowered = lower_call(call, bindings, locals, context, expected)?;
+            if three_way
+                && !matches!(&lowered, ResolvedCall::Function {result: Some(ty), ..} if ty == context.ordering)
+            {
+                return Err(error(
+                    sources,
+                    &call.name,
+                    "'<=>' expects Ordering from '__cmp__'",
+                ));
+            }
+            match lowered {
                 ResolvedCall::BuiltinValue(value) => Ok(value),
                 ResolvedCall::Statement(_) => Err(error(
                     sources,
-                    &expression.name,
-                    format!("'{}' does not return a value", expression.name.text),
+                    &call.name,
+                    format!("'{}' does not return a value", call.name.text),
                 )),
                 ResolvedCall::Function {
                     call,
@@ -921,11 +937,8 @@ fn lower_expected(
                 } => Ok(Value::Call { call, result }),
                 ResolvedCall::Function { result: None, .. } => Err(error(
                     sources,
-                    &expression.name,
-                    format!(
-                        "function '{}' does not return a value",
-                        expression.name.text
-                    ),
+                    &call.name,
+                    format!("function '{}' does not return a value", call.name.text),
                 )),
             }
         }
@@ -995,7 +1008,7 @@ fn lower_expected(
             left.infer_vector_type(ty.clone());
             for (part, value) in &mut comparisons {
                 value.infer_vector_type(ty.clone());
-                if !ty.supports_order()
+                if !ty.supports_order(context.ordering)
                     && !matches!(part.op, ComparisonOp::Equal | ComparisonOp::NotEqual)
                 {
                     return Err(error(
@@ -1039,7 +1052,8 @@ fn lower_expected(
                 left.infer_vector_type(right.ty(locals));
                 right.infer_vector_type(left.ty(locals));
             }
-            let Some(result) = op.result(left.ty(locals), right.ty(locals)) else {
+            let Some(result) = op.result(left.ty(locals), right.ty(locals), context.ordering)
+            else {
                 return Err(error(
                     sources,
                     operator,

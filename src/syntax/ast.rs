@@ -208,6 +208,7 @@ pub(crate) enum Expression {
         index: Box<Expression>,
     },
     Call(Call),
+    ThreeWay(Call),
     If {
         origin: IfOrigin,
         condition: Box<Condition>,
@@ -261,7 +262,7 @@ impl Expression {
             | Self::Coalesce { position, .. }
             | Self::Index { position, .. } => *position,
             Self::Variant { owner, .. } => owner.position,
-            Self::Call(call) => call.name.position,
+            Self::Call(call) | Self::ThreeWay(call) => call.name.position,
             Self::Match(expr) => expr.position,
             Self::If { origin, .. } => match origin {
                 IfOrigin::Written(position) | IfOrigin::Logical(position) => *position,

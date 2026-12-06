@@ -46,10 +46,11 @@ impl Type {
             _ => None,
         }
     }
-    pub(crate) fn supports_order(&self) -> bool {
+    pub(crate) fn supports_order(&self, ordering: &Type) -> bool {
         match self {
-            Self::Option(_) | Self::Enum(_) => false,
-            Self::Vector(child) | Self::ValueArray(child) => child.supports_order(),
+            Self::Option(_) => false,
+            Self::Enum(_) => self == ordering,
+            Self::Vector(child) | Self::ValueArray(child) => child.supports_order(ordering),
             _ => true,
         }
     }
