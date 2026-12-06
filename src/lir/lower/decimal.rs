@@ -14,7 +14,7 @@ impl FunctionLowering {
         let plus = self.binary(BinaryOp::Equal, first, Operand::Char(b'+'), Type::Bool);
         let negative = self.binary(BinaryOp::Equal, first, Operand::Char(b'-'), Type::Bool);
         let minus_len = self.extend_to_int(negative);
-        let start = self.select_int(plus, Operand::Int(1), minus_len);
+        let start = self.select_value(plus, Operand::Int(1), minus_len);
         let digits = self.binary(BinaryOp::Sub, length, start, Type::Int);
         let no_digits = self.binary(BinaryOp::Equal, digits, Operand::Int(0), Type::Bool);
         let lone_plus = self.binary(BinaryOp::BoolAnd, plus, no_digits, Type::Bool);
@@ -58,13 +58,13 @@ impl FunctionLowering {
         let too_large = self.binary(BinaryOp::BoolAnd, positive, min, Type::Bool);
         self.fail_if(too_large, invalid());
         let magnitude = self.binary(BinaryOp::Sub, Operand::Int(0), number, Type::Int);
-        self.select_int(negative, number, magnitude)
+        self.select_value(negative, number, magnitude)
     }
 
     pub(super) fn format_decimal(&mut self, value: Operand, position: Position) -> Operand {
         let negative = self.binary(BinaryOp::LessThan, value, Operand::Int(0), Type::Bool);
         let negated = self.binary(BinaryOp::Sub, Operand::Int(0), value, Type::Int);
-        let magnitude = self.select_int(negative, negated, value);
+        let magnitude = self.select_value(negative, negated, value);
         let remaining = self.local(Type::Int);
         let count = self.local(Type::Int);
         let digits = Operand::Local(count);

@@ -231,6 +231,7 @@ pub(crate) enum IntegerOp {
 impl IntegerOp {
     pub(super) fn result(self, left: Type, right: Type) -> Option<Type> {
         match (self, left, right) {
+            (Self::Minimum | Self::Maximum, a, b) if a == b && !a.contains_option() => Some(a),
             (Self::Add, a, b) if a == b && a.sequence_element().is_some() => Some(a),
             (_, Type::Int, Type::Int) => Some(Type::Int),
             (Self::Add | Self::Subtract, Type::Char, Type::Int) => Some(Type::Char),
@@ -257,7 +258,7 @@ impl Value {
                 ..
             } => then_value.needs_vector_type() && else_value.needs_vector_type(),
             Self::Binary {
-                op: IntegerOp::Add,
+                op: IntegerOp::Add | IntegerOp::Minimum | IntegerOp::Maximum,
                 left,
                 right,
                 ..

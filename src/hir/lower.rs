@@ -961,7 +961,7 @@ fn lower_expected(
             let mut left = lower_expression(left, bindings, locals, context)?;
             let mut right = lower_expression(right, bindings, locals, context)?;
             let op = lower_integer_op(*op);
-            if matches!(op, IntegerOp::Add) {
+            if matches!(op, IntegerOp::Add | IntegerOp::Minimum | IntegerOp::Maximum) {
                 left.infer_vector_type(right.ty(locals));
                 right.infer_vector_type(left.ty(locals));
             }
@@ -970,6 +970,10 @@ fn lower_expected(
                     sources,
                     operator,
                     match op {
+                        IntegerOp::Minimum | IntegerOp::Maximum => format!(
+                            "'{}' requires ordered operands of the same type",
+                            operator.text
+                        ),
                         IntegerOp::Add | IntegerOp::Subtract => format!(
                             "unsupported operand types for '{}': {:?} and {:?}",
                             operator.text,

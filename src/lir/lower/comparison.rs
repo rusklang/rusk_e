@@ -130,7 +130,7 @@ impl FunctionLowering {
         let left_len = self.path_length(&left);
         let right_len = self.path_length(&right);
         let shorter = self.binary(BinaryOp::LessThan, left_len, right_len, Type::Bool);
-        let limit = self.select_int(shorter, left_len, right_len);
+        let limit = self.select_value(shorter, left_len, right_len);
         let cursor = self.local(Type::Int);
         let index = Operand::Local(cursor);
         let result = self.local(Type::Int);

@@ -1,0 +1,26 @@
+let a = "z"; let b = "a";
+let chosen = a <? b;
+chosen.push_back('!');
+wt a, b, chosen;
+let text = "abc";
+let letter = text[0] <? 'z';
+text.push_back('!');
+letter = 'Z';
+wt text, letter;
+text[0] <?= 'A';
+text.push_back('?');
+wt text;
+let v = [2, 3]; let w = [1, 4];
+let selected = v >? w;
+selected[0] = 9;
+wt v, w, selected;
+let rows = [["b"], ["aa", "a"]];
+let copy = rows <? [["c"]];
+copy[0][0] = "changed";
+wt rows[0], copy[0];
+rows[0] <?= ["aa", "b"];
+rows[1] >?= ["aa", "b"];
+wt rows[0], rows[1];
+let current = "large";
+for candidate in ["smaller", "a", "b", "a"] { current <?= candidate; }
+wt current;

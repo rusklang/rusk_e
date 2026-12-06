@@ -260,7 +260,18 @@ mod tests {
                 "invalid operand types for compound assignment",
             ),
             ("wt 1 ** false;", "'**' requires Int operands"),
-            ("wt 1 <? false;", "'<?' requires Int operands"),
+            (
+                "wt 1 <? false;",
+                "'<?' requires ordered operands of the same type",
+            ),
+            (
+                "wt Some(1) >? Some(2);",
+                "'>?' requires ordered operands of the same type",
+            ),
+            (
+                "wt [Some(1)] <? [Some(2)];",
+                "'<?' requires ordered operands of the same type",
+            ),
             ("wt 1 << false;", "'<<' requires Int operands"),
             ("wt 1 < 2 & 3;", "'&' requires Int operands"),
         ] {

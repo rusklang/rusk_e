@@ -1,0 +1,8 @@
+in n: Int;
+rep n {
+    in a, b: Int;
+    let low = a; let high = b;
+    low <?= b; high >?= a;
+    wt a <? b, a >? b, low, high;
+    if b != 0 { wt a / b, a % b; }
+}

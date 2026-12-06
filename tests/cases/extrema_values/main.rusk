@@ -1,0 +1,12 @@
+fn replace(ref s: Str) -> Str { s = "z"; return "m"; }
+let original = "a";
+wt original <? replace(original), original;
+let b = false;
+b >?= true; b <?= false;
+wt false <? true, false >? true, b;
+let typed: Vec<Str> = [] >? [];
+typed.push_back("hi");
+wt typed, ([] <? ["text"]).len();
+let flags = [true] <? [false, true];
+flags[1] <?= false;
+wt flags;

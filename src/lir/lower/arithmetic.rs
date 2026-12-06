@@ -49,7 +49,7 @@ impl FunctionLowering {
         let reverse = self.binary(BinaryOp::LessThan, count, Operand::Int(0), Type::Bool);
         let reversed_count = self.binary(BinaryOp::Sub, Operand::Int(0), count, Type::Int);
         // The unsigned magnitude includes the wrapping negation of i64::MIN.
-        let magnitude = self.select_int(reverse, reversed_count, count);
+        let magnitude = self.select_value(reverse, reversed_count, count);
         let oversized = self.binary(
             BinaryOp::UnsignedGreaterEqual,
             magnitude,
@@ -59,8 +59,8 @@ impl FunctionLowering {
         // LLVM shifts are defined only for counts below the bit width.
         let in_range = self.binary(BinaryOp::BitAnd, magnitude, Operand::Int(63), Type::Int);
         let left = self.binary(BinaryOp::ShiftLeft, value, in_range, Type::Int);
-        let left = self.select_int(oversized, Operand::Int(0), left);
-        let right_count = self.select_int(oversized, Operand::Int(63), in_range);
+        let left = self.select_value(oversized, Operand::Int(0), left);
+        let right_count = self.select_value(oversized, Operand::Int(63), in_range);
         let right = self.binary(
             BinaryOp::ArithmeticShiftRight,
             value,
@@ -68,18 +68,18 @@ impl FunctionLowering {
             Type::Int,
         );
         match direction {
-            ShiftDirection::Left => self.select_int(reverse, right, left),
-            ShiftDirection::Right => self.select_int(reverse, left, right),
+            ShiftDirection::Left => self.select_value(reverse, right, left),
+            ShiftDirection::Right => self.select_value(reverse, left, right),
         }
     }
 
-    pub(super) fn select_int(
+    pub(super) fn select_value(
         &mut self,
         condition: Operand,
         if_true: Operand,
         if_false: Operand,
     ) -> Operand {
-        let destination = self.local(Type::Int);
+        let destination = self.local(if_true.ty(&self.locals));
         self.operations.push(Operation::Select {
             destination,
             condition,

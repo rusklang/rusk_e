@@ -69,6 +69,18 @@ def fixtures(group):
         ]):
             error = f"{group}/main.rusk:1:4: {message}\n".encode()
             yield f"invalid-at-edge-{index}", b" " * 65530 + token, 1, b"", error
+    elif group.name == "integer_extrema_division":
+        pairs = [(a, b) for a in range(-12, 13) for b in range(-12, 13)]
+        data = [str(len(pairs))]
+        output = []
+        for a, b in pairs:
+            data.append(f"{a} {b}")
+            lo, hi = sorted((a, b))
+            output.append(f"{lo} {hi} {lo} {hi}")
+            if b:
+                q, r = divmod(a, b)
+                output.append(f"{q} {r}")
+        yield "signed-pairs", "\n".join(data).encode(), 0, ("\n".join(output) + "\n").encode(), b""
     elif group.name == "contains":
         rng = random.Random(211)
         for i in range(32):
@@ -300,7 +312,7 @@ def compare_regressions(rusk, work, reference_root):
     programs = [work / name for name in ("io-old", "io-llvm-o0", "io-llvm-o2", "io-cpp")]
     total = 0
     for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "io_integer_edge", "read_existing", "block_control",
-                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "scalar_math"):
+                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "ordered_extrema", "integer_extrema_division", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "scalar_math"):
         group = CASES / name
         source = group / "main.rusk"
         original = reference_root / "tests/fixtures/language/control_flow.rusk" if name == "block_control" else source.resolve()

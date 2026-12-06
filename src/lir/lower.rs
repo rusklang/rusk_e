@@ -181,7 +181,8 @@ impl FunctionLowering {
                     let left = self.value_before(&hir::Value::Local(*destination), value);
                     let right = self.value(value);
                     let destination = LocalId(destination.0);
-                    if self.locals[destination.0].sequence_element().is_some()
+                    if matches!(op, hir::IntegerOp::Add)
+                        && self.locals[destination.0].sequence_element().is_some()
                         && matches!(left, Operand::Local(id) if id.0 == destination.0)
                     {
                         // Bound the loop by the original length even for a += a.
@@ -518,15 +519,15 @@ impl FunctionLowering {
         store: impl FnOnce(&mut Self, Operand),
     ) {
         let comparison = match op {
-            hir::IntegerOp::Minimum => BinaryOp::LessThan,
-            hir::IntegerOp::Maximum => BinaryOp::GreaterThan,
+            hir::IntegerOp::Minimum => hir::ComparisonOp::Less,
+            hir::IntegerOp::Maximum => hir::ComparisonOp::Greater,
             _ => {
                 let value = self.integer_operation(op, left, right, position);
                 store(self, value);
                 return;
             }
         };
-        let improves = self.binary(comparison, right, left, Type::Bool);
+        let improves = self.compare(comparison, right, left);
         let update = self.new_block();
         let done = self.new_block();
         self.branch(improves, update, done);
@@ -543,25 +544,27 @@ impl FunctionLowering {
         right: Operand,
         position: crate::source::Position,
     ) -> Operand {
-        if left.ty(&self.locals).sequence_element().is_some() {
-            return self.concatenate(left, right, position);
-        }
-        if left.ty(&self.locals) == Type::Char {
-            let code = self.extend_to_int(left);
-            if right.ty(&self.locals) == Type::Char {
-                let other = self.extend_to_int(right);
-                return self.binary(BinaryOp::Sub, code, other, Type::Int);
-            }
-            let op = match op {
-                hir::IntegerOp::Add => BinaryOp::Add,
-                hir::IntegerOp::Subtract => BinaryOp::Sub,
-                _ => unreachable!("invalid character offset operation"),
-            };
-            // An overflowing i64 offset from ASCII wraps outside 0..128.
-            let shifted = self.binary(op, code, right, Type::Int);
-            return self.checked_char(shifted, position);
-        }
         match op {
+            hir::IntegerOp::Add if left.ty(&self.locals).sequence_element().is_some() => {
+                self.concatenate(left, right, position)
+            }
+            hir::IntegerOp::Add | hir::IntegerOp::Subtract
+                if left.ty(&self.locals) == Type::Char =>
+            {
+                let code = self.extend_to_int(left);
+                if right.ty(&self.locals) == Type::Char {
+                    let other = self.extend_to_int(right);
+                    return self.binary(BinaryOp::Sub, code, other, Type::Int);
+                }
+                let op = if matches!(op, hir::IntegerOp::Add) {
+                    BinaryOp::Add
+                } else {
+                    BinaryOp::Sub
+                };
+                // An overflowing i64 offset from ASCII wraps outside 0..128.
+                let shifted = self.binary(op, code, right, Type::Int);
+                self.checked_char(shifted, position)
+            }
             hir::IntegerOp::Add => self.checked(CheckedOp::Add, left, right, position),
             hir::IntegerOp::Subtract => self.checked(CheckedOp::Subtract, left, right, position),
             hir::IntegerOp::Multiply => self.checked(CheckedOp::Multiply, left, right, position),
@@ -577,12 +580,12 @@ impl FunctionLowering {
             hir::IntegerOp::Power => self.power(left, right, position),
             hir::IntegerOp::Minimum | hir::IntegerOp::Maximum => {
                 let comparison = if matches!(op, hir::IntegerOp::Minimum) {
-                    BinaryOp::LessThan
+                    hir::ComparisonOp::Less
                 } else {
-                    BinaryOp::GreaterThan
+                    hir::ComparisonOp::Greater
                 };
-                let choose_left = self.binary(comparison, left, right, Type::Bool);
-                self.select_int(choose_left, left, right)
+                let improves = self.compare(comparison, right, left);
+                self.select_value(improves, right, left)
             }
         }
     }

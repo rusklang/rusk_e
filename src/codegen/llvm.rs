@@ -231,6 +231,13 @@ impl FunctionEmitter<'_, '_> {
         .unwrap();
     }
 
+    fn store_copy(&mut self, destination: LocalId, ty: Type, mut value: String) {
+        if ty.sequence_element().is_some() {
+            value = self.clone_sequence(&value, ty);
+        }
+        self.store(destination, ty, &value);
+    }
+
     fn release_sequence(&mut self, slot: usize) {
         let previous = self.temporary(format_args!("load ptr, ptr %slot{slot}"));
         self.drop_sequence(&previous, self.locals[slot]);
@@ -301,11 +308,8 @@ impl FunctionEmitter<'_, '_> {
         match *operation {
             Operation::Assign { destination, value } => {
                 let ty = value.ty(self.locals);
-                let mut value = self.operand(value, ty);
-                if ty.sequence_element().is_some() {
-                    value = self.clone_sequence(&value, ty);
-                }
-                self.store(destination, ty, &value);
+                let value = self.operand(value, ty);
+                self.store_copy(destination, ty, value);
             }
             Operation::Binary {
                 destination,
@@ -489,7 +493,7 @@ impl FunctionEmitter<'_, '_> {
                 let value = self.temporary(format_args!(
                     "select i1 {condition}, {llvm_ty} {if_true}, {llvm_ty} {if_false}"
                 ));
-                self.store(LocalId(local), ty, &value);
+                self.store_copy(LocalId(local), ty, value);
             }
             Operation::VectorAllocate {
                 destination,

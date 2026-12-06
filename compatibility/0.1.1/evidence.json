@@ -2128,12 +2128,15 @@
     },
     "tests/e2e.rs": {
       "status": "partial",
-      "note": "prototype_for_ranges_and_arrays_preserve_progress_and_sharing の要素更新と prototype_mutation_and_type_errors_are_diagnosed の走査中の追加を移植。両版に同じソースを入力し、旧版の共有と ε のコピーの差を個別の期待値で検証する。 input_and_output の共通型付き整数入力と異種スカラーの出力も同じソースで照合。",
+      "note": "prototype_for_ranges_and_arrays_preserve_progress_and_sharing の要素更新と prototype_mutation_and_type_errors_are_diagnosed の走査中の追加を移植。両版に同じソースを入力し、旧版の共有と ε のコピーの差を個別の期待値で検証する。 input_and_output の共通型付き整数入力と異種スカラーの出力も同じソースで照合。 符号付き床除算と剰余、整数境界・実行時のエラー位置を移植。残りは個別回帰ケース台帳で追跡。",
       "tests": [
         "tests/cases/sequence_iteration_mutation/main.rusk",
         "tests/cases/sequence_iteration_mutation/v0.1/append.err",
         "tests/verify.py",
-        "tests/cases/grouped_input/main.rusk"
+        "tests/cases/grouped_input/main.rusk",
+        "tests/cases/integer_extrema_division/main.rusk",
+        "tests/cases/arithmetic/main.rusk",
+        "tests/cases/arithmetic_errors/main.rusk"
       ]
     },
     "tests/library_migration.rs": {
@@ -2473,6 +2476,15 @@
         "examples/atcoder/awc/awc0210/awc0210_d.rusk",
         "tests/judge_samples.py"
       ]
+    },
+    "tests/minmax.rs": {
+      "status": "partial",
+      "note": "整数625組の独立オラクル、Char・Str・Vec の選択とコピーを移植。タプル、ユーザー定義演算、更新式が残る。",
+      "tests": [
+        "tests/cases/integer_extrema_division/main.rusk",
+        "tests/cases/ordered_extrema/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "operators": {
@@ -2542,18 +2554,24 @@
     },
     "<?": {
       "status": "partial",
-      "note": "Int に対応。旧版の他の型の対応、演算フックは未実装。",
+      "note": "整数・Char・Str・入れ子の配列の順序とコピーを照合。ε は Bool の順序も持つ。等しい場合は左辺を選ぶ。旧版の他の型と演算フックは未移植。",
       "tests": [
         "tests/cases/integer_power/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/ordered_extrema/main.rusk",
+        "tests/cases/extrema_values/main.rusk",
+        "tests/cases/integer_extrema_division/main.rusk"
       ]
     },
     ">?": {
       "status": "partial",
-      "note": "Int に対応。旧版の他の型の対応、演算フックは未実装。",
+      "note": "整数・Char・Str・入れ子の配列の順序とコピーを照合。ε は Bool の順序も持つ。等しい場合は左辺を選ぶ。旧版の他の型と演算フックは未移植。",
       "tests": [
         "tests/cases/integer_power/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/ordered_extrema/main.rusk",
+        "tests/cases/extrema_values/main.rusk",
+        "tests/cases/integer_extrema_division/main.rusk"
       ]
     },
     "+=": {
@@ -2653,18 +2671,24 @@
     },
     "<?=": {
       "status": "partial",
-      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "note": "整数・Char・Str・入れ子の配列の順序とコピーを照合。ε は Bool の順序も持つ。変数・添字の更新文を検証。式としての更新は未移植。旧版の他の型と演算フックは未移植。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
-        "tests/cases/compound_assignment_errors/main.rusk"
+        "tests/cases/compound_assignment_errors/main.rusk",
+        "tests/cases/ordered_extrema/main.rusk",
+        "tests/cases/extrema_values/main.rusk",
+        "tests/cases/integer_extrema_division/main.rusk"
       ]
     },
     ">?=": {
       "status": "partial",
-      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "note": "整数・Char・Str・入れ子の配列の順序とコピーを照合。ε は Bool の順序も持つ。変数・添字の更新文を検証。式としての更新は未移植。旧版の他の型と演算フックは未移植。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
-        "tests/cases/compound_assignment_errors/main.rusk"
+        "tests/cases/compound_assignment_errors/main.rusk",
+        "tests/cases/ordered_extrema/main.rusk",
+        "tests/cases/extrema_values/main.rusk",
+        "tests/cases/integer_extrema_division/main.rusk"
       ]
     },
     "-x": {
@@ -3224,12 +3248,53 @@
         "tests/cases/option_guards/main.rusk"
       ]
     },
+    "tests/e2e.rs::integer_division_matches_floor_identity_for_all_small_sign_combinations": {
+      "status": "equivalent",
+      "note": "原例の被除数 -12..=12、除数 -7..=7（ゼロを除く）を含む600組で床除算と剰余を Python の divmod と照合。",
+      "tests": [
+        "tests/cases/integer_extrema_division/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/e2e.rs::integer_floor_division_and_boundaries": {
+      "status": "equivalent",
+      "note": "全符号の -7/3 と 7/-3、整数の両端、Int 最小値 % -1 を出力し期待値と照合。",
+      "tests": [
+        "tests/cases/arithmetic/main.rusk",
+        "tests/cases/arithmetic/default.out",
+        "tests/run.sh"
+      ]
+    },
+    "tests/e2e.rs::runtime_errors_have_source_locations": {
+      "status": "equivalent",
+      "note": "加減乗算・符号反転・除算のオーバーフローとゼロ除算・剰余を実行し、非ゼロ終了と演算子位置を照合。",
+      "tests": [
+        "tests/cases/arithmetic_errors/main.rusk",
+        "tests/run.sh"
+      ]
+    },
     "tests/enums.rs::if_let_bindings_are_cleaned_up_within_the_branch": {
       "status": "migration",
       "note": "ラベル付き脱出後の値を検証。束縛を更新すると共有する旧版では 4, 4、コピーする ε では 3, 3 を出力。",
       "tests": [
         "tests/cases/pattern_scope_migration/main.rusk",
         "tests/cases/pattern_scope_migration/v0.1/default.out",
+        "tests/verify.py"
+      ]
+    },
+    "tests/minmax.rs::integer_results_match_an_independent_oracle": {
+      "status": "equivalent",
+      "note": "原例と同じ -12..=12 の625組で最小・最大と2つの条件付き更新を Python の整列結果と照合。",
+      "tests": [
+        "tests/cases/integer_extrema_division/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/minmax.rs::ordered_strings_characters_tuples_and_vectors_return_independent_copies": {
+      "status": "partial",
+      "note": "原例の文字列・文字・Vec の選択、コピー後の変更、文字添字の更新を比較。タプルは未移植。",
+      "tests": [
+        "tests/cases/ordered_extrema/main.rusk",
         "tests/verify.py"
       ]
     },
