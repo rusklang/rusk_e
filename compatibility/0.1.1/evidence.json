@@ -8238,6 +8238,38 @@
         "tests/cases/group_potentials/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "tests/library_migration.rs::aggregate_assignments_use_independent_declarations_and_preserve_identity": {
+      "status": "partial",
+      "note": "ユーザー定義の native lowering が組み込み標準ライブラリ専用として拒否され、固定テストのコンパイル成功の期待と食い違う。 パッケージの互換経路と固定版で同じアサーション位置・診断を確認。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/library_migration.rs::derived_assignment_keeps_unknown_effects_and_propagates_copy_failures": {
+      "status": "partial",
+      "note": "noescape / readonly を含む代入例のコンパイル失敗を期待する固定テストで、コンパイルが成功する。 パッケージの互換経路と固定版で同じアサーション位置・診断を確認。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/metadata.rs::compact_cpp_discards_only_native_definitions_unneeded_after_lowering": {
+      "status": "partial",
+      "note": "通常設定は成功。最適化無効時に生成 C++ に最適化済みの checked_int の代入を期待する検査が失敗する。 パッケージの互換経路と固定版で同じアサーション位置・診断を確認。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/metadata.rs::compact_scalar_expressions_preserve_boxed_results_and_release_points": {
+      "status": "partial",
+      "note": "通常設定は成功。最適化無効時に生成 C++ に Sc<RkI>(RkI(4)) を期待する検査が失敗する。 パッケージの互換経路と固定版で同じアサーション位置・診断を確認。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
     }
   }
 }

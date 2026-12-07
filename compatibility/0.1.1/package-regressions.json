@@ -1,0 +1,82 @@
+{
+  "candidate_sha256": "5c8f60f8b4d729f541e479c9d3ea2cdd89a61016e8930cd9cb9f6a53a09bb688",
+  "compilers": {
+    "rusk": {
+      "revision": "0152eb21e7fef449ae4f1f23185837022a4cec0d",
+      "sha256": "087a3cb1e3f1e4348695d2f1f33e5193f4162c699c0498efbd6ad65a7301b823",
+      "version": "rusk-epsilon 0.1.0"
+    },
+    "rusk-0.1": {
+      "revision": "053343c923d511be2cb94cc07d18a0c5c71cb151",
+      "sha256": "a964287e51c4f305342cf37ce62b99988fc24c82376bb924825f1ca33e218852",
+      "version": "rusk 0.1.1"
+    }
+  },
+  "results": {
+    "default": {
+      "total": 983,
+      "passed": 979,
+      "failed_with_same_pinned_diagnostic": 4
+    },
+    "no-opt": {
+      "total": 574,
+      "passed": 568,
+      "failed_with_same_pinned_diagnostic": 6
+    }
+  },
+  "baseline_failures": {
+    "tests/api.rs::library_reference_has_unique_stable_anchors_and_located_signatures": {
+      "default": {
+        "location": "tests/api.rs:175:9",
+        "message": "\"length: Int\" has no API description"
+      },
+      "no-opt": {
+        "location": "tests/api.rs:175:9",
+        "message": "\"length: Int\" has no API description"
+      }
+    },
+    "tests/documentation.rs::extended_library_examples_cover_permutations_and_multiset_removal": {
+      "default": {
+        "location": "tests/documentation.rs:16:5",
+        "message": "assertion `left == right` failed: update example coverage\n  left: 3\n right: 2"
+      },
+      "no-opt": {
+        "location": "tests/documentation.rs:16:5",
+        "message": "assertion `left == right` failed: update example coverage\n  left: 3\n right: 2"
+      }
+    },
+    "tests/library_migration.rs::aggregate_assignments_use_independent_declarations_and_preserve_identity": {
+      "default": {
+        "location": "tests/support/mod.rs:70:9",
+        "message": "<fixture>/main.rusk:1:11: native lowering definitions are reserved for the embedded standard library"
+      },
+      "no-opt": {
+        "location": "tests/support/mod.rs:70:9",
+        "message": "<fixture>/main.rusk:1:11: native lowering definitions are reserved for the embedded standard library"
+      }
+    },
+    "tests/library_migration.rs::derived_assignment_keeps_unknown_effects_and_propagates_copy_failures": {
+      "default": {
+        "location": "tests/library_migration.rs:1200:9",
+        "message": "assertion failed: !out.status.success()"
+      },
+      "no-opt": {
+        "location": "tests/library_migration.rs:1200:9",
+        "message": "assertion failed: !out.status.success()"
+      }
+    },
+    "tests/metadata.rs::compact_cpp_discards_only_native_definitions_unneeded_after_lowering": {
+      "no-opt": {
+        "location": "tests/metadata.rs:140:5",
+        "message": "assertion failed: cpp.lines().any(|line|\n        line.starts_with(\"RkI v\") && line.contains(\"=checked_int(\"))"
+      }
+    },
+    "tests/metadata.rs::compact_scalar_expressions_preserve_boxed_results_and_release_points": {
+      "no-opt": {
+        "location": "tests/metadata.rs:181:5",
+        "message": "assertion failed: shortened.contains(\"Sc<RkI>(RkI(4))\")"
+      }
+    }
+  },
+  "unexpected_failures": {}
+}

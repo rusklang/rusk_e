@@ -26,18 +26,53 @@ def check_rust_log(log, expected):
             summary is not None and int(summary[1]) == len(expected))
 
 
+def failure_details(log):
+    details = {}
+    sections = re.split(r"^---- (\S+) stdout ----$", log, flags=re.M)
+    for name, output in zip(sections[1::2], sections[2::2]):
+        panic = re.search(rf"^thread '{re.escape(name)}'(?: \(\d+\))? panicked at ([^\n]+):\n(.*?)(?=^note: run with |^failures:|\Z)",
+                          output, re.M | re.S)
+        if panic:
+            # The upstream fixture runner allocates a fresh directory for each execution.
+            message = re.sub(r"/tmp/rusk-test-\d+-\d+-\d+/", "<fixture>/", panic[2].strip())
+            details[name] = {"location": panic[1], "message": message}
+    return details
+
+
 def record_cases(report, suite, mode, names, output):
     label = f"{Path(suite).stem}-{mode}"
     log = (output / (label + ".log")).read_text()
     actual = dict(re.findall(r"^test (\S+) \.\.\. (ok|FAILED)$", log, re.M))
     baseline = output / (label + "-baseline.log")
-    original = dict(re.findall(r"^test (\S+) \.\.\. (ok|FAILED)$", baseline.read_text(), re.M)) if baseline.exists() else {}
+    original_log = baseline.read_text() if baseline.exists() else ""
+    original = dict(re.findall(r"^test (\S+) \.\.\. (ok|FAILED)$", original_log, re.M))
+    errors, reference_errors = failure_details(log), failure_details(original_log)
     for name in names:
         status = actual.get(name, "missing")
         entry = {"status": status}
         if status == "FAILED" and name in original:
             entry["direct_0.1.1"] = original[name]
+            if name in errors:
+                entry["failure"] = errors[name]
+                entry["same_failure"] = errors[name] == reference_errors.get(name)
         report.setdefault(f"{suite}::{name}", {})[mode] = entry
+
+
+def summarize(report):
+    results, repeated, unexpected = {}, {}, {}
+    for case, modes in sorted(report["cases"].items()):
+        for mode, entry in modes.items():
+            counts = results.setdefault(mode, {"total": 0, "passed": 0, "failed_with_same_pinned_diagnostic": 0})
+            counts["total"] += 1
+            if entry["status"] == "ok":
+                counts["passed"] += 1
+            elif entry.get("same_failure"):
+                counts["failed_with_same_pinned_diagnostic"] += 1
+                repeated.setdefault(case, {})[mode] = entry["failure"]
+            else:
+                unexpected.setdefault(case, {})[mode] = entry
+    return {"candidate_sha256": report["candidate_sha256"], "compilers": report["compilers"],
+            "results": results, "baseline_failures": repeated, "unexpected_failures": unexpected}
 
 
 def run_rust(binary, suite, names, mode, threads, output, source, env, resume):
@@ -152,6 +187,10 @@ def verify(reference, archive, reports, threads, resume):
         pending = work / "results.json"
         pending.write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
         pending.replace(result_file)
+        summary_file = output / "summary.json"
+        pending = work / "summary.json"
+        pending.write_text(json.dumps(summarize(report), ensure_ascii=False, indent=2) + "\n")
+        pending.replace(summary_file)
         if failed:
             raise ValueError(f"regression failures: {', '.join(failed)}; logs in {output}")
         print(f"{sum(map(len, expected.values()))} pinned tests passed for {checksum}; logs in {output}")

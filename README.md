@@ -319,6 +319,8 @@ python3 tools/candidate.py ../rusk/target/rusk_c
 python3 -B tests/legacy_package.py /path/to/rusk-c-0.1.1 /path/to/candidate.tar.gz --resume
 ```
 
+`legacy_package.py` は配布物の SHA-256 ごとに `results.json`（各テスト）と `summary.json`（件数と失敗内容）を保存します。失敗は固定版の直接実行で再検査し、アサーションの位置とメッセージを照合します。固定版でも同じ失敗がある場合を含め、終了コードには失敗を反映します。最初の全件実行の集計を `compatibility/0.1.1/package-regressions.json` に収録しています。通常設定は979/983件、最適化無効の追加検査は568/574件が成功し、失敗した全件で固定版の診断と一致しました。
+
 ログは `target/legacy-regressions/<アーカイブのSHA-256>/` にあります。`--resume` は同じアーカイブで全件の成功を確認できるスイートを再利用します。 全スイートの終了後、同じ場所の `results.json` に個別ケースの成否と失敗ケースの固定版での結果を記録します。
 
 ## テスト
