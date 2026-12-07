@@ -1074,8 +1074,40 @@ mod tests {
     fn validates_integer_parameters_and_specialization_identity() {
         let path = Path::new("constants.rusk");
         for (source, message) in [
-            ("struct X<N: Bool> {}", "constant parameter requires Int"),
+            (
+                "struct X<N: Str> {}",
+                "constant parameter requires Int or Bool",
+            ),
             ("fn f<N: Int, N>() {}", "duplicate type parameter"),
+            (
+                "fn f<N: Bool>(N:Int) {}",
+                "conflicts with a constant parameter",
+            ),
+            (
+                "struct X<B: Bool> {} type Bad = X<1>;",
+                "expected a boolean constant argument",
+            ),
+            (
+                "struct X<N: Int> {} type Bad = X<true>;",
+                "expected an integer constant argument",
+            ),
+            (
+                "struct X<B: Bool> {} fn f<N:Int>(x:X<N>) {}",
+                "expected a boolean constant argument",
+            ),
+            (
+                "struct X<B:Bool>{} let x=X::<1>();",
+                "argument kind mismatch",
+            ),
+            ("fn f<B:Bool>() {} f::<0>();", "no matching specialization"),
+            (
+                "fn f<B:Bool>() { B = false; } f::<true>();",
+                "undefined variable",
+            ),
+            (
+                "struct X<B:Bool>{} let x=X::<true>(); x=X::<false>();",
+                "cannot assign X<false>",
+            ),
             ("struct X<N: Int> { x: N; }", "expected a type"),
             (
                 "struct X<N: Int> {} type Bad = X<Int>;",

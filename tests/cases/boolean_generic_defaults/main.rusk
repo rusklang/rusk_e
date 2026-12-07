@@ -1,0 +1,14 @@
+struct Switch<B: Bool, N: Int, T> { value: T; }
+type On = Switch<true, 3, Str>;
+fn state<B: Bool, N: Int, T>(s: Switch<B, N, T>, *, enabled: Bool = B) -> (Bool, Int, T) {
+    return (enabled, N, s.value);
+}
+fn relay<B: Bool>(value: Str) -> Switch<B, 3, Str> {
+    return Switch::<B, 3, Str> { value: value };
+}
+fn which(s: Switch<true, 3, Str>) -> Int { return 1; }
+fn which(s: Switch<false, 3, Str>) -> Int { return 0; }
+let yes: On = relay::<true>("hello");
+let no = relay::<false>("bye");
+wt yes.state(), no.state(enabled: true);
+wt which(yes), which(no), no.state();

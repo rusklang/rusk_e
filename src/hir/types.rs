@@ -13,16 +13,44 @@ pub(crate) struct RecordType {
     pub(crate) id: usize,
     pub(crate) name: String,
     pub(crate) position: crate::source::Position,
-    pub(crate) integer_parameters: Vec<bool>,
+    pub(crate) parameter_kinds: Vec<Option<ConstantKind>>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+pub(crate) enum ConstantKind {
+    Int,
+    Bool,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+pub(crate) enum Constant {
+    Int(i64),
+    Bool(bool),
+}
+
+impl Constant {
+    pub(crate) fn kind(self) -> ConstantKind {
+        match self {
+            Self::Int(_) => ConstantKind::Int,
+            Self::Bool(_) => ConstantKind::Bool,
+        }
+    }
 }
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub(crate) enum GenericArgument {
     Type(Type),
-    Integer(i64),
+    Constant(Constant),
 }
 
 impl GenericArgument {
+    pub(crate) fn constant_kind(&self) -> Option<ConstantKind> {
+        match self {
+            Self::Type(_) => None,
+            Self::Constant(value) => Some(value.kind()),
+        }
+    }
+
     pub(crate) fn ty(&self) -> Option<&Type> {
         if let Self::Type(ty) = self {
             Some(ty)
@@ -36,7 +64,8 @@ impl fmt::Debug for GenericArgument {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Type(ty) => ty.fmt(f),
-            Self::Integer(n) => n.fmt(f),
+            Self::Constant(Constant::Int(n)) => n.fmt(f),
+            Self::Constant(Constant::Bool(b)) => b.fmt(f),
         }
     }
 }

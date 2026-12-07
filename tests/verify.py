@@ -692,6 +692,7 @@ def compare_regressions(rusk, work, reference_root):
         "vector_comparison_lifetime": "tests/fixtures/runtime/vector_comparison_lifetime.rusk",
         "hash_collection_operations": "tests/fixtures/runtime/hash_collection_operations.rusk",
         "hash_collection_iterators": "tests/fixtures/runtime/hash_collection_iterators.rusk",
+        "boolean_generic_tags": "examples/language/value_arguments.rusk",
         "block_control": "tests/fixtures/language/control_flow.rusk",
         "coalesce_payloads": "tests/fixtures/runtime/coalesce_protocols.rusk",
     }
@@ -700,7 +701,7 @@ def compare_regressions(rusk, work, reference_root):
                  "callback_heap", "assignment_values", "update_hooks", "typed_updates", "minmax_precedence", "minmax_updates", "minmax_payloads", "minmax_evaluation", "block_values", "block_exits", "block_value_control", "unit_values", "iterator_adapters", "iterator_callbacks", "iterator_collections", "iterator_errors", "iterator_states", "stepped_adapters", "callback_order", "key_sort_lifetime", "selection_numeric", "range_values", "range_errors", "hash_protocol", "callback_scan", "callback_errors", "rerooting_states", "record_operators", "counter_mex", "mex_updates", "ordered_set", "multiset", "slices", "slice_errors", "container_sequences", "modint", "group_potentials", "integer_parameters", "modular_operations", "modular_errors", "int128", "int128_checked", "shortest_paths", "tree_queries", "congruences", "spanning_forest", "lazy_segment_tree", "persistent_segment_tree", "algorithms_and_structures", "persistent_versions", "persistent_errors", "packed_segment_tree", "lazy_range_updates", "segment_tree_errors", "fixed_array", "packed_bits", "sequence_errors", "bigint_arithmetic", "bigint_values", "bigint_io", "scalar_conversions", "bigint_errors", "float_values", "float_powers", "numeric_operator_types", "concat_copy", "caller_locations", "compiler_metadata", "float_tokens", "float_decimal", "float_errors", "wide_values",
                  "ordered_dictionary", "ordered_operations", "hash_operations", "hash_collisions", "hash_updates",
                  "mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "io_integer_edge", "read_existing", "block_control",
-                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "match", "or_patterns", "ordering", "truth_operators", "truth_input", "operator_examples", "tuple_total_order", "tuple_field_order", "order_hook_counts", "enum_tags", "union_find", "rollback_union_find", "rollback_history_copy", "prime_sieve_api", "graph_api", "graph_input", "graph_input_errors", "graph_partitions", "tree_api", "tree_errors", "tree_input", "tuple_iteration_copy", "tuple_binding_copy", "tuple_assignments", "custom_tuple_readers", "tuple_input_errors", "potential_union_find", "value_arrays", "type_aliases", "ref_migration", "rebind_slots", "ordered_extrema", "integer_extrema_division", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "coalesce_protocols", "coalesce_payloads", "generic_records", "generic_record_tags", "generic_record_layouts", "range_sum_trees", "range_sum_queries", "range_sum_tree_errors", "rectangle_snapshots", "rectangle_updates", "rectangle_errors", "rectangle_fields", "compress_api", "compress_order", "compress_errors", "compress_queries", "deque_api", "deque_operations", "deque_errors", "deque_versions", "contest_tables", "coalesce_hook_error", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "named_arguments", "named_overloads", "named_standard_arguments", "named_input", "graph_input_rebinding", "named_enumerate", "generic_functions", "generic_order", "permutation", "permutation_cursor", "permutation_cursor_state", "permutation_cursor_errors", "permutation_rows", "iterator_protocol", "scalar_math"):
+                 "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "boolean_type_arguments", "boolean_generic_defaults", "boolean_generic_tags", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "match", "or_patterns", "ordering", "truth_operators", "truth_input", "operator_examples", "tuple_total_order", "tuple_field_order", "order_hook_counts", "enum_tags", "union_find", "rollback_union_find", "rollback_history_copy", "prime_sieve_api", "graph_api", "graph_input", "graph_input_errors", "graph_partitions", "tree_api", "tree_errors", "tree_input", "tuple_iteration_copy", "tuple_binding_copy", "tuple_assignments", "custom_tuple_readers", "tuple_input_errors", "potential_union_find", "value_arrays", "type_aliases", "ref_migration", "rebind_slots", "ordered_extrema", "integer_extrema_division", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "coalesce_protocols", "coalesce_payloads", "generic_records", "generic_record_tags", "generic_record_layouts", "range_sum_trees", "range_sum_queries", "range_sum_tree_errors", "rectangle_snapshots", "rectangle_updates", "rectangle_errors", "rectangle_fields", "compress_api", "compress_order", "compress_errors", "compress_queries", "deque_api", "deque_operations", "deque_errors", "deque_versions", "contest_tables", "coalesce_hook_error", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "named_arguments", "named_overloads", "named_standard_arguments", "named_input", "graph_input_rebinding", "named_enumerate", "generic_functions", "generic_order", "permutation", "permutation_cursor", "permutation_cursor_state", "permutation_cursor_errors", "permutation_rows", "iterator_protocol", "scalar_math"):
         group = CASES / name
         source = group / "main.rusk"
         original = reference_root / pinned[name] if name in pinned else source.resolve()
@@ -841,6 +842,27 @@ def compare_ordering_diagnostics(rusk, work, reference_root):
                     or reason not in result.stderr or artifact.exists()):
                 raise RuntimeError(f"{compiler}: expected located {reason!r} for {case}: {result.stderr}")
     print(f"ordering: {len(cases)} invalid programs rejected at their source by both compilers", flush=True)
+
+
+def compare_value_argument_diagnostics(rusk, work, reference_root):
+    suite = (reference_root / "tests/value_arguments.rs").read_text()
+    body = suite.split("fn invalid_value_arguments_and_writes_fail_before_cpp()", 1)[1].split("] {", 1)[0]
+    cases = re.findall(r'^\s*"([^"]+)",$', body, re.M)
+    if len(cases) != 9:
+        raise RuntimeError("unexpected pinned value-argument diagnostic corpus")
+    source = work / "value-argument.rusk"
+    for program in cases:
+        native = program.replace(":=", "=").replace("let x:S<9223372036854775808>;", "type Bad=S<9223372036854775808>;")
+        for compiler, mode, text, extension in [
+            (reference_root / "target/release/rusk", "compile", program, ".cpp"),
+            (rusk, "transpile", native, ".ll"),
+        ]:
+            source.write_text(text)
+            output = source.with_suffix(extension)
+            result = subprocess.run([compiler, mode, source, "-o", output], capture_output=True, text=True, timeout=30)
+            if result.returncode != 1 or f"{source}:1:" not in result.stderr or output.exists():
+                raise RuntimeError(f"{compiler}: expected a located diagnostic for {text}: {result.stderr}")
+    print("value arguments: 9 invalid programs rejected by both compilers", flush=True)
 
 
 def compare_type_alias_errors(rusk, work, reference_root):
@@ -1077,6 +1099,7 @@ def main():
             compare_regressions(rusk, work, reference)
             compare_ambiguous_calls(rusk, work, reference)
             compare_named_call_diagnostics(rusk, work, reference)
+            compare_value_argument_diagnostics(rusk, work, reference)
             compare_type_alias_errors(rusk, work, reference)
             compare_tuple_diagnostics(rusk, work, reference)
             compare_ordering_diagnostics(rusk, work, reference)

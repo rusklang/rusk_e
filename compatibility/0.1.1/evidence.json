@@ -12448,6 +12448,15 @@
         "tests/cases/named_input/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "docs/reference/functions.md:92": {
+      "status": "partial",
+      "note": "関数・構造体の Int/Bool 値引数を別種の引数として照合。型推論、転送、既定値、オーバーロードを検証。列挙型の値引数と旧版の extern は別途扱う。",
+      "tests": [
+        "tests/cases/boolean_type_arguments/main.rusk",
+        "tests/cases/boolean_generic_tags/main.rusk",
+        "tests/cases/boolean_generic_defaults/main.rusk"
+      ]
     }
   },
   "regressions": {
@@ -13570,6 +13579,28 @@
       "note": "関数値とメソッドの開始位置、既定値と位置指定を照合。旧版の C++ テンプレートを同じ型の Rusk 関数に移植。",
       "tests": [
         "tests/cases/named_enumerate/main.rusk"
+      ]
+    },
+    "tests/value_arguments.rs::invalid_value_arguments_and_writes_fail_before_cpp": {
+      "status": "migration",
+      "note": "全9件で両版がソース位置を報告し、生成物を残さない。型注釈だけの範囲外検査には 0.2 の型別名を使う。",
+      "tests": [
+        "tests/verify.py",
+        "src/compiler.rs"
+      ]
+    },
+    "tests/value_arguments.rs::modular_operations_and_empty_value_tags_compose_with_automatic_operations": {
+      "status": "equivalent",
+      "note": "固定版の実行例で剰余、演算子、値引数の推論、空の Bool タグを検証。",
+      "tests": [
+        "tests/cases/boolean_generic_tags/main.rusk"
+      ]
+    },
+    "tests/value_arguments.rs::values_distinguish_nominal_types_infer_and_forward_to_specializations": {
+      "status": "partial",
+      "note": "整数と真偽の値引数を区別し、転送・推論と実行結果を照合。列挙型 Flag は構造体と Option で移植。",
+      "tests": [
+        "tests/cases/boolean_type_arguments/main.rusk"
       ]
     }
   }

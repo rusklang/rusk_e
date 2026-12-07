@@ -254,7 +254,7 @@ pub(super) fn lower_functions<'ast>(
                         p.name.text.as_str(),
                         match t {
                             GenericArgument::Type(t) => TypeBinding::Parameter(t.clone()),
-                            GenericArgument::Integer(n) => TypeBinding::Integer(*n),
+                            GenericArgument::Constant(value) => TypeBinding::Constant(*value),
                         },
                     )
                 }),

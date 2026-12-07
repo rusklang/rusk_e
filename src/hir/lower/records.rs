@@ -20,13 +20,13 @@ pub(super) fn record_type(
     };
     match binding {
         TypeBinding::RecordTemplate(definition)
-            if definition.integer_parameters.len() == arguments.len() =>
+            if definition.parameter_kinds.len() == arguments.len() =>
         {
             if !definition
-                .integer_parameters
+                .parameter_kinds
                 .iter()
                 .zip(arguments)
-                .all(|(integer, arg)| *integer == matches!(arg, GenericArgument::Integer(_)))
+                .all(|(kind, arg)| *kind == arg.constant_kind())
             {
                 return Err(error(
                     context.sources,
@@ -45,7 +45,7 @@ pub(super) fn record_type(
             format!(
                 "type '{}' expects {} type arguments",
                 name.text,
-                definition.integer_parameters.len()
+                definition.parameter_kinds.len()
             ),
         )),
         _ if matches!(binding.ty(), Some(Type::Record { .. })) && arguments.is_empty() => {

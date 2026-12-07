@@ -32,7 +32,7 @@ Bindings: TypedBinding { ',' TypedBinding };
 TypedBinding: [ RefKeyword ] Identifier@name TypeColon TypeName@ty;
 TypeColon: ':';
 TypeArrow: '->';
-TypeName: NamedType | TupleType | NumberLiteral | NegativePattern;
+TypeName: NamedType | TupleType | NumberLiteral | NegativePattern | TrueLiteral | FalseLiteral;
 NamedType: Identifier [ TypeOpen TypeList TypeClose ];
 TypeList: TypeName { ListComma TypeName };
 TupleType: '(' TypeName ListComma TypeList ')';

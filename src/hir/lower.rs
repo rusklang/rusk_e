@@ -895,10 +895,13 @@ fn lower_expected(
         ),
         ast::Expression::Name(name) => {
             if !bindings.contains_key(name.text.as_str())
-                && let Some(generics::TypeBinding::Integer(n)) =
+                && let Some(generics::TypeBinding::Constant(value)) =
                     context.types.get(name.text.as_str())
             {
-                return Ok(Value::Int(*n));
+                return Ok(match value {
+                    super::types::Constant::Int(n) => Value::Int(*n),
+                    super::types::Constant::Bool(b) => Value::Bool(*b),
+                });
             }
             if !bindings.contains_key(name.text.as_str())
                 && let Some(declaration) = context.signatures.named(name).next()

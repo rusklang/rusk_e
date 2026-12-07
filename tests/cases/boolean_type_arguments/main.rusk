@@ -1,0 +1,13 @@
+struct Residue<M:Int>{value:Int;}
+fn residue<M:Int>(value:Int)->Residue<M>{return Residue::<M>{value:value%M};}
+fn modulus<M:Int>(value:Residue<M>)->Int{return M;}
+fn forward<M:Int>(value:Int)->Residue<M>{return residue::<M>(value);}
+struct Flag<B:Bool>{value:Option<Int>;}
+fn enabled<B:Bool>(flag:Flag<B>)->Bool{return B;}
+fn repeated<N:Int>(value:Int)->Vec<Int>{return [value;N];}
+let a=forward::<7>(10);
+let b:Residue<07>=residue::<7>(5);
+wt a.value,b.value,modulus(a),modulus(b),repeated::<3>(4);
+let yes=Flag::<true>{value:Some(1)};
+let no=Flag::<false>{value:None};
+wt enabled(yes),enabled(no),yes==copy(yes);

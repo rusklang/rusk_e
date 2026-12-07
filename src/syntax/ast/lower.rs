@@ -786,6 +786,14 @@ impl Lowering<'_, '_> {
                 .collect::<Vec<_>>()
         };
         let ty = match name {
+            CstTypeName::TrueLiteral(node) => TypeName {
+                name: self.lexeme(&node.true_literal.true_literal),
+                arguments: Vec::new(),
+            },
+            CstTypeName::FalseLiteral(node) => TypeName {
+                name: self.lexeme(&node.false_literal.false_literal),
+                arguments: Vec::new(),
+            },
             CstTypeName::NumberLiteral(node) => TypeName {
                 name: self.lexeme(&node.number_literal.number_literal),
                 arguments: Vec::new(),

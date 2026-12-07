@@ -34,8 +34,9 @@ pub(super) fn scope<'ast>(
         match &declaration.definition {
             ast::TypeDefinition::Record { parameters, fields } => {
                 let mut seen = HashSet::new();
+                let mut parameter_kinds = Vec::new();
                 for parameter in parameters {
-                    super::generics::validate_parameter(parameter, sources)?;
+                    parameter_kinds.push(super::generics::parameter_kind(parameter, sources)?);
                     if !seen.insert(&parameter.name.text) {
                         return Err(error(
                             sources,
@@ -50,7 +51,7 @@ pub(super) fn scope<'ast>(
                     access: declaration.access,
                     id,
                     name: name.into(),
-                    integer_parameters: parameters.iter().map(|p| p.kind.is_some()).collect(),
+                    parameter_kinds,
                     position: declaration.name.position,
                 });
                 let binding = if parameters.is_empty() {

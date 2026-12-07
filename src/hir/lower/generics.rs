@@ -1,5 +1,5 @@
 use super::error;
-use crate::hir::types::GenericArgument;
+use crate::hir::types::{Constant, ConstantKind, GenericArgument};
 use crate::{
     hir::{Type, Value, types::RecordType},
     source::SourceFiles,
@@ -17,21 +17,21 @@ pub(super) enum TypeBinding {
     Declared(Type),
     RecordTemplate(Rc<RecordType>),
     Parameter(Type),
-    Integer(i64),
+    Constant(Constant),
 }
 
 impl TypeBinding {
     pub(super) fn ty(&self) -> Option<&Type> {
         match self {
             Self::Declared(ty) | Self::Parameter(ty) => Some(ty),
-            Self::RecordTemplate(_) | Self::Integer(_) => None,
+            Self::RecordTemplate(_) | Self::Constant(_) => None,
         }
     }
 
     pub(super) fn parameter(&self) -> Option<&Type> {
         match self {
             Self::Parameter(ty) => Some(ty),
-            Self::Declared(_) | Self::RecordTemplate(_) | Self::Integer(_) => None,
+            Self::Declared(_) | Self::RecordTemplate(_) | Self::Constant(_) => None,
         }
     }
 }
@@ -64,7 +64,7 @@ pub(super) fn resolve_argument(
     sources: &SourceFiles,
 ) -> Result<GenericArgument, String> {
     if let Some(n) = constant(arg, bindings, sources)? {
-        return Ok(GenericArgument::Integer(n));
+        return Ok(GenericArgument::Constant(n));
     }
     resolve_type(arg, bindings, sources).map(GenericArgument::Type)
 }
@@ -73,12 +73,15 @@ fn constant(
     arg: &ast::TypeName,
     bindings: &TypeBindings<'_>,
     sources: &SourceFiles,
-) -> Result<Option<i64>, String> {
+) -> Result<Option<Constant>, String> {
     if !arg.arguments.is_empty() {
         return Ok(None);
     }
-    if let Some(TypeBinding::Integer(n)) = bindings.get(arg.name.text.as_str()) {
+    if let Some(TypeBinding::Constant(n)) = bindings.get(arg.name.text.as_str()) {
         return Ok(Some(*n));
+    }
+    if let Ok(b) = arg.name.text.parse::<bool>() {
+        return Ok(Some(Constant::Bool(b)));
     }
     if arg
         .name
@@ -89,28 +92,34 @@ fn constant(
             .name
             .text
             .parse()
-            .map(Some)
+            .map(|n| Some(Constant::Int(n)))
             .map_err(|_| error(sources, &arg.name, "integer argument is out of range"));
     }
     Ok(None)
 }
 
-pub(super) fn validate_parameter(
+pub(super) fn parameter_kind(
     param: &ast::GenericParameter,
     sources: &SourceFiles,
-) -> Result<(), String> {
-    if let Some(kind) = &param.kind
-        && kind.text != "Int"
-    {
-        return Err(error(sources, kind, "constant parameter requires Int"));
+) -> Result<Option<ConstantKind>, String> {
+    match &param.kind {
+        None => Ok(None),
+        Some(kind) => match kind.text.as_str() {
+            "Int" => Ok(Some(ConstantKind::Int)),
+            "Bool" => Ok(Some(ConstantKind::Bool)),
+            _ => Err(error(
+                sources,
+                kind,
+                "constant parameter requires Int or Bool",
+            )),
+        },
     }
-    Ok(())
 }
 
 #[derive(Clone)]
 pub(in crate::hir) enum ArgumentPattern {
     Type(Pattern),
-    Integer(i64),
+    Constant(Constant),
     Parameter(usize),
 }
 
@@ -118,15 +127,15 @@ impl ArgumentPattern {
     fn substitute(&self, bindings: &[Option<GenericArgument>]) -> Option<GenericArgument> {
         match self {
             Self::Type(p) => p.substitute(bindings).map(GenericArgument::Type),
-            Self::Integer(n) => Some(GenericArgument::Integer(*n)),
+            Self::Constant(value) => Some(GenericArgument::Constant(*value)),
             Self::Parameter(i) => bindings[*i].clone(),
         }
     }
     fn infer(&self, value: &GenericArgument, bindings: &mut [Option<GenericArgument>]) -> bool {
         match (self, value) {
             (Self::Type(p), GenericArgument::Type(t)) => p.infer(t.clone(), bindings),
-            (Self::Integer(n), GenericArgument::Integer(m)) => n == m,
-            (Self::Parameter(i), GenericArgument::Integer(_)) => {
+            (Self::Constant(a), GenericArgument::Constant(b)) => a == b,
+            (Self::Parameter(i), GenericArgument::Constant(_)) => {
                 bindings[*i].get_or_insert_with(|| value.clone()) == value
             }
             _ => false,
@@ -227,7 +236,7 @@ impl Pattern {
                 return Err(error(
                     sources,
                     &ty.name,
-                    "expected a type, found an integer parameter",
+                    "expected a type, found a constant parameter",
                 ));
             }
             if !ty.arguments.is_empty() {
@@ -244,14 +253,14 @@ impl Pattern {
             _ => None,
         };
         if let Some(def) = &record {
-            if ty.arguments.len() != def.integer_parameters.len() {
+            if ty.arguments.len() != def.parameter_kinds.len() {
                 return Err(error(
                     sources,
                     &ty.name,
                     format!(
                         "type '{}' expects {} type arguments",
                         def.name,
-                        def.integer_parameters.len()
+                        def.parameter_kinds.len()
                     ),
                 ));
             }
@@ -270,18 +279,25 @@ impl Pattern {
                 .iter()
                 .enumerate()
                 .map(|(index, t)| {
-                    if record.as_ref().is_some_and(|r| r.integer_parameters[index]) {
+                    if let Some(kind) = record.as_ref().and_then(|r| r.parameter_kinds[index]) {
                         if let Some(i) = params.iter().position(|p| p.name.text == t.name.text) {
-                            if params[i].kind.is_some() && t.arguments.is_empty() {
+                            if parameter_kind(&params[i], sources)? == Some(kind)
+                                && t.arguments.is_empty()
+                            {
                                 return Ok(ArgumentPattern::Parameter(i));
                             }
-                        } else if let Some(n) = constant(t, aliases, sources)? {
-                            return Ok(ArgumentPattern::Integer(n));
+                        } else if let Some(value) = constant(t, aliases, sources)?
+                            && value.kind() == kind
+                        {
+                            return Ok(ArgumentPattern::Constant(value));
                         }
                         return Err(error(
                             sources,
                             &t.name,
-                            "expected an integer constant argument",
+                            match kind {
+                                ConstantKind::Int => "expected an integer constant argument",
+                                ConstantKind::Bool => "expected a boolean constant argument",
+                            },
                         ));
                     }
                     Self::parse(t, params, aliases, sources).map(ArgumentPattern::Type)
@@ -419,6 +435,7 @@ pub(super) struct Declaration<'ast> {
     pub(super) parameters: Vec<(Pattern, bool)>,
     pub(super) result: Option<Pattern>,
     pub(super) rank: usize,
+    kinds: Vec<Option<ConstantKind>>,
 }
 
 impl<'ast> Declaration<'ast> {
@@ -429,8 +446,9 @@ impl<'ast> Declaration<'ast> {
         sources: &SourceFiles,
     ) -> Result<Self, String> {
         let mut names = HashSet::new();
+        let mut kinds = Vec::new();
         for param in &function.type_parameters {
-            validate_parameter(param, sources)?;
+            kinds.push(parameter_kind(param, sources)?);
             if !names.insert(&param.name.text) {
                 return Err(error(
                     sources,
@@ -441,6 +459,17 @@ impl<'ast> Declaration<'ast> {
         }
         names.clear();
         for param in &function.parameters {
+            if function
+                .type_parameters
+                .iter()
+                .any(|p| p.kind.is_some() && p.name.text == param.name.text)
+            {
+                return Err(error(
+                    sources,
+                    &param.name,
+                    "parameter conflicts with a constant parameter",
+                ));
+            }
             if !names.insert(&param.name.text) {
                 return Err(error(
                     sources,
@@ -465,6 +494,7 @@ impl<'ast> Declaration<'ast> {
             function,
             index,
             rank,
+            kinds,
             parameters,
             result,
         })
@@ -516,11 +546,10 @@ impl<'ast> Declaration<'ast> {
             Some(vec![None; count])
         } else if explicit.len() == count
             && self
-                .function
-                .type_parameters
+                .kinds
                 .iter()
                 .zip(explicit)
-                .all(|(p, a)| p.kind.is_some() == matches!(a, GenericArgument::Integer(_)))
+                .all(|(kind, a)| *kind == a.constant_kind())
         {
             Some(explicit.iter().cloned().map(Some).collect())
         } else {
