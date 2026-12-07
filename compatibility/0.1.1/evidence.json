@@ -5979,6 +5979,402 @@
         "tests/cases/bigint_errors/main.rusk",
         "tests/cases/scalar_conversions/main.rusk"
       ]
+    },
+    "api-stdlib-0c344c83f10af021": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-15432d3725a038d3": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-1855fdf605f3e68d": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-1aa2de3f9249ad51": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-27fc8dccefdc3900": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-2f8a6040ea1032d7": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-31924118e32685e5": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-3afb065fde133efb": {
+      "status": "migration",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。代入は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-3d86286118e5ed6c": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-42930cf7c6551425": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-49e13b269f93d62e": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-4b6c30e1b6ed599b": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-4bb45eba30fac791": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-4df7374f45163c08": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-522c3a8ca66f27c8": {
+      "status": "migration",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。代入は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-53f6866ec26d87e9": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-589bb13c1800ec29": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-661ba012f18089e3": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-764d1d0f2d84d7b2": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-7f3abf72afe2e661": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-8bfca954a787c14d": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-925d39176b209c33": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-adb57a9e13f37c40": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-af4bcf35aa436e19": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-b12d0742834e0d67": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-b95c435661afe9d1": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-c2af58d59c55804f": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-d5c1adc6cc265d62": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-d84f52bcf9770c73": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-d8be9f2800ff6185": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-df47af0127132441": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-e7becf24a1f77547": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-eda65f7d779a3011": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-f64841be9b0d2ddf": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-f8c8dea89cf1b100": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-fd7ae7c0b04d0dd0": {
+      "status": "equivalent",
+      "note": "IEEE 754 binary64 で演算し、符号付きゼロ・NaN・無限大・最小の非正規化数・十進の丸めと範囲外診断を固定版と照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "verification": {
@@ -8988,12 +9384,15 @@
       ]
     },
     "docs/reference/types.md:35": {
-      "status": "partial",
-      "note": "符号付き128ビット整数のリテラル、算術、ビット演算、十進入出力、型付き配列とパターンを移植。Float との変換は残る。",
+      "status": "equivalent",
+      "note": "Float と Int128 の明示変換、IEEE の四則演算・十進入出力・固定小数点・パターン・エラー位置を移植。",
       "tests": [
-        "tests/cases/int128/main.rusk",
-        "tests/cases/int128_checked/main.rusk",
-        "tests/verify.py"
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py",
+        "tests/cases/int128/main.rusk"
       ]
     },
     "docs/library/extended.md:19": {
@@ -9004,6 +9403,42 @@
         "tests/cases/bigint_arithmetic/main.rusk",
         "tests/cases/bigint_errors/main.rusk",
         "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "docs/library/input-output.md:129": {
+      "status": "equivalent",
+      "note": "Float と Int128 の明示変換、IEEE の四則演算・十進入出力・固定小数点・パターン・エラー位置を移植。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py",
+        "tests/cases/int128/main.rusk"
+      ]
+    },
+    "docs/reference/operators.md:48": {
+      "status": "equivalent",
+      "note": "Float と Int128 の明示変換、IEEE の四則演算・十進入出力・固定小数点・パターン・エラー位置を移植。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py",
+        "tests/cases/int128/main.rusk"
+      ]
+    },
+    "docs/reference/types.md:48": {
+      "status": "equivalent",
+      "note": "Float と Int128 の明示変換、IEEE の四則演算・十進入出力・固定小数点・パターン・エラー位置を移植。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/float_tokens/main.rusk",
+        "tests/cases/float_decimal/main.rusk",
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py",
+        "tests/cases/int128/main.rusk"
       ]
     }
   },
@@ -9778,11 +10213,10 @@
       ]
     },
     "tests/numeric.rs::int128_literal_context_patterns_and_decimal_io": {
-      "status": "partial",
-      "note": "整数リテラル・十進表記・範囲検査を検証。Float との変換は残る。",
+      "status": "equivalent",
+      "note": "旧版回帰の入力・演算・出力を検証。LLVM -O0/-O2 と提出用 C++20 を固定版と照合。",
       "tests": [
         "tests/cases/int128/main.rusk",
-        "tests/cases/int128_checked/main.rusk",
         "tests/verify.py"
       ]
     },
@@ -9832,6 +10266,45 @@
       "tests": [
         "tests/cases/scalar_conversions/main.rusk",
         "tests/verify.py"
+      ]
+    },
+    "tests/numeric.rs::float_uses_ordinary_shared_values_and_ieee_arithmetic": {
+      "status": "migration",
+      "note": "旧版回帰の入力・演算・出力を検証。旧版の共有束縛と0.2の値コピーを、それぞれの期待出力で照合。",
+      "tests": [
+        "tests/cases/float_values/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/numeric.rs::int128_uses_checked_floor_arithmetic_and_shared_values": {
+      "status": "migration",
+      "note": "旧版回帰の入力・演算・出力を検証。旧版の共有束縛と0.2の値コピーを、それぞれの期待出力で照合。",
+      "tests": [
+        "tests/cases/wide_values/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/numeric.rs::float_tokens_patterns_and_input_round_trip": {
+      "status": "equivalent",
+      "note": "旧版回帰の入力・演算・出力を検証。LLVM -O0/-O2 と提出用 C++20 を固定版と照合。",
+      "tests": [
+        "tests/cases/float_tokens/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/numeric.rs::invalid_float_input_conversions_and_precision_report_locations": {
+      "status": "equivalent",
+      "note": "旧版回帰の入力・演算・出力を検証。LLVM -O0/-O2 と提出用 C++20 を固定版と照合。",
+      "tests": [
+        "tests/cases/float_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/numeric.rs::float_reports_bad_literals_and_missing_implicit_conversions": {
+      "status": "equivalent",
+      "note": "範囲外の浮動小数点リテラル、整数からの暗黙変換、整数と Float を混ぜた演算をソース位置付きで拒否。",
+      "tests": [
+        "src/compiler.rs"
       ]
     }
   }

@@ -18,6 +18,9 @@ impl RuntimeError {
             RuntimeError::CharacterOutOfRange(position) => {
                 position.diagnostic(sources, "character out of ASCII range")
             }
+            RuntimeError::FloatConversion(position, ty) => {
+                position.diagnostic(sources, format!("Float cannot be converted to {ty:?}"))
+            }
             RuntimeError::Int128Overflow(position) => {
                 position.diagnostic(sources, "Int128 overflow")
             }

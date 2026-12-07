@@ -13,6 +13,7 @@ impl Function {
                         Type::Function(_)
                             | Type::Int
                             | Type::Int128
+                            | Type::Float
                             | Type::Char
                             | Type::Bool
                             | Type::Enum(_)

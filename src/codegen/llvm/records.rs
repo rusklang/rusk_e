@@ -56,6 +56,8 @@ fn symbol(ty: Type) -> String {
 pub(super) fn equal(ty: Type, a: &str, b: &str) -> String {
     if ty.owned() {
         format!("call i1 @eq.{}(ptr {a}, ptr {b})", symbol(ty))
+    } else if ty == Type::Float {
+        format!("fcmp oeq double {a}, {b}")
     } else {
         format!("icmp eq {} {a}, {b}", llvm_type(ty))
     }

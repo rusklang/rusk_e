@@ -40,6 +40,7 @@ fn type_name(ty: Type) -> String {
         Type::Record(id) => format!("record_box<Record{id}>"),
         Type::Int => "i64".into(),
         Type::Int128 => "i128".into(),
+        Type::Float => "double".into(),
         Type::Char => "byte".into(),
         Type::Bool => "bool".into(),
         Type::Str => "str".into(),
@@ -124,6 +125,7 @@ fn emit_function(output: &mut String, name: &str, function: &Function, sources: 
 
 fn operand(value: Operand) -> String {
     match value {
+        Operand::Float(n) => format!("std::bit_cast<double>(std::uint64_t{{{}ULL}})", n.to_bits()),
         Operand::Int128(value) => {
             let bits = value as u128;
             format!(
@@ -170,6 +172,10 @@ fn binary(op: BinaryOp, left: Operand, right: Operand) -> String {
     let left = operand(left);
     let right = operand(right);
     let operator = match op {
+        BinaryOp::FloatAdd => "+",
+        BinaryOp::FloatSub => "-",
+        BinaryOp::FloatMul => "*",
+        BinaryOp::FloatDiv => "/",
         BinaryOp::Add => return format!("add({left}, {right})"),
         BinaryOp::Sub => return format!("sub({left}, {right})"),
         BinaryOp::UnsignedDiv => return format!("from_bits(bits({left}) / bits({right}))"),
@@ -280,7 +286,16 @@ fn emit_operation(output: &mut String, operation: &Operation, locals: &[Type]) {
                 operand(*right)
             )
         }
-        Operation::IntegerCast {
+        Operation::BitCast {
+            destination: LocalId(dst),
+            value,
+        } => writeln!(
+            output,
+            "    v{dst} = std::bit_cast<{}>({});",
+            type_name(locals[*dst]),
+            operand(*value)
+        ),
+        Operation::NumericCast {
             destination: LocalId(dst),
             value,
         } => writeln!(

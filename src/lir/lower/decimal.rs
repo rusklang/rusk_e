@@ -78,7 +78,7 @@ impl FunctionLowering<'_> {
             this.fail_if(bad_prefix, bad_prefix_error());
             this.fail_if(bad, invalid());
             let digit = if wide {
-                this.integer_cast(digit, width)
+                this.numeric_cast(digit, width)
             } else {
                 digit
             };

@@ -15,6 +15,7 @@ fn llvm_type(ty: Type) -> &'static str {
     match ty {
         Type::Int => "i64",
         Type::Int128 => "i128",
+        Type::Float => "double",
         Type::Char => "i8",
         Type::Bool => "i1",
         Type::Vector { .. } | Type::Str | Type::Record(_) => "ptr",
@@ -23,7 +24,7 @@ fn llvm_type(ty: Type) -> &'static str {
 
 fn sequence_width(ty: Type) -> usize {
     match ty.sequence_element() {
-        Some(Type::Int) => 8,
+        Some(Type::Float | Type::Int) => 8,
         Some(Type::Int128) => 16,
         Some(Type::Char | Type::Bool) => 1,
         Some(_) => size_of::<usize>(),
@@ -232,6 +233,7 @@ impl FunctionEmitter<'_, '_> {
         assert_eq!(value.ty(self.locals), expected, "operand type mismatch");
         match value {
             Operand::Int128(value) => value.to_string(),
+            Operand::Float(value) => format!("0x{:016X}", value.to_bits()),
             Operand::Int(value) => value.to_string(),
             Operand::Char(value) => value.to_string(),
             Operand::Bool(value) => value.to_string(),
@@ -398,6 +400,16 @@ impl FunctionEmitter<'_, '_> {
                     return;
                 }
                 let (instruction, input_type, output_type) = match op {
+                    BinaryOp::FloatAdd => ("fadd", ty, ty),
+                    BinaryOp::FloatSub => ("fsub", ty, ty),
+                    BinaryOp::FloatMul => ("fmul", ty, ty),
+                    BinaryOp::FloatDiv => ("fdiv", ty, ty),
+                    BinaryOp::Equal if ty == Type::Float => ("fcmp oeq", ty, Type::Bool),
+                    BinaryOp::NotEqual if ty == Type::Float => ("fcmp une", ty, Type::Bool),
+                    BinaryOp::LessThan if ty == Type::Float => ("fcmp olt", ty, Type::Bool),
+                    BinaryOp::LessEqual if ty == Type::Float => ("fcmp ole", ty, Type::Bool),
+                    BinaryOp::GreaterThan if ty == Type::Float => ("fcmp ogt", ty, Type::Bool),
+                    BinaryOp::GreaterEqual if ty == Type::Float => ("fcmp oge", ty, Type::Bool),
                     BinaryOp::Add => ("add", ty, ty),
                     BinaryOp::Sub => ("sub", ty, ty),
                     BinaryOp::UnsignedDiv => ("udiv", ty, ty),
@@ -479,13 +491,17 @@ impl FunctionEmitter<'_, '_> {
                 let flag = self.temporary(format_args!("extractvalue {{ {width}, i1 }} {pair}, 1"));
                 self.store(overflow, Type::Bool, &flag);
             }
-            Operation::IntegerCast { destination, value } => {
+            Operation::BitCast { destination, value }
+            | Operation::NumericCast { destination, value } => {
                 let from = value.ty(self.locals);
                 let to = self.locals[destination.0];
                 let instruction = match (from, to) {
+                    _ if matches!(operation, Operation::BitCast { .. }) => "bitcast",
+                    (Type::Float, Type::Int | Type::Int128) => "fptosi",
+                    (Type::Int | Type::Int128, Type::Float) => "sitofp",
                     (Type::Int, Type::Int128) => "sext",
                     (Type::Int128, Type::Int) => "trunc",
-                    _ => unreachable!("invalid integer width conversion"),
+                    _ => unreachable!("invalid scalar numeric conversion"),
                 };
                 let number = self.operand(value, from);
                 let result = self.temporary(format_args!(

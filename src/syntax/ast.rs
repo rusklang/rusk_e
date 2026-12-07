@@ -211,7 +211,7 @@ pub(crate) enum Expression {
         position: Position,
         elements: Vec<Expression>,
     },
-    Int(Lexeme),
+    Number(Lexeme),
     Char(Lexeme),
     Str(Lexeme),
     Bool {
@@ -291,7 +291,7 @@ pub(crate) enum Expression {
 impl Expression {
     pub(crate) fn position(&self) -> Position {
         match self {
-            Self::Int(token) | Self::Char(token) | Self::Str(token) | Self::Name(token) => {
+            Self::Number(token) | Self::Char(token) | Self::Str(token) | Self::Name(token) => {
                 token.position
             }
             Self::Lambda { position, .. }

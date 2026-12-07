@@ -758,6 +758,9 @@ fn truth(
             Type::Bool => return Ok(value),
             Type::Int => Value::Int(0),
             Type::Int128 => Value::Int128(0),
+            Type::Float => {
+                return Err(position.diagnostic(sources, "no truth conversion for Float"));
+            }
             Type::Char => Value::Char(0),
             Type::Vector(_) | Type::ValueArray(_) | Type::Option(_) | Type::Str => {
                 return Ok(Value::Compare {
@@ -795,7 +798,7 @@ fn lower_integer_op(op: ast::IntegerOp) -> IntegerOp {
     }
 }
 
-fn integer_literal(
+fn numeric_literal(
     token: &ast::Lexeme,
     minus: Option<&ast::Lexeme>,
     expected: Option<&Type>,
@@ -805,6 +808,25 @@ fn integer_literal(
     let digits = suffix.unwrap_or(&token.text);
     let sign = if minus.is_some() { "-" } else { "" };
     let text = format!("{sign}{digits}");
+    if digits.contains(['.', 'e', 'E']) {
+        let value = text.parse::<f64>().ok().filter(|n| n.is_finite());
+        let nonzero = digits
+            .split(['e', 'E'])
+            .next()
+            .unwrap()
+            .bytes()
+            .any(|b| matches!(b, b'1'..=b'9'));
+        return value
+            .filter(|n| *n != 0.0 || !nonzero)
+            .map(Value::Float)
+            .ok_or_else(|| {
+                error(
+                    sources,
+                    minus.unwrap_or(token),
+                    "Float literal out of range",
+                )
+            });
+    }
     if suffix.is_some() || expected == Some(&Type::Int128) {
         text.parse().map(Value::Int128).map_err(|_| {
             error(
@@ -829,7 +851,7 @@ fn tuple_index(
     expr: &ast::Expression,
     sources: &SourceFiles,
 ) -> Result<(usize, Type), String> {
-    let ast::Expression::Int(token) = expr else {
+    let ast::Expression::Number(token) = expr else {
         return Err(expr
             .position()
             .diagnostic(sources, "tuple index must be a nonnegative integer literal"));
@@ -931,7 +953,7 @@ fn lower_expected(
                 index,
             })
         }
-        ast::Expression::Int(token) => integer_literal(token, None, expected.as_ref(), sources),
+        ast::Expression::Number(token) => numeric_literal(token, None, expected.as_ref(), sources),
         ast::Expression::Char(token) => decode_char(&token.text)
             .map(Value::Char)
             .map_err(|message| error(sources, token, message)),
@@ -1212,9 +1234,9 @@ fn lower_expected(
             })
         }
         ast::Expression::Negate { operator, operand } => {
-            if let ast::Expression::Int(token) = operand.as_ref() {
+            if let ast::Expression::Number(token) = operand.as_ref() {
                 // Parse the sign together with the digits so Int::MIN is representable.
-                return integer_literal(token, Some(operator), expected.as_ref(), sources);
+                return numeric_literal(token, Some(operator), expected.as_ref(), sources);
             }
             let value = lower_expression(operand, bindings, locals, context)?;
             let ty = value.ty(locals);

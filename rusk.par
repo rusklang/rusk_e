@@ -27,7 +27,7 @@ Bindings: TypedBinding { ',' TypedBinding };
 TypedBinding: [ RefKeyword ] Identifier@name TypeColon TypeName@ty;
 TypeColon: ':';
 TypeArrow: '->';
-TypeName: NamedType | TupleType | IntLiteral | NegativePattern;
+TypeName: NamedType | TupleType | NumberLiteral | NegativePattern;
 NamedType: Identifier [ TypeOpen TypeList TypeClose ];
 TypeList: TypeName { ListComma TypeName };
 TupleType: '(' TypeName ListComma TypeList ')';
@@ -102,7 +102,7 @@ GroupedPattern: '(' Pattern [ PatternTail ] ')';
 PatternTail: ListComma Pattern { ListComma Pattern };
 NamedPattern: Identifier [ PayloadPattern ];
 PayloadPattern: '(' Pattern ')';
-NegativePattern: '-' IntLiteral;
+NegativePattern: '-' NumberLiteral;
 PatternGuard: [ IfKeyword Expression ];
 IfStatement: IfKeyword Condition@condition Block@then_block [ ElseClause ];
 ElseClause: ElseKeyword ElseBranch;
@@ -202,7 +202,7 @@ LogicalNot: '!' Unary;
 Negation: '-' Unary;
 UnaryPlus: '+' Unary;
 BitNot: '~' Unary;
-Literal: IntLiteral | CharLiteral | StringLiteral | TrueLiteral | FalseLiteral;
+Literal: NumberLiteral | CharLiteral | StringLiteral | TrueLiteral | FalseLiteral;
 Primary
     : Literal
     | VariantValue
@@ -266,7 +266,7 @@ ContinueKeyword: 'continue' ?= /[^A-Za-z0-9_]/;
 TrueLiteral: 'true' ?= /[^A-Za-z0-9_]/;
 FalseLiteral: 'false' ?= /[^A-Za-z0-9_]/;
 
-IntLiteral: /[0-9]+(?:i128)?/;
+NumberLiteral: /(?:[0-9]+\.[0-9]+(?:[eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+|[0-9]+(?:i128)?)/;
 CharLiteral: /'(\\.|[^'\\\r\n])'/;
 StringLiteral: /"(\\.|[^"\\\r\n])*"/;
 Identifier: /[A-Za-z_][A-Za-z0-9_]*/;

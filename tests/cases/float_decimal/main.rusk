@@ -1,0 +1,5 @@
+in n: Int;
+rep n {
+    in x: Float, digits: Int;
+    wt Str(x), format_fixed(x, digits), Float(Str(x)) == x;
+}

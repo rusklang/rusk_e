@@ -54,7 +54,7 @@ mod tests {
         let [syntax::ast::Statement::Write(values, _)] = ast.statements.as_slice() else {
             panic!("expected an output statement");
         };
-        let [syntax::ast::Expression::Int(token)] = values.as_slice() else {
+        let [syntax::ast::Expression::Number(token)] = values.as_slice() else {
             panic!("expected a Int literal output");
         };
         assert_eq!(token.text, "42");
@@ -989,6 +989,24 @@ mod tests {
         let compilation = load(source, path).unwrap();
         let program = hir::lower(&compilation.0.ast, &compilation.0.sources).unwrap();
         assert_eq!(program.functions.len(), 4);
+    }
+
+    #[test]
+    fn checks_float_literals_and_explicit_conversions() {
+        let path = Path::new("float.rusk");
+        for (source, message) in [
+            ("wt 1e400;", "Float literal out of range"),
+            ("wt 1e-400;", "Float literal out of range"),
+            ("let x:Float = 1;", "Float"),
+            ("wt 1.0 + 2;", "operand"),
+            ("wt 1.0 <=> 2.0;", "__cmp__"),
+        ] {
+            let diagnostic = transpile(source, path).unwrap_err();
+            assert!(
+                diagnostic.contains("float.rusk:1:") && diagnostic.contains(message),
+                "{source}: {diagnostic}"
+            );
+        }
     }
 
     #[test]

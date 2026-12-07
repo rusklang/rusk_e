@@ -5,6 +5,42 @@ use crate::{
 };
 
 impl FunctionLowering<'_> {
+    pub(super) fn checked_float_result(
+        &mut self,
+        pair: Operand,
+        ty: Type,
+        position: Position,
+    ) -> Operand {
+        let status = self.field_load(pair.into(), 1, Type::Int);
+        let invalid = self.binary(
+            crate::lir::BinaryOp::Equal,
+            status,
+            Operand::Int(1),
+            Type::Bool,
+        );
+        let message = if ty == Type::Float {
+            "invalid Float"
+        } else {
+            "Float precision must be in 0..1000 inclusive"
+        };
+        self.fail_if(
+            invalid,
+            RuntimeError::AssertionFailed(position, message.into()),
+        );
+        if ty == Type::Float {
+            let range = self.binary(
+                crate::lir::BinaryOp::Equal,
+                status,
+                Operand::Int(2),
+                Type::Bool,
+            );
+            self.fail_if(
+                range,
+                RuntimeError::AssertionFailed(position, "Float out of range".into()),
+            );
+        }
+        self.field_load(pair.into(), 0, ty)
+    }
     pub(super) fn read_value(
         &mut self,
         destination: LocalId,
@@ -13,6 +49,28 @@ impl FunctionLowering<'_> {
     ) {
         use crate::hir::Reader;
         match reader {
+            Reader::Float(parser) => {
+                let token = self.local(Type::Str);
+                self.read_text(
+                    token,
+                    position,
+                    false,
+                    RuntimeError::AssertionFailed(position, "invalid Float".into()),
+                );
+                let pair = self.local(self.storage.ty(&crate::hir::Type::Tuple(
+                    [crate::hir::Type::Float, crate::hir::Type::Int].into(),
+                )));
+                let function = crate::lir::FunctionId(parser.0);
+                let argument = self.value_argument(*parser, 0, Operand::Local(token));
+                self.operations.push(Operation::Call {
+                    function,
+                    arguments: vec![argument],
+                    destination: Some(pair),
+                });
+                let value = self.checked_float_result(Operand::Local(pair), Type::Float, position);
+                self.operations
+                    .push(Operation::Assign { destination, value });
+            }
             Reader::Token => match self.locals[destination.0] {
                 Type::Int => self.read_integer(destination, position),
                 Type::Int128 => {

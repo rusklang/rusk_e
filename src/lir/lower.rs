@@ -490,6 +490,23 @@ impl FunctionLowering<'_> {
                 Operand::Local(destination)
             }
             hir::Value::Int128(n) => Operand::Int128(*n),
+            hir::Value::Float(n) => Operand::Float(*n),
+            hir::Value::CheckedFloatResult {
+                value,
+                result,
+                position,
+            } => {
+                let pair = self.value(value);
+                self.checked_float_result(pair, self.storage.ty(result), *position)
+            }
+            hir::Value::FloatBits { value, result } => {
+                let value = self.value(value);
+                let ty = self.storage.ty(result);
+                let destination = self.local(ty);
+                self.operations
+                    .push(Operation::BitCast { destination, value });
+                Operand::Local(destination)
+            }
             hir::Value::Int(value) => Operand::Int(*value),
             hir::Value::CountBits(op, value) => {
                 let value = self.value(value);
@@ -651,16 +668,43 @@ impl FunctionLowering<'_> {
                         });
                         text
                     }
+                    (Type::Float, to @ (Type::Int | Type::Int128)) => {
+                        let limit = if to == Type::Int {
+                            2_f64.powi(63)
+                        } else {
+                            2_f64.powi(127)
+                        };
+                        let lower = self.binary(
+                            BinaryOp::GreaterEqual,
+                            value,
+                            Operand::Float(-limit),
+                            Type::Bool,
+                        );
+                        let upper = self.binary(
+                            BinaryOp::LessThan,
+                            value,
+                            Operand::Float(limit),
+                            Type::Bool,
+                        );
+                        let ok = self.binary(BinaryOp::BoolAnd, lower, upper, Type::Bool);
+                        let bad =
+                            self.binary(BinaryOp::Equal, ok, Operand::Bool(false), Type::Bool);
+                        self.fail_if(bad, RuntimeError::FloatConversion(*position, to));
+                        self.numeric_cast(value, to)
+                    }
+                    (Type::Int | Type::Int128, Type::Float) => {
+                        self.numeric_cast(value, Type::Float)
+                    }
                     (Type::Int128, Type::Int) => {
-                        let narrow = self.integer_cast(value, Type::Int);
-                        let restored = self.integer_cast(narrow, Type::Int128);
+                        let narrow = self.numeric_cast(value, Type::Int);
+                        let restored = self.numeric_cast(narrow, Type::Int128);
                         let invalid = self.binary(BinaryOp::NotEqual, value, restored, Type::Bool);
                         self.fail_if(invalid, RuntimeError::IntegerOverflow(*position));
                         narrow
                     }
                     (Type::Int | Type::Bool, Type::Int128) => {
                         let number = self.extend_to_int(value);
-                        self.integer_cast(number, Type::Int128)
+                        self.numeric_cast(number, Type::Int128)
                     }
                     (Type::Str, width @ (Type::Int | Type::Int128)) => {
                         self.parse_decimal(value, width, *position)
@@ -724,6 +768,20 @@ impl FunctionLowering<'_> {
         position: crate::source::Position,
     ) -> Operand {
         match op {
+            hir::IntegerOp::Add
+            | hir::IntegerOp::Subtract
+            | hir::IntegerOp::Multiply
+            | hir::IntegerOp::Divide
+                if left.ty(&self.locals) == Type::Float =>
+            {
+                let op = match op {
+                    hir::IntegerOp::Add => BinaryOp::FloatAdd,
+                    hir::IntegerOp::Subtract => BinaryOp::FloatSub,
+                    hir::IntegerOp::Multiply => BinaryOp::FloatMul,
+                    _ => BinaryOp::FloatDiv,
+                };
+                self.binary(op, left, right, Type::Float)
+            }
             hir::IntegerOp::Add if left.ty(&self.locals).sequence_element().is_some() => {
                 self.concatenate(left, right, position)
             }
@@ -794,6 +852,7 @@ impl FunctionLowering<'_> {
 
     fn write(&mut self, value: Operand) {
         match value {
+            Operand::Float(_) => unreachable!("custom writer resolved in HIR"),
             Operand::Int128(value) => self.write_text(&value.to_string()),
             Operand::Int(value) => self.write_text(&value.to_string()),
             Operand::Char(value) => self
@@ -806,7 +865,9 @@ impl FunctionLowering<'_> {
                     .operations
                     .push(Operation::Write(CharOperand::Local(local))),
                 Type::Bool => self.write_bool(value),
-                Type::Int128 | Type::Record(_) => unreachable!("custom writer resolved in HIR"),
+                Type::Float | Type::Int128 | Type::Record(_) => {
+                    unreachable!("custom writer resolved in HIR")
+                }
                 Type::Vector { .. } => self.write_vector(value),
                 Type::Str => self.write_string(value),
             },

@@ -1,0 +1,11 @@
+in a, b, c, d, e: Float;
+wt a, b, c, d, e;
+wt is_finite(a), is_inf(d), e < a, e <= a, e > a, e >= a;
+wt Float(Str(a)) == a, Float(Str(b)) == b, 1.0 / Float(Str(c));
+wt format_fixed(-a, 1000).len(), format_fixed(d, 3), format_fixed(c, 2);
+let pattern = match -1.0e0 {0.0 => 0, -1e0 => 1, _ => 2,};
+let zero = match -0.0 {0.0 => 1, _ => 0,};
+wt pattern, zero, [1.0, 2E+0], (Float(3), 4e0);
+let total = 0;
+for i in 0..3 {total += i;}
+wt total, Int(-9.223372036854776e18), try_read::<Float>().is_none();

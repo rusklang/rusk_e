@@ -26,10 +26,10 @@ impl FunctionLowering<'_> {
         Operand::Local(destination)
     }
 
-    pub(super) fn integer_cast(&mut self, value: Operand, ty: Type) -> Operand {
+    pub(super) fn numeric_cast(&mut self, value: Operand, ty: Type) -> Operand {
         let destination = self.local(ty);
         self.operations
-            .push(Operation::IntegerCast { destination, value });
+            .push(Operation::NumericCast { destination, value });
         Operand::Local(destination)
     }
 
@@ -70,7 +70,7 @@ impl FunctionLowering<'_> {
         let right_count = self.select_value(oversized, mask, in_range);
         let count = |this: &mut Self, n| {
             if ty == Type::Int128 {
-                this.integer_cast(n, ty)
+                this.numeric_cast(n, ty)
             } else {
                 n
             }

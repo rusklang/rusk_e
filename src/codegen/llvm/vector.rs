@@ -97,7 +97,13 @@ pub(super) fn emit(ir: &mut String) {
         "  ret ptr null\n",
         "}\n",
     ));
-    for (ty, width) in [("i1", 1), ("i8", 1), ("i64", 8), ("i128", 16)] {
+    for (ty, width) in [
+        ("i1", 1),
+        ("i8", 1),
+        ("i64", 8),
+        ("i128", 16),
+        ("double", 8),
+    ] {
         writeln!(
             ir,
             "define internal i1 @rusk.vec.push.{ty}(ptr %slot, {ty} %value) {{"

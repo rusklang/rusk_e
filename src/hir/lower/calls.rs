@@ -26,7 +26,9 @@ pub(super) fn known_argument_type(
 ) -> Option<Type> {
     use ast::Expression::*;
     match argument {
-        Int(token) => Some(if token.text.ends_with("i128") {
+        Number(token) => Some(if token.text.contains(['.', 'e', 'E']) {
+            Type::Float
+        } else if token.text.ends_with("i128") {
             Type::Int128
         } else {
             Type::Int
@@ -76,13 +78,13 @@ pub(super) fn argument_hints(
     // provides a context before parsing even a literal outside the Int range.
     if arguments.iter().zip(&hints).any(|(arg, hint)| {
         hint.is_none()
-            && matches!(arg, ast::Expression::Int(token) if !token.text.ends_with("i128"))
+            && matches!(arg, ast::Expression::Number(token) if token.text.bytes().all(|b| b.is_ascii_digit()))
     }) {
         let relaxed: Vec<_> = arguments
             .iter()
             .zip(&known)
             .map(|(arg, ty)| match arg {
-                ast::Expression::Int(token) if !token.text.ends_with("i128") => None,
+                ast::Expression::Number(token) if token.text.bytes().all(|b| b.is_ascii_digit()) => None,
                 _ => ty.clone(),
             })
             .collect();
@@ -408,6 +410,37 @@ pub(super) fn lower_call(
         .iter()
         .map(|value| ArgumentType::from_value(value, locals))
         .collect();
+    let float_helper = match (name.text.as_str(), values.as_slice()) {
+        ("Float", [text]) if text.ty(locals) == Type::Str => Some(("__float_parse__", Type::Float)),
+        ("format_fixed", [x, n]) if x.ty(locals) == Type::Float && n.ty(locals) == Type::Int => {
+            Some(("__float_fixed__", Type::Str))
+        }
+        _ => None,
+    };
+    if explicit.is_empty()
+        && let Some((helper, result)) = float_helper
+    {
+        let helper = ast::Lexeme {
+            text: helper.into(),
+            position: name.position,
+        };
+        let pair = Type::Tuple([result.clone(), Type::Int].into());
+        let signature = resolve_overload(&helper, &types, &[], Some(pair.clone()), context)?
+            .expect("built-in floating point helper");
+        let call = bind_arguments(
+            &helper,
+            arguments.iter(),
+            &signature,
+            values,
+            locals,
+            context,
+        )?;
+        return Ok(ResolvedCall::BuiltinValue(Value::CheckedFloatResult {
+            value: Box::new(Value::Call { call, result: pair }),
+            result,
+            position: name.position,
+        }));
+    }
     if let Some(signature) = resolve_overload(name, &types, &explicit, expected.clone(), context)? {
         return bind_call(expression, &signature, values, locals, context);
     }
@@ -588,6 +621,7 @@ pub(super) fn lower_call(
     {
         Some(Type::Int) => "Int",
         Some(Type::Int128) => "Int128",
+        Some(Type::Float) => "Float",
         Some(Type::Char) => "Char",
         Some(Type::Bool) => "Bool",
         Some(Type::Str) => "Str",
@@ -639,6 +673,21 @@ pub(super) fn lower_call(
         return Ok(ResolvedCall::BuiltinValue(result));
     }
     match (builtin, arguments.as_slice()) {
+        ("__float_bits__" | "__float_from_bits__", [_]) if context.standard_library => {
+            let value = lowered.next().expect("arity checked");
+            let (input, result) = if builtin == "__float_bits__" {
+                (Type::Float, Type::Int)
+            } else {
+                (Type::Int, Type::Float)
+            };
+            if value.ty(locals) != input {
+                return Err(error(sources, name, format!("expected {input:?}")));
+            }
+            return Ok(ResolvedCall::BuiltinValue(Value::FloatBits {
+                value: Box::new(value),
+                result,
+            }));
+        }
         ("popcount" | "trailing_zeros", [argument]) => {
             let value = require_type(
                 lowered.next().unwrap(),
@@ -713,6 +762,7 @@ pub(super) fn lower_call(
         ("read_line", _) => {
             return Err(error(sources, name, "'read_line' expects no arguments"));
         }
+        ("Float", []) => return Ok(ResolvedCall::BuiltinValue(Value::Float(0.0))),
         ("Int128", []) => return Ok(ResolvedCall::BuiltinValue(Value::Int128(0))),
         ("Int", []) => return Ok(ResolvedCall::BuiltinValue(Value::Int(0))),
         ("Bool", []) => return Ok(ResolvedCall::BuiltinValue(Value::Bool(false))),
@@ -723,7 +773,7 @@ pub(super) fn lower_call(
                 position: name.position,
             }));
         }
-        ("Int128" | "Int" | "Char" | "Bool" | "Str", [_]) => {
+        ("Float" | "Int128" | "Int" | "Char" | "Bool" | "Str", [_]) => {
             let mut value = lowered.next().expect("arity checked");
             if builtin == "Str" {
                 value.infer_vector_type(Type::vector_of(Type::Char));
@@ -760,12 +810,20 @@ pub(super) fn lower_call(
                         context,
                     )?));
                 }
-                "Int128" if matches!(source, Type::Int128 | Type::Int | Type::Bool | Type::Str) => {
+                "Float" if matches!(source, Type::Int | Type::Int128 | Type::Float) => Type::Float,
+                "Int128"
+                    if matches!(
+                        source,
+                        Type::Int128 | Type::Int | Type::Bool | Type::Str | Type::Float
+                    ) =>
+                {
                     Type::Int128
                 }
                 "Int" if !source.is_vector() => Type::Int,
                 "Str" if !source.is_vector() || source == Type::vector_of(Type::Char) => Type::Str,
-                "Char" if !source.is_vector() && source != Type::Int128 => Type::Char,
+                "Char" if !source.is_vector() && !matches!(source, Type::Int128 | Type::Float) => {
+                    Type::Char
+                }
                 _ => {
                     return Err(error(
                         sources,
@@ -798,7 +856,7 @@ pub(super) fn lower_call(
             };
             return Ok(ResolvedCall::BuiltinValue(converted));
         }
-        ("Int128" | "Int" | "Char" | "Bool" | "Str", _) => {
+        ("Float" | "Int128" | "Int" | "Char" | "Bool" | "Str", _) => {
             return Err(error(
                 sources,
                 name,

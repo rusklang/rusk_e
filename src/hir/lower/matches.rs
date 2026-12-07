@@ -12,6 +12,7 @@ use std::collections::{HashMap, HashSet};
 enum Literal {
     Variant(usize),
     Int(i128),
+    Float(u64),
     Bool(bool),
     Char(u8),
     Str(Vec<u8>),
@@ -113,6 +114,7 @@ impl Coverage {
                     Value::Variant { index, .. } => Literal::Variant(*index),
                     Value::Int(n) => Literal::Int((*n).into()),
                     Value::Int128(n) => Literal::Int(*n),
+                    Value::Float(n) => Literal::Float(if *n == 0.0 { 0 } else { n.to_bits() }),
                     Value::Bool(b) => Literal::Bool(*b),
                     Value::Char(c) => Literal::Char(*c),
                     Value::Str { bytes, .. } => Literal::Str(bytes.clone()),

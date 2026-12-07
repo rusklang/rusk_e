@@ -40,6 +40,7 @@ pub(super) fn builtin_type(name: &str) -> Option<Type> {
     match name {
         "Int" => Some(Type::Int),
         "Int128" => Some(Type::Int128),
+        "Float" => Some(Type::Float),
         "Char" => Some(Type::Char),
         "Bool" => Some(Type::Bool),
         "Str" => Some(Type::Str),

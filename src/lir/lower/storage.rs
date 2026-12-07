@@ -42,6 +42,7 @@ impl Storage {
             }
             H::Enum(_) | H::Int => Type::Int,
             H::Int128 => Type::Int128,
+            H::Float => Type::Float,
             H::Char => Type::Char,
             H::Function(_) | H::Bool => Type::Bool,
             H::Str => Type::Str,

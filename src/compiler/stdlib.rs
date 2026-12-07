@@ -28,6 +28,22 @@ macro_rules! module {
 const MODULES: &[Module] = &[
     module!("core/objects.rusk"),
     module!("core/int128.rusk"),
+    module!(
+        "core/float.rusk",
+        "float_trunc",
+        "float_order_key",
+        "float_at_least_power",
+        "float_from_decimal",
+        "float_zeros",
+        "float_prefix",
+        "float_sign",
+        "float_special",
+        "float_interval",
+        "float_round_up",
+        "float_fixed_digits",
+        "float_boundary",
+        "float_within"
+    ),
     Module {
         opaque: &["BigInt"],
         ..module!(

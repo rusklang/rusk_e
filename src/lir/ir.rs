@@ -16,6 +16,7 @@ pub(crate) struct FunctionId(pub(crate) usize);
 pub(crate) enum Operand {
     Int(i64),
     Int128(i128),
+    Float(f64),
     Char(u8),
     Bool(bool),
     Local(LocalId),
@@ -34,6 +35,7 @@ impl Operand {
         match self {
             Self::Int(_) => Type::Int,
             Self::Int128(_) => Type::Int128,
+            Self::Float(_) => Type::Float,
             Self::Char(_) => Type::Char,
             Self::Bool(_) => Type::Bool,
             Self::Local(LocalId(index)) => locals[index],
@@ -50,6 +52,10 @@ pub(crate) enum CharOperand {
 // Add and subtract wrap. Division, remainder and shifts assume valid operands.
 #[derive(Clone, Copy)]
 pub(crate) enum BinaryOp {
+    FloatAdd,
+    FloatSub,
+    FloatMul,
+    FloatDiv,
     Add,
     Sub,
     UnsignedDiv,
@@ -164,7 +170,11 @@ pub(crate) enum Operation {
         destination: LocalId,
         value: Operand,
     },
-    IntegerCast {
+    BitCast {
+        destination: LocalId,
+        value: Operand,
+    },
+    NumericCast {
         destination: LocalId,
         value: Operand,
     },
@@ -236,6 +246,7 @@ pub(crate) enum RuntimeError {
     InvalidRangeStep(Position),
     IntegerOverflow(Position),
     Int128Overflow(Position),
+    FloatConversion(Position, Type),
     InvalidInt128(Position),
     Int128OutOfRange(Position),
     CharacterOutOfRange(Position),

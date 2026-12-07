@@ -94,7 +94,7 @@ impl Lowering<'_, '_> {
     }
 
     fn counted_range(end: Expression, reverse: bool) -> ForSource {
-        let start = Expression::Int(Lexeme {
+        let start = Expression::Number(Lexeme {
             text: "0".into(),
             position: end.position(),
         });
@@ -731,12 +731,12 @@ impl Lowering<'_, '_> {
                 .collect::<Vec<_>>()
         };
         let ty = match name {
-            CstTypeName::IntLiteral(node) => TypeName {
-                name: self.lexeme(&node.int_literal.int_literal),
+            CstTypeName::NumberLiteral(node) => TypeName {
+                name: self.lexeme(&node.number_literal.number_literal),
                 arguments: Vec::new(),
             },
             CstTypeName::NegativePattern(node) => {
-                let token = &node.negative_pattern.int_literal.int_literal;
+                let token = &node.negative_pattern.number_literal.number_literal;
                 let mut name = self.lexeme(token);
                 name.text.insert(0, '-');
                 name.position = self.position(&node.negative_pattern.minus);
@@ -1168,8 +1168,8 @@ impl Lowering<'_, '_> {
 
     fn lower_literal(&self, literal: &Literal<'_>) -> Expression {
         match literal {
-            Literal::IntLiteral(literal) => {
-                Expression::Int(self.lexeme(&literal.int_literal.int_literal))
+            Literal::NumberLiteral(literal) => {
+                Expression::Number(self.lexeme(&literal.number_literal.number_literal))
             }
             Literal::CharLiteral(literal) => {
                 Expression::Char(self.lexeme(&literal.char_literal.char_literal))
@@ -1247,7 +1247,9 @@ impl Lowering<'_, '_> {
                 let p = &part.negative_pattern;
                 super::Pattern::Literal(Expression::Negate {
                     operator: self.lexeme(&p.minus),
-                    operand: Box::new(Expression::Int(self.lexeme(&p.int_literal.int_literal))),
+                    operand: Box::new(Expression::Number(
+                        self.lexeme(&p.number_literal.number_literal),
+                    )),
                 })
             }
             PatternAtom::NamedPattern(part) => {

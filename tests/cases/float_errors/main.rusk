@@ -1,0 +1,6 @@
+in op: Int;
+if op == 0 { in a: Float; wt a; }
+if op == 1 { in text: Str; wt Float(text); }
+if op == 2 { in a: Float; wt Int(a); }
+if op == 3 { in a: Float; wt Int128(a); }
+if op == 4 { in precision: Int; wt format_fixed(1.0, precision); }

@@ -34,6 +34,7 @@ impl Cell {
                     Value::Variant { index, .. } => Literal::Variant(*index),
                     Value::Int(n) => Literal::Int((*n).into()),
                     Value::Int128(n) => Literal::Int(*n),
+                    Value::Float(n) => Literal::Float(if *n == 0.0 { 0 } else { n.to_bits() }),
                     Value::Char(c) => Literal::Char(*c),
                     Value::Bool(b) => Literal::Bool(*b),
                     Value::Str { bytes, .. } => Literal::Str(bytes.clone()),

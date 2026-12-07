@@ -77,6 +77,7 @@ pub(crate) struct SequenceTarget {
 
 pub(crate) enum Reader {
     Token,
+    Float(FunctionId),
     Function(FunctionId),
     Tuple(Vec<(Type, Reader)>),
 }
@@ -261,6 +262,7 @@ pub(crate) enum Value {
     },
     Int(i64),
     Int128(i128),
+    Float(f64),
     Str {
         bytes: Vec<u8>,
         position: Position,
@@ -288,6 +290,15 @@ pub(crate) enum Value {
     },
     Length(Box<Value>),
     CountBits(BitCount, Box<Value>),
+    CheckedFloatResult {
+        value: Box<Value>,
+        result: Type,
+        position: Position,
+    },
+    FloatBits {
+        value: Box<Value>,
+        result: Type,
+    },
     Contains {
         sequence: Box<Value>,
         needle: Box<Value>,
@@ -383,6 +394,11 @@ impl IntegerOp {
             (Self::ShiftLeft | Self::ShiftRight | Self::Power, Type::Int128, Type::Int) => {
                 Some(Type::Int128)
             }
+            (
+                Self::Add | Self::Subtract | Self::Multiply | Self::Divide,
+                Type::Float,
+                Type::Float,
+            ) => Some(Type::Float),
             (_, Type::Int, Type::Int) => Some(Type::Int),
             (Self::Add | Self::Subtract, Type::Char, Type::Int) => Some(Type::Char),
             (Self::Subtract, Type::Char, Type::Char) => Some(Type::Int),
@@ -539,9 +555,11 @@ impl Value {
             Self::RepeatVector { value, length, .. } => {
                 value.may_write(local) || length.may_write(local)
             }
-            Self::Length(value) | Self::CountBits(_, value) | Self::Convert { value, .. } => {
-                value.may_write(local)
-            }
+            Self::Length(value)
+            | Self::CountBits(_, value)
+            | Self::CheckedFloatResult { value, .. }
+            | Self::FloatBits { value, .. }
+            | Self::Convert { value, .. } => value.may_write(local),
             Self::Pop { vector, .. } => {
                 vector.root == local
                     || vector
@@ -568,6 +586,7 @@ impl Value {
             | Self::Function(_)
             | Self::Variant { .. }
             | Self::Local(_)
+            | Self::Float(_)
             | Self::Int128(_)
             | Self::Int(_)
             | Self::Char(_)
@@ -578,7 +597,10 @@ impl Value {
 
     pub(super) fn ty(&self, locals: &[Type]) -> Type {
         match self {
-            Self::Binary { result, .. } | Self::Convert { result, .. } => result.clone(),
+            Self::Binary { result, .. }
+            | Self::CheckedFloatResult { result, .. }
+            | Self::FloatBits { result, .. }
+            | Self::Convert { result, .. } => result.clone(),
             Self::Optional { element, .. } | Self::TryRead { element, .. } => {
                 Type::option_of(element.clone())
             }
@@ -588,6 +610,7 @@ impl Value {
             Self::Function(id) => Type::Function(*id),
             Self::Variant { kind, .. } => Type::Enum(kind.clone()),
             Self::Int128(_) => Type::Int128,
+            Self::Float(_) => Type::Float,
             Self::Int(_) | Self::Length(_) | Self::CountBits(_, _) => Type::Int,
             Self::Pop { vector, .. } => vector
                 .ty

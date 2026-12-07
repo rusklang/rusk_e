@@ -1,0 +1,207 @@
+//! IEEE 754 binary64. Decimal conversions round to nearest, ties to even.
+fn __pos__(a: Float) -> Float { return a; }
+fn __neg__(a: Float) -> Float { return __float_from_bits__(__float_bits__(a) ^ -9223372036854775808); }
+fn abs(a: Float) -> Float { return __float_from_bits__(__float_bits__(a) & 9223372036854775807); }
+fn is_nan(a: Float) -> Bool { return a != a; }
+fn is_inf(a: Float) -> Bool { return __float_bits__(abs(a)) == 9218868437227405312; }
+fn is_finite(a: Float) -> Bool { return __float_bits__(abs(a)) < 9218868437227405312; }
+fn float_trunc(a: Float) -> Float {
+    let bits = __float_bits__(a);
+    let exponent = ((bits >> 52) & 2047) - 1023;
+    if exponent < 0 { return __float_from_bits__(bits & -9223372036854775808); }
+    if exponent >= 52 { return a; }
+    return __float_from_bits__(bits & (-1 << (52 - exponent)));
+}
+fn floor(a: Float) -> Float { let n = float_trunc(a); return if a < n { n - 1.0 } else { n }; }
+fn ceil(a: Float) -> Float { let n = float_trunc(a); return if a > n { n + 1.0 } else { n }; }
+fn round(a: Float) -> Float {
+    let n = float_trunc(a);
+    if a - n >= 0.5 { return n + 1.0; }
+    if n - a >= 0.5 { return n - 1.0; }
+    return n;
+}
+fn partial_cmp(a: Float, b: Float) -> Option<Ordering> {
+    if is_nan(a) || is_nan(b) { return None; }
+    if a < b { return Some(Ordering::Less); }
+    return Some(if a > b { Ordering::Greater } else { Ordering::Equal });
+}
+fn float_order_key(a: Float) -> Int {
+    let bits = __float_bits__(a);
+    return if bits < 0 { (~bits) ^ -9223372036854775808 } else { bits };
+}
+fn total_less(a: Float, b: Float) -> Bool { return float_order_key(a) < float_order_key(b); }
+fn total_cmp(a: Float, b: Float) -> Ordering { return float_order_key(a) <=> float_order_key(b); }
+
+fn float_at_least_power(num: BigInt, den: BigInt, power: Int) -> Bool {
+    return if power >= 0 { num >= (den << power) } else { (num << -power) >= den };
+}
+// Divide a positive rational by one unit in the last place, then round once.
+fn float_from_decimal(digits: Str, exponent: Int) -> (Float, Int) {
+    let order = digits.len() - 1 + exponent;
+    if order < -324 || order > 308 { return (0.0, 2); }
+    let num = BigInt(digits);
+    let den = BigInt(1);
+    if exponent >= 0 { num *= BigInt(10) ** exponent; }
+    else { den = BigInt(10) ** (-exponent); }
+    let power = order * 3322 / 1000;
+    while !float_at_least_power(num, den, power) { power -= 1; }
+    while float_at_least_power(num, den, power + 1) { power += 1; }
+    let scale = max(power - 52, -1074);
+    if scale < 0 { num = num << -scale; } else { den = den << scale; }
+    let quotient = num / den;
+    let twice_rest = (num - quotient * den) << 1;
+    let mantissa = Int(quotient);
+    if twice_rest > den || (twice_rest == den && (mantissa & 1) != 0) { mantissa += 1; }
+    if mantissa == 9007199254740992 { power += 1; mantissa >>= 1; }
+    if mantissa == 0 || power > 1023 { return (0.0, 2); }
+    let bits = if power < -1022 { mantissa } else { ((power + 1022) << 52) + mantissa };
+    return (__float_from_bits__(bits), 0);
+}
+fn __float_parse__(text: Str) -> (Float, Int) {
+    if text == "inf" || text == "+inf" { return (__float_from_bits__(9218868437227405312), 0); }
+    if text == "-inf" { return (__float_from_bits__(-4503599627370496), 0); }
+    if text == "nan" { return (__float_from_bits__(9221120237041090560), 0); }
+    let n = text.len();
+    if n == 0 { return (0.0, 1); }
+    let minus = text[0] == '-';
+    let i = Int(minus || text[0] == '+');
+    let digits = "";
+    let point = false;
+    let seen = false;
+    let fraction = 0;
+    // Every binary64 rounding boundary has fewer than 800 significant decimal digits.
+    // Beyond that prefix only a nonzero tail can affect a tie.
+    let discarded = 0;
+    let sticky = false;
+    while i < n {
+        let ch = text[i];
+        if ch == '.' && !point { point = true; }
+        else if ch >= '0' && ch <= '9' {
+            seen = true;
+            if point { fraction += 1; }
+            if digits.len() == 800 {
+                discarded += 1;
+                if ch != '0' { sticky = true; }
+            } else if ch != '0' || !digits.is_empty() { digits.push_back(ch); }
+        } else { break; }
+        i += 1;
+    }
+    if !seen { return (0.0, 1); }
+    let exponent = 0;
+    let valid_exponent = true;
+    if i < n && (text[i] == 'e' || text[i] == 'E') {
+        i += 1;
+        let neg = i < n && text[i] == '-';
+        if neg || (i < n && text[i] == '+') { i += 1; }
+        let start = i;
+        while i < n && text[i] >= '0' && text[i] <= '9' {
+            if exponent <= n + 400 { exponent = exponent * 10 + (text[i] - '0'); }
+            i += 1;
+        }
+        valid_exponent = i != start;
+        if neg { exponent = -exponent; }
+    }
+    if sticky { digits.push_back('1'); discarded -= 1; }
+    let (result, status) = if digits.is_empty() { (0.0, 0) } else { float_from_decimal(digits, exponent - fraction + discarded) };
+    if status == 0 && (!valid_exponent || i != n) { return (0.0, 1); }
+    return (if minus { -result } else { result }, status);
+}
+
+fn float_zeros(n: Int) -> Str { let s = ""; rep n { s.push_back('0'); } return s; }
+fn float_prefix(s: Str, n: Int) -> Str {
+    let prefix = ""; rep i, n { prefix.push_back(s[i]); } return prefix;
+}
+fn float_sign(x: Float) -> Str { return if __float_bits__(x) < 0 { "-" } else { "" }; }
+fn float_special(x: Float) -> Str {
+    if is_nan(x) { return "nan"; }
+    return float_sign(x) + "inf";
+}
+// Exact decimal value and rounding boundaries share a common power of ten.
+// At a normal power of two, the spacing to the previous value is half as wide.
+fn float_interval(value: Float) -> (Str, Str, Str, Int, Bool) {
+    let bits = __float_bits__(abs(value));
+    let field = bits >> 52;
+    let mantissa = bits & 4503599627370495;
+    if field != 0 { mantissa += 4503599627370496; }
+    let power = max(field - 1075, -1074) - 2;
+    let factor = if power < 0 { BigInt(5) ** (-power) } else { BigInt(1) << power };
+    let m = 4 * mantissa;
+    let step = if field > 1 && mantissa == 4503599627370496 { 1 } else { 2 };
+    return (Str(BigInt(m) * factor), Str(BigInt(m - step) * factor), Str(BigInt(m + 2) * factor), max(0,-power), (mantissa & 1) == 0);
+}
+fn float_round_up(digits: Str, keep: Int) -> Bool {
+    if keep < 0 || keep >= digits.len() { return false; }
+    if digits[keep] != '5' { return digits[keep] > '5'; }
+    for i in keep + 1 .. digits.len() { if digits[i] != '0' { return true; } }
+    return keep > 0 && (((digits[keep-1] - '0') & 1) != 0);
+}
+fn float_fixed_digits(digits: Str, scale: Int) -> Str {
+    if scale <= 0 { return digits + float_zeros(-scale); }
+    let point = digits.len() - scale;
+    if point <= 0 { return "0." + float_zeros(-point) + digits; }
+    let result = float_prefix(digits, point);
+    result.push_back('.');
+    for i in point .. digits.len() { result.push_back(digits[i]); }
+    return result;
+}
+fn __float_fixed__(x: Float, precision: Int) -> (Str, Int) {
+    if precision < 0 || precision > 1000 { return ("", 1); }
+    if !is_finite(x) { return (float_special(x), 0); }
+    if x == 0.0 { return (float_sign(x) + (if precision == 0 { "0" } else { "0." + float_zeros(precision) }), 0); }
+    let (digits, _, _, scale, _) = float_interval(x);
+    let keep = digits.len() - scale + precision;
+    let rounded = if keep <= 0 { "0" } else { float_prefix(digits, min(keep, digits.len())) };
+    if float_round_up(digits, keep) { rounded = Str(BigInt(rounded) + BigInt(1)); }
+    if keep > digits.len() { rounded += float_zeros(keep - digits.len()); }
+    return (float_sign(x) + float_fixed_digits(rounded, precision), 0);
+}
+// Compare candidate * 10^padding to a decimal boundary without allocating the padding.
+fn float_boundary(candidate: Str, padding: Int, bound: Str) -> Int {
+    let size = candidate.len() + padding;
+    if size != bound.len() { return size - bound.len(); }
+    for i in 0 .. size {
+        let digit = if i < candidate.len() { candidate[i] } else { '0' };
+        if digit != bound[i] { return digit - bound[i]; }
+    }
+    return 0;
+}
+fn float_within(candidate: Int, padding: Int, lo: Str, hi: Str, even: Bool) -> Bool {
+    if candidate == 0 { return false; }
+    let digits = Str(candidate);
+    let low = float_boundary(digits,padding,lo);
+    let high = float_boundary(digits,padding,hi);
+    return (low > 0 || (low == 0 && even)) && (high < 0 || (high == 0 && even));
+}
+fn Str(x: Float) -> Str {
+    if !is_finite(x) { return float_special(x); }
+    let sign = float_sign(x);
+    if x == 0.0 { return sign + "0"; }
+    let (digits, lower, upper, scale, even) = float_interval(x);
+    let count = 0;
+    let coefficient = 0;
+    for i in 0 .. min(17, digits.len()) {
+        coefficient = coefficient * 10 + (digits[i] - '0');
+        count = i + 1;
+        let drop = digits.len() - count;
+        let up = Int(float_round_up(digits, count));
+        let nearest = coefficient + up;
+        if float_within(nearest, drop, lower, upper, even) { coefficient = nearest; break; }
+        let other = coefficient + (1 - up);
+        if float_within(other, drop, lower, upper, even) { coefficient = other; break; }
+    }
+    let power = digits.len() - count - scale;
+    while coefficient % 10 == 0 { coefficient /= 10; power += 1; }
+    let significant = Str(coefficient);
+    let exponential = significant.len() - 1 + power;
+    let scientific = float_fixed_digits(significant, significant.len() - 1);
+    scientific += if exponential < 0 { "e-" } else { "e+" };
+    let magnitude = abs(exponential);
+    if magnitude < 10 { scientific.push_back('0'); }
+    scientific += Str(magnitude);
+    let plain = float_fixed_digits(significant, -power);
+    if scientific.len() < plain.len() { return sign + scientific; }
+    // Among equally long fixed-point spellings, use the closest integer.
+    if power >= 0 { return format_fixed(x, 0); }
+    return sign + plain;
+}
+fn __write__(x: Float) { __write__(Str(x)); }

@@ -17,6 +17,22 @@ pub(super) fn resolve(
     if let Some(signature) = resolve_overload(&name, &[], &[], Some(ty.clone()), context)? {
         return Ok(Reader::Function(signature.id));
     }
+    if *ty == Type::Float {
+        let parser = Lexeme {
+            text: "__float_parse__".into(),
+            position,
+        };
+        let arguments = [super::generics::ArgumentType::known(Type::Str)];
+        let signature = resolve_overload(
+            &parser,
+            &arguments,
+            &[],
+            Some(Type::Tuple([Type::Float, Type::Int].into())),
+            context,
+        )?
+        .expect("built-in floating point parser");
+        return Ok(Reader::Float(signature.id));
+    }
     match ty {
         Type::Int | Type::Int128 | Type::Bool | Type::Str | Type::Char => Ok(Reader::Token),
         Type::Tuple(items) => Ok(Reader::Tuple(

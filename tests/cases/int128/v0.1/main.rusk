@@ -6,7 +6,7 @@ let v:Vec<Int128>:=[1,-2,3];
 wt a,b,identity(18446744073709551616),from_literal(),pair,v;
 wt match a { -170141183460469231731687303715884105728 => 1, _ => 0, };
 wt match 1i128 { 1i128 => 2, _ => 0, };
-wt Int128(Str(a)) == a, Int128(true), !0i128;
+wt Int128(Float(a)) == a, Int128(true), !0i128;
 fn select(x:Int)->Int {return 1;}
 fn select(x:Int128)->Int {return 2;}
 wt select(1),select(1i128);
