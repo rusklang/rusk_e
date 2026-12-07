@@ -1,0 +1,12 @@
+// verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/0029
+
+let counts = Counter::<Str>();
+let longest = "";
+while let Some(word) = try_read::<Str>() {
+    counts.inc(word);
+    if word.len() > longest.len() {
+        longest = word;
+    }
+}
+let (most_frequent, _) = counts.mode()?!;
+wt most_frequent, longest;

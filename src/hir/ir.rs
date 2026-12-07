@@ -174,6 +174,11 @@ impl Call {
 pub(crate) enum Argument {
     Value(Value),
     Ref(LocalId),
+    FieldRef {
+        root: LocalId,
+        index: usize,
+        ty: Type,
+    },
 }
 
 pub(crate) enum Pattern {

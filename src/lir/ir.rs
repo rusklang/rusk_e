@@ -74,6 +74,11 @@ pub(crate) enum CallArgument {
     // A vector value transfers an owned temporary to the callee.
     Value(Operand),
     Ref(LocalId),
+    FieldRef {
+        root: LocalId,
+        index: usize,
+        ty: Type,
+    },
 }
 
 #[derive(Clone, Copy)]

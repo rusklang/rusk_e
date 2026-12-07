@@ -308,6 +308,11 @@ fn emit_operation(output: &mut String, operation: &Operation, locals: &[Type]) {
                         write!(output, "std::move({})", operand(value)).unwrap();
                     }
                     CallArgument::Value(value) => output.push_str(&operand(value)),
+                    CallArgument::FieldRef {
+                        root: LocalId(root),
+                        index,
+                        ..
+                    } => write!(output, "v{root}.value->f{index}").unwrap(),
                     CallArgument::Ref(LocalId(local)) => write!(output, "v{local}").unwrap(),
                 }
             }

@@ -1,0 +1,9 @@
+in n, q: Int, values(n): Vec<Int>;
+let table := MexUpdate(values);
+let detached := copy(table);
+rep q {
+    in pos, value: Int;
+    table.set(pos, value);
+    wt table.mex();
+}
+wt detached.mex(), table.values.to_vec();

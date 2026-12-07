@@ -694,7 +694,7 @@ fn truth(
                     &signature,
                     vec![value],
                     locals,
-                    sources,
+                    context,
                 )?;
                 return Ok(Value::Call {
                     call,

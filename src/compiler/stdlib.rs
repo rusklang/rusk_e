@@ -73,6 +73,12 @@ const MODULES: &[Module] = &[
             "ordered_bound"
         )
     },
+    Module {
+        opaque: &["OrderedSet", "OrderedSetIter"],
+        ..module!("data_structures/ordered-set.rusk")
+    },
+    module!("data_structures/mex-update.rusk"),
+    module!("data_structures/counter.rusk"),
     module!("data_structures/fenwick-tree.rusk"),
     module!(
         "data_structures/prefix-sum-2d.rusk",

@@ -3662,6 +3662,410 @@
         "tests/cases/hash_updates/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "api-stdlib-014326feac8bc136": {
+      "status": "migration",
+      "note": "旧版の3フィールドと両コンストラクタを移植。点更新は O(log(n+1))、mex の取得は O(1)。独立したコピーと2,000回の更新を旧版・LLVM両最適化段階・C++20で照合。",
+      "tests": [
+        "tests/cases/mex_updates/main.rusk",
+        "tests/cases/counter_mex/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-0371ba337587218d": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
+    },
+    "api-stdlib-05ba387ce49679f0": {
+      "status": "partial",
+      "note": "AVL木を用いる順序付き集合。重複、消去、両端、境界検索、昇順の走査を検証。0.2 の走査では開始時の内容をコピーする。",
+      "tests": [
+        "tests/cases/ordered_set/main.rusk",
+        "tests/cases/counter_mex/main.rusk"
+      ]
+    },
+    "api-stdlib-0680366bcf09ef58": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
+    },
+    "api-stdlib-0d421621999f1e88": {
+      "status": "migration",
+      "note": "旧版の3フィールドと両コンストラクタを移植。点更新は O(log(n+1))、mex の取得は O(1)。独立したコピーと2,000回の更新を旧版・LLVM両最適化段階・C++20で照合。",
+      "tests": [
+        "tests/cases/mex_updates/main.rusk",
+        "tests/cases/counter_mex/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-130bceef2ee7219f": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
+    },
+    "api-stdlib-13e213eed70aef1c": {
+      "status": "partial",
+      "note": "AVL木を用いる順序付き集合。重複、消去、両端、境界検索、昇順の走査を検証。0.2 の走査では開始時の内容をコピーする。",
+      "tests": [
+        "tests/cases/ordered_set/main.rusk",
+        "tests/cases/counter_mex/main.rusk"
+      ]
+    },
+    "api-stdlib-1b61d2fdc3354ba8": {
+      "status": "partial",
+      "note": "AVL木を用いる順序付き集合。重複、消去、両端、境界検索、昇順の走査を検証。0.2 の走査では開始時の内容をコピーする。",
+      "tests": [
+        "tests/cases/ordered_set/main.rusk",
+        "tests/cases/counter_mex/main.rusk"
+      ]
+    },
+    "api-stdlib-1bef8c2df4f59604": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
+    },
+    "api-stdlib-1f28daf1ea83ae53": {
+      "status": "partial",
+      "note": "AVL木を用いる順序付き集合。重複、消去、両端、境界検索、昇順の走査を検証。0.2 の走査では開始時の内容をコピーする。",
+      "tests": [
+        "tests/cases/ordered_set/main.rusk",
+        "tests/cases/counter_mex/main.rusk"
+      ]
+    },
+    "api-stdlib-2b55bf63794e7384": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
+    },
+    "api-stdlib-2b7fbeb36473678d": {
+      "status": "partial",
+      "note": "AVL木を用いる順序付き集合。重複、消去、両端、境界検索、昇順の走査を検証。0.2 の走査では開始時の内容をコピーする。",
+      "tests": [
+        "tests/cases/ordered_set/main.rusk",
+        "tests/cases/counter_mex/main.rusk"
+      ]
+    },
+    "api-stdlib-2dec588cd736f730": {
+      "status": "migration",
+      "note": "旧版の3フィールドと両コンストラクタを移植。点更新は O(log(n+1))、mex の取得は O(1)。独立したコピーと2,000回の更新を旧版・LLVM両最適化段階・C++20で照合。",
+      "tests": [
+        "tests/cases/mex_updates/main.rusk",
+        "tests/cases/counter_mex/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-32ae885c4f1e2c50": {
+      "status": "partial",
+      "note": "AVL木を用いる順序付き集合。重複、消去、両端、境界検索、昇順の走査を検証。0.2 の走査では開始時の内容をコピーする。",
+      "tests": [
+        "tests/cases/ordered_set/main.rusk",
+        "tests/cases/counter_mex/main.rusk"
+      ]
+    },
+    "api-stdlib-333d5a63f66202fd": {
+      "status": "partial",
+      "note": "AVL木を用いる順序付き集合。重複、消去、両端、境界検索、昇順の走査を検証。0.2 の走査では開始時の内容をコピーする。",
+      "tests": [
+        "tests/cases/ordered_set/main.rusk",
+        "tests/cases/counter_mex/main.rusk"
+      ]
+    },
+    "api-stdlib-4b214c91b28d5209": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
+    },
+    "api-stdlib-5d813ba5a4278e7a": {
+      "status": "partial",
+      "note": "AVL木を用いる順序付き集合。重複、消去、両端、境界検索、昇順の走査を検証。0.2 の走査では開始時の内容をコピーする。",
+      "tests": [
+        "tests/cases/ordered_set/main.rusk",
+        "tests/cases/counter_mex/main.rusk"
+      ]
+    },
+    "api-stdlib-5f2a82e607f7d63f": {
+      "status": "partial",
+      "note": "AVL木を用いる順序付き集合。重複、消去、両端、境界検索、昇順の走査を検証。0.2 の走査では開始時の内容をコピーする。",
+      "tests": [
+        "tests/cases/ordered_set/main.rusk",
+        "tests/cases/counter_mex/main.rusk"
+      ]
+    },
+    "api-stdlib-65c35e7e65716f26": {
+      "status": "migration",
+      "note": "旧版の3フィールドと両コンストラクタを移植。点更新は O(log(n+1))、mex の取得は O(1)。独立したコピーと2,000回の更新を旧版・LLVM両最適化段階・C++20で照合。",
+      "tests": [
+        "tests/cases/mex_updates/main.rusk",
+        "tests/cases/counter_mex/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-685730633a5187da": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
+    },
+    "api-stdlib-687428b8bfdeadea": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
+    },
+    "api-stdlib-68b058147d5b8f2d": {
+      "status": "migration",
+      "note": "旧版の3フィールドと両コンストラクタを移植。点更新は O(log(n+1))、mex の取得は O(1)。独立したコピーと2,000回の更新を旧版・LLVM両最適化段階・C++20で照合。",
+      "tests": [
+        "tests/cases/mex_updates/main.rusk",
+        "tests/cases/counter_mex/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-6b073c47f132ba7a": {
+      "status": "migration",
+      "note": "旧版の3フィールドと両コンストラクタを移植。点更新は O(log(n+1))、mex の取得は O(1)。独立したコピーと2,000回の更新を旧版・LLVM両最適化段階・C++20で照合。",
+      "tests": [
+        "tests/cases/mex_updates/main.rusk",
+        "tests/cases/counter_mex/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-6c2dffe217ffa0df": {
+      "status": "partial",
+      "note": "AVL木を用いる順序付き集合。重複、消去、両端、境界検索、昇順の走査を検証。0.2 の走査では開始時の内容をコピーする。",
+      "tests": [
+        "tests/cases/ordered_set/main.rusk",
+        "tests/cases/counter_mex/main.rusk"
+      ]
+    },
+    "api-stdlib-7cb480c5e0429986": {
+      "status": "partial",
+      "note": "AVL木を用いる順序付き集合。重複、消去、両端、境界検索、昇順の走査を検証。0.2 の走査では開始時の内容をコピーする。",
+      "tests": [
+        "tests/cases/ordered_set/main.rusk",
+        "tests/cases/counter_mex/main.rusk"
+      ]
+    },
+    "api-stdlib-7cb6f45ae8995038": {
+      "status": "partial",
+      "note": "AVL木を用いる順序付き集合。重複、消去、両端、境界検索、昇順の走査を検証。0.2 の走査では開始時の内容をコピーする。",
+      "tests": [
+        "tests/cases/ordered_set/main.rusk",
+        "tests/cases/counter_mex/main.rusk"
+      ]
+    },
+    "api-stdlib-806ee6f8d2deaeff": {
+      "status": "partial",
+      "note": "AVL木を用いる順序付き集合。重複、消去、両端、境界検索、昇順の走査を検証。0.2 の走査では開始時の内容をコピーする。",
+      "tests": [
+        "tests/cases/ordered_set/main.rusk",
+        "tests/cases/counter_mex/main.rusk"
+      ]
+    },
+    "api-stdlib-8b09ef7002435fca": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
+    },
+    "api-stdlib-95550293d5a5597e": {
+      "status": "partial",
+      "note": "AVL木を用いる順序付き集合。重複、消去、両端、境界検索、昇順の走査を検証。0.2 の走査では開始時の内容をコピーする。",
+      "tests": [
+        "tests/cases/ordered_set/main.rusk",
+        "tests/cases/counter_mex/main.rusk"
+      ]
+    },
+    "api-stdlib-a0f07b6e7b80317a": {
+      "status": "migration",
+      "note": "旧版の3フィールドと両コンストラクタを移植。点更新は O(log(n+1))、mex の取得は O(1)。独立したコピーと2,000回の更新を旧版・LLVM両最適化段階・C++20で照合。",
+      "tests": [
+        "tests/cases/mex_updates/main.rusk",
+        "tests/cases/counter_mex/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-a22d5c6d8c2b9dc8": {
+      "status": "partial",
+      "note": "AVL木を用いる順序付き集合。重複、消去、両端、境界検索、昇順の走査を検証。0.2 の走査では開始時の内容をコピーする。",
+      "tests": [
+        "tests/cases/ordered_set/main.rusk",
+        "tests/cases/counter_mex/main.rusk"
+      ]
+    },
+    "api-stdlib-b35af51d500c5ddc": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
+    },
+    "api-stdlib-b53c37979e9a29a8": {
+      "status": "migration",
+      "note": "旧版の3フィールドと両コンストラクタを移植。点更新は O(log(n+1))、mex の取得は O(1)。独立したコピーと2,000回の更新を旧版・LLVM両最適化段階・C++20で照合。",
+      "tests": [
+        "tests/cases/mex_updates/main.rusk",
+        "tests/cases/counter_mex/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-bccca2afb64b54bb": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
+    },
+    "api-stdlib-c41cc6d951b337f7": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
+    },
+    "api-stdlib-c906d0f71f8e3392": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
+    },
+    "api-stdlib-c9eb040529c5a737": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
+    },
+    "api-stdlib-cba1f5f9d11dbc56": {
+      "status": "partial",
+      "note": "AVL木を用いる順序付き集合。重複、消去、両端、境界検索、昇順の走査を検証。0.2 の走査では開始時の内容をコピーする。",
+      "tests": [
+        "tests/cases/ordered_set/main.rusk",
+        "tests/cases/counter_mex/main.rusk"
+      ]
+    },
+    "api-stdlib-cd6d8d03289896a3": {
+      "status": "partial",
+      "note": "AVL木を用いる順序付き集合。重複、消去、両端、境界検索、昇順の走査を検証。0.2 の走査では開始時の内容をコピーする。",
+      "tests": [
+        "tests/cases/ordered_set/main.rusk",
+        "tests/cases/counter_mex/main.rusk"
+      ]
+    },
+    "api-stdlib-d31b2bc14ab91f52": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
+    },
+    "api-stdlib-d5e83ef49ef5a770": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
+    },
+    "api-stdlib-d9577fef4921c8ee": {
+      "status": "partial",
+      "note": "AVL木を用いる順序付き集合。重複、消去、両端、境界検索、昇順の走査を検証。0.2 の走査では開始時の内容をコピーする。",
+      "tests": [
+        "tests/cases/ordered_set/main.rusk",
+        "tests/cases/counter_mex/main.rusk"
+      ]
+    },
+    "api-stdlib-deb4f28451926808": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
+    },
+    "api-stdlib-e41e925a4be9328a": {
+      "status": "partial",
+      "note": "AVL木を用いる順序付き集合。重複、消去、両端、境界検索、昇順の走査を検証。0.2 の走査では開始時の内容をコピーする。",
+      "tests": [
+        "tests/cases/ordered_set/main.rusk",
+        "tests/cases/counter_mex/main.rusk"
+      ]
+    },
+    "api-stdlib-f913d5ade3bb54ec": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
+    },
+    "api-stdlib-f9b2866da92ec64b": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
+    },
+    "api-stdlib-ff496537476d8e3e": {
+      "status": "migration",
+      "note": "順序付きの個数表と頻度表で実装。総数、境界検索、同率の最頻キー、上位列挙、コピーの独立性を旧版と照合。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "verification/aoj/itp2_7_d.test.rusk",
+        "verification/aoj/0029.test.rusk"
+      ]
     }
   },
   "verification": {
@@ -5433,6 +5837,30 @@
       "note": "旧版と同じハッシュコンテナを使う解法を移植。公式 2 サンプルを LLVM と提出用 C++20 で照合。",
       "tests": [
         "verification/aoj/alds1_4_c.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/0029.test.rusk": {
+      "status": "migration",
+      "note": "旧版と同じデータ構造を使う解答を移植。公式サンプルを LLVM と提出用 C++20 で照合。",
+      "tests": [
+        "verification/aoj/0029.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp2_7_d.test.rusk": {
+      "status": "migration",
+      "note": "旧版と同じデータ構造を使う解答を移植。公式サンプルを LLVM と提出用 C++20 で照合。",
+      "tests": [
+        "verification/aoj/itp2_7_d.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc330/abc330_e.rusk": {
+      "status": "migration",
+      "note": "旧版と同じデータ構造を使う解答を移植。公式サンプルを LLVM と提出用 C++20 で照合。",
+      "tests": [
+        "examples/atcoder/abc/abc330/abc330_e.rusk",
         "tests/judge_samples.py"
       ]
     }
@@ -7302,6 +7730,14 @@
       "tests": [
         "tests/legacy_package.py",
         "compatibility/0.1.1/regression-cases.tsv"
+      ]
+    },
+    "tests/contest_algorithms.rs::counter_and_mex_preserve_ties_totals_copies_and_out_of_range_values": {
+      "status": "migration",
+      "note": "固定テストプログラムを移植し、旧版・LLVM -O0/-O2・C++20 で検証。",
+      "tests": [
+        "tests/cases/counter_mex/main.rusk",
+        "tests/verify.py"
       ]
     }
   }

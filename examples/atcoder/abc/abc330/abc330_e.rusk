@@ -1,0 +1,9 @@
+// E - Mex and Update
+// https://atcoder.jp/contests/abc330/tasks/abc330_e
+in n, q: Int, values(n): Vec<Int>;
+let numbers = MexUpdate(values);
+rep q {
+    in position, value: Int;
+    numbers.set(position - 1, value);
+    wt numbers.mex();
+}

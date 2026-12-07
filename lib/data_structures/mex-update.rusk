@@ -1,0 +1,64 @@
+//! 点更新と最小の未出現非負整数の取得です。
+
+/// 配列の点更新を受け付け、mexを保持します。
+struct MexUpdate {
+    /// 位置ごとの値の内部表です。直接変更しないでください。
+    values: IntArray;
+    /// 0からnまでの個数の内部表です。直接変更しないでください。
+    counts: IntArray;
+    /// 0からnまでの未出現値の内部集合です。直接変更しないでください。
+    missing: OrderedSet<Int>;
+}
+
+/// 長さnで各位置が未設定の表をO(N log(N+1))時間で作ります。
+fn MexUpdate(n: Int) -> MexUpdate {
+    assert(n >= 0);
+    let missing = OrderedSet::<Int>();
+    for value in 0 .. (n + 1) {
+        missing.insert(copy(value));
+    }
+    return MexUpdate {
+        values: IntArray(n, -1),
+        counts: IntArray(n + 1, 0),
+        missing: missing
+    };
+}
+
+/// 値をコピーし、点更新できる表を作ります。
+fn MexUpdate(values: Vec<Int>) -> MexUpdate {
+    let result = MexUpdate(values.len());
+    for position in 0 .. values.len() {
+        result.set(position, values[position]);
+    }
+    return result;
+}
+
+/// 位置に値を設定します。0からnの範囲外の値はmexに影響しません。O(log(N+1))です。
+fn set(ref table: MexUpdate, position: Int, value: Int) {
+    let n = table.values.len();
+    assert(0 <= position && position < n);
+    let previous = table.values.get(position);
+    if previous == value {
+        return;
+    }
+    if 0 <= previous && previous <= n {
+        let count = table.counts[previous] - 1;
+        table.counts.set(previous, count);
+        if count == 0 {
+            table.missing.insert(previous);
+        }
+    }
+    if 0 <= value && value <= n {
+        let count = table.counts[value] + 1;
+        table.counts.set(value, count);
+        if count == 1 {
+            table.missing.erase(value);
+        }
+    }
+    table.values.set(position, value);
+}
+
+/// 出現していない最小の非負整数をO(1)で返します。
+fn mex(table: MexUpdate) -> Int {
+    return table.missing.first()?!;
+}

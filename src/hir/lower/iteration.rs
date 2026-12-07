@@ -158,7 +158,7 @@ fn hook(
         &signature,
         vec![value],
         locals,
-        context.sources,
+        context,
     )?;
     Ok(Value::Call { call, result })
 }

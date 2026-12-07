@@ -49,6 +49,7 @@ impl IndexedUpdate<'_> {
         // Evaluate the key and getter before the RHS, even when the RHS changes
         // the receiver or the variable originally used as the key.
         let (key, original_place) = match &mut getter.arguments[1] {
+            Argument::FieldRef { .. } => unreachable!("only a receiver can be a field reference"),
             Argument::Ref(id) => (*id, Some(*id)),
             Argument::Value(value) => {
                 let original = match value {

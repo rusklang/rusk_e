@@ -1,0 +1,10 @@
+let s = OrderedSet::<Str>();
+wt s.is_empty(), s.len(), s.first().is_none(), s.last().is_none();
+wt s.insert("c"), s.insert("a"), s.insert("b"), s.insert("a");
+wt s.contains("b"), s.count("d"), s.lower_bound("b")?!, s.upper_bound("b")?!;
+wt s.keys(), s.first()?!, s.last()?!;
+let detached = copy(s);
+wt s.erase("a"), s.erase("a"), s.first()?!;
+for key in s { wt key; }
+s.clear();
+wt s.is_empty(), detached.keys();

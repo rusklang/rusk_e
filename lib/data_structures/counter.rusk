@@ -1,0 +1,129 @@
+//! 出現回数と頻度順を管理します。
+
+/// キーの出現回数と頻度順を管理します。キーには全順序が必要です。
+struct Counter<K> {
+    /// キーごとの個数の内部表です。直接変更しないでください。
+    counts: OrderedDict<K, Int>;
+    /// 頻度降順・キー昇順の内部表です。直接変更しないでください。
+    frequency: OrderedSet<(Int, K)>;
+    /// 重複を含めた個数の内部値です。直接変更しないでください。
+    total_count: Int;
+}
+
+/// 空のCounterを作ります。
+fn Counter<K>() -> Counter<K> {
+    return Counter::<K> {
+        counts: OrderedDict::<K, Int>(),
+        frequency: OrderedSet::<(Int, K)>(),
+        total_count: 0
+    };
+}
+
+/// 配列の要素を数えます。キーはコピーして格納します。
+fn Counter<K>(values: Vec<K>) -> Counter<K> {
+    let result = Counter::<K>();
+    for value in values {
+        result.inc(value);
+    }
+    return result;
+}
+
+/// 出現する異なるキーの数を返します。
+fn len<K>(counter: Counter<K>) -> Int {
+    return counter.counts.len();
+}
+
+/// どのキーも出現しなければtrueです。
+fn is_empty<K>(counter: Counter<K>) -> Bool {
+    return counter.counts.is_empty();
+}
+
+/// キーの個数を返します。不在なら0です。
+fn get<K>(counter: Counter<K>, key: K) -> Int {
+    return copy(counter.counts.get(key) ?? 0);
+}
+
+/// key以上の出現キーのうち最小のものを返します。該当なしはNoneです。
+fn lower_bound<K>(counter: Counter<K>, key: K) -> Option<K> {
+    return counter.counts.lower_bound(key);
+}
+
+/// keyより大きい出現キーのうち最小のものを返します。該当なしはNoneです。
+fn upper_bound<K>(counter: Counter<K>, key: K) -> Option<K> {
+    return counter.counts.upper_bound(key);
+}
+
+/// 出現回数の総和です。
+fn total<K>(counter: Counter<K>) -> Int {
+    return copy(counter.total_count);
+}
+
+/// キーの個数をO(log(D+1))で変更します。0は削除、負の個数は実行時エラーです。
+fn set<K>(ref counter: Counter<K>, key: K, amount: Int) {
+    assert(amount >= 0);
+    let previous = counter.get(key);
+    if amount == previous {
+        return;
+    }
+    let total = counter.total_count - previous + amount;
+    if previous > 0 {
+        counter.frequency.erase((-previous, key));
+    }
+    if amount > 0 {
+        counter.counts.set(key, copy(amount));
+        counter.frequency.insert((-amount, key));
+    } else {
+        counter.counts.erase(key);
+    }
+    counter.total_count = total;
+}
+
+/// 個数を非負のamountだけ増やします。
+fn inc<K>(ref counter: Counter<K>, key: K, amount: Int) {
+    assert(amount >= 0);
+    counter.set(key, counter.get(key) + amount);
+}
+
+/// 個数を1増やします。
+fn inc<K>(ref counter: Counter<K>, key: K) {
+    counter.inc(key, 1);
+}
+
+/// 個数を非負のamountだけ減らします。結果が負なら実行時エラーです。
+fn dec<K>(ref counter: Counter<K>, key: K, amount: Int) {
+    assert(amount >= 0);
+    counter.set(key, counter.get(key) - amount);
+}
+
+/// 個数を1減らします。
+fn dec<K>(ref counter: Counter<K>, key: K) {
+    counter.dec(key, 1);
+}
+
+/// 最頻の(キー, 個数)を返します。同数ならキーの小さい方、空ならNoneです。
+fn mode<K>(counter: Counter<K>) -> Option<(K, Int)> {
+    if let Some((negative, key)) = counter.frequency.first() {
+        return Some((key, -negative));
+    }
+    return None::<(K, Int)>();
+}
+
+/// 頻度降順・キー昇順で最大limit件の(キー, 個数)を返します。負のlimitは実行時エラーです。
+fn most_common<K>(counter: Counter<K>, limit: Int) -> Vec<(K, Int)> {
+    assert(limit >= 0);
+    let result: Vec<(K, Int)> = [];
+    if limit > 0 {
+        for (negative, key) in counter.frequency {
+            result.push_back((key, -negative));
+            if result.len() == limit {
+                break;
+            }
+        }
+    }
+    return result;
+}
+
+/// 頻度降順・キー昇順で全ての(キー, 個数)を返します。
+fn most_common<K>(counter: Counter<K>) -> Vec<(K, Int)> {
+    return counter.most_common(counter.len());
+}

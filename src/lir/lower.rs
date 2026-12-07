@@ -434,6 +434,23 @@ impl FunctionLowering<'_> {
             .enumerate()
             .map(|(i, argument)| match argument {
                 hir::Argument::Value(arg) => {
+                    if self.storage.borrowed[call.function.0][i]
+                        && let hir::Value::Field {
+                            receiver,
+                            index,
+                            ty,
+                        } = arg
+                        && let hir::Value::Local(root) = **receiver
+                        && !call.arguments[i + 1..]
+                            .iter()
+                            .any(|later| later.may_write(root))
+                    {
+                        return CallArgument::FieldRef {
+                            root: LocalId(root.0),
+                            index: *index,
+                            ty: self.storage.ty(ty),
+                        };
+                    }
                     let mut value = self.value(arg);
                     if self.storage.borrowed[call.function.0][i]
                         && let Operand::Local(LocalId(id)) = value
@@ -445,6 +462,11 @@ impl FunctionLowering<'_> {
                     }
                     self.value_argument(call.function, i, value)
                 }
+                hir::Argument::FieldRef { root, index, ty } => CallArgument::FieldRef {
+                    root: LocalId(root.0),
+                    index: *index,
+                    ty: self.storage.ty(ty),
+                },
                 hir::Argument::Ref(local) => CallArgument::Ref(LocalId(local.0)),
             })
             .collect();

@@ -73,7 +73,7 @@ pub(super) fn lower_input(
             &signature,
             values,
             locals,
-            sources,
+            context,
         )?;
         return Ok(Input::Call(Value::Call {
             call,

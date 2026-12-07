@@ -140,7 +140,7 @@ pub(super) fn bind_operator<const N: usize>(
         signature,
         Vec::from(values),
         locals,
-        context.sources,
+        context,
     )?;
     Ok(Value::Call { call, result })
 }
@@ -200,7 +200,7 @@ pub(super) fn bind_index_hook<const N: usize>(
         &signature,
         values,
         locals,
-        context.sources,
+        context,
     )?;
     Ok((call, signature.result.clone()))
 }
@@ -339,7 +339,7 @@ pub(super) fn lower_call(
         .map(|value| ArgumentType::from_value(value, locals))
         .collect();
     if let Some(signature) = resolve_overload(name, &types, &explicit, expected.clone(), context)? {
-        return bind_call(expression, &signature, values, locals, sources);
+        return bind_call(expression, &signature, values, locals, context);
     }
 
     if name.text == "__read__"
@@ -767,7 +767,7 @@ pub(super) fn lower_call(
         let signature = context
             .signatures
             .instantiate(first, vec![], name.position, sources)?;
-        return bind_call(expression, &signature, lowered.collect(), locals, sources);
+        return bind_call(expression, &signature, lowered.collect(), locals, context);
     }
     let types = lowered
         .map(|value| format!("{:?}", value.ty(locals)))
@@ -917,7 +917,7 @@ fn bind_call(
     signature: &Signature,
     lowered: Vec<Value>,
     locals: &[Type],
-    sources: &SourceFiles,
+    context: &Lowering<'_, '_>,
 ) -> Result<ResolvedCall, String> {
     Ok(ResolvedCall::Function {
         call: bind_arguments(
@@ -926,7 +926,7 @@ fn bind_call(
             signature,
             lowered,
             locals,
-            sources,
+            context,
         )?,
         result: signature.result.clone(),
     })
@@ -938,8 +938,9 @@ pub(super) fn bind_arguments<'a>(
     signature: &Signature,
     lowered: Vec<Value>,
     locals: &[Type],
-    sources: &SourceFiles,
+    context: &Lowering<'_, '_>,
 ) -> Result<Call, String> {
+    let sources = context.sources;
     if arguments.len() != signature.parameters.len() {
         return Err(error(
             sources,
@@ -995,6 +996,30 @@ pub(super) fn bind_arguments<'a>(
             return Err(diagnostic);
         }
         if *by_ref {
+            // Bundled adapters may delegate their sole mutable receiver to a
+            // direct record field. Its owner cannot also be passed by ref.
+            if context.standard_library
+                && index == 0
+                && signature
+                    .parameters
+                    .iter()
+                    .skip(1)
+                    .all(|(_, by_ref)| !by_ref)
+                && matches!(argument, ast::Expression::Field { .. })
+                && let Value::Field {
+                    receiver,
+                    index,
+                    ty,
+                } = &value
+                && let Value::Local(root) = **receiver
+            {
+                values.push(Argument::FieldRef {
+                    root,
+                    index: *index,
+                    ty: ty.clone(),
+                });
+                continue;
+            }
             let local = reference_argument(
                 argument,
                 &value,

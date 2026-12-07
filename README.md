@@ -157,6 +157,8 @@ wt a.x, b.x; // 2 7
 
 整列辞書は `let d = OrderedDict::<Int, Str>();` で作ります。`set`、`erase`、`get`、`lower_bound`、`upper_bound` はキー数に対して O(log n) 回の比較を行います。`get` は不在なら `None` を返し、添字で不在のキーを読むと値型の既定値を登録します。取得した値はコピーです。`for (key, value) in d` は走査開始時の内容をキーの昇順に返します。
 
+`OrderedSet::<K>()` はキーを昇順で走査できます。挿入と削除は O(log n)、最小値の取得は O(1) です。`Counter(values)` はキーの個数を数え、`mode()` は最頻のキーと個数を返します。同数なら小さいキーを選びます。`MexUpdate(values)` は `set(position, value)` で配列の1要素を O(log(n+1)) で更新し、`mex()` で未出現の最小の非負整数を O(1) で返します。
+
 `Deque::<T>()` は空の両端キューを作り、`Deque(values)` は配列の要素をコピーします。`push_front`・`push_back` は償却 O(1)、`pop_front`・`pop_back`、添字での読み書きは O(1) です。負の添字は末尾から数えます。`front()` と `back()` は要素のコピーを返し、たとえば先頭の更新には `q[0] = value;` を使います。`for x in q` は走査開始時点の要素を順に返します。
 
 二次元では `PrefixSum2D(grid).prod(top, left, bottom, right)` で半開区間の長方形の和を求めます。`Imos2D(height, width)` に `add(top, left, bottom, right, value)` で長方形への加算を登録し、`build()` でその時点の盤面を独立した二次元配列として取得できます。整数以外の型では、どちらのコンストラクターにも最後の引数に加算の単位元を渡します。

@@ -22,7 +22,7 @@ impl Argument {
     pub(crate) fn may_write(&self, local: LocalId) -> bool {
         match self {
             Self::Value(value) => value.may_write(local),
-            Self::Ref(id) => *id == local,
+            Self::Ref(id) | Self::FieldRef { root: id, .. } => *id == local,
         }
     }
 }

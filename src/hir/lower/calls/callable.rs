@@ -103,14 +103,7 @@ impl Callee {
             }
             Self::Closure(signature) => signature,
         };
-        let mut call = bind_arguments(
-            name,
-            arguments.iter(),
-            &signature,
-            values,
-            locals,
-            context.sources,
-        )?;
+        let mut call = bind_arguments(name, arguments.iter(), &signature, values, locals, context)?;
         // The closure environment is its first ABI argument. A named family has
         // no environment, but evaluating its receiver can still have effects.
         if is_closure {

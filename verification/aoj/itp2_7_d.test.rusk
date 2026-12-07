@@ -1,0 +1,29 @@
+// verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/ITP2_7_D
+
+in q: Int;
+let counts = Counter::<Int>();
+for query in 0 .. q {
+    in kind, key: Int;
+    match kind {
+        0 => {
+            counts.inc(key);
+            wt counts.total();
+        },
+        1 => {
+            wt counts.get(key);
+        },
+        2 => {
+            counts.set(key, 0);
+        },
+        _ => {
+            in right: Int;
+            let current = counts.lower_bound(key);
+            while let Some(value) = current if value <= right {
+                for occurrence in 0 .. counts.get(value) {
+                    wt value;
+                }
+                current = counts.upper_bound(value);
+            }
+        },
+    }
+}

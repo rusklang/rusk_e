@@ -491,6 +491,20 @@ impl FunctionEmitter<'_, '_> {
                             assert_eq!(self.locals[slot], ty);
                             format!("ptr %slot{slot}")
                         }
+                        (
+                            CallArgument::FieldRef {
+                                root,
+                                index,
+                                ty: child,
+                            },
+                            true,
+                        ) => {
+                            assert_eq!(ty, child);
+                            let owner = self.locals[root.0];
+                            let base = self.operand(Operand::Local(root), owner);
+                            let slot = self.field_address(&base, owner, index);
+                            format!("ptr {slot}")
+                        }
                         (CallArgument::Value(argument), false) => {
                             let value = self.operand(argument, ty);
                             if ty.owned() {
