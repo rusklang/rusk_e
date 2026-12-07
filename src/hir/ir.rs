@@ -110,6 +110,7 @@ pub(crate) enum Statement {
         position: Position,
     },
     SetIndex {
+        result: Option<LocalId>,
         vector: LocalId,
         indices: Vec<Projection>,
         compound: Option<IndexUpdate>,

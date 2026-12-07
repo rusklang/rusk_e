@@ -1,0 +1,18 @@
+fn arithmetic<T,U>(value:T,rhs:U) {
+    let x=copy(value);
+    wt copy((x+=rhs)), copy((x-=rhs)), copy((x*=rhs)), copy((x/=rhs));
+}
+fn bits<T>(value:T,rhs:T,n:Int) {
+    let x=copy(value);
+    wt copy((x&=rhs)), copy((x|=value)), copy((x^=rhs)), copy((x<<=n)), copy((x>>=n));
+}
+fn pow_and_mod<T,E>(a:T,e:E,m:T) {
+    let x=copy(a);
+    wt copy((x**=e)), copy((x%=m));
+}
+arithmetic(-8,2); arithmetic(-8i128,2i128); arithmetic(-8.5,2.0);
+arithmetic(BigInt(-8),BigInt(2)); arithmetic(ModInt::<7>(3),2);
+pow_and_mod(5,3,12); pow_and_mod(5i128,3,12i128); pow_and_mod(BigInt(5),3,BigInt(12));
+bits(77,23,3); bits(18446744073709551649i128,23i128,70);
+bits(BigInt("9223372036854775811"),BigInt(-15),65);
+bits(BitVec("11001"),BitVec("10110"),2); bits(Bits::<5>("11001"),Bits::<5>("10110"),2);

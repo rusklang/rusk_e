@@ -396,6 +396,7 @@ impl FunctionLowering<'_> {
         projections: &[hir::Projection],
         compound: Option<hir::IndexUpdate>,
         value: &hir::Value,
+        result_slot: Option<LocalId>,
     ) {
         let mut path = self.place_path(root, projections);
         let last = path.indices.pop().expect("assignment projection");
@@ -410,7 +411,7 @@ impl FunctionLowering<'_> {
             });
         }
         let right = self.value(value);
-        let store = |this: &mut Self, result| {
+        let mut store = |this: &mut Self, result| {
             if value.may_write(root) {
                 path.indices.push(last);
                 this.recheck_path(&path, projections);
@@ -418,12 +419,12 @@ impl FunctionLowering<'_> {
             }
             this.operations.push(match last {
                 PathStep::Index(index) => Operation::VectorStore {
-                    vector: path,
+                    vector: path.clone(),
                     index,
                     value: result,
                 },
                 PathStep::Field { index, .. } => Operation::FieldStore {
-                    record: path,
+                    record: path.clone(),
                     index,
                     value: result,
                 },
@@ -433,6 +434,19 @@ impl FunctionLowering<'_> {
             self.update_integer(op, left, right, position, store);
         } else {
             store(self, right);
+        }
+        if let Some(destination) = result_slot {
+            if value.may_write(root) {
+                path.indices.push(last);
+                self.recheck_path(&path, projections);
+                path.indices.pop();
+            }
+            let value = match last {
+                PathStep::Index(i) => self.path_load(&path, i),
+                PathStep::Field { index, ty } => self.field_load(path, index, ty),
+            };
+            self.operations
+                .push(Operation::Assign { destination, value });
         }
     }
 

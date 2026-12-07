@@ -1,0 +1,12 @@
+let log:Vec<Int>=[];let rows=[[8]];
+fn row(ref log:Vec<Int>)->Int{log.push_back(1);return 0;}
+fn index(ref log:Vec<Int>)->Int{log.push_back(2);return 0;}
+fn rhs(ref log:Vec<Int>,ref xs:Vec<Vec<Int>>)->Int{log.push_back(3);xs[0][0]=9;return 4;}
+rows[row(log)][index(log)]<?=rhs(log,rows);wt rows,log;
+log=[];let held=rows[0][0];
+fn replace(ref rows:Vec<Vec<Int>>,ref log:Vec<Int>)->Int{log.push_back(3);rows[0]=[99];return 1;}
+rows[row(log)][index(log)]<?=replace(rows,log);wt held,rows,log;
+fn mark(ref log:Vec<Int>,n:Int)->Int{log.push_back(n);return n;}
+log=[];wt mark(log,1)<?mark(log,2),mark(log,3)>?mark(log,4);wt log;
+let a=5;fn change(ref a:Int)->Int{a=0;return 1;}wt a<?change(a),a;
+let m=5;wt m>?change(m),m;

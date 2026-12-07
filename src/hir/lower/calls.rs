@@ -156,6 +156,68 @@ pub(super) fn operator_hook<const N: usize>(
     bind_operator(&name, &signature, operands, values, locals, context)
 }
 
+pub(super) struct MutationHook {
+    name: ast::Lexeme,
+    signature: std::rc::Rc<Signature>,
+}
+
+impl MutationHook {
+    pub(super) fn resolve(
+        name: ast::Lexeme,
+        target: &Type,
+        source: &Value,
+        locals: &[Type],
+        context: &Lowering<'_, '_>,
+    ) -> Result<Option<Self>, String> {
+        if !matches!(name.text.as_str(), "__imin__" | "__imax__")
+            && !matches!(target, Type::Record { .. } | Type::Enum(_))
+            && !matches!(source.ty(locals), Type::Record { .. } | Type::Enum(_))
+        {
+            return Ok(None);
+        }
+        let args = [
+            ArgumentType::known(target.clone()),
+            ArgumentType::from_value(source, locals),
+        ];
+        let Some(signature) = resolve_overload(&name, &args, &[], None, context)? else {
+            return Ok(None);
+        };
+        if !signature.parameters[0].1 || !matches!(signature.result, None | Some(Type::Unit)) {
+            return Err(error(
+                context.sources,
+                &name,
+                format!(
+                    "'{}' requires a ref receiver and must return Unit",
+                    name.text
+                ),
+            ));
+        }
+        Ok(Some(Self { name, signature }))
+    }
+
+    pub(super) fn apply(
+        self,
+        (lhs, rhs): (&ast::Expression, &ast::Expression),
+        left: LocalId,
+        right: Value,
+        locals: &[Type],
+        context: &Lowering<'_, '_>,
+    ) -> Result<Value, String> {
+        let call = bind_arguments(
+            &self.name,
+            [lhs, rhs].into_iter(),
+            &self.signature,
+            vec![Value::Local(left), right],
+            locals,
+            context,
+        )?;
+        Ok(Value::Block {
+            statements: vec![super::Statement::Call(call)],
+            tail: Box::new(Value::Local(left)),
+        })
+    }
+}
+
 pub(super) fn compound_hook(
     (op, position): (crate::hir::IntegerOp, crate::source::Position),
     (lhs, rhs): (&ast::Expression, &ast::Expression),
@@ -165,10 +227,20 @@ pub(super) fn compound_hook(
 ) -> Result<Value, String> {
     let expected = locals[left.0].clone();
     let message = "invalid operand types for compound assignment";
-    if !matches!(expected, Type::Record { .. } | Type::Enum(_))
+    if !matches!(
+        op,
+        crate::hir::IntegerOp::Minimum | crate::hir::IntegerOp::Maximum
+    ) && !matches!(expected, Type::Record { .. } | Type::Enum(_))
         && !matches!(right.ty(locals), Type::Record { .. } | Type::Enum(_))
     {
         return Err(position.diagnostic(context.sources, message));
+    }
+    let name = ast::Lexeme {
+        text: format!("__i{}", &op.hook()[2..]),
+        position,
+    };
+    if let Some(hook) = MutationHook::resolve(name, &expected, &right, locals, context)? {
+        return hook.apply((lhs, rhs), left, right, locals, context);
     }
     let result = operator_hook(
         (op.hook(), position),
@@ -179,7 +251,23 @@ pub(super) fn compound_hook(
         Some(expected.clone()),
         message.into(),
     )?;
-    require_type(result, expected, locals, position, context.sources, message)
+    let result = require_type(
+        result,
+        expected.clone(),
+        locals,
+        position,
+        context.sources,
+        message,
+    )?;
+    let name = ast::Lexeme {
+        text: "__assign__".into(),
+        position,
+    };
+    if let Some(hook) = MutationHook::resolve(name, &expected, &result, locals, context)? {
+        hook.apply((lhs, rhs), left, result, locals, context)
+    } else {
+        Ok(result)
+    }
 }
 
 pub(super) fn bind_operator<const N: usize>(

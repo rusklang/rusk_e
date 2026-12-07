@@ -1,0 +1,26 @@
+fn take(x:Int,y:Int)->Int { return 10*x+y; }
+fn slot(ref calls:Int)->Int { calls+=1; return -1; }
+let n = 2;
+let a = (n += 3);
+n = 9;
+wt a, n, take((n = 2), (n += 5)), n;
+let data = [[2, 4]];
+let calls = 0;
+wt (data[0][slot(calls)] *= 3), calls, data[0];
+wt (data[0][-1] <?= 20), (data[0][-1] >?= 17), data[0];
+let selected = (data[0] = [5, 6]);
+selected[0] = 88;
+wt selected, data[0];
+struct Store { value: Int; }
+fn __setitem__(ref s: Store, key: Int, x: Int) -> Int { s.value=x; return x+key; }
+fn __getitem__(s: Store, key:Int) -> Int { return s.value; }
+let s = Store {value:7};
+wt (s[2] = 13), s.value, (s[2] += 1), s.value;
+wt (s.value >>= 1), (s.value <<= 2), (s.value &= 30), (s.value |= 1), (s.value ^= 7);
+let left = 1;
+let right = 2;
+let tuple = ((left,(right,data[0][0])) = (right,(left,41)));
+wt tuple, left, right, data[0][0];
+let repeated = ((left,left) = (4,7));
+left=8;
+wt repeated, left;

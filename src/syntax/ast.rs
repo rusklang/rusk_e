@@ -74,9 +74,15 @@ pub(crate) enum Projection {
     Field(Lexeme),
 }
 
+pub(crate) struct Assignment {
+    pub(crate) name: Lexeme,
+    pub(crate) indices: Vec<Projection>,
+    pub(crate) compound: Option<(IntegerOp, Position)>,
+    pub(crate) value: Expression,
+}
+
 pub(crate) enum Statement {
     Discard(Expression),
-    InvalidAssignment(Position),
     TypeDeclaration(TypeDeclaration),
     Block(Vec<Statement>),
     Match(Match<Vec<Statement>>),
@@ -86,17 +92,7 @@ pub(crate) enum Statement {
         ty: Option<TypeName>,
         value: Expression,
     },
-    Assign {
-        name: Lexeme,
-        compound: Option<(IntegerOp, Position)>,
-        value: Expression,
-    },
-    SetIndex {
-        name: Lexeme,
-        indices: Vec<Projection>,
-        compound: Option<(IntegerOp, Position)>,
-        value: Expression,
-    },
+    Assign(Assignment),
     Write(Vec<Expression>, OutputMode),
     Read(Vec<InputBinding>),
     Return {
@@ -204,6 +200,10 @@ pub(crate) struct Call {
 
 pub(crate) enum Expression {
     Unit(Position),
+    Assignment {
+        position: Position,
+        target: Box<Assignment>,
+    },
     Block {
         position: Position,
         statements: Vec<Statement>,
@@ -299,7 +299,9 @@ pub(crate) enum Expression {
 impl Expression {
     pub(crate) fn position(&self) -> Position {
         match self {
-            Self::Unit(position) | Self::Block { position, .. } => *position,
+            Self::Unit(position)
+            | Self::Assignment { position, .. }
+            | Self::Block { position, .. } => *position,
             Self::Number(token) | Self::Char(token) | Self::Str(token) | Self::Name(token) => {
                 token.position
             }

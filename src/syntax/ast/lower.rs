@@ -2,7 +2,7 @@ use super::{
     Call, ComparisonOp, Expression, File, ForBinding, ForSource, Function, GuardedPattern,
     IfOrigin, InputBinding, IntegerOp, Lexeme, Statement, TypeName, TypedBinding,
 };
-use crate::syntax::parser::rusk_grammar_trait::{CommonStatement, ValueBlock, ValueContinuation};
+use crate::syntax::parser::rusk_grammar_trait::{CommonStatement, ValueBlock};
 use crate::{
     source::{Position, SourceFiles, SourceId},
     syntax::parser::{
@@ -28,6 +28,7 @@ pub(crate) fn lower(cst: &Cst<'_>, file: SourceId, sources: &SourceFiles) -> Res
         cst,
         file,
         tuple_arities: Default::default(),
+        expression_error: Default::default(),
     }
     .lower_file(sources)
 }
@@ -35,6 +36,7 @@ pub(crate) fn lower(cst: &Cst<'_>, file: SourceId, sources: &SourceFiles) -> Res
 struct Lowering<'tree, 'source> {
     cst: &'tree Cst<'source>,
     file: SourceId,
+    expression_error: std::cell::Cell<Option<(Position, &'static str)>>,
     tuple_arities: std::cell::RefCell<std::collections::BTreeSet<usize>>,
 }
 
@@ -56,6 +58,9 @@ impl Lowering<'_, '_> {
                 }
             })
             .collect();
+        if let Some((pos, message)) = self.expression_error.get() {
+            return Err(pos.diagnostic(sources, message));
+        }
         Ok(File {
             interactive,
             items,
@@ -211,24 +216,16 @@ impl Lowering<'_, '_> {
                 };
                 let binding = super::Pattern::Named(temporary(), None);
                 let value = Expression::Name(temporary());
-                writes.push(if p.named_place_list.is_empty() {
-                    Statement::Assign {
-                        name,
-                        compound: None,
-                        value,
-                    }
-                } else {
-                    Statement::SetIndex {
-                        name,
-                        indices: p
-                            .named_place_list
-                            .iter()
-                            .map(|p| self.projection(&p.place_step))
-                            .collect(),
-                        compound: None,
-                        value,
-                    }
-                });
+                writes.push(Statement::Assign(super::Assignment {
+                    name,
+                    indices: p
+                        .named_place_list
+                        .iter()
+                        .map(|p| self.projection(&p.place_step))
+                        .collect(),
+                    compound: None,
+                    value,
+                }));
                 binding
             }
         })
@@ -308,21 +305,13 @@ impl Lowering<'_, '_> {
                     }
                 };
                 let compound = self.compound(&assignment.assignment_operator);
-                let value = self.lower_expression(&assignment.expression);
-                if !indices.is_empty() {
-                    Statement::SetIndex {
-                        name,
-                        indices,
-                        compound,
-                        value,
-                    }
-                } else {
-                    Statement::Assign {
-                        name,
-                        compound,
-                        value,
-                    }
-                }
+                let value = self.assignment_expression(&assignment.expression, true);
+                Statement::Assign(super::Assignment {
+                    name,
+                    indices,
+                    compound,
+                    value,
+                })
             }
             CstStatement::CallStatement(statement) => {
                 let call = &statement.call_statement;
@@ -816,11 +805,11 @@ impl Lowering<'_, '_> {
     }
 
     fn lower_for_source(&self, source: &CstExpression<'_>) -> ForSource {
-        if let CstExpression::LogicalExpression(expr) = source {
+        if let CstExpression::LogicalExpressionExpressionOpt(expr) = source
+            && expr.expression_opt.is_none()
+        {
             let expr = &expr.logical_expression;
-            if expr.logical_expression_opt0.is_none()
-                && let Some(tail) = &expr.logical_expression_opt
-            {
+            if let Some(tail) = &expr.logical_expression_opt {
                 return ForSource::Range {
                     start: self.lower_or(&expr.first),
                     end: self.lower_or(&tail.range_end.end),
@@ -851,26 +840,13 @@ impl Lowering<'_, '_> {
             let Some(item) = &items.value_items_opt else {
                 break Expression::Unit(position);
             };
-            let expr = self.lower_expression(&item.expression);
+            let expr =
+                self.assignment_expression(&item.expression, item.value_items_opt0.is_some());
             let Some(rest) = &item.value_items_opt0 else {
                 break expr;
             };
-            items = match rest.value_continuation.as_ref() {
-                ValueContinuation::DiscardedValue(rest) => {
-                    statements.push(Statement::Discard(expr));
-                    &rest.discarded_value.value_items
-                }
-                ValueContinuation::AssignedValue(rest) => {
-                    let assignment = &rest.assigned_value;
-                    let value = self.lower_expression(&assignment.expression);
-                    statements.push(Self::assign_place(
-                        expr,
-                        self.compound(&assignment.assignment_operator),
-                        value,
-                    ));
-                    &assignment.value_items
-                }
-            };
+            statements.push(Statement::Discard(expr));
+            items = &rest.discarded_value.value_items;
         };
         if statements.is_empty() {
             tail
@@ -887,7 +863,7 @@ impl Lowering<'_, '_> {
         mut target: Expression,
         compound: Option<(IntegerOp, Position)>,
         value: Expression,
-    ) -> Statement {
+    ) -> Result<super::Assignment, Position> {
         let mut indices = Vec::new();
         loop {
             match target {
@@ -903,29 +879,61 @@ impl Lowering<'_, '_> {
                     indices.push(super::Projection::Field(name));
                     target = *receiver;
                 }
-                Expression::Name(name) if indices.is_empty() => {
-                    return Statement::Assign {
-                        name,
-                        compound,
-                        value,
-                    };
-                }
                 Expression::Name(name) => {
                     indices.reverse();
-                    return Statement::SetIndex {
+                    return Ok(super::Assignment {
                         name,
                         indices,
                         compound,
                         value,
-                    };
+                    });
                 }
-                other => return Statement::InvalidAssignment(other.position()),
+                other => return Err(other.position()),
             }
         }
     }
 
+    fn tuple_assignment_items(
+        target: Expression,
+    ) -> Result<(super::Pattern, Expression), Position> {
+        let position = target.position();
+        if let Expression::Tuple { elements, .. } = target {
+            let (bindings, results) = elements
+                .into_iter()
+                .map(Self::tuple_assignment_items)
+                .collect::<Result<Vec<_>, _>>()?
+                .into_iter()
+                .unzip();
+            return Ok((
+                super::Pattern::Tuple(bindings),
+                Expression::Tuple {
+                    position,
+                    elements: results,
+                },
+            ));
+        }
+        let temporary = Lexeme {
+            text: format!("$assigned{}_{}", position.line, position.column),
+            position,
+        };
+        let value = Expression::Name(temporary.clone());
+        let result = if matches!(&target, Expression::Name(name) if name.text == "_") {
+            value
+        } else {
+            Expression::Assignment {
+                position,
+                target: Box::new(Self::assign_place(target, None, value)?),
+            }
+        };
+        Ok((super::Pattern::Named(temporary, None), result))
+    }
+
     fn lower_expression(&self, expression: &CstExpression<'_>) -> Expression {
-        let expression = match expression {
+        self.assignment_expression(expression, false)
+    }
+
+    fn assignment_expression(&self, expression: &CstExpression<'_>, allowed: bool) -> Expression {
+        let (expression, assignment) = match expression {
             CstExpression::Lambda(part) => {
                 let lambda = &part.lambda;
                 return Expression::Lambda {
@@ -937,8 +945,76 @@ impl Lowering<'_, '_> {
                     body: Box::new(self.lower_expression(&lambda.expression)),
                 };
             }
-            CstExpression::LogicalExpression(part) => &part.logical_expression,
+            CstExpression::LogicalExpressionExpressionOpt(part) => {
+                (&part.logical_expression, &part.expression_opt)
+            }
         };
+        let value = self.lower_logical(expression);
+        use crate::syntax::parser::rusk_grammar_trait::ExpressionTail;
+        match assignment
+            .as_ref()
+            .map(|tail| tail.expression_tail.as_ref())
+        {
+            Some(ExpressionTail::AssignmentTail(part)) => {
+                let tail = &part.assignment_tail;
+                let compound = self.compound(&tail.assignment_operator);
+                let position = match (compound, tail.assignment_operator.as_ref()) {
+                    (Some((_, pos)), _) => pos,
+                    (_, AssignmentOperator::Equ(token)) => self.position(&token.equ),
+                    _ => unreachable!("compound operators carry their position"),
+                };
+                if !allowed && self.expression_error.get().is_none() {
+                    self.expression_error.set(Some((
+                        position,
+                        "put parentheses around an assignment used as a value",
+                    )));
+                }
+                let rhs = self.assignment_expression(&tail.expression, true);
+                let assignment = if compound.is_none() && matches!(value, Expression::Tuple { .. })
+                {
+                    Self::tuple_assignment_items(value).map(|(pattern, result)| Expression::Block {
+                        position,
+                        statements: vec![Statement::Let {
+                            pattern,
+                            ty: None,
+                            failure: None,
+                            value: rhs,
+                        }],
+                        tail: Box::new(result),
+                    })
+                } else {
+                    Self::assign_place(value, compound, rhs).map(|target| Expression::Assignment {
+                        position,
+                        target: Box::new(target),
+                    })
+                };
+                match assignment {
+                    Ok(result) => result,
+                    Err(pos) => {
+                        if self.expression_error.get().is_none() {
+                            self.expression_error
+                                .set(Some((pos, "invalid assignment target")));
+                        }
+                        Expression::Unit(pos)
+                    }
+                }
+            }
+            Some(ExpressionTail::Coalescing(part)) => {
+                let tail = &part.coalescing;
+                Expression::Coalesce {
+                    position: self.position(&tail.coalesce_operator.coalesce_operator),
+                    option: Box::new(value),
+                    fallback: Box::new(self.lower_expression(&tail.expression)),
+                }
+            }
+            None => value,
+        }
+    }
+
+    fn lower_logical(
+        &self,
+        expression: &crate::syntax::parser::rusk_grammar_trait::LogicalExpression<'_>,
+    ) -> Expression {
         let mut left = self.lower_or(&expression.first);
         if let Some(tail) = &expression.logical_expression_opt {
             let position = self.position(&tail.range_end.range_dots.range_dots);
@@ -951,14 +1027,6 @@ impl Lowering<'_, '_> {
                 type_arguments: Vec::new(),
                 arguments: vec![left, self.lower_or(&tail.range_end.end)],
             });
-        }
-        if let Some(tail) = &expression.logical_expression_opt0 {
-            let tail = &tail.coalescing;
-            return Expression::Coalesce {
-                position: self.position(&tail.coalesce_operator.coalesce_operator),
-                option: Box::new(left),
-                fallback: Box::new(self.lower_expression(&tail.expression)),
-            };
         }
         left
     }
@@ -1438,7 +1506,8 @@ impl Lowering<'_, '_> {
             }
             Primary::Parenthesized(expression) => {
                 let group = &expression.parenthesized;
-                let first = self.lower_expression(&group.expression);
+                let first = self
+                    .assignment_expression(&group.expression, group.parenthesized_opt.is_none());
                 if let Some(tail) = &group.parenthesized_opt {
                     let mut elements = vec![first];
                     elements.extend(self.lower_arguments(&tail.arguments));

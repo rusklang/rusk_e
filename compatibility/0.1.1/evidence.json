@@ -10894,32 +10894,40 @@
       ]
     },
     "<?": {
-      "status": "partial",
-      "note": "整数・Char・Str・入れ子の配列の順序とコピーを照合。ε は Bool の順序も持つ。等しい場合は左辺を選ぶ。 独自の型では __min__ の呼び出しを旧版と照合。",
+      "status": "migration",
+      "note": "標準型・タプル・配列の順序を検証。独自型では専用フックを優先し、既定は < で選んだ側をコピーする。同順位なら左側を保持する。Bool の大小と Float の符号付きゼロ・NaN でも固定版と照合。右辺が左辺を変更する用法では、0.2 は評価時の値を使う。",
       "tests": [
         "tests/cases/integer_power/main.rusk",
         "tests/verify.py",
         "tests/cases/ordered_extrema/main.rusk",
         "tests/cases/extrema_values/main.rusk",
         "tests/cases/integer_extrema_division/main.rusk",
-        "tests/cases/record_operators/main.rusk"
+        "tests/cases/record_operators/main.rusk",
+        "tests/cases/minmax_precedence/main.rusk",
+        "tests/cases/minmax_updates/main.rusk",
+        "tests/cases/minmax_payloads/main.rusk",
+        "tests/cases/minmax_evaluation/main.rusk"
       ]
     },
     ">?": {
-      "status": "partial",
-      "note": "整数・Char・Str・入れ子の配列の順序とコピーを照合。ε は Bool の順序も持つ。等しい場合は左辺を選ぶ。 独自の型では __max__ の呼び出しを旧版と照合。",
+      "status": "migration",
+      "note": "標準型・タプル・配列の順序を検証。独自型では専用フックを優先し、既定は < で選んだ側をコピーする。同順位なら左側を保持する。Bool の大小と Float の符号付きゼロ・NaN でも固定版と照合。右辺が左辺を変更する用法では、0.2 は評価時の値を使う。",
       "tests": [
         "tests/cases/integer_power/main.rusk",
         "tests/verify.py",
         "tests/cases/ordered_extrema/main.rusk",
         "tests/cases/extrema_values/main.rusk",
         "tests/cases/integer_extrema_division/main.rusk",
-        "tests/cases/record_operators/main.rusk"
+        "tests/cases/record_operators/main.rusk",
+        "tests/cases/minmax_precedence/main.rusk",
+        "tests/cases/minmax_updates/main.rusk",
+        "tests/cases/minmax_payloads/main.rusk",
+        "tests/cases/minmax_evaluation/main.rusk"
       ]
     },
     "+=": {
-      "status": "partial",
-      "note": "数値の更新、Str と Vec の自己連結に対応。旧版の配列連結は要素を共有し、0.2 は入れ子の要素をコピーする。代入式の値を返す用法は未対応。",
+      "status": "migration",
+      "note": "+ に対応する型で名前・フィールド・添字を更新する。独自型の更新フックは ref 仮引数を取る。右結合の更新式は結果をコピーし、旧版が結果と更新先を共有するコードは ref または明示した添字に移行する。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
         "tests/cases/compound_assignment_errors/main.rusk",
@@ -10928,112 +10936,159 @@
         "tests/cases/concatenation/main.rusk",
         "tests/cases/scalar_vectors/main.rusk",
         "tests/cases/vector_type_inference/main.rusk",
-        "tests/cases/concat_copy/main.rusk"
+        "tests/cases/concat_copy/main.rusk",
+        "tests/cases/typed_updates/main.rusk",
+        "tests/cases/assignment_values/main.rusk",
+        "tests/cases/update_hooks/main.rusk"
       ]
     },
     "-=": {
-      "status": "partial",
-      "note": "Int の更新に加えて Char 変数と文字列の要素を Int で移動できる。代入式と他の数値型は未対応。",
+      "status": "migration",
+      "note": "- に対応する型で名前・フィールド・添字を更新する。独自型の更新フックは ref 仮引数を取る。右結合の更新式は結果をコピーし、旧版が結果と更新先を共有するコードは ref または明示した添字に移行する。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
         "tests/cases/compound_assignment_errors/main.rusk",
         "tests/cases/characters/main.rusk",
-        "tests/cases/string_update/main.rusk"
+        "tests/cases/string_update/main.rusk",
+        "tests/cases/typed_updates/main.rusk",
+        "tests/cases/assignment_values/main.rusk",
+        "tests/cases/update_hooks/main.rusk"
       ]
     },
     "*=": {
-      "status": "partial",
-      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "status": "migration",
+      "note": "* に対応する型で名前・フィールド・添字を更新する。独自型の更新フックは ref 仮引数を取る。右結合の更新式は結果をコピーし、旧版が結果と更新先を共有するコードは ref または明示した添字に移行する。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
-        "tests/cases/compound_assignment_errors/main.rusk"
+        "tests/cases/compound_assignment_errors/main.rusk",
+        "tests/cases/typed_updates/main.rusk",
+        "tests/cases/assignment_values/main.rusk",
+        "tests/cases/update_hooks/main.rusk"
       ]
     },
     "/=": {
-      "status": "partial",
-      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "status": "migration",
+      "note": "/ に対応する型で名前・フィールド・添字を更新する。独自型の更新フックは ref 仮引数を取る。右結合の更新式は結果をコピーし、旧版が結果と更新先を共有するコードは ref または明示した添字に移行する。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
-        "tests/cases/compound_assignment_errors/main.rusk"
+        "tests/cases/compound_assignment_errors/main.rusk",
+        "tests/cases/typed_updates/main.rusk",
+        "tests/cases/assignment_values/main.rusk",
+        "tests/cases/update_hooks/main.rusk"
       ]
     },
     "%=": {
-      "status": "partial",
-      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "status": "migration",
+      "note": "% に対応する型で名前・フィールド・添字を更新する。独自型の更新フックは ref 仮引数を取る。右結合の更新式は結果をコピーし、旧版が結果と更新先を共有するコードは ref または明示した添字に移行する。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
-        "tests/cases/compound_assignment_errors/main.rusk"
+        "tests/cases/compound_assignment_errors/main.rusk",
+        "tests/cases/typed_updates/main.rusk",
+        "tests/cases/assignment_values/main.rusk",
+        "tests/cases/update_hooks/main.rusk"
       ]
     },
     "**=": {
-      "status": "partial",
-      "note": "Int・Int128・BigInt・ModInt・Float の演算結果を代入可能。Float の変数と配列要素の更新を旧版と照合。旧版の代入式から更新先を共有する用法は移行が必要。",
+      "status": "migration",
+      "note": "** に対応する型で名前・フィールド・添字を更新する。独自型の更新フックは ref 仮引数を取る。右結合の更新式は結果をコピーし、旧版が結果と更新先を共有するコードは ref または明示した添字に移行する。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
         "tests/cases/compound_assignment_errors/main.rusk",
-        "tests/cases/float_powers/main.rusk"
+        "tests/cases/float_powers/main.rusk",
+        "tests/cases/typed_updates/main.rusk",
+        "tests/cases/assignment_values/main.rusk",
+        "tests/cases/update_hooks/main.rusk"
       ]
     },
     "&=": {
-      "status": "partial",
-      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "status": "migration",
+      "note": "& に対応する型で名前・フィールド・添字を更新する。独自型の更新フックは ref 仮引数を取る。右結合の更新式は結果をコピーし、旧版が結果と更新先を共有するコードは ref または明示した添字に移行する。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
-        "tests/cases/compound_assignment_errors/main.rusk"
+        "tests/cases/compound_assignment_errors/main.rusk",
+        "tests/cases/typed_updates/main.rusk",
+        "tests/cases/assignment_values/main.rusk",
+        "tests/cases/update_hooks/main.rusk"
       ]
     },
     "|=": {
-      "status": "partial",
-      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "status": "migration",
+      "note": "| に対応する型で名前・フィールド・添字を更新する。独自型の更新フックは ref 仮引数を取る。右結合の更新式は結果をコピーし、旧版が結果と更新先を共有するコードは ref または明示した添字に移行する。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
-        "tests/cases/compound_assignment_errors/main.rusk"
+        "tests/cases/compound_assignment_errors/main.rusk",
+        "tests/cases/typed_updates/main.rusk",
+        "tests/cases/assignment_values/main.rusk",
+        "tests/cases/update_hooks/main.rusk"
       ]
     },
     "^=": {
-      "status": "partial",
-      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "status": "migration",
+      "note": "^ に対応する型で名前・フィールド・添字を更新する。独自型の更新フックは ref 仮引数を取る。右結合の更新式は結果をコピーし、旧版が結果と更新先を共有するコードは ref または明示した添字に移行する。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
-        "tests/cases/compound_assignment_errors/main.rusk"
+        "tests/cases/compound_assignment_errors/main.rusk",
+        "tests/cases/typed_updates/main.rusk",
+        "tests/cases/assignment_values/main.rusk",
+        "tests/cases/update_hooks/main.rusk"
       ]
     },
     "<<=": {
-      "status": "partial",
-      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "status": "migration",
+      "note": "<< に対応する型で名前・フィールド・添字を更新する。独自型の更新フックは ref 仮引数を取る。右結合の更新式は結果をコピーし、旧版が結果と更新先を共有するコードは ref または明示した添字に移行する。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
-        "tests/cases/compound_assignment_errors/main.rusk"
+        "tests/cases/compound_assignment_errors/main.rusk",
+        "tests/cases/typed_updates/main.rusk",
+        "tests/cases/assignment_values/main.rusk",
+        "tests/cases/update_hooks/main.rusk"
       ]
     },
     ">>=": {
-      "status": "partial",
-      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "status": "migration",
+      "note": ">> に対応する型で名前・フィールド・添字を更新する。独自型の更新フックは ref 仮引数を取る。右結合の更新式は結果をコピーし、旧版が結果と更新先を共有するコードは ref または明示した添字に移行する。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
-        "tests/cases/compound_assignment_errors/main.rusk"
+        "tests/cases/compound_assignment_errors/main.rusk",
+        "tests/cases/typed_updates/main.rusk",
+        "tests/cases/assignment_values/main.rusk",
+        "tests/cases/update_hooks/main.rusk"
       ]
     },
     "<?=": {
-      "status": "partial",
-      "note": "整数・Char・Str・入れ子の配列の順序とコピーを照合。ε は Bool の順序も持つ。変数・添字の更新文を検証。式としての更新は未移植。旧版の他の型と演算フックは未移植。",
+      "status": "migration",
+      "note": "<? に対応する型で名前・フィールド・添字を更新する。独自型の更新フックは ref 仮引数を取る。右結合の更新式は結果をコピーし、旧版が結果と更新先を共有するコードは ref または明示した添字に移行する。 既定の更新は大小が改善した場合だけ代入し、同順位のペイロードを保持する。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
         "tests/cases/compound_assignment_errors/main.rusk",
         "tests/cases/ordered_extrema/main.rusk",
         "tests/cases/extrema_values/main.rusk",
-        "tests/cases/integer_extrema_division/main.rusk"
+        "tests/cases/integer_extrema_division/main.rusk",
+        "tests/cases/typed_updates/main.rusk",
+        "tests/cases/assignment_values/main.rusk",
+        "tests/cases/update_hooks/main.rusk",
+        "tests/cases/minmax_precedence/main.rusk",
+        "tests/cases/minmax_updates/main.rusk",
+        "tests/cases/minmax_payloads/main.rusk",
+        "tests/cases/minmax_evaluation/main.rusk"
       ]
     },
     ">?=": {
-      "status": "partial",
-      "note": "整数・Char・Str・入れ子の配列の順序とコピーを照合。ε は Bool の順序も持つ。変数・添字の更新文を検証。式としての更新は未移植。旧版の他の型と演算フックは未移植。",
+      "status": "migration",
+      "note": ">? に対応する型で名前・フィールド・添字を更新する。独自型の更新フックは ref 仮引数を取る。右結合の更新式は結果をコピーし、旧版が結果と更新先を共有するコードは ref または明示した添字に移行する。 既定の更新は大小が改善した場合だけ代入し、同順位のペイロードを保持する。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
         "tests/cases/compound_assignment_errors/main.rusk",
         "tests/cases/ordered_extrema/main.rusk",
         "tests/cases/extrema_values/main.rusk",
-        "tests/cases/integer_extrema_division/main.rusk"
+        "tests/cases/integer_extrema_division/main.rusk",
+        "tests/cases/typed_updates/main.rusk",
+        "tests/cases/assignment_values/main.rusk",
+        "tests/cases/update_hooks/main.rusk",
+        "tests/cases/minmax_precedence/main.rusk",
+        "tests/cases/minmax_updates/main.rusk",
+        "tests/cases/minmax_payloads/main.rusk",
+        "tests/cases/minmax_evaluation/main.rusk"
       ]
     },
     "-x": {
@@ -11239,26 +11294,33 @@
       ]
     },
     "=": {
-      "status": "partial",
-      "note": "変数・配列の要素を更新できる。0.2 では代入は文であり、代入で独立した値を保持する。ref 仮引数から元の変数を更新できる。",
+      "status": "migration",
+      "note": "変数・フィールド・添字・タプルへの代入、代入式の括弧、右結合、独自の __assign__ を検証。0.2 の結果は更新直後のコピー。共有先への書き込みは ref と名前付きの代入先で表す。",
       "tests": [
         "tests/cases/variables/main.rusk",
         "tests/cases/vector_copy/main.rusk",
         "tests/cases/ref_arguments/main.rusk",
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_type_inference/main.rusk"
+        "tests/cases/vector_type_inference/main.rusk",
+        "tests/cases/assignment_values/main.rusk",
+        "tests/cases/update_hooks/main.rusk",
+        "tests/cases/tuple_assignments/main.rusk",
+        "src/compiler.rs"
       ]
     },
     "start..end": {
-      "status": "partial",
-      "note": "for の半開区間で端点を左から一度ずつ評価する。単独の Range 値と汎用イテレータは未対応。",
+      "status": "migration",
+      "note": "Range の値・引数・戻り値・負数を含む端点と半開区間の走査を照合。0.2 は端点・イテレーターをコピーする。",
       "tests": [
-        "tests/cases/loop_control/main.rusk"
+        "tests/cases/loop_control/main.rusk",
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk"
       ]
     },
     "a[i]": {
       "status": "partial",
-      "note": "Vec・Str・タプルの組み込み添字に加え、__getitem__ のオーバーロードを解決。Compress では 0 始まりの値コピーを返し、負の番号を拒否。旧版の共有や任意の添字代入先への変換は未対応。 構造体変数の a[i] = x は __setitem__ に渡し、キーと値を左から一度ずつ評価する。複合代入と入れ子の独自添字への書き戻しは未対応。",
+      "note": "Vec・Str・タプルの組み込み添字と __getitem__・__setitem__ を解決。構造体変数の添字への代入と複合代入ではキーを一度評価する。任意の式を起点とする共有先への代入と入れ子の独自添字への書き戻しには移行が必要。",
       "tests": [
         "tests/cases/vector_copy/main.rusk",
         "tests/cases/vector_index_errors/main.rusk",
@@ -11272,7 +11334,9 @@
         "tests/cases/compress_errors/main.rusk",
         "tests/cases/index_hooks/main.rusk",
         "tests/cases/deque_api/main.rusk",
-        "tests/cases/deque_operations/main.rusk"
+        "tests/cases/deque_operations/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/cases/assignment_values/main.rusk"
       ]
     },
     "f(...)": {
@@ -11647,13 +11711,17 @@
     },
     "docs/reference/operators.md:95": {
       "status": "partial",
-      "note": "変数・配列要素の更新と結び直しについて、元の操作列を明示した共有先と ref で移植。代入式の連鎖と利用者定義フックは未移植。",
+      "note": "通常・複合・分解代入の結果、括弧、右結合、専用の更新関数と演算後の代入を照合。0.2 では結果が独立し、動的な共有は添字・ref で表す。旧版の遅延初期化は互換経路で扱う。",
       "tests": [
         "tests/cases/rebind_slots/v0.1/main.rusk",
         "tests/cases/rebind_slots/main.rusk",
         "tests/cases/ref_migration/v0.1/main.rusk",
         "tests/cases/ref_migration/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/assignment_values/main.rusk",
+        "tests/cases/update_hooks/main.rusk",
+        "tests/cases/minmax_precedence/main.rusk",
+        "src/compiler.rs"
       ]
     },
     "docs/library/extended.md:27": {
@@ -11691,12 +11759,17 @@
       "note": "標準 Ordering・専用関数優先・方向を保存する三方比較・配列のソートに対応。Float・Int128・タプルは未対応。"
     },
     "docs/reference/operators.md:216": {
-      "status": "partial",
+      "status": "migration",
       "tests": [
         "tests/cases/ordering/main.rusk",
-        "tests/cases/comparator_evaluation/main.rusk"
+        "tests/cases/comparator_evaluation/main.rusk",
+        "tests/cases/ordered_extrema/main.rusk",
+        "tests/cases/minmax_precedence/main.rusk",
+        "tests/cases/minmax_updates/main.rusk",
+        "tests/cases/minmax_payloads/main.rusk",
+        "tests/cases/assignment_values/main.rusk"
       ],
-      "note": "比較と出力の関数をオーバーロード解決する。他の演算フックは未移植。"
+      "note": "大小選択は同順位で左をコピーする。既定の条件付き更新・独自の比較／更新フック・結合順・制御の脱出を照合。旧版で返した更新先を共有する箇所は 0.2 では独立したコピー。"
     },
     "docs/reference/records.md:7": {
       "status": "partial",
@@ -12069,6 +12142,39 @@
         "tests/verify.py",
         "tests/cases/int128/main.rusk"
       ]
+    },
+    "docs/reference/operators.md:160": {
+      "status": "migration",
+      "note": "大小選択は同順位で左をコピーする。既定の条件付き更新・独自の比較／更新フック・結合順・制御の脱出を照合。旧版で返した更新先を共有する箇所は 0.2 では独立したコピー。",
+      "tests": [
+        "tests/cases/ordered_extrema/main.rusk",
+        "tests/cases/minmax_precedence/main.rusk",
+        "tests/cases/minmax_updates/main.rusk",
+        "tests/cases/minmax_payloads/main.rusk",
+        "tests/cases/assignment_values/main.rusk"
+      ]
+    },
+    "docs/reference/operators.md:179": {
+      "status": "migration",
+      "note": "大小選択は同順位で左をコピーする。既定の条件付き更新・独自の比較／更新フック・結合順・制御の脱出を照合。旧版で返した更新先を共有する箇所は 0.2 では独立したコピー。",
+      "tests": [
+        "tests/cases/ordered_extrema/main.rusk",
+        "tests/cases/minmax_precedence/main.rusk",
+        "tests/cases/minmax_updates/main.rusk",
+        "tests/cases/minmax_payloads/main.rusk",
+        "tests/cases/assignment_values/main.rusk"
+      ]
+    },
+    "docs/reference/operators.md:200": {
+      "status": "migration",
+      "note": "大小選択は同順位で左をコピーする。既定の条件付き更新・独自の比較／更新フック・結合順・制御の脱出を照合。旧版で返した更新先を共有する箇所は 0.2 では独立したコピー。",
+      "tests": [
+        "tests/cases/ordered_extrema/main.rusk",
+        "tests/cases/minmax_precedence/main.rusk",
+        "tests/cases/minmax_updates/main.rusk",
+        "tests/cases/minmax_payloads/main.rusk",
+        "tests/cases/assignment_values/main.rusk"
+      ]
     }
   },
   "regressions": {
@@ -12186,8 +12292,8 @@
       ]
     },
     "tests/minmax.rs::ordered_strings_characters_tuples_and_vectors_return_independent_copies": {
-      "status": "partial",
-      "note": "原例の文字列・文字・Vec の選択、コピー後の変更、文字添字の更新を比較。タプルは未移植。",
+      "status": "equivalent",
+      "note": "元テストにある文字列・文字・タプル・配列の選択と選択後の独立した変更を照合。",
       "tests": [
         "tests/cases/ordered_extrema/main.rusk",
         "tests/verify.py"
@@ -13080,6 +13186,49 @@
       "tests": [
         "tests/cases/block_value_control/main.rusk",
         "tests/cases/block_value_control/v0.1/main.rusk"
+      ]
+    },
+    "tests/minmax.rs::precedence_associativity_comparison_chains_and_boundaries": {
+      "status": "equivalent",
+      "note": "旧版の全式、整数境界、更新の連鎖を照合。",
+      "tests": [
+        "tests/cases/minmax_precedence/main.rusk"
+      ]
+    },
+    "tests/minmax.rs::update_preserves_outer_identity_copies_rhs_and_returns_target": {
+      "status": "migration",
+      "note": "元テストを移植し、更新結果・別名をコピーする 0.2 と共有する旧版の出力を別々に固定。",
+      "tests": [
+        "tests/cases/minmax_updates/main.rusk"
+      ]
+    },
+    "tests/minmax.rs::operator_and_update_hooks_can_be_overloaded_independently": {
+      "status": "migration",
+      "note": "元テストの二項演算・更新関数をそれぞれ定義し、更新先に ref を付けて同じ結果を照合。",
+      "tests": [
+        "tests/cases/minmax_updates/main.rusk"
+      ]
+    },
+    "tests/minmax.rs::exits_from_operands_keep_existing_control_flow_and_borrow_lifetimes": {
+      "status": "equivalent",
+      "note": "複合代入と二項演算の右辺からの break・continue を含む元テストと同じ出力を照合。",
+      "tests": [
+        "tests/cases/minmax_updates/main.rusk"
+      ]
+    },
+    "tests/minmax.rs::unchanged_and_equal_candidates_preserve_payload_aliases": {
+      "status": "migration",
+      "note": "元テストで等順位の左側選択と保持を検証。旧版の構造体・要素の共有を 0.2 はコピーするため異なる出力を固定。",
+      "tests": [
+        "tests/cases/minmax_payloads/main.rusk"
+      ]
+    },
+    "tests/minmax.rs::operands_and_compound_places_are_evaluated_once_in_order": {
+      "status": "migration",
+      "note": "行・添字・右辺の呼び出し順と回数を元テストと照合。0.2 の名前付き配列への書き戻しとコピー済み左辺を、旧版の保持した共有先・比較時の値と個別に検査。",
+      "tests": [
+        "tests/cases/minmax_evaluation/main.rusk",
+        "tests/cases/minmax_evaluation/v0.1/main.rusk"
       ]
     }
   }

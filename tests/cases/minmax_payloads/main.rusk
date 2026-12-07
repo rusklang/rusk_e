@@ -1,0 +1,9 @@
+struct Item{rank:Int;data:Vec<Int>;}
+fn __lt__(a:Item,b:Item)->Bool{return a.rank<b.rank;}
+let item=Item{rank:1,data:[10]};let outer=item;let held=item.data;
+let candidate=Item{rank:2,data:[20]};item<?=candidate;held[0]=11;wt item.data;
+item>?=candidate;candidate.data[0]=99;wt outer.rank,item.data,held;
+let tie=Item{rank:2,data:[30]};let independent=item<?tie;
+wt independent.data,(item>?tie).data;
+let current=item.data;item<?=tie;current[0]=21;independent.data[0]=77;
+wt item.data,tie.data,independent.data;

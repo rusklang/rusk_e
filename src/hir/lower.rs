@@ -1,3 +1,4 @@
+mod assignment;
 mod calls;
 mod coalescing;
 mod comparison;
@@ -183,12 +184,6 @@ fn lower_block_items<'ast>(
     for statement in block {
         let lowered = match statement {
             ast::Statement::TypeDeclaration(_) => continue,
-            ast::Statement::Discard(expr) => {
-                Statement::Discard(lower_expression(expr, bindings, locals, context)?)
-            }
-            ast::Statement::InvalidAssignment(position) => {
-                return Err(position.diagnostic(sources, "invalid assignment target"));
-            }
             ast::Statement::Match(m) => Statement::Match(matches::lower_match(
                 m,
                 bindings,
@@ -281,212 +276,23 @@ fn lower_block_items<'ast>(
                         .diagnostic(sources, "refutable declaration pattern requires else"));
                 }
             }
-            ast::Statement::Assign {
-                name,
-                compound,
-                value,
-            } => {
-                let destination = resolve(name, bindings, sources)?;
-                let expected = locals[destination.0].clone();
-                let rhs_expression = value;
-                let mut value = lower_expected(
-                    value,
-                    bindings,
-                    locals,
-                    context,
-                    if compound.is_none()
-                        || (expected == Type::Int128
-                            && !matches!(
-                                compound,
-                                Some((
-                                    ast::IntegerOp::Power
-                                        | ast::IntegerOp::ShiftLeft
-                                        | ast::IntegerOp::ShiftRight,
-                                    _
-                                ))
-                            ))
-                    {
-                        Some(expected.clone())
-                    } else {
-                        None
-                    },
-                )?;
-                value.infer_vector_type(expected.clone());
-                let actual = value.ty(locals);
-                if let Some((op, position)) = compound {
-                    let op = lower_integer_op(*op);
-                    if op.result(expected.clone(), actual, context.ordering) == Some(expected) {
-                        Statement::Update {
-                            destination,
-                            op,
-                            position: *position,
-                            value,
-                        }
-                    } else {
-                        let rhs = calls::compound_hook(
-                            (op, *position),
-                            (&ast::Expression::Name(name.clone()), rhs_expression),
-                            (destination, value),
-                            locals,
-                            context,
-                        )?;
-                        Statement::Assign {
-                            destination,
-                            value: rhs,
-                        }
-                    }
-                } else {
-                    if expected != actual {
-                        return Err(error(
-                            sources,
-                            name,
-                            format!(
-                                "cannot assign {actual:?} to '{}' of type {expected:?}",
-                                name.text
-                            ),
-                        ));
-                    }
-                    Statement::Assign { destination, value }
-                }
+            ast::Statement::Discard(ast::Expression::Assignment { target, .. }) => {
+                assignment::lower(target, bindings, locals, context, &mut statements, false)?;
+                continue;
             }
-            ast::Statement::SetIndex {
-                name,
-                indices,
-                compound,
-                value,
-            } => {
-                let vector = resolve(name, bindings, sources)?;
-                let mut element = locals[vector.0].clone();
-                if let [ast::Projection::Index(position, key)] = indices.as_slice()
-                    && matches!(element, Type::Record { .. })
-                {
-                    let receiver = ast::Expression::Name(ast::Lexeme {
-                        text: name.text.clone(),
-                        position: name.position,
-                    });
-                    let site = ast::Lexeme {
-                        text: "__setitem__".into(),
-                        position: *position,
-                    };
-                    let arguments = [&receiver, key, value];
-                    let call = if let Some((op, position)) = compound {
-                        indexed_update::IndexedUpdate {
-                            site,
-                            args: arguments,
-                            receiver: vector,
-                            op: lower_integer_op(*op),
-                            position: *position,
-                        }
-                        .lower(
-                            bindings,
-                            locals,
-                            context,
-                            &mut statements,
-                        )?
-                    } else {
-                        calls::index_hook(
-                            site,
-                            arguments,
-                            Value::Local(vector),
-                            bindings,
-                            locals,
-                            context,
-                            None,
-                        )?
-                        .0
-                    };
-                    statements.push(Statement::Call(call));
-                    continue;
-                }
-                let mut path = Vec::new();
-                for projection in indices {
-                    let ast::Projection::Index(position, index) = projection else {
-                        let ast::Projection::Field(field) = projection else {
-                            unreachable!()
-                        };
-                        let (index, ty) = records::field(&element, field, context)?;
-                        records::mutable_fields(&element, field.position, sources)?;
-                        element = ty.clone();
-                        path.push(super::Projection::Field { index, ty });
-                        continue;
-                    };
-                    if let Type::Tuple(items) = &element {
-                        let (index, ty) = tuple_index(items, index, sources)?;
-                        element = ty.clone();
-                        path.push(super::Projection::Field { index, ty });
-                        continue;
-                    }
-                    if matches!(element, Type::ValueArray(_)) {
-                        return Err(position.diagnostic(
-                            sources,
-                            "ValueArray indexing returns a readonly copy; use set",
-                        ));
-                    }
-                    element = element.sequence_element().ok_or_else(|| {
-                        error(sources, name, "indexed assignment requires a vector or Str")
-                    })?;
-                    path.push(super::Projection::Index(
-                        *position,
-                        lower_int(index, bindings, locals, context)?,
-                    ));
-                }
-                let position_of_value = value.position();
-                let rhs_expression = value;
-                let mut value = lower_expected(
-                    value,
+            ast::Statement::Discard(expr) => {
+                Statement::Discard(lower_expression(expr, bindings, locals, context)?)
+            }
+            ast::Statement::Assign(assignment) => {
+                assignment::lower(
+                    assignment,
                     bindings,
                     locals,
                     context,
-                    if compound.is_none()
-                        || (element == Type::Int128
-                            && !matches!(
-                                compound,
-                                Some((
-                                    ast::IntegerOp::Power
-                                        | ast::IntegerOp::ShiftLeft
-                                        | ast::IntegerOp::ShiftRight,
-                                    _
-                                ))
-                            ))
-                    {
-                        Some(element.clone())
-                    } else {
-                        None
-                    },
+                    &mut statements,
+                    false,
                 )?;
-                value.infer_vector_type(element.clone());
-                let actual = value.ty(locals);
-                let update = if let Some((op, position)) = compound {
-                    let op = lower_integer_op(*op);
-                    if op.result(element.clone(), actual, context.ordering) == Some(element.clone())
-                    {
-                        Some(super::IndexUpdate::Builtin(op, *position))
-                    } else {
-                        let previous = LocalId(locals.len());
-                        locals.push(element);
-                        value = calls::compound_hook(
-                            (op, *position),
-                            (&ast::Expression::Name(name.clone()), rhs_expression),
-                            (previous, value),
-                            locals,
-                            context,
-                        )?;
-                        Some(super::IndexUpdate::Capture(previous))
-                    }
-                } else {
-                    if actual != element {
-                        return Err(
-                            position_of_value.diagnostic(sources, format!("expected {element:?}"))
-                        );
-                    }
-                    None
-                };
-                Statement::SetIndex {
-                    vector,
-                    indices: path,
-                    compound: update,
-                    value,
-                }
+                continue;
             }
             ast::Statement::Read(inputs) => {
                 for input in inputs {
@@ -947,6 +753,15 @@ fn lower_expected(
 ) -> Result<Value, String> {
     let sources = context.sources;
     match expression {
+        ast::Expression::Assignment { target, .. } => {
+            let mut statements = Vec::new();
+            let value =
+                assignment::lower(target, bindings, locals, context, &mut statements, true)?;
+            Ok(Value::Block {
+                statements,
+                tail: Box::new(value),
+            })
+        }
         ast::Expression::Unit(_) => Ok(Value::Unit),
         ast::Expression::Block {
             statements, tail, ..

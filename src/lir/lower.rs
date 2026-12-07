@@ -216,12 +216,19 @@ impl FunctionLowering<'_> {
                     });
                 }
                 hir::Statement::SetIndex {
+                    result,
                     vector,
                     indices,
                     compound,
                     value,
                 } => {
-                    self.set_index(*vector, indices, *compound, value);
+                    self.set_index(
+                        *vector,
+                        indices,
+                        *compound,
+                        value,
+                        result.map(|r| LocalId(r.0)),
+                    );
                 }
                 hir::Statement::ReadVector {
                     reader,

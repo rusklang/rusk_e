@@ -10,6 +10,8 @@ wt text, letter;
 text[0] <?= 'A';
 text.push_back('?');
 wt text;
+let x = (1,"b"); let y = (1,"a"); let p = x <? y;
+p[1] = "x"; wt x, y, p;
 let v = [2, 3]; let w = [1, 4];
 let selected = v >? w;
 selected[0] = 9;
@@ -24,3 +26,8 @@ wt rows[0], rows[1];
 let current = "large";
 for candidate in ["smaller", "a", "b", "a"] { current <?= candidate; }
 wt current;
+let yes=true; let no=false;
+wt yes<?no,yes>?no; yes<?=no; wt yes; no>?=true; wt no;
+let nan=Float("nan");
+wt is_nan(nan<?1.0), is_nan(nan>?1.0), 1.0<?nan, 1.0>?nan;
+wt -0.0<?0.0, 0.0>?-0.0;

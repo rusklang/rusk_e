@@ -1,0 +1,36 @@
+struct Token { key: Int; }
+fn __iadd__(ref t: Token, x: Int) { t.key = t.key + x + 1; }
+fn __isub__(ref t: Token, x: Int) { t.key = t.key + x + 2; }
+fn __imul__(ref t: Token, x: Int) { t.key = t.key + x + 3; }
+fn __idiv__(ref t: Token, x: Int) { t.key = t.key + x + 4; }
+fn __imod__(ref t: Token, x: Int) { t.key = t.key + x + 5; }
+fn __ipow__(ref t: Token, x: Int) { t.key = t.key + x + 6; }
+fn __ibitand__(ref t: Token, x: Int) { t.key = t.key + x + 7; }
+fn __ibitor__(ref t: Token, x: Int) { t.key = t.key + x + 8; }
+fn __ibitxor__(ref t: Token, x: Int) { t.key = t.key + x + 9; }
+fn __ishl__(ref t: Token, x: Int) { t.key = t.key + x + 10; }
+fn __ishr__(ref t: Token, x: Int) { t.key = t.key + x + 11; }
+fn __imin__(ref t: Token, x: Int) { t.key = t.key + x + 12; }
+fn __imax__(ref t: Token, x: Int) { t.key = t.key + x + 13; }
+fn __add__(a: Token, x: Int) -> Token { return Token {key: 123}; }
+let t = Token {key: 0};
+wt (t + 5).key, (t += 1).key;
+wt (t -= 1).key;
+wt (t *= 1).key;
+wt (t /= 1).key;
+wt (t %= 1).key;
+wt (t **= 1).key;
+wt (t &= 1).key;
+wt (t |= 1).key;
+wt (t ^= 1).key;
+wt (t <<= 1).key;
+wt (t >>= 1).key;
+wt (t <?= 1).key;
+wt (t >?= 1).key;
+let row = [Token {key: 5}];
+wt (row[0] += 1).key, row[0].key, t.key;
+struct Cell { n:Int; }
+fn __assign__(ref a:Cell,b:Cell) { a.n=b.n+3; }
+fn __add__(a:Cell,b:Cell)->Cell {return Cell{n:a.n+b.n};}
+let a=Cell{n:1}; let b=Cell{n:10};wt (a=b).n,a.n;wt (a+=b).n,a.n;
+let xs=[Cell{n:1}];wt (xs[0]=b).n,xs[0].n;

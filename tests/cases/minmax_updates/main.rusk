@@ -1,0 +1,16 @@
+let a=10;let alias=a;let result=(a<?=3);result=4;wt a,alias;
+let source=2;a<?=source;source=1;wt a,source;
+a>?=8;wt alias;
+let n=7;n+=5;n-=2;n*=3;n/=4;n%=4;wt n;
+struct Token{key:Int;}
+fn __min__(a:Token,b:Token)->Token{return Token{key:a.key+b.key};}
+fn __max__(a:Token,b:Token)->Token{return Token{key:a.key*b.key};}
+fn __imin__(ref a:Token,b:Token){a.key+=b.key;}
+fn __imax__(ref a:Token,b:Token){a.key*=b.key;}
+let left=Token{key:2};let right=Token{key:3};wt (left<?right).key,(left>?right).key;
+left<?=right;left>?=right;wt left.key,right.key;
+let s="abc";let target=4;
+outer:loop{target<?={let c=s[0];break outer;0};}
+s.push_back('!');wt target,s;
+let i=0;outer:while i<3{i+=1;let value=i<?{continue outer;0};wt value;}
+wt i;

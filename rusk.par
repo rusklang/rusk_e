@@ -141,9 +141,11 @@ BlockHead: PlainBrace | LabelledBlockHead;
 LabelledBlockHead: RecordBrace LoopLabel LoopForm;
 
 // Expression precedence, from lowest to highest.
-Expression: Lambda | LogicalExpression;
+Expression: Lambda | LogicalExpression [ ExpressionTail ];
+ExpressionTail: Coalescing | AssignmentTail;
+AssignmentTail: AssignmentOperator Expression;
 Lambda: '(' [ Bindings ] ')' ArmArrow Expression;
-LogicalExpression: OrExpression@first [ RangeEnd ] [ Coalescing ];
+LogicalExpression: OrExpression@first [ RangeEnd ];
 RangeEnd: RangeDots OrExpression@end;
 RangeDots: '..';
 OrExpression: LogicalAnd { Disjunction };
@@ -240,10 +242,8 @@ IfExpression
       ElseKeyword ElseValue
     ;
 ValueBlock: BlockHead ValueItems '}';
-ValueItems: { CommonStatement } [ Expression [ ValueContinuation ] ];
-ValueContinuation: DiscardedValue | AssignedValue;
+ValueItems: { CommonStatement } [ Expression [ DiscardedValue ] ];
 DiscardedValue: ';' ValueItems;
-AssignedValue: AssignmentOperator Expression ';' ValueItems;
 ElseValue: ValueBlock | IfExpression;
 
 RecordValue: RecordBrace RecordEntry { ',' RecordEntry } [ ',' ] '}';

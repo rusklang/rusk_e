@@ -68,7 +68,7 @@ mod tests {
             panic!("expected a declaration");
         };
         let declaration = declaration.declaration.as_ref();
-        let rusk_grammar_trait::Expression::LogicalExpression(expression) =
+        let rusk_grammar_trait::Expression::LogicalExpressionExpressionOpt(expression) =
             declaration.expression.as_ref()
         else {
             panic!("expected a logical expression");

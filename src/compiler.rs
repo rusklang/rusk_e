@@ -269,18 +269,18 @@ mod tests {
                 "'<?' requires ordered operands of the same type",
             ),
             (
-                "wt Some(1) >? Some(2);",
-                "'>?' requires ordered operands of the same type",
+                "let x=Some(1) >? Some(2);",
+                "Option<Int> values do not support ordering",
             ),
             (
-                "wt [Some(1)] <? [Some(2)];",
-                "'<?' requires ordered operands of the same type",
+                "let x=[Some(1)] <? [Some(2)];",
+                "Option<Int> values do not support ordering",
             ),
             ("wt 1 << false;", "'<<' requires Int operands"),
             ("wt 1 < 2 & 3;", "'&' requires Int operands"),
         ] {
             let error = transpile(source, path).unwrap_err();
-            assert!(error.ends_with(message), "{error}");
+            assert!(error.contains(message), "{error}");
         }
     }
 
@@ -902,6 +902,36 @@ mod tests {
         ] {
             let diagnostic = transpile(source, path).unwrap_err();
             assert!(diagnostic.contains(message), "{diagnostic}");
+        }
+    }
+
+    #[test]
+    fn checks_assignment_expressions_and_mutating_hooks() {
+        let path = Path::new("example.rusk");
+        for (source, message) in [
+            ("let x=1; wt x+=2;", "put parentheses around an assignment"),
+            (
+                "let x=1; let v=x=3;",
+                "put parentheses around an assignment",
+            ),
+            (
+                "fn f(n:Int){} let x=1; f(x=2);",
+                "put parentheses around an assignment",
+            ),
+            ("wt (1+2=4);", "invalid assignment target"),
+            ("let a=[1]; wt (a[0]=false);", "expected Int"),
+            ("fn f(ref n:Int){} let x=1; f((x=2));", "must be a variable"),
+            (
+                "struct A{n:Int;} fn __iadd__(a:A,n:Int){} let a=A{n:0};a+=1;",
+                "requires a ref receiver and must return Unit",
+            ),
+            (
+                "struct A{n:Int;} fn __assign__(ref a:A,b:A)->Int{return 1;} let a=A{n:0};a=a;",
+                "requires a ref receiver and must return Unit",
+            ),
+        ] {
+            let diagnostic = transpile(source, path).unwrap_err();
+            assert!(diagnostic.contains(message), "{source}\n{diagnostic}");
         }
     }
 
