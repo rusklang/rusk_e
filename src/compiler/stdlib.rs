@@ -29,6 +29,10 @@ macro_rules! module {
 
 const MODULES: &[Module] = &[
     module!("core/objects.rusk"),
+    Module {
+        intrinsics: &["__bool__", "__not__"],
+        ..module!("core/logic.rusk")
+    },
     module!("core/int128.rusk"),
     module!(
         "core/float.rusk",

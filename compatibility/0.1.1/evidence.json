@@ -3331,23 +3331,25 @@
       ]
     },
     "api-stdlib-3ffe289c86f33636": {
-      "status": "partial",
-      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "status": "equivalent",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
       "tests": [
         "tests/cases/hash_operations/main.rusk",
         "tests/cases/hash_collisions/main.rusk",
         "tests/cases/hash_updates/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/truth_operators/main.rusk"
       ]
     },
     "api-stdlib-403cbcc5885dc6eb": {
-      "status": "partial",
-      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "status": "equivalent",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
       "tests": [
         "tests/cases/hash_operations/main.rusk",
         "tests/cases/hash_collisions/main.rusk",
         "tests/cases/hash_updates/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/truth_operators/main.rusk"
       ]
     },
     "api-stdlib-439f4e1a81e4d507": {
@@ -3390,13 +3392,14 @@
       ]
     },
     "api-stdlib-586c178ae23a29fb": {
-      "status": "partial",
-      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "status": "equivalent",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
       "tests": [
         "tests/cases/hash_operations/main.rusk",
         "tests/cases/hash_collisions/main.rusk",
         "tests/cases/hash_updates/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/truth_operators/main.rusk"
       ]
     },
     "api-stdlib-59c279ccebfb8566": {
@@ -3411,13 +3414,14 @@
       ]
     },
     "api-stdlib-5e97e204559489a6": {
-      "status": "partial",
-      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "status": "equivalent",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
       "tests": [
         "tests/cases/hash_operations/main.rusk",
         "tests/cases/hash_collisions/main.rusk",
         "tests/cases/hash_updates/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/truth_operators/main.rusk"
       ]
     },
     "api-stdlib-61848a505987007f": {
@@ -5495,12 +5499,13 @@
     },
     "api-stdlib-108d3c675b75c624": {
       "status": "equivalent",
-      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
       "tests": [
         "tests/cases/bigint_values/main.rusk",
         "tests/cases/bigint_arithmetic/main.rusk",
         "tests/cases/bigint_errors/main.rusk",
-        "tests/cases/scalar_conversions/main.rusk"
+        "tests/cases/scalar_conversions/main.rusk",
+        "tests/cases/truth_operators/main.rusk"
       ]
     },
     "api-stdlib-1456d5db499f7047": {
@@ -5795,12 +5800,13 @@
     },
     "api-stdlib-9c29eefd7bcb3b55": {
       "status": "equivalent",
-      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
       "tests": [
         "tests/cases/bigint_values/main.rusk",
         "tests/cases/bigint_arithmetic/main.rusk",
         "tests/cases/bigint_errors/main.rusk",
-        "tests/cases/scalar_conversions/main.rusk"
+        "tests/cases/scalar_conversions/main.rusk",
+        "tests/cases/truth_operators/main.rusk"
       ]
     },
     "api-stdlib-9d284cc71803ef36": {
@@ -8925,6 +8931,104 @@
         "tests/cases/unit_values/main.rusk",
         "src/compiler.rs"
       ]
+    },
+    "api-stdlib-0d8f1bb5828b8d43": {
+      "status": "equivalent",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
+      "tests": [
+        "tests/cases/truth_operators/main.rusk"
+      ]
+    },
+    "api-stdlib-1bc4cfdebe794a49": {
+      "status": "equivalent",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
+      "tests": [
+        "tests/cases/truth_operators/main.rusk"
+      ]
+    },
+    "api-stdlib-2cd61308decee940": {
+      "status": "equivalent",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
+      "tests": [
+        "tests/cases/truth_operators/main.rusk"
+      ]
+    },
+    "api-stdlib-413f2fa41b7e2b67": {
+      "status": "equivalent",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
+      "tests": [
+        "tests/cases/truth_operators/main.rusk"
+      ]
+    },
+    "api-stdlib-529040998afcf2eb": {
+      "status": "equivalent",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
+      "tests": [
+        "tests/cases/truth_operators/main.rusk"
+      ]
+    },
+    "api-stdlib-7872c48de21acce6": {
+      "status": "equivalent",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
+      "tests": [
+        "tests/cases/truth_operators/main.rusk"
+      ]
+    },
+    "api-stdlib-9a73ca08a2ad2b1a": {
+      "status": "equivalent",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
+      "tests": [
+        "tests/cases/truth_operators/main.rusk"
+      ]
+    },
+    "api-stdlib-afc49359fe3a5932": {
+      "status": "equivalent",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
+      "tests": [
+        "tests/cases/truth_operators/main.rusk"
+      ]
+    },
+    "api-stdlib-b1ed6dfbc14796bb": {
+      "status": "equivalent",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
+      "tests": [
+        "tests/cases/truth_operators/main.rusk"
+      ]
+    },
+    "api-stdlib-b9d257a75f1ef0c0": {
+      "status": "equivalent",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
+      "tests": [
+        "tests/cases/truth_operators/main.rusk"
+      ]
+    },
+    "api-stdlib-eac694d6ba6d13e2": {
+      "status": "equivalent",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
+      "tests": [
+        "tests/cases/truth_operators/main.rusk"
+      ]
+    },
+    "api-stdlib-f0e5654b4fcb5d69": {
+      "status": "equivalent",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
+      "tests": [
+        "tests/cases/truth_operators/main.rusk"
+      ]
+    },
+    "api-stdlib-fad7bde43dca9bd9": {
+      "status": "equivalent",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
+      "tests": [
+        "tests/cases/truth_operators/main.rusk"
+      ]
+    },
+    "api-stdlib-fb2a932ff73ac5b6": {
+      "status": "equivalent",
+      "note": "固定版の同じ型に対し空・非空またはゼロ・非ゼロを直接呼び出し、条件式と否定の結果を比較。",
+      "tests": [
+        "tests/cases/truth_operators/main.rusk"
+      ]
     }
   },
   "verification": {
@@ -11295,36 +11399,48 @@
       ]
     },
     "!": {
-      "status": "partial",
-      "note": "現行型の真偽変換に基づく Bool 値。論理積と論理和は右辺を短絡する。 独自の型では __not__ の呼び出しを旧版と照合。 条件の真偽変換は __bool__ を使う。",
+      "status": "migration",
+      "note": "0.1 の標準型ごとの __bool__・__not__ の直接呼び出しと演算子、独自型のオーバーロード、右辺の短絡を照合。0.2 では ValueArray の空判定、__bool__ のみを定義した型の否定にも対応。",
       "tests": [
         "tests/cases/loop_control/main.rusk",
         "tests/cases/if_expressions/main.rusk",
         "tests/cases/vector_copy/main.rusk",
         "tests/cases/strings/main.rusk",
-        "tests/cases/record_operators/main.rusk"
+        "tests/cases/record_operators/main.rusk",
+        "tests/cases/truth_operators/main.rusk",
+        "tests/cases/truth_input/main.rusk",
+        "tests/cases/operator_examples/main.rusk",
+        "src/compiler.rs"
       ]
     },
     "&&": {
-      "status": "partial",
-      "note": "現行型の真偽変換に基づく Bool 値。論理積と論理和は右辺を短絡する。 辞書・集合は __bool__ で真偽変換する。",
+      "status": "migration",
+      "note": "0.1 の標準型ごとの __bool__・__not__ の直接呼び出しと演算子、独自型のオーバーロード、右辺の短絡を照合。0.2 では ValueArray の空判定、__bool__ のみを定義した型の否定にも対応。",
       "tests": [
         "tests/cases/loop_control/main.rusk",
         "tests/cases/if_expressions/main.rusk",
         "tests/cases/vector_copy/main.rusk",
         "tests/cases/strings/main.rusk",
-        "tests/cases/hash_updates/main.rusk"
+        "tests/cases/hash_updates/main.rusk",
+        "tests/cases/truth_operators/main.rusk",
+        "tests/cases/truth_input/main.rusk",
+        "tests/cases/operator_examples/main.rusk",
+        "src/compiler.rs"
       ]
     },
     "||": {
-      "status": "partial",
-      "note": "現行型の真偽変換に基づく Bool 値。論理積と論理和は右辺を短絡する。 辞書・集合は __bool__ で真偽変換する。",
+      "status": "migration",
+      "note": "0.1 の標準型ごとの __bool__・__not__ の直接呼び出しと演算子、独自型のオーバーロード、右辺の短絡を照合。0.2 では ValueArray の空判定、__bool__ のみを定義した型の否定にも対応。",
       "tests": [
         "tests/cases/loop_control/main.rusk",
         "tests/cases/if_expressions/main.rusk",
         "tests/cases/vector_copy/main.rusk",
         "tests/cases/strings/main.rusk",
-        "tests/cases/hash_updates/main.rusk"
+        "tests/cases/hash_updates/main.rusk",
+        "tests/cases/truth_operators/main.rusk",
+        "tests/cases/truth_input/main.rusk",
+        "tests/cases/operator_examples/main.rusk",
+        "src/compiler.rs"
       ]
     },
     "=": {
@@ -12218,6 +12334,15 @@
         "tests/cases/minmax_updates/main.rusk",
         "tests/cases/minmax_payloads/main.rusk",
         "tests/cases/assignment_values/main.rusk"
+      ]
+    },
+    "docs/reference/operators.md:82": {
+      "status": "migration",
+      "note": "元の tick 例、型別の真偽変換、短絡時に代入を実行しないことを照合。0.2 でカウンターを更新する仮引数は ref。",
+      "tests": [
+        "tests/cases/truth_operators/main.rusk",
+        "tests/cases/truth_input/main.rusk",
+        "tests/cases/operator_examples/main.rusk"
       ]
     }
   },
@@ -13284,6 +13409,20 @@
       "note": "固定版のファイル全体を移植。通常のコピー引数を使い、6つの比較、Bool 配列、タプルの整列と入れ子タプルをキーにした辞書を照合。",
       "tests": [
         "tests/cases/tuple_field_order/main.rusk"
+      ]
+    },
+    "tests/documentation.rs::operator_examples_preserve_short_circuiting_updates_and_extreme_copies": {
+      "status": "migration",
+      "note": "参照文書の実行例7件を移植。旧版で別名・要素を共有する3例は元の期待値と現行のコピー結果を個別に照合。",
+      "tests": [
+        "tests/cases/operator_examples/main.rusk"
+      ]
+    },
+    "tests/e2e.rs::prototype_short_circuit_and_typed_input": {
+      "status": "equivalent",
+      "note": "整数列と Bool の型付き入力、代入式を含む &&・||、整数と文字列の否定を元の入出力で照合。",
+      "tests": [
+        "tests/cases/truth_input/main.rusk"
       ]
     }
   }

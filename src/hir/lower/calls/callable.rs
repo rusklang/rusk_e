@@ -90,16 +90,18 @@ impl Callee {
                     .iter()
                     .map(|v| ArgumentType::from_value(v, locals))
                     .collect();
-                resolve_at(family, name, &types, explicit, expected, context)?.ok_or_else(|| {
-                    error(
-                        context.sources,
-                        name,
-                        format!(
-                            "no matching overload of '{}' for callback '{}'",
-                            family.text, name.text
-                        ),
-                    )
-                })?
+                resolve_at(family, Some(name), &types, explicit, expected, context)?.ok_or_else(
+                    || {
+                        error(
+                            context.sources,
+                            name,
+                            format!(
+                                "no matching overload of '{}' for callback '{}'",
+                                family.text, name.text
+                            ),
+                        )
+                    },
+                )?
             }
             Self::Closure(signature) => signature,
         };

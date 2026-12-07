@@ -884,6 +884,22 @@ mod tests {
         let path = Path::new("example.rusk");
         for (source, message) in [
             (
+                "fn __bool__(n:Int)->Bool{return false;} if 1 {}",
+                "ambiguous call to '__bool__'",
+            ),
+            (
+                "fn __not__(n:Int)->Int{return 7;} wt !1;",
+                "ambiguous call to '__not__'",
+            ),
+            (
+                "wt if 0.5 { 1 } else { 2 };",
+                "no truth conversion for Float",
+            ),
+            (
+                "fn __bool__(p:(Int,Int))->Int{return 1;} if (1,2) {}",
+                "must return Bool",
+            ),
+            (
                 "struct K{x:Int;} fn __bool__(x:K)->Int{return x.x;} if K{x:1} {}",
                 "'__bool__' must return Bool",
             ),

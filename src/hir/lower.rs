@@ -21,7 +21,7 @@ use self::functions::{Signatures, collect_signatures, lower_functions};
 use self::generics::{TypeBindings, resolve_type};
 use super::{ComparisonOp, IntegerOp, LocalId, Program, Statement, Type, Value};
 use crate::{
-    source::SourceFiles,
+    source::{Position, SourceFiles},
     syntax::{
         ast,
         literal::{decode_char, decode_str},
@@ -589,6 +589,27 @@ fn truth(
 ) -> Result<Value, String> {
     let position = expression.position();
     let sources = context.sources;
+    let hook = ast::Lexeme {
+        text: "__bool__".into(),
+        position,
+    };
+    let types = [generics::ArgumentType::from_value(&value, locals)];
+    if let Some(signature) = calls::resolve_overload(&hook, &types, &[], Some(Type::Bool), context)?
+    {
+        if signature.result != Some(Type::Bool) {
+            return Err(position.diagnostic(sources, "'__bool__' must return Bool"));
+        }
+        return calls::bind_operator(&hook, &signature, [expression], [value], locals, context);
+    }
+    builtin_truth(value, locals, position, sources)
+}
+
+fn builtin_truth(
+    value: Value,
+    locals: &[Type],
+    position: Position,
+    sources: &SourceFiles,
+) -> Result<Value, String> {
     let zero = match value {
         Value::Int(value) => return Ok(Value::Bool(value != 0)),
         Value::Char(value) => return Ok(Value::Bool(value != 0)),
@@ -599,32 +620,8 @@ fn truth(
             Type::Tuple(_) => {
                 return Err(position.diagnostic(sources, "no truth conversion for tuple"));
             }
-            ty @ (Type::Unit | Type::Record { .. } | Type::Enum(_)) => {
-                let hook = ast::Lexeme {
-                    text: "__bool__".into(),
-                    position,
-                };
-                let types = [generics::ArgumentType::from_value(&value, locals)];
-                let signature =
-                    calls::resolve_overload(&hook, &types, &[], Some(Type::Bool), context)?
-                        .ok_or_else(|| {
-                            position.diagnostic(sources, format!("no truth conversion for {ty:?}"))
-                        })?;
-                if signature.result != Some(Type::Bool) {
-                    return Err(position.diagnostic(sources, "'__bool__' must return Bool"));
-                }
-                let call = calls::bind_arguments(
-                    &hook,
-                    [expression].into_iter(),
-                    &signature,
-                    vec![value],
-                    locals,
-                    context,
-                )?;
-                return Ok(Value::Call {
-                    call,
-                    result: Type::Bool,
-                });
+            ty @ (Type::Record { .. } | Type::Enum(_) | Type::Unit) => {
+                return Err(position.diagnostic(sources, format!("no truth conversion for {ty:?}")));
             }
             Type::Bool => return Ok(value),
             Type::Int => Value::Int(0),
@@ -1066,26 +1063,33 @@ fn lower_expected(
         }
         ast::Expression::LogicalNot { operator, operand } => {
             let value = lower_expression(operand, bindings, locals, context)?;
-            if matches!(value.ty(locals), Type::Record { .. } | Type::Enum(_)) {
-                let name = ast::Lexeme {
-                    text: "__not__".into(),
-                    position: operator.position,
-                };
-                let types = [generics::ArgumentType::from_value(&value, locals)];
-                if let Some(signature) =
-                    calls::resolve_overload(&name, &types, &[], expected, context)?
-                {
-                    return calls::bind_operator(
-                        &name,
-                        &signature,
-                        [operand.as_ref()],
-                        [value],
-                        locals,
-                        context,
-                    );
-                }
+            let name = ast::Lexeme {
+                text: "__not__".into(),
+                position: operator.position,
+            };
+            let types = [generics::ArgumentType::from_value(&value, locals)];
+            if let Some(signature) = calls::resolve_overload(&name, &types, &[], expected, context)?
+            {
+                return calls::bind_operator(
+                    &name,
+                    &signature,
+                    [operand.as_ref()],
+                    [value],
+                    locals,
+                    context,
+                );
             }
-            let condition = truth(value, locals, operand, context)?;
+            // A standard negation does not call an overloaded truth conversion.
+            let condition = match value.ty(locals) {
+                Type::Bool
+                | Type::Int
+                | Type::Int128
+                | Type::Char
+                | Type::Str
+                | Type::Vector(_)
+                | Type::Option(_) => builtin_truth(value, locals, operand.position(), sources)?,
+                _ => truth(value, locals, operand, context)?,
+            };
             Ok(Value::If {
                 condition: Box::new(condition),
                 then_value: Box::new(Value::Bool(false)),

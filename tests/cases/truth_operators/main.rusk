@@ -1,0 +1,22 @@
+fn inspect<T>(a:T) {
+    wt __bool__(a), __not__(a), !a, a && true, a || false;
+}
+inspect(false); inspect(true); inspect(0); inspect(-7); inspect(0i128); inspect(9i128);
+inspect(Char(0)); inspect('A'); inspect(""); inspect("s"); inspect([1]); let empty:Vec<Int> = [];inspect(empty);
+inspect(None::<Int>()); inspect(Some(0)); inspect(BigInt(0)); inspect(BigInt(-1));
+let dict=Dict::<Int,Int>();inspect(dict);dict.set(1,2);inspect(dict);
+let keys=Set::<Int>();inspect(keys);keys.insert(4);inspect(keys);
+fn __bool__(p:(Int,Int))->Bool{return p[0] < p[1];}
+fn __not__(p:(Int,Int))->Str{return "tuple";}
+fn __not__(x:Float)->Int{return Int(x);}
+wt (1,2)&&true,(2,1)||false,!(5,4),!2.5;
+fn tick(ref counter:Int)->Bool{counter+=1;return true;}
+let count=0;
+wt false && tick(count), true || tick(count), count;
+wt true && tick(count), false || tick(count), count;
+let negate = __not__;
+wt negate(0), negate("s"), [0, 2].map(__bool__).to_vec();
+struct Flag { value:Bool; }
+fn __bool__(x:Flag)->Bool{return x.value;}
+let zero=IntArray([]);let one=IntArray([0]);
+wt !Flag{value:true}, !zero, !one, zero || one;

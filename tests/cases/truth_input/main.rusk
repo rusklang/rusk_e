@@ -1,0 +1,7 @@
+in n:Int;
+in a(n):Vec<Int>;
+in flag:Bool;
+wt a,flag;
+let x=0;
+wt false && (x=1), true || (x=2),x;
+wt !(0),!"", (1<2 && 2<3) || false;

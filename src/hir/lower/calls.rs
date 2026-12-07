@@ -500,7 +500,14 @@ pub(super) fn lower_call(
         .iter()
         .map(|value| ArgumentType::from_value(value, locals))
         .collect();
-    if let Some(signature) = resolve_overload(name, &types, &explicit, expected.clone(), context)? {
+    if let Some(signature) = resolve_at(
+        name,
+        Some(name),
+        &types,
+        &explicit,
+        expected.clone(),
+        context,
+    )? {
         return bind_call(expression, &signature, values, locals, context);
     }
 
@@ -516,9 +523,14 @@ pub(super) fn lower_call(
             text: definition.name.clone(),
             position: name.position,
         };
-        if let Some(signature) =
-            resolve_at(&constructor, name, &types, &[], Some(ty.clone()), context)?
-            && signature.result.as_ref() == Some(ty)
+        if let Some(signature) = resolve_at(
+            &constructor,
+            Some(name),
+            &types,
+            &[],
+            Some(ty.clone()),
+            context,
+        )? && signature.result.as_ref() == Some(ty)
         {
             return bind_call(expression, &signature, values, locals, context);
         }
@@ -1105,17 +1117,20 @@ pub(super) fn resolve_overload(
     expected: Option<Type>,
     context: &Lowering<'_, '_>,
 ) -> Result<Option<std::rc::Rc<Signature>>, String> {
-    resolve_at(name, name, values, explicit, expected, context)
+    resolve_at(name, None, values, explicit, expected, context)
 }
 
 fn resolve_at(
     name: &ast::Lexeme,
-    site: &ast::Lexeme,
+    call_site: Option<&ast::Lexeme>,
     values: &[ArgumentType],
     explicit: &[GenericArgument],
     expected: Option<Type>,
     context: &Lowering<'_, '_>,
 ) -> Result<Option<std::rc::Rc<Signature>>, String> {
+    let use_intrinsic_body =
+        call_site.is_some() && matches!(name.text.as_str(), "__bool__" | "__not__");
+    let site = call_site.unwrap_or(name);
     let sources = context.sources;
     let mut matches = context
         .signatures
@@ -1171,9 +1186,9 @@ fn resolve_at(
             return Err(error(sources, site, format!("{kind} to '{}'", name.text)));
         }
         let (decl, types) = matches.pop().unwrap();
-        // The standard Option hooks participate in ordinary overload ranking.
-        // Emit the intrinsic at its call site to retain the diagnostic position.
-        if decl.function.origin == ast::FunctionOrigin::Intrinsic {
+        // Inline standard operations at operator sites. Direct calls and callbacks
+        // to a truth hook can use its ordinary Rusk function body.
+        if decl.function.origin == ast::FunctionOrigin::Intrinsic && !use_intrinsic_body {
             return Ok(None);
         }
         let signature = context

@@ -1,0 +1,16 @@
+//! 真偽変換と否定。組み込み型の演算子は呼び出し位置で展開する。
+fn __bool__(x: Int) -> Bool { return x != 0; }
+fn __bool__(x: Int128) -> Bool { return x != 0i128; }
+fn __bool__(x: Char) -> Bool { return x != Char(0); }
+fn __bool__(x: Bool) -> Bool { return x; }
+fn __bool__(x: Str) -> Bool { return x.len() != 0; }
+fn __bool__<T>(x: Vec<T>) -> Bool { return x.len() != 0; }
+fn __bool__<T>(x: Option<T>) -> Bool { return x.is_some(); }
+
+fn __not__(x: Int) -> Bool { return x == 0; }
+fn __not__(x: Int128) -> Bool { return x == 0i128; }
+fn __not__(x: Char) -> Bool { return x == Char(0); }
+fn __not__(x: Bool) -> Bool { return x == false; }
+fn __not__(x: Str) -> Bool { return x.len() == 0; }
+fn __not__<T>(x: Vec<T>) -> Bool { return x.len() == 0; }
+fn __not__<T>(x: Option<T>) -> Bool { return x.is_none(); }

@@ -1,0 +1,47 @@
+wt 7 + 3, 7 - 3, 7 * 3;
+wt -7 / 3, -7 % 3, 7 / -3, 7 % -3;
+wt (6 & 3), (6 | 3), (6 ^ 3);
+wt 'A' + 2, 'C' - 'A';
+
+fn next(counter: Int) -> Int {
+    counter += 1;
+    return copy(counter);
+}
+let count1 := 0;
+wt 0 < next(count1) < 3, count1;
+wt 3 < next(count1) < next(count1), count1;
+
+fn tick(counter: Int) -> Bool { counter += 1; return true; }
+let count2 := 0;
+wt false && tick(count2), true || tick(count2), count2;
+wt true && tick(count2), false || tick(count2), count2;
+
+let value := 1;
+let alias := value;
+value += 2;
+let other := 5;
+value := other;
+let later: Int;
+later := 7;
+wt value, alias, other, later;
+
+let best := 100;
+let best_alias := best;
+best <?= 7 + 3;
+best >?= 4;
+wt best, best_alias, 8 <? 4 >? 6;
+
+struct Entry { rank:Int; data:Vec<Int>; }
+fn __lt__(a:Entry, b:Entry) -> Bool { return a.rank < b.rank; }
+let entry := Entry { rank:1, data:[10] };
+let held := entry.data;
+entry <?= Entry { rank:2, data:[20] };
+held[0] = 11;
+wt entry.data;
+let detached := entry <? Entry { rank:1, data:[30] };
+detached.data[0] = 99;
+wt entry.data, detached.data;
+
+wt 10 <? 3 + 4;       // 10 <? (3 + 4) → 7
+wt 8 <? 4 >? 6;       // (8 <? 4) >? 6 → 6
+wt 0 <= 8 <? 4 < 5;   // 0 <= (8 <? 4) < 5 → Yes

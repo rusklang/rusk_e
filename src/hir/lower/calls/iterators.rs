@@ -58,7 +58,7 @@ pub(super) fn infer(
                 }
                 Some(Callee::Family(id)) => resolve_at(
                     context.signatures.family_name(id),
-                    site,
+                    Some(site),
                     &[parameter],
                     &[],
                     None,
@@ -103,7 +103,7 @@ fn iteration_types(
         };
         resolve_at(
             &name,
-            site,
+            Some(site),
             &[ArgumentType::known(argument)],
             &[],
             None,
