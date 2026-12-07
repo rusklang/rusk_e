@@ -1,0 +1,10 @@
+in n: Int;
+rep n {
+    in base, exponent: Float;
+    let value := copy(base);
+    value **= exponent;
+    let cells := [copy(base)];
+    cells[0] **= exponent;
+    let power := base ** exponent;
+    wt power, value, cells[0], +base, -base;
+}

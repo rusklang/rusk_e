@@ -40,7 +40,7 @@ fn link(llvm_ir: &str, output: &Path, optimization: OptimizationLevel) -> Result
         .unwrap_or_else(|| "clang".into());
     let mut child = Command::new(&clang)
         .arg(optimization.clang_flag())
-        .args(["-Wno-override-module", "-x", "ir", "-", "-o"])
+        .args(["-Wno-override-module", "-x", "ir", "-", "-lm", "-o"])
         .arg(output)
         .stdin(Stdio::piped())
         .spawn()

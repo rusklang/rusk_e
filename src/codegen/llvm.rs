@@ -50,6 +50,7 @@ pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
         "declare i32 @putchar(i32)\n",
         "declare i32 @fflush(ptr)\n",
         "declare void @exit(i32) noreturn\n",
+        "declare double @llvm.pow.f64(double, double)\n",
         "declare i64 @llvm.ctpop.i64(i64)\n",
         "declare i64 @llvm.cttz.i64(i64, i1 immarg)\n",
         "declare { i64, i1 } @llvm.sadd.with.overflow.i64(i64, i64)\n",
@@ -407,6 +408,15 @@ impl FunctionEmitter<'_, '_> {
                     return;
                 }
                 let (instruction, input_type, output_type) = match op {
+                    BinaryOp::FloatPower => {
+                        let base = self.operand(left, ty);
+                        let exponent = self.operand(right, ty);
+                        let result = self.temporary(format_args!(
+                            "call double @llvm.pow.f64(double {base}, double {exponent})"
+                        ));
+                        self.store(destination, ty, &result);
+                        return;
+                    }
                     BinaryOp::FloatAdd => ("fadd", ty, ty),
                     BinaryOp::FloatSub => ("fsub", ty, ty),
                     BinaryOp::FloatMul => ("fmul", ty, ty),

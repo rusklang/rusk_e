@@ -782,12 +782,14 @@ impl FunctionLowering<'_> {
             | hir::IntegerOp::Subtract
             | hir::IntegerOp::Multiply
             | hir::IntegerOp::Divide
+            | hir::IntegerOp::Power
                 if left.ty(&self.locals) == Type::Float =>
             {
                 let op = match op {
                     hir::IntegerOp::Add => BinaryOp::FloatAdd,
                     hir::IntegerOp::Subtract => BinaryOp::FloatSub,
                     hir::IntegerOp::Multiply => BinaryOp::FloatMul,
+                    hir::IntegerOp::Power => BinaryOp::FloatPower,
                     _ => BinaryOp::FloatDiv,
                 };
                 self.binary(op, left, right, Type::Float)

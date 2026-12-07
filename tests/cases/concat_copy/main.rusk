@@ -1,0 +1,8 @@
+let rows = [[1]];
+let joined = rows + [[2]];
+let appended: Vec<Vec<Int>> = [];
+appended += rows;
+rows[0][0] = 7;
+wt rows[0], joined[0], appended[0];
+joined[0][0] = 9;
+wt rows[0], joined[0], appended[0];

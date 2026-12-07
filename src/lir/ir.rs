@@ -56,6 +56,7 @@ pub(crate) enum BinaryOp {
     FloatSub,
     FloatMul,
     FloatDiv,
+    FloatPower,
     Add,
     Sub,
     UnsignedDiv,

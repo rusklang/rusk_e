@@ -10789,75 +10789,108 @@
   },
   "operators": {
     "+x": {
-      "status": "partial",
-      "note": "Int の単項プラスあり。Float・Int128 は未対応。 独自の型では __pos__ の呼び出しを旧版と照合。",
+      "status": "equivalent",
+      "note": "0.1 の標準オーバーロードを型別に照合。Int・Int128・BigInt・Floatで符号と独立した結果を確認し、独自型の単項フックを検証。",
       "tests": [
         "src/compiler.rs",
         "tests/cases/bitwise/main.rusk",
-        "tests/cases/record_operators/main.rusk"
+        "tests/cases/record_operators/main.rusk",
+        "tests/cases/numeric_operator_types/main.rusk",
+        "tests/cases/int128/main.rusk",
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/float_powers/main.rusk"
       ]
     },
     "&": {
-      "status": "partial",
-      "note": "Int の演算・優先順位・端の値を確認。Int128 は未対応。 独自の型では __bitand__ の呼び出しを旧版と照合。",
+      "status": "equivalent",
+      "note": "Int・Int128・BigInt・BitVec・Bits<N> の標準オーバーロード、および独自型の演算フックを旧版と照合。固定幅・任意精度整数とビット列に境界値または乱数の検査がある。",
       "tests": [
         "src/compiler.rs",
         "tests/cases/bitwise/main.rusk",
-        "tests/cases/record_operators/main.rusk"
+        "tests/cases/record_operators/main.rusk",
+        "tests/cases/numeric_operator_types/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/packed_bits/main.rusk"
       ]
     },
     "|": {
-      "status": "partial",
-      "note": "Int の演算・優先順位・端の値を確認。Int128 は未対応。 独自の型では __bitor__ の呼び出しを旧版と照合。",
+      "status": "equivalent",
+      "note": "Int・Int128・BigInt・BitVec・Bits<N> の標準オーバーロード、および独自型の演算フックを旧版と照合。固定幅・任意精度整数とビット列に境界値または乱数の検査がある。",
       "tests": [
         "src/compiler.rs",
         "tests/cases/bitwise/main.rusk",
-        "tests/cases/record_operators/main.rusk"
+        "tests/cases/record_operators/main.rusk",
+        "tests/cases/numeric_operator_types/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/packed_bits/main.rusk"
       ]
     },
     "^": {
-      "status": "partial",
-      "note": "Int の演算・優先順位・端の値を確認。Int128 は未対応。 独自の型では __bitxor__ の呼び出しを旧版と照合。",
+      "status": "equivalent",
+      "note": "Int・Int128・BigInt・BitVec・Bits<N> の標準オーバーロード、および独自型の演算フックを旧版と照合。固定幅・任意精度整数とビット列に境界値または乱数の検査がある。",
       "tests": [
         "src/compiler.rs",
         "tests/cases/bitwise/main.rusk",
-        "tests/cases/record_operators/main.rusk"
+        "tests/cases/record_operators/main.rusk",
+        "tests/cases/numeric_operator_types/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/packed_bits/main.rusk"
       ]
     },
     "~": {
-      "status": "partial",
-      "note": "Int の演算・優先順位・端の値を確認。Int128 は未対応。 独自の型では __bitnot__ の呼び出しを旧版と照合。",
+      "status": "equivalent",
+      "note": "Int・Int128・BigInt・BitVec・Bits<N> の標準オーバーロード、および独自型の演算フックを旧版と照合。固定幅・任意精度整数とビット列に境界値または乱数の検査がある。",
       "tests": [
         "src/compiler.rs",
         "tests/cases/bitwise/main.rusk",
-        "tests/cases/record_operators/main.rusk"
+        "tests/cases/record_operators/main.rusk",
+        "tests/cases/numeric_operator_types/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/packed_bits/main.rusk"
       ]
     },
     "<<": {
-      "status": "partial",
-      "note": "Int の演算・優先順位・端の値を確認。Int128 は未対応。 独自の型では __shl__ の呼び出しを旧版と照合。",
+      "status": "equivalent",
+      "note": "Int・Int128・BigInt・BitVec・Bits<N> の標準オーバーロード、および独自型の演算フックを旧版と照合。固定幅・任意精度整数とビット列に境界値または乱数の検査がある。",
       "tests": [
         "src/compiler.rs",
         "tests/cases/bitwise/main.rusk",
-        "tests/cases/record_operators/main.rusk"
+        "tests/cases/record_operators/main.rusk",
+        "tests/cases/numeric_operator_types/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/packed_bits/main.rusk"
       ]
     },
     ">>": {
-      "status": "partial",
-      "note": "Int の演算・優先順位・端の値を確認。Int128 は未対応。 独自の型では __shr__ の呼び出しを旧版と照合。",
+      "status": "equivalent",
+      "note": "Int・Int128・BigInt・BitVec・Bits<N> の標準オーバーロード、および独自型の演算フックを旧版と照合。固定幅・任意精度整数とビット列に境界値または乱数の検査がある。",
       "tests": [
         "src/compiler.rs",
         "tests/cases/bitwise/main.rusk",
-        "tests/cases/record_operators/main.rusk"
+        "tests/cases/record_operators/main.rusk",
+        "tests/cases/numeric_operator_types/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/packed_bits/main.rusk"
       ]
     },
     "**": {
-      "status": "partial",
-      "note": "Int に対応。旧版の他の型の対応、演算フックは未実装。 独自の型では __pow__ の呼び出しを旧版と照合。",
+      "status": "equivalent",
+      "note": "Int・Int128・BigInt・ModInt の整数指数、Float 同士の実数指数、独自型の __pow__ を照合。浮動小数では負の底、符号付きゼロ、非有限値、最小非正規数を検証。",
       "tests": [
         "tests/cases/integer_power/main.rusk",
         "tests/verify.py",
-        "tests/cases/record_operators/main.rusk"
+        "tests/cases/record_operators/main.rusk",
+        "tests/cases/numeric_operator_types/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/modint/main.rusk",
+        "tests/cases/float_powers/main.rusk"
       ]
     },
     "<?": {
@@ -10886,7 +10919,7 @@
     },
     "+=": {
       "status": "partial",
-      "note": "Int・Char の更新と Str・同型の配列の末尾への連結に対応。自己連結と右辺で元の値が変化する場合を確認。代入式や汎用配列は未対応。",
+      "note": "数値の更新、Str と Vec の自己連結に対応。旧版の配列連結は要素を共有し、0.2 は入れ子の要素をコピーする。代入式の値を返す用法は未対応。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
         "tests/cases/compound_assignment_errors/main.rusk",
@@ -10894,7 +10927,8 @@
         "tests/cases/string_update/main.rusk",
         "tests/cases/concatenation/main.rusk",
         "tests/cases/scalar_vectors/main.rusk",
-        "tests/cases/vector_type_inference/main.rusk"
+        "tests/cases/vector_type_inference/main.rusk",
+        "tests/cases/concat_copy/main.rusk"
       ]
     },
     "-=": {
@@ -10933,10 +10967,11 @@
     },
     "**=": {
       "status": "partial",
-      "note": "Int 変数と Vec<Int> の要素の更新文を実装。式としての更新と他の型は未対応。",
+      "note": "Int・Int128・BigInt・ModInt・Float の演算結果を代入可能。Float の変数と配列要素の更新を旧版と照合。旧版の代入式から更新先を共有する用法は移行が必要。",
       "tests": [
         "tests/cases/compound_assignment/main.rusk",
-        "tests/cases/compound_assignment_errors/main.rusk"
+        "tests/cases/compound_assignment_errors/main.rusk",
+        "tests/cases/float_powers/main.rusk"
       ]
     },
     "&=": {
@@ -11002,17 +11037,21 @@
       ]
     },
     "-x": {
-      "status": "partial",
-      "note": "Int 最小値への単項マイナスはオーバーフロー。Float と Int128 は未対応。 独自の型では __neg__ の呼び出しを旧版と照合。",
+      "status": "equivalent",
+      "note": "0.1 の標準オーバーロードを型別に照合。Int・Int128・BigInt・Floatで符号と独立した結果を確認し、独自型の単項フックを検証。 ModInt の負号も照合。",
       "tests": [
         "tests/cases/arithmetic/main.rusk",
         "tests/cases/arithmetic_errors/main.rusk",
-        "tests/cases/record_operators/main.rusk"
+        "tests/cases/record_operators/main.rusk",
+        "tests/cases/numeric_operator_types/main.rusk",
+        "tests/cases/int128/main.rusk",
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/float_powers/main.rusk"
       ]
     },
     "+": {
-      "status": "partial",
-      "note": "Int 同士の加算、Char + Int、Str 同士・同型の配列同士の連結に対応。連結結果は独立した値。その他の数値型・配列型は未対応。 組み込み演算がない組について __add__ を解決し、利用者定義型で検証。 独自の型では __add__ の呼び出しを旧版と照合。",
+      "status": "migration",
+      "note": "Int・Int128・Float・BigInt・ModInt と Int の混合、Char+Int、Str・Vec の連結を照合。旧版の配列連結は要素を共有するが、0.2 では入れ子の要素をコピーする。",
       "tests": [
         "tests/cases/arithmetic/main.rusk",
         "tests/cases/arithmetic_errors/main.rusk",
@@ -11023,12 +11062,16 @@
         "tests/cases/vector_type_inference/main.rusk",
         "tests/cases/range_sum_trees/main.rusk",
         "src/compiler.rs",
-        "tests/cases/record_operators/main.rusk"
+        "tests/cases/record_operators/main.rusk",
+        "tests/cases/numeric_operator_types/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/concat_copy/main.rusk"
       ]
     },
     "-": {
-      "status": "partial",
-      "note": "Int 同士の減算、Char - Int の ASCII 範囲検査、Char - Char のコード差を検証。Int128・Float は未対応。 組み込み演算がない組について __sub__ を解決し、利用者定義型で検証。 独自の型では __sub__ の呼び出しを旧版と照合。",
+      "status": "equivalent",
+      "note": "Int・Int128・Float・BigInt・ModInt（Intとの混合を含む）、Char-Int と Char-Char の結果を照合。整数のオーバーフロー、文字範囲、独自型の __sub__ は別のケースで確認。",
       "tests": [
         "tests/cases/arithmetic/main.rusk",
         "tests/cases/arithmetic_errors/main.rusk",
@@ -11036,34 +11079,46 @@
         "tests/cases/string_update/main.rusk",
         "tests/cases/range_sum_trees/main.rusk",
         "src/compiler.rs",
-        "tests/cases/record_operators/main.rusk"
+        "tests/cases/record_operators/main.rusk",
+        "tests/cases/numeric_operator_types/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk"
       ]
     },
     "*": {
-      "status": "partial",
-      "note": "Int の乗算と範囲外の診断を確認。他の数値型は未対応。 独自の型では __mul__ の呼び出しを旧版と照合。",
+      "status": "equivalent",
+      "note": "Int・Int128・Float・BigInt、ModInt および同じ法の ModInt と Int の混合を照合。固定幅整数の積のオーバーフローと独自型の __mul__ も検証。",
       "tests": [
         "tests/cases/arithmetic/main.rusk",
         "tests/cases/arithmetic_errors/main.rusk",
-        "tests/cases/record_operators/main.rusk"
+        "tests/cases/record_operators/main.rusk",
+        "tests/cases/numeric_operator_types/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk"
       ]
     },
     "/": {
-      "status": "partial",
-      "note": "Int の床除算、ゼロ除算と最小値 / -1 の診断を確認。他の数値型は未対応。 独自の型では __div__ の呼び出しを旧版と照合。",
+      "status": "equivalent",
+      "note": "Int・Int128・BigIntの負の商、FloatのIEEE除算、ModIntとIntの左右の混合を照合。固定幅整数の最小値を -1 で割る場合、ゼロ除算と独自型の __div__ も検証。",
       "tests": [
         "tests/cases/arithmetic/main.rusk",
         "tests/cases/arithmetic_errors/main.rusk",
-        "tests/cases/record_operators/main.rusk"
+        "tests/cases/record_operators/main.rusk",
+        "tests/cases/numeric_operator_types/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk"
       ]
     },
     "%": {
-      "status": "partial",
-      "note": "Int の剰余はゼロまたは除数の符号。最小値 % -1 はゼロ。Int128 は未対応。 独自の型では __mod__ の呼び出しを旧版と照合。",
+      "status": "equivalent",
+      "note": "Int・Int128・BigInt の負数を含む剰余を照合。固定幅型の最小値 % -1 は 0。ゼロ除算と独自型の __mod__ も検証。",
       "tests": [
         "tests/cases/arithmetic/main.rusk",
         "tests/cases/arithmetic_errors/main.rusk",
-        "tests/cases/record_operators/main.rusk"
+        "tests/cases/record_operators/main.rusk",
+        "tests/cases/numeric_operator_types/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk"
       ]
     },
     "==": {

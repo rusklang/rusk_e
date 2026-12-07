@@ -400,7 +400,7 @@ impl IntegerOp {
                 Some(Type::Int128)
             }
             (
-                Self::Add | Self::Subtract | Self::Multiply | Self::Divide,
+                Self::Add | Self::Subtract | Self::Multiply | Self::Divide | Self::Power,
                 Type::Float,
                 Type::Float,
             ) => Some(Type::Float),

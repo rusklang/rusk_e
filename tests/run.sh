@@ -108,7 +108,7 @@ for group in "${groups[@]}"; do
     "${rusk[@]}" transpile "$source" >"$work_dir/stdout.ll"
     diff -u -- "$work_dir/program.ll" "$work_dir/stdout.ll"
     [[ -s "$work_dir/program.ll" ]]
-    "${CLANG:-clang}" -Wno-override-module "$work_dir/program.ll" -o "$work_dir/transpiled"
+    "${CLANG:-clang}" -Wno-override-module "$work_dir/program.ll" -lm -o "$work_dir/transpiled"
     "${rusk[@]}" transpile "$source" --target cpp -o "$work_dir/program.cpp"
     "${CXX:-c++}" -std=c++20 -pedantic-errors -O2 "$work_dir/program.cpp" -o "$work_dir/generated-cpp"
 

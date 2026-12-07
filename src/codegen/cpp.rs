@@ -221,6 +221,7 @@ fn binary(op: BinaryOp, left: Operand, right: Operand) -> String {
         BinaryOp::FloatSub => "-",
         BinaryOp::FloatMul => "*",
         BinaryOp::FloatDiv => "/",
+        BinaryOp::FloatPower => return format!("std::pow({left}, {right})"),
         BinaryOp::Add => return format!("add({left}, {right})"),
         BinaryOp::Sub => return format!("sub({left}, {right})"),
         BinaryOp::UnsignedDiv => return format!("from_bits(bits({left}) / bits({right}))"),

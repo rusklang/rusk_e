@@ -1,0 +1,17 @@
+fn signs<T>(a:T) { wt +a, -a; }
+fn masks<T>(a:T,b:T,n:Int) { wt a&b, a|b, a^b, ~a, a<<n, a>>n; }
+fn power<T,E>(a:T,b:E) { wt a**b; }
+signs(19); signs(-170141183460469231731687303715884105727i128);
+signs(BigInt("1234567890123456789012345678901234567890")); signs(-0.0);
+wt -ModInt::<7>(3);
+masks(-123,39,3); masks(-18446744073709551621i128,18446744073709551617i128,63);
+masks(BigInt("-1234567890123456789012345678"),BigInt("9223372036854775809"),65);
+masks(BitVec("11001"), BitVec("10110"), 2); masks(Bits::<5>("11001"), Bits::<5>("10110"), 2);
+power(2,19); power(3i128,70); power(BigInt(2),165); power(ModInt::<7>(3),4); power(2.25,0.5);
+fn arithmetic<T,U>(a:T,b:U) { wt a+b, a-b, a*b, a/b; }
+fn remainder<T>(a:T,b:T) { wt a%b; }
+arithmetic(-79,13); arithmetic(-18446744073709551629i128,13i128);
+arithmetic(BigInt("-73786976294838206473"),BigInt(13)); arithmetic(-1.625,0.5);
+arithmetic(ModInt::<11>(7),ModInt::<11>(5)); arithmetic(ModInt::<11>(7),5); arithmetic(7,ModInt::<11>(5));
+remainder(-79,13); remainder(-18446744073709551629i128,13i128); remainder(BigInt("-73786976294838206473"),BigInt(13));
+wt 'D'+2, 'D'-2, 'D'-'A', "ab"+"cd", [1,2]+[3,4], [[1],[2,3]]+[[4]];
