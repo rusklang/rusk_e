@@ -1,0 +1,12 @@
+fn alias(value:Int)->Int{return value;}
+fn detached(noescape value:Int)->Int{return copy(alias(value));}
+fn ignore(noescape value:Int){alias(value);}
+fn replaced(noescape value:Int)->Int{value:=8;return value;}
+fn local(noescape value:Int)->Int{let pair:=(value,0);return pair[0]+1;}
+fn first(values:Vec<Int>)->Int{return values[0];}
+fn copied_first(readonly noescape values:Vec<Int>)->Int{return copy(first(values));}
+fn ignored_first(noescape values:Vec<Int>){first(values);}
+fn cloned(readonly noescape values:Vec<Int>)->Vec<Int>{return copy(values);}
+fn option_copy(readonly noescape value:Option<Int>)->Int{if value.is_some(){return copy(value?!);}return 0;}
+let x:=1;ignore(x);wt detached(x),replaced(x),local(x),x;
+let values:=[3,4];ignored_first(values);wt copied_first(values);wt cloned(values),option_copy(Some(7));

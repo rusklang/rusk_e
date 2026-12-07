@@ -1,0 +1,20 @@
+let turns:=0;
+let text:="ab";
+do {
+    turns+=1;
+    continue;
+} while { let letter:=text[0]; letter=='a' && turns<2 } else {
+    text.push_back('!');
+    wt turns,text;
+}
+do { if turns==2 { break; } } while { wt 99; false } else { wt 99; }
+do { break; } while false else { wt 99; }
+do {} while { break; } else { wt 99; }
+rows: rep i, 3 {
+    once: do {} while (false) else {
+        if i==0 { continue rows; }
+        if i==2 { break rows; }
+        wt i;
+    }
+    wt 8;
+} else { wt 99; }

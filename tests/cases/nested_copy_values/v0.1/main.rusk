@@ -1,0 +1,10 @@
+let x:=1; let row:=[x,x]; let grid:=[row,row];
+let detached:=copy(grid);
+detached[0][0]=7;
+wt grid,detached;
+let old_row:=grid[0]; let old_cell:=grid[0][0];
+grid=grid;
+grid[0][0]=8;
+wt grid,old_row,old_cell;
+let repeated:=[row;2]; repeated[0][0]=9;
+wt repeated,row;

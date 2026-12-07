@@ -1,0 +1,3 @@
+fn choose<T,U>(a:T,b:U)->Int { return 2; }
+fn choose<T,U>(a:T,b:Int)->U { return U(); }
+wt choose::<Int,Int>(1,2);

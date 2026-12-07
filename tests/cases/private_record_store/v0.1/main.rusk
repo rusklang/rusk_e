@@ -1,0 +1,3 @@
+struct Box{value:Int;}
+fn private(){readonly let value:=1;let box:=Box{value:0};box.value:=value;}
+private();let other:=Box{value:0};other.value=7;wt other.value;

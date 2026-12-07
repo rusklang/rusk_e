@@ -1,0 +1,6 @@
+let a := 3; let b := 7;
+let low := min(a, b); let high := max(a, b); let positive := abs(a);
+low = 100; high = 200; positive = 300;
+let initial := 10; let total := [a, b].sum(initial); total = 0;
+wt a, b, initial, total;
+wt sum([]), sum([], 9), min(a, a), max(b, b), abs(-4), abs(0);

@@ -1,0 +1,6 @@
+let d:=Dict::<Int,Int>();for i in 0..5 {d.set(i,i*10);}
+let it:=d.map((p:(Int,Int))=>p[0]+p[1]);let snapshot=it;
+wt it.fold(0,(a:Int,b:Int)=>a+b),snapshot.fold(0,(a:Int,b:Int)=>a+b);
+let s:=Set::<Int>();for i in 0..5{s.insert(i);}
+wt s.filter((x:Int)=>x%2==0).fold(0,(a:Int,b:Int)=>a+b);
+let detached=d;d.clear();wt detached.len(),d.len();

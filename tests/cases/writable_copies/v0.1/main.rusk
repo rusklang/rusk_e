@@ -1,0 +1,8 @@
+fn twice(value:Int)->Int{return value*2;}
+fn first(values:Vec<Int>)->Int{return values[0];}
+readonly let numbers:=[1,2];wt numbers.len(),twice(first(numbers)),numbers;
+let detached=numbers;detached[0]=8;wt detached,numbers;
+readonly let text:="abc";let c=text[0];c='Z';wt text,c;
+fn read(readonly fixed value:Int)->Int{return value+1;}
+let f:=(readonly value:Int)=>value+2;
+wt read(3),f(3);

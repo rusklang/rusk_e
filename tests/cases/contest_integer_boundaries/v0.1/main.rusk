@@ -1,0 +1,7 @@
+in low, high: Int;
+wt ceil_div(-7, 3), ceil_div(7, -3), ceil_div(-7, -3), ceil_div(high, 2);
+wt ceil_div(low, low), popcount(13), popcount(low), popcount(-1);
+wt trailing_zeros(0), trailing_zeros(-8), trailing_zeros(low);
+let a := [40, 10, 40];
+let p := argsort(a);
+wt p, a, inverse_permutation(p), inverse_permutation([]).len();

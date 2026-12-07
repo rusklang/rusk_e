@@ -1,0 +1,16 @@
+let i=0;
+let total=0;
+while i<5 {
+    i+=1;
+    if i==2 { continue; }
+    total+=i;
+} else { wt "finished",total; }
+while true { break; } else { wt "wrong"; }
+while false { wt "wrong"; } else { wt "zero"; }
+loop { total+=1; if total==15 { break; } }
+wt total;
+let outer=0;
+while outer<2 {
+    outer+=1;
+    while true { break; } else { wt "wrong"; }
+} else { wt "outer finished"; }

@@ -1,0 +1,9 @@
+let grid = [[0;3];2];
+grid[0][1]=7; wt grid;
+let independent=copy(grid); grid[0][1]=8; wt independent;
+let alias=grid[0]; grid=[[9]]; wt grid,alias;
+let flags = [true,false]; wt flags, !flags;
+let words = ["b","a"]; words.sort(); wt words,words.contains("a");
+let letters = ['b','a']; letters.sort(); wt letters;
+let nested = [[2],[1,3],[1,2]]; nested.sort(); wt nested;
+wt nested==[[1,2],[1,3],[2]];

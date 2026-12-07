@@ -1,0 +1,12 @@
+let trace:Vec<Int>:=[];
+outer: for i in 0..3 {
+    inner: for j in 0..3 {trace.push_back(i*10+j);if j==1{continue outer;}}
+    else{trace.push_back(-1);}
+}else{trace.push_back(999);}
+wt trace;trace=[];
+outer: for i in 0..3{for j in 0..3{trace.push_back(i*10+j);if i==1&&j==1{break outer;}}else{trace.push_back(100);}}
+else{trace.push_back(-1);}
+wt trace;
+let outer:=7;
+outer: loop {wt outer;break outer;}
+outer: while true{break outer;}

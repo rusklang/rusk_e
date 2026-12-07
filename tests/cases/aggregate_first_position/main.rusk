@@ -1,0 +1,20 @@
+fn positions(values: Vec<Int>) {
+    let first = values.argmin()?!;
+    wt first, values.argmax()?!;
+    first = 9;
+    wt first, values[0];
+}
+let values = [5, 2, 2, 5];
+wt values.filter((x: Int) => x < 5).sum();
+wt values.map((x: Int) => x * 2).sum(10);
+wt values.min()?!, values.max()?!;
+wt values.filter((x: Int) => x > 2).argmin()?!;
+positions([5, 2, 2, 5]);
+let empty: Vec<Int> = [];
+let view = empty;
+wt view.min().is_none(), view.max().is_none(), view.argmin().is_none(), view.argmax().is_none();
+
+struct Item { number: Int; }
+fn __cmp__(a: Item, b: Item) -> Ordering { return a.number <=> b.number; }
+let items = [Item{number: 2}, Item{number: 1}];
+wt (items.min()?!).number;

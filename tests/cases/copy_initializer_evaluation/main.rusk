@@ -1,0 +1,10 @@
+let count=0;
+let saved = (count+=1);
+count+=1; wt saved,count;
+let source=10;
+let result = (source=20);
+source=30; wt result,source;
+let s="abc";
+let letter:Char = s[0];
+s.push_back('!'); letter='Z'; wt s,letter;
+let empty:Vec<Int> = [(count+=1);0]; wt count,empty.len();

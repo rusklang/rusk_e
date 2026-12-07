@@ -1,0 +1,9 @@
+fn empty() -> Vec<Int> { return []; }
+fn show(x: Int) {
+    if x<0 { wt "negative"; return; }
+    wt x;
+}
+fn done() -> Unit { return; }
+fn delegate() { return done(); }
+let a:=empty(); wt a.len();
+show(-1); show(3); delegate();

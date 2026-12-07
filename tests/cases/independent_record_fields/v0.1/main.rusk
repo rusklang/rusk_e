@@ -1,0 +1,9 @@
+struct Cell{value:Int;}
+struct Pair{left:Cell;right:Cell;}
+fn read(c:Cell)->Int{return c.value+1;}
+fn scoped(noescape x:Int)->Int{
+ let pair:=Pair{left:Cell{value:0},right:Cell{value:7}};
+ let published:Vec<Cell>:=[];published.push_back(pair.right);
+ wt read(pair.right);pair.left.value:=x;return pair.left.value+1;
+}
+wt scoped(3);

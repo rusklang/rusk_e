@@ -1,0 +1,4 @@
+in a(2,2):Vec<Vec<Int>>,p:(Int,(Str,Char)),rows(2):Vec<(Int,Str)>;
+wt a,p,rows;
+let total=0;while true{let value=try_read::<Int>();if value.is_none(){break;}total+=value?!;}
+wt total,try_read::<Str>().is_none();

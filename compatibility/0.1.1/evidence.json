@@ -14327,6 +14327,154 @@
         "tests/cases/specialized_functions/main.rusk",
         "src/compiler.rs"
       ]
+    },
+    "tests/aggregation.rs::readonly_aggregations_compose_and_keep_the_first_position": {
+      "status": "migration",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。旧版の束縛・引数契約を使う原文も併せて実行する。",
+      "tests": [
+        "tests/cases/aggregate_first_position/main.rusk"
+      ]
+    },
+    "tests/blocks_labels.rs::do_while_else_runs_only_after_a_false_condition": {
+      "status": "equivalent",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。",
+      "tests": [
+        "tests/cases/do_while_else_exit/main.rusk"
+      ]
+    },
+    "tests/blocks_labels.rs::labeled_break_and_continue_skip_inner_else_and_preserve_outer_else": {
+      "status": "equivalent",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。",
+      "tests": [
+        "tests/cases/nested_label_else/main.rusk"
+      ]
+    },
+    "tests/blocks_labels.rs::rep_evaluates_the_count_once_and_exposes_a_zero_based_index": {
+      "status": "equivalent",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。",
+      "tests": [
+        "tests/cases/rep_count_evaluation/main.rusk"
+      ]
+    },
+    "tests/buffered_io.rs::structured_input_and_eof_read_preserve_token_order": {
+      "status": "equivalent",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。",
+      "tests": [
+        "tests/cases/structured_token_order/main.rusk",
+        "tests/cases/structured_token_order_eof/main.rusk"
+      ]
+    },
+    "tests/collection_operations.rs::collection_iterators_compose_with_lazy_operations_and_copy": {
+      "status": "migration",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。",
+      "tests": [
+        "tests/cases/lazy_hash_iteration/main.rusk"
+      ]
+    },
+    "tests/collection_operations.rs::find_reports_first_index_or_absence": {
+      "status": "equivalent",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。",
+      "tests": [
+        "tests/cases/find_first/main.rusk"
+      ]
+    },
+    "tests/collection_operations.rs::keys_are_protected_on_insertion_export_and_iteration": {
+      "status": "equivalent",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。",
+      "tests": [
+        "tests/cases/protected_hash_keys/main.rusk"
+      ]
+    },
+    "tests/collection_operations.rs::rusk_library_algorithms_return_independent_values": {
+      "status": "equivalent",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。",
+      "tests": [
+        "tests/cases/algorithm_value_results/main.rusk"
+      ]
+    },
+    "tests/e2e.rs::break_continue_and_loop_else": {
+      "status": "equivalent",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。",
+      "tests": [
+        "tests/cases/loop_control_output/main.rusk"
+      ]
+    },
+    "tests/e2e.rs::copy_initializers_evaluate_rhs_once_and_release_character_borrows": {
+      "status": "migration",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。",
+      "tests": [
+        "tests/cases/copy_initializer_evaluation/main.rusk"
+      ]
+    },
+    "tests/e2e.rs::function_returns_handle_empty_arrays_unit_and_early_exit": {
+      "status": "equivalent",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。",
+      "tests": [
+        "tests/cases/function_return_paths/main.rusk"
+      ]
+    },
+    "tests/e2e.rs::nested_copy_breaks_internal_aliases_and_preserves_old_references": {
+      "status": "migration",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。",
+      "tests": [
+        "tests/cases/nested_copy_values/main.rusk"
+      ]
+    },
+    "tests/e2e.rs::prototype_multidimensional_vectors_and_basic_element_types": {
+      "status": "equivalent",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。",
+      "tests": [
+        "tests/cases/multidimensional_scalars/main.rusk"
+      ]
+    },
+    "tests/function_families.rs::native_higher_order_operations_infer_each_family_specialization": {
+      "status": "equivalent",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。",
+      "tests": [
+        "tests/cases/higher_order_specializations/main.rusk"
+      ]
+    },
+    "tests/heap_aliases.rs::private_stores_do_not_contaminate_the_callers_heap": {
+      "status": "migration",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。旧版の束縛・引数契約を使う原文も併せて実行する。",
+      "tests": [
+        "tests/cases/private_record_store/main.rusk"
+      ]
+    },
+    "tests/noescape.rs::copies_rebinding_local_aggregates_and_discarded_alias_returns_stay_scoped": {
+      "status": "migration",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。旧版の束縛・引数契約を使う原文も併せて実行する。",
+      "tests": [
+        "tests/cases/local_aggregate_copies/main.rusk"
+      ]
+    },
+    "tests/noescape.rs::publishing_one_child_does_not_publish_its_private_parent_or_sibling": {
+      "status": "migration",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。旧版の束縛・引数契約を使う原文も併せて実行する。",
+      "tests": [
+        "tests/cases/independent_record_fields/main.rusk"
+      ]
+    },
+    "tests/overloads.rs::explicit_type_arguments_do_not_erase_declaration_rank": {
+      "status": "equivalent",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。",
+      "tests": [
+        "tests/cases/explicit_overload_rank/main.rusk"
+      ]
+    },
+    "tests/readonly.rs::copied_values_are_writable_and_read_helpers_need_no_annotation": {
+      "status": "migration",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。旧版の束縛・引数契約を使う原文も併せて実行する。",
+      "tests": [
+        "tests/cases/writable_copies/main.rusk"
+      ]
+    },
+    "tests/standard_expansion.rs::contest_integer_and_permutation_helpers_cover_boundaries": {
+      "status": "equivalent",
+      "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。",
+      "tests": [
+        "tests/cases/contest_integer_boundaries/main.rusk"
+      ]
     }
   }
 }

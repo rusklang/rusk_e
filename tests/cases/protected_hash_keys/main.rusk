@@ -1,0 +1,10 @@
+let key=(1,("a",true));let d=Dict::<(Int,(Str,Bool)),Int>();d.set(key,2);
+key[1][0]="changed";wt d.contains((1,("a",true))),d.contains(key);
+let keys=d.keys();keys[0][0]=9;
+for (k,v) in d {k[1][0]="other";v=7;d.set((1,("a",true)),v);}
+wt d.get((1,("a",true)))??0;
+let s=Set::<(Int,(Str,Bool))>();let k=(2,("b",false));s.insert(k);k[0]=8;
+let exported=s.get((2,("b",false)))?!;exported[0]=9;
+for v in s {v[0]=10;s.insert((2,("b",false)));}
+wt s.contains((2,("b",false))),s.len();
+let chars=Set::<Char>();chars.insert('a');wt chars.contains('a');

@@ -1,0 +1,5 @@
+fn duplicate<T>(value:T)->T{return value+value;}
+fn change(value:Int)->Int{return value+1;}
+fn change(value:Str)->Str{return value+"!";}
+wt [1,2].map(duplicate).to_vec();
+wt ["a","b"].map(change).to_vec();
