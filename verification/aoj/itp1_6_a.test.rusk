@@ -1,5 +1,8 @@
 // verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/ITP1_6_A
-in n: Int, values(n): Vec<Int>;
-let reversed = [0; n];
-for i in 0..n { reversed[i] = values[n - 1 - i]; }
-wt reversed;
+// ITP1_6_A - Reversing Numbers
+// https://onlinejudge.u-aizu.ac.jp/problems/ITP1_6_A
+// 反転
+in n: Int;
+in values(n): Vec<Int>;
+values.reverse();
+wt values;

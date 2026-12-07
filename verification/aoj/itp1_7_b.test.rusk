@@ -3,7 +3,7 @@
 // https://onlinejudge.u-aizu.ac.jp/problems/ITP1_7_B
 // 全探索
 loop {
-    in n: Int, x: Int;
+    in n, x: Int;
     if n == 0 && x == 0 {
         break;
     }

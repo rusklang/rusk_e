@@ -32,6 +32,19 @@ wt n;  // 4
 
 [名前付き引数を使うイテレーターの移植例](../tests/cases/named_enumerate/) · [旧版のメモリ検査](../tests/legacy_sanitizers.py) · [互換性台帳](../compatibility/0.1.1/)
 
+## ジャッジ用解答の移植
+
+0.1.1 の検証用解答199本のうち、41本はバイト単位で同じソースを使います。154本は `:=` を `=` に置き換えています。Library Checker の18解答はすべてこの二つに含まれます。`python3 -B tests/compatibility.py check ../rusk/target/rusk_c` は固定版の各ファイルと比較し、互換性台帳の `source_form` を検証します。
+
+| 個別に修正した解答 | 0.2 への変更 |
+| --- | --- |
+| AtCoder ABC247 D | `Deque.front()` から取り出した個数を減らしたあと、`set` で先頭に書き戻す。 |
+| AtCoder ABC285 D | 利用者名と頂点番号の対応を追加する関数の辞書引数に `ref` を付ける。 |
+| AtCoder 典型90 029 | 区間境界を追加する関数の順序付き辞書引数に `ref` を付ける。 |
+| AOJ ITP1_3_C の Option 版 | 値を返すブロック内で、最初の整数を読めた場合の束縛と EOF 時の脱出を `let Some(first) = … else { break cases; };` と書く。 |
+
+AOJ の53解答は公開サンプル86件、AtCoder の128解答は固定版の全377サンプル、Library Checker の17問18解答は公式 checker の346ケースで検証します。AtCoder の提出用 C++20 ソースには 512 KiB の上限も適用します。
+
 ## 検証結果の読み方
 
 `python3 -B tests/compatibility.py report` は固定した 0.1.1 の API、演算子、文書の節、検証ソース、回帰テストを集計します。`migration` はソースの変更または明示的な実行経路を必要とします。`route` が `compat=0.1` の項目は、同梱の旧版での検証結果です。`partial` と `pending` には、未移植の動作と、個別の根拠をまだ登録していない項目が残っています。

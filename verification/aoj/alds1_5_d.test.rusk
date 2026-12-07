@@ -1,7 +1,5 @@
 // verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/ALDS1_5_D
 
-include "../../lib/algorithms/int-order.rusk";
-
 in n: Int;
 in values(n): Vec<Int>;
 wt inversion_number(values);

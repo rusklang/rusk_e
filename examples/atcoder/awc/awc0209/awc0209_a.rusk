@@ -1,7 +1,7 @@
 // A - Shifted Cipher
 // https://atcoder.jp/contests/awc0209/tasks/awc0209_a
 in k: Int, s: Str;
-for i in 0..s.len() {
+for i in 0 .. s.len() {
     let shifted = (s[i] - 'A' + k) % 26;
     s[i] = Char(Int('A') + shifted);
 }

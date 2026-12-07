@@ -1,18 +1,12 @@
 // B - 1D Keyboard
 // https://atcoder.jp/contests/abc373/tasks/abc373_b
-include "../../../../lib/math/int-basics.rusk";
-
-in keys: Str;
-let alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-let positions = [0; 26];
-for i in 0..26 {
-    let position = 0;
-    while keys[position] != alphabet[i] { position += 1; }
-    positions[i] = position;
+in s: Str;
+let position = [0; 26];
+for i in 0 .. 26 {
+    position[s[i] - 'A'] = i;
 }
-
-let distance = 0;
-for i in 1..26 {
-    distance += int_abs(positions[i] - positions[i - 1]);
+let answer = 0;
+for i in 1 .. 26 {
+    answer += abs(position[i] - position[i - 1]);
 }
-wt distance;
+wt answer;

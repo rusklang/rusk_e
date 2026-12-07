@@ -1,21 +1,19 @@
 // C - Cream puff
 // https://atcoder.jp/contests/abc180/tasks/abc180_c
 // 約数列挙
-include "../../../../lib/algorithms/int-order.rusk";
-
 in n: Int;
-let divisors = [];
+let divisors: Vec<Int> = [];
 let d = 1;
 while d * d <= n {
     if n % d == 0 {
-        divisors.push(d);
+        divisors.push_back(copy(d));
         if d * d != n {
-            divisors.push(n / d);
+            divisors.push_back(n / d);
         }
     }
     d += 1;
 }
 divisors.sort();
-for i in 0..divisors.len() {
-    wt divisors[i];
+for divisor in divisors {
+    wt divisor;
 }

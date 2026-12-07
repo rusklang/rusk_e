@@ -5,6 +5,6 @@
 in n: Int;
 let values = [1, 1];
 for i in 2 .. (n + 1) {
-    values.push(values[i - 1] + values[i - 2]);
+    values.push_back(values[i - 1] + values[i - 2]);
 }
 wt values[n];

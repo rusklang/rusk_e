@@ -1,7 +1,6 @@
 // B - Glass and Mug
 // https://atcoder.jp/contests/abc332/tasks/abc332_b
-include "../../../../lib/math/int-basics.rusk";
-in k: Int, g: Int, m: Int;
+in k, g, m: Int;
 let glass = 0;
 let mug = 0;
 for i in 0 .. k {
@@ -11,7 +10,7 @@ for i in 0 .. k {
         if mug == 0 {
             mug = m;
         } else {
-            let transfer = int_min(g - glass, mug);
+            let transfer = min(g - glass, mug);
             glass += transfer;
             mug -= transfer;
         }

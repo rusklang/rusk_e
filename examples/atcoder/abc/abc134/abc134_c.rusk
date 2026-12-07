@@ -1,13 +1,10 @@
 // C - Exception Handling
 // https://atcoder.jp/contests/abc134/tasks/abc134_c
 // ソートと最大値
-include "../../../../lib/algorithms/int-order.rusk";
-
 in n: Int;
 in a(n): Vec<Int>;
 let ordered = a.sorted();
-for i in 0..n {
-    let value = a[i];
+for value in a {
     if value == ordered[-1] {
         wt ordered[-2];
     } else {

@@ -1,11 +1,11 @@
 // B - Explore
 // https://atcoder.jp/contests/abc265/tasks/abc265_b
 // シミュレーションとボーナス配列
-in n: Int, m: Int, t: Int;
+in n, m, t: Int;
 in costs(n - 1): Vec<Int>;
 let bonus = [0; n];
 for i in 0 .. m {
-    in room: Int, time: Int;
+    in room, time: Int;
     bonus[room - 1] = time;
 }
 let possible = true;

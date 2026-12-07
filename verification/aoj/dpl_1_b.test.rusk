@@ -2,14 +2,13 @@
 // DPL_1_B - 0-1 Knapsack Problem
 // https://onlinejudge.u-aizu.ac.jp/problems/DPL_1_B
 // 重さに関するDP
-include "../../lib/math/int-basics.rusk";
-in n: Int, capacity: Int;
+in n, capacity: Int;
 let best = [0; capacity + 1];
 for item in 0 .. n {
-    in value: Int, weight: Int;
+    in value, weight: Int;
     let remaining = capacity;
     while remaining >= weight {
-        best[remaining] = int_max(best[remaining], best[remaining - weight] + value);
+        best[remaining] = max(best[remaining], best[remaining - weight] + value);
         remaining -= 1;
     }
 }

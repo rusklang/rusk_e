@@ -1,55 +1,24 @@
 // verification-helper: PROBLEM https://judge.yosupo.jp/problem/unionfind_with_potential
 
-// Each edge stores the node's potential minus its parent's potential.
-fn potential_root(ref parents: Vec<Int>, ref offsets: Vec<Int>, node: Int) -> Int {
-    let leader = node;
-    let remaining = 0;
-    while parents[leader] >= 0 {
-        remaining += offsets[leader];
-        leader = parents[leader];
-    }
-    let current = node;
-    while current != leader {
-        let next = parents[current];
-        let edge = offsets[current];
-        parents[current] = leader;
-        offsets[current] = remaining % 998244353;
-        remaining -= edge;
-        current = next;
-    }
-    return leader;
-}
+type Mint = ModInt998244353;
 
-fn constrain(ref parents: Vec<Int>, ref offsets: Vec<Int>, u: Int, v: Int, delta: Int) -> Bool {
-    let x = potential_root(parents, offsets, u);
-    let y = potential_root(parents, offsets, v);
-    let difference = offsets[u] - offsets[v];
-    if x == y { return difference % 998244353 == delta; }
-
-    let edge = delta - difference;
-    if parents[x] > parents[y] {
-        parents[y] += parents[x];
-        parents[x] = y;
-        offsets[x] = edge % 998244353;
-    } else {
-        parents[x] += parents[y];
-        parents[y] = x;
-        offsets[y] = -edge % 998244353;
-    }
-    return true;
-}
-
-in n: Int, q: Int;
-let parents = [-1; n];
-let offsets = [0; n];
-for i in 0..q {
-    in kind: Int, u: Int, v: Int;
+in n, q: Int;
+let uf = PotentializedUnionFind(
+    n,
+    ModInt998244353(),
+    (a: Mint, b: Mint) => a + b,
+    (value: Mint) => -value
+);
+for query in 0 .. q {
+    in kind, u, v: Int;
     if kind == 0 {
         in delta: Int;
-        wt if constrain(parents, offsets, u, v, delta) { 1 } else { 0 };
+        wt Int(uf.constrain(v, u, ModInt998244353(delta)) != PotentialMerge::Contradiction);
     } else {
-        let x = potential_root(parents, offsets, u);
-        let y = potential_root(parents, offsets, v);
-        wt if x == y { (offsets[u] - offsets[v]) % 998244353 } else { -1 };
+        if let Some(delta) = uf.diff(v, u) {
+            wt delta;
+        } else {
+            wt -1;
+        }
     }
 }

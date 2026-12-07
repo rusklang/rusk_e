@@ -1,12 +1,7 @@
 // verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/ITP1_2_C
+// ITP1_2_C - Sorting Three Numbers
+// https://onlinejudge.u-aizu.ac.jp/problems/ITP1_2_C
+// ソート
 in numbers(3): Vec<Int>;
-for i in 1..3 {
-    let j = i;
-    while j > 0 && numbers[j] < numbers[j - 1] {
-        let value = numbers[j];
-        numbers[j] = numbers[j - 1];
-        numbers[j - 1] = value;
-        j -= 1;
-    }
-}
+numbers.sort();
 wt numbers;

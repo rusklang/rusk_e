@@ -1,9 +1,12 @@
 // verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/ITP1_3_C
-while let Some(a) = try_read::<Int>() {
-    let Some(b) = try_read::<Int>() else { break; };
-    match a {
-        0 if b == 0 => { break; }
-        x if x > b => { wt b, x; }
-        x => { wt x, b; }
+while let (Some(a), Some(b)) = (try_read::<Int>(), try_read::<Int>()) {
+    match (a, b) {
+        (0, 0) => {
+            break;
+        }(x, y) if x > y => {
+            wt y, x;
+        }(x, y) => {
+            wt x, y;
+        }
     }
 }

@@ -1,6 +1,6 @@
 // verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/ALDS1_4_D
 // Source: https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=ALDS1_4_D
-fn fits(ref weights: Vec<Int>, capacity: Int, trucks: Int) -> Bool {
+fn fits(weights: Vec<Int>, capacity: Int, trucks: Int) -> Bool {
     let count = 1;
     let loaded = 0;
     for weight in weights {
@@ -12,15 +12,7 @@ fn fits(ref weights: Vec<Int>, capacity: Int, trucks: Int) -> Bool {
     }
     return count <= trucks;
 }
-in n: Int, k: Int, weights(n): Vec<Int>;
-let low = 0;
-let high = 0;
-for w in weights {
-    low >?= w;
-    high += w;
-}
-while low < high {
-    let mid = low + (high - low) / 2;
-    if fits(weights, mid, k) { high = mid; } else { low = mid + 1; }
-}
-wt low;
+in n, k: Int;
+in weights(n): Vec<Int>;
+let low = fold(weights, 0, max);
+wt first_true(low, weights.sum() + 1, (capacity: Int) => fits(weights, capacity, k));

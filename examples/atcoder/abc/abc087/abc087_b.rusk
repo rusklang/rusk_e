@@ -1,6 +1,6 @@
 // B - Coins
 // https://atcoder.jp/contests/abc087/tasks/abc087_b
-in a: Int, b: Int, c: Int, x: Int;
+in a, b, c, x: Int;
 let answer = 0;
 for i in 0 .. (a + 1) {
     for j in 0 .. (b + 1) {

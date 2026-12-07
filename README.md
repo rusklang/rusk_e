@@ -492,7 +492,7 @@ python3 tests/library_checker.py --problems /path/to/generated-library-checker-p
 python3 tests/library_checker.py --problems /path/to/generated-library-checker-problems --backend cpp
 ```
 
-[AOJ の解答](verification/aoj/) と [AtCoder の解答](examples/atcoder/) の移植状況は互換性台帳で追跡しています。AOJ のサンプルはローカルの `~/procon-statements/aoj/problems` にある JSON を使います。AtCoder は旧版の固定リビジョンからサンプルを読みます。`--allow-missing` を付けると移植途中の一覧を検証でき、台帳に検証結果を記録済みの解答は必須です。
+[AOJ の解答](verification/aoj/) と [AtCoder の解答](examples/atcoder/) の移植状況は互換性台帳で追跡しています。検証対象は旧版の AOJ 53解答・AtCoder 128解答です。[原文からの変更点](docs/migration-0.2.md#ジャッジ用解答の移植)も記録しています。AOJ のサンプルはローカルの `~/procon-statements/aoj/problems` にある JSON を使います。AtCoder は旧版の固定リビジョンからサンプルを読みます。`--allow-missing` を付けると移植途中の一覧を検証でき、台帳に検証結果を記録済みの解答は必須です。
 
 ```sh
 python3 tests/judge_samples.py aoj --allow-missing

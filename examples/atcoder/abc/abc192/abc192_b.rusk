@@ -3,13 +3,13 @@
 // 文字の検査
 in s: Str;
 let valid = true;
-for i in 0..s.len() {
+for i in 0 .. s.len() {
     if i % 2 == 0 {
-        if !('a' <= s[i] <= 'z') {
+        if s[i] < 'a' || 'z' < s[i] {
             valid = false;
         }
     } else {
-        if !('A' <= s[i] <= 'Z') {
+        if s[i] < 'A' || 'Z' < s[i] {
             valid = false;
         }
     }

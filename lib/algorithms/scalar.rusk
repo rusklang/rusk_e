@@ -1,3 +1,5 @@
 fn min(a: Int, b: Int) -> Int { return a <? b; }
 fn max(a: Int, b: Int) -> Int { return a >? b; }
 fn abs(x: Int) -> Int { return if x < 0 { -x } else { x }; }
+fn popcount(x: Int) -> Int { return __popcount__(x); }
+fn trailing_zeros(x: Int) -> Int { return __trailing_zeros__(x); }

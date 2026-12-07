@@ -1,8 +1,7 @@
 // F - Jealous Two
 // https://atcoder.jp/contests/abc231/tasks/abc231_f
 in n: Int, a(n): Vec<Int>, b(n): Vec<Int>;
-let gifts: Vec<(Int, Int)> = [];
-rep i, n { gifts.push_back((a[i], b[i])); }
+let gifts = zip(a, b).to_vec();
 gifts.sort();
 let keys = Compress(b);
 let counts = FenwickTree(keys.len(), 0);

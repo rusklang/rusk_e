@@ -4,21 +4,21 @@
 in n: Int;
 in s: Str;
 let answer = 0;
-for split in 1..n {
-    let left = [0; 26];
-    let right = [0; 26];
-    for i in 0..split {
-        left[s[i] - 'a'] = 1;
+for split in 1 .. n {
+    let left = [false; 26];
+    let right = [false; 26];
+    for i in 0 .. split {
+        left[s[i] - 'a'] = true;
     }
-    for i in split..n {
-        right[s[i] - 'a'] = 1;
+    for i in split .. n {
+        right[s[i] - 'a'] = true;
     }
     let common = 0;
-    for i in 0..26 {
+    for i in 0 .. 26 {
         if left[i] && right[i] {
             common += 1;
         }
     }
-    answer >?= common;
+    answer = max(answer, common);
 }
 wt answer;

@@ -2,14 +2,12 @@
 // ITP1_4_D - Min, Max and Sum
 // https://onlinejudge.u-aizu.ac.jp/problems/ITP1_4_D
 // 集計
-include "../../lib/math/int-basics.rusk";
 in n: Int;
 in values(n): Vec<Int>;
 let low = values[0];
 let high = values[0];
-for value_index in 0..values.len() {
-    let value = values[value_index];
-    low = int_min(low, value);
-    high = int_max(high, value);
+for value in values {
+    low = min(low, value);
+    high = max(high, value);
 }
-wt low, high, int_sum(values);
+wt low, high, values.sum();

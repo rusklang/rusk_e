@@ -25,7 +25,7 @@ fn grade(m: Int, f: Int, r: Int) -> Str {
     return "F";
 }
 loop {
-    in m: Int, f: Int, r: Int;
+    in m, f, r: Int;
     if m == -1 && f == -1 && r == -1 {
         break;
     }

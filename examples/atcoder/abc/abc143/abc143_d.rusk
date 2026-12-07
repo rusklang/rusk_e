@@ -1,17 +1,14 @@
 // D - Triangles
 // https://atcoder.jp/contests/abc143/tasks/abc143_d
 // ソートと尺取り法
-include "../../../../lib/algorithms/int-order.rusk";
-include "../../../../lib/math/int-basics.rusk";
-
 in n: Int;
 in lengths(n): Vec<Int>;
 lengths.sort();
 let answer = 0;
-for i in 0..n {
+for i in 0 .. n {
     let end = i + 2;
-    for j in (i + 1)..n {
-        end = int_max(end, j + 1);
+    for j in (i + 1) .. n {
+        end = max(end, j + 1);
         while end < n && lengths[end] < lengths[i] + lengths[j] {
             end += 1;
         }

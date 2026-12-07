@@ -12,9 +12,9 @@ let answer = 200000;
 for i in 0 .. n {
     for j in 0 .. n {
         if i == j {
-            answer <?= a[i] + b[j];
+            answer = min(answer, a[i] + b[j]);
         } else {
-            answer <?= a[i] >? b[j];
+            answer = min(answer, max(a[i], b[j]));
         }
     }
 }

@@ -1,7 +1,7 @@
 // verification-helper: PROBLEM https://judge.yosupo.jp/problem/shortest_path
 
 in n, m, source, target: Int;
-in graph(n, m, 0, true, true): Graph;
+in graph(n, m, padding: 0, weighted: true, directed: true): Graph;
 let paths = shortest_path_dijkstra(graph, source);
 if let Some(vertices) = paths.path(target) {
     wt paths.distance(target)?!, vertices.len() - 1;

@@ -1,37 +1,43 @@
 // verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/ALDS1_2_C
-struct Card { text: Str; value: Char; position: Int; }
-fn swap_cards(ref cards: Vec<Card>, i: Int, j: Int) {
-    let held = cards[i];
-    cards[i] = cards[j];
-    cards[j] = held;
-}
-fn print_cards(ref cards: Vec<Card>) {
-    let labels: Vec<Str> = [];
-    for card in cards { labels.push(card.text); }
-    wt labels;
+// Source: https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=ALDS1_2_C
+struct Card {
+    suit: Char;
+    value: Int;
+    position: Int;
 }
 in n: Int;
 let cards: Vec<Card> = [];
 for i in 0 .. n {
-    in token: Str;
-    cards.push(Card { text: token, value: token[1], position: i });
+    in s: Str;
+    cards.push_back(
+        Card {
+            suit: s[0],
+            value: Int(s[1]) - Int('0'),
+            position: copy(i)
+        }
+    );
 }
 let stable = cards;
-for i in 0 .. n {
-    let j = n - 1;
-    while j > i {
-        if stable[j].value < stable[j - 1].value { swap_cards(stable, j, j - 1); }
-        j -= 1;
-    }
-}
-print_cards(stable);
+sort_by_key(stable, (card: Card) => card.value);
+wt stable.map((card: Card) => Str(card.suit) + Str(card.value)).to_vec();
 wt "Stable";
 for i in 0 .. n {
     let minimum = i;
     for j in i .. n {
-        if cards[j].value < cards[minimum].value { minimum = j; }
-    }
-    swap_cards(cards, i, minimum);
+        if cards[j].value < cards[minimum].value {
+            minimum = j;
+        }
+    }(cards[i], cards[minimum]) = (cards[minimum], cards[i]);
 }
-print_cards(cards);
-if cards == stable { wt "Stable"; } else { wt "Not stable"; }
+wt cards.map((card: Card) => Str(card.suit) + Str(card.value)).to_vec();
+let same = true;
+for i in 0 .. n {
+    if cards[i].position != stable[i].position {
+        same = false;
+    }
+}
+if same {
+    wt "Stable";
+} else {
+    wt "Not stable";
+}

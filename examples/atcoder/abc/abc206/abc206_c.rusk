@@ -1,8 +1,6 @@
 // C - Swappable
 // https://atcoder.jp/contests/abc206/tasks/abc206_c
 // ソートと同値区間
-include "../../../../lib/algorithms/int-order.rusk";
-
 in n: Int;
 in a(n): Vec<Int>;
 a.sort();

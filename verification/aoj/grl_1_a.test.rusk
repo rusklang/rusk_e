@@ -4,7 +4,7 @@ struct State {
     vertex: Int;
     distance: Int;
 }
-in n, m, source: Int, graph(n, m, 0, true, true): Graph;
+in n, m, source: Int, graph(n, m, padding: 0, directed: true, weighted: true): Graph;
 let distance = [1000000000000000000; n];
 distance[source] = 0;
 let initial = [

@@ -1,16 +1,13 @@
 // C - Max Ai+Bj
 // https://atcoder.jp/contests/abc373/tasks/abc373_c
-include "../../../../lib/math/int-basics.rusk";
 in n: Int;
-in a(n): Vec<Int>, b(n): Vec<Int>;
+in a(n), b(n): Vec<Int>;
 let best_a = a[0];
 let best_b = b[0];
-for value_index in 0..a.len() {
-    let value = a[value_index];
-    best_a = int_max(best_a, value);
+for value in a {
+    best_a = max(best_a, value);
 }
-for value_index in 0..b.len() {
-    let value = b[value_index];
-    best_b = int_max(best_b, value);
+for value in b {
+    best_b = max(best_b, value);
 }
 wt best_a + best_b;

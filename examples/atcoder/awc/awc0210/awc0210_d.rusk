@@ -1,16 +1,15 @@
 // D - Operation Log of the Rotating Stage
 // https://atcoder.jp/contests/awc0210/tasks/awc0210_d
 in n, m, x: Int;
-let modulus = 998244353;
-let ways = [0; m];
+let ways = [ModInt::<998244353>(); m];
 ways[0] += 1;
 for i in 0 .. n {
     in a, b: Int;
-    let next = [0; m];
+    let next = [ModInt::<998244353>(); m];
     for position in 0 .. m {
         let clockwise = ways[(position - a) % m];
         let counterclockwise = ways[(position + b) % m];
-        next[position] = (clockwise + counterclockwise) % modulus;
+        next[position] = clockwise + counterclockwise;
     }
     ways = next;
 }

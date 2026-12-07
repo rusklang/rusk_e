@@ -5,7 +5,7 @@ in n: Int;
 let streak = 0;
 let found = false;
 for i in 0 .. n {
-    in a: Int, b: Int;
+    in a, b: Int;
     if a == b {
         streak += 1;
     } else {

@@ -815,7 +815,7 @@ pub(super) fn lower_call(
                 result,
             }));
         }
-        ("popcount" | "trailing_zeros", [argument]) => {
+        ("__popcount__" | "__trailing_zeros__", [argument]) if context.standard_library => {
             let value = require_type(
                 lowered.next().unwrap(),
                 Type::Int,
@@ -824,7 +824,7 @@ pub(super) fn lower_call(
                 sources,
                 "bit count expects an Int",
             )?;
-            let op = if builtin == "popcount" {
+            let op = if builtin == "__popcount__" {
                 BitCount::Ones
             } else {
                 BitCount::TrailingZeros

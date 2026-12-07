@@ -2,8 +2,11 @@
 // https://atcoder.jp/contests/awc0210/tasks/awc0210_b
 in n: Int, s: Str;
 let strength = 0;
-for c in s {
-    if c == 'W' { strength += 3; }
-    else { strength = 0 >? (strength - 1); }
+for i in 0 .. n {
+    if s[i] == 'W' {
+        strength += 3;
+    } else {
+        strength = max(0, strength - 1);
+    }
 }
 wt strength;

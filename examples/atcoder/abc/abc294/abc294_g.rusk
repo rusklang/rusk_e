@@ -1,57 +1,43 @@
 // G - Distance Queries on a Tree
 // https://atcoder.jp/contests/abc294/tasks/abc294_g
-include "../../../../lib/graph/tree-queries.rusk";
-
 in n: Int;
-let heads = [-1; n];
-let next = [-1; 2 * (n - 1)];
-let dest = [0; next.len()];
+let edges: Vec<(Int, Int)> = [];
 let weights = IntArray(n - 1, 0);
-rep edge, n - 1 {
+rep i, n - 1 {
     in u, v, w: Int;
-    graph_add_arc(heads, next, dest, 2 * edge, u - 1, v - 1);
-    graph_add_arc(heads, next, dest, 2 * edge + 1, v - 1, u - 1);
-    weights.set(edge, w);
+    edges.push_back((u - 1, v - 1));
+    weights.set(i, w);
 }
 
-// Preorder puts each subtree in one contiguous interval.
-let parent = [0; n];
-let depth = [0; n];
+let rooted = RootedTree(n, edges, 0);
+let lowest_ancestors = Lca(rooted);
 let entry = IntArray(n, 0);
-let order: Vec<Int> = [];
-let stack = [0];
-while stack {
-    let u = stack.pop();
-    entry.set(u, order.len());
-    order.push(u);
-    let arc = heads[u];
-    while arc >= 0 {
-        let v = dest[arc];
-        if v != parent[u] {
-            parent[v] = u;
-            depth[v] = depth[u] + 1;
-            stack.push(v);
-        }
-        arc = next[arc];
+for (i, v) in rooted.preorder().enumerate() {
+    entry.set(v, i);
+}
+
+let subtree_size = IntArray(n, 1);
+for v in rooted.postorder() {
+    if let Some(parent) = rooted.parent(v) {
+        subtree_size.set(parent, subtree_size.get(parent) + subtree_size.get(v));
     }
 }
-let ancestors = tree_ancestor_table(parent);
-let size = IntArray(n, 1);
-rrep i, n {
-    let v = order[i];
-    if v != 0 { size.set(parent[v], size.get(parent[v]) + size.get(v)); }
-}
 
-let child = IntArray(n - 1, 0);
+// 辺の重みは、子を根とする部分木の全頂点の根からの距離に加わる。
+let child_endpoints = IntArray(n - 1, 0);
 let initial = [0; n + 1];
-rep edge, n - 1 {
-    let a = dest[2 * edge];
-    let b = dest[2 * edge + 1];
-    let v = if depth[a] > depth[b] { a } else { b };
-    child.set(edge, v);
-    let start = entry.get(v);
-    initial[start] += weights.get(edge);
-    initial[start + size.get(v)] -= weights.get(edge);
+rep i, n - 1 {
+    let (u, v) = edges[i];
+    let child = if rooted.depth(u) > rooted.depth(v) {
+        u
+    } else {
+        v
+    };
+    child_endpoints.set(i, child);
+    let left = entry.get(child);
+    let right = left + subtree_size.get(child);
+    initial[left] += weights.get(i);
+    initial[right] -= weights.get(i);
 }
 let distances = FenwickTree(initial, 0);
 
@@ -62,17 +48,17 @@ rep q {
         let edge = a - 1;
         let delta = b - weights.get(edge);
         weights.set(edge, b);
-        let v = child.get(edge);
-        let start = entry.get(v);
-        distances.apply(start, delta);
-        distances.apply(start + size.get(v), -delta);
+        let child = child_endpoints.get(edge);
+        let left = entry.get(child);
+        distances.apply(left, delta);
+        distances.apply(left + subtree_size.get(child), -delta);
     } else {
         let u = a - 1;
         let v = b - 1;
-        let ancestor = tree_lca(ancestors, depth, u, v);
-        let du = distances.prefix_prod(entry.get(u) + 1);
-        let dv = distances.prefix_prod(entry.get(v) + 1);
-        let da = distances.prefix_prod(entry.get(ancestor) + 1);
-        wt du + dv - 2 * da;
+        let ancestor = lowest_ancestors.lca(u, v);
+        let to_u = distances.prefix_prod(entry.get(u) + 1);
+        let to_v = distances.prefix_prod(entry.get(v) + 1);
+        let to_ancestor = distances.prefix_prod(entry.get(ancestor) + 1);
+        wt to_u + to_v - 2 * to_ancestor;
     }
 }

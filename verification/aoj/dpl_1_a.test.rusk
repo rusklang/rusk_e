@@ -1,18 +1,16 @@
 // verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/DPL_1_A
-// Adapted from rusk_c's DPL_1_A solution.
-in target: Int, m: Int;
+// DPL_1_A - Coin Changing Problem
+// https://onlinejudge.u-aizu.ac.jp/problems/DPL_1_A
+// 最小枚数DP
+in n, m: Int;
 in coins(m): Vec<Int>;
-let counts = [target + 1; target + 1];
+let counts = [n + 1; n + 1];
 counts[0] = 0;
-for amount in 1..(target + 1) {
-    for i in 0..m {
-        let coin = coins[i];
+for amount in 1 .. (n + 1) {
+    for coin in coins {
         if coin <= amount {
-            let candidate = counts[amount - coin] + 1;
-            if candidate < counts[amount] {
-                counts[amount] = candidate;
-            }
+            counts[amount] <?= counts[amount - coin] + 1;
         }
     }
 }
-wt counts[target];
+wt counts[n];

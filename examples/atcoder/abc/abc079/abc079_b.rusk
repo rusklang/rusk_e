@@ -4,6 +4,6 @@
 in n: Int;
 let lucas = [2, 1];
 for i in 2 .. (n + 1) {
-    lucas.push(lucas[i - 1] + lucas[i - 2]);
+    lucas.push_back(lucas[i - 1] + lucas[i - 2]);
 }
 wt lucas[n];

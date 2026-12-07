@@ -4,7 +4,7 @@
 in n: Int;
 let answer = -1;
 for i in 0 .. n {
-    in a: Int, p: Int, x: Int;
+    in a, p, x: Int;
     if a < x && (answer == -1 || p < answer) {
         answer = p;
     }

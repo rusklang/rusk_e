@@ -172,6 +172,25 @@ def packaged_fixtures():
     return covered
 
 
+def check_solution_sources(reference):
+    evidence = json.loads(EVIDENCE.read_text())["verification"]
+    counts = collections.defaultdict(collections.Counter)
+    with (INVENTORY / "verification.tsv").open() as table:
+        for row in csv.DictReader(table, delimiter="\t"):
+            group, path = row["group"], row["source"]
+            if group not in {"aoj", "atcoder", "library_checker"}:
+                continue
+            old, current = (reference / path).read_bytes(), (ROOT / path).read_bytes()
+            form = ("original" if current == old else
+                    "copy-syntax" if current == old.replace(b":=", b"=") else "adapted")
+            if evidence[path].get("source_form") != form:
+                raise ValueError(f"{path}: expected source_form={form} for the pinned source")
+            counts[group][form] += 1
+    for group, forms in sorted(counts.items()):
+        print(f"{group} solution sources: " + ", ".join(
+            f"{form}={forms[form]}" for form in ("original", "copy-syntax", "adapted")))
+
+
 def report():
     tables = {
         "stdlib": read_keys("stdlib.tsv", "id"),
@@ -245,6 +264,8 @@ def main():
                     target.write_bytes(content.encode("utf-8"))
                 elif target.read_bytes() != content.encode("utf-8"):
                     raise RuntimeError(f"inventory mismatch: {target}")
+        if args.mode == "check":
+            check_solution_sources(args.reference.resolve())
         report()
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")

@@ -4,19 +4,27 @@
 in n: Int, values(n): Vec<Int>;
 let limit = values.max()?!;
 let sieve = PrimeSieve(limit);
-let seen = [false; limit + 1];
+let seen = BitVec(limit + 1, false);
 let pairwise = true;
 for value in values {
     for (prime, _) in sieve.factorize(value) {
-        if seen[prime] { pairwise = false; break; }
-        seen[prime] = true;
+        if seen[prime] {
+            pairwise = false;
+            break;
+        }
+        seen.set(prime, true);
     }
-    if !pairwise { break; }
+    if !pairwise {
+        break;
+    }
 }
 if pairwise {
     wt "pairwise coprime";
 } else {
-    let common = 0;
-    for i in 0..n { common = gcd(common, values[i]); }
-    wt if common == 1 { "setwise coprime" } else { "not coprime" };
+    let common = values.fold(0, gcd);
+    wt if common == 1 {
+        "setwise coprime"
+    } else {
+        "not coprime"
+    };
 }

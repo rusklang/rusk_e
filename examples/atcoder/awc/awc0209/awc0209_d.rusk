@@ -2,9 +2,9 @@
 // https://atcoder.jp/contests/awc0209/tasks/awc0209_d
 in n, k: Int;
 in prev_front, prev_back: Int;
-let modulus = 998244353;
-let front = [0; k + 2];
-let back = [0; k + 2];
+let zero = ModInt998244353();
+let front = [zero; k + 2];
+let back = [zero; k + 2];
 
 // 添字は一致数+1。添字0を0のままにして一致数-1からの遷移を除く。
 front[1] += 1;
@@ -15,15 +15,15 @@ for i in 1 .. n {
     let back_to_front = Int(prev_back == a);
     let front_to_back = Int(prev_front == b);
     let back_to_back = Int(prev_back == b);
-    let next_front = [0; k + 2];
-    let next_back = [0; k + 2];
+    let next_front = [zero; k + 2];
+    let next_back = [zero; k + 2];
     for j in 1 .. (min(i, k) + 2) {
-        next_front[j] = (front[j - front_to_front] + back[j - back_to_front]) % modulus;
-        next_back[j] = (front[j - front_to_back] + back[j - back_to_back]) % modulus;
+        next_front[j] = front[j - front_to_front] + back[j - back_to_front];
+        next_back[j] = front[j - front_to_back] + back[j - back_to_back];
     }
     front = next_front;
     back = next_back;
     prev_front = a;
     prev_back = b;
 }
-wt (front[k + 1] + back[k + 1]) % modulus;
+wt front[k + 1] + back[k + 1];

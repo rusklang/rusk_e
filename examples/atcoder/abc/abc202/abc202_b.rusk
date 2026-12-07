@@ -3,7 +3,7 @@
 // 文字列の変換
 in s: Str;
 let answer = "";
-for i in 0..s.len() {
+for i in 0 .. s.len() {
     let c = s[-1 - i];
     if c == '6' {
         c = '9';

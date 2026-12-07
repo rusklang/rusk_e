@@ -1,103 +1,40 @@
 // verification-helper: PROBLEM https://judge.yosupo.jp/problem/unionfind_with_potential_non_commutative_group
 
-// Matrices occupy four consecutive slots. Read both inputs before writing so
-// that either input can also be the destination.
-fn matrix_product(ref matrices: Vec<Int>, left: Int, right: Int, destination: Int) {
-    let a = matrices[left];
-    let b = matrices[left + 1];
-    let c = matrices[left + 2];
-    let d = matrices[left + 3];
-    let e = matrices[right];
-    let f = matrices[right + 1];
-    let g = matrices[right + 2];
-    let h = matrices[right + 3];
-    matrices[destination] = (a * e + b * g) % 998244353;
-    matrices[destination + 1] = (a * f + b * h) % 998244353;
-    matrices[destination + 2] = (c * e + d * g) % 998244353;
-    matrices[destination + 3] = (c * f + d * h) % 998244353;
+type Mint = ModInt998244353;
+type Matrix = (Mint, Mint, Mint, Mint);
+
+fn multiply(a: Matrix, b: Matrix) -> Matrix {
+    return (
+        a[0] * b[0] + a[1] * b[2],
+        a[0] * b[1] + a[1] * b[3],
+        a[2] * b[0] + a[3] * b[2],
+        a[2] * b[1] + a[3] * b[3]
+    );
 }
 
-// Every input and intermediate matrix has determinant one.
-fn matrix_inverse(ref matrices: Vec<Int>, source: Int, destination: Int) {
-    let a = matrices[source];
-    let b = matrices[source + 1];
-    let c = matrices[source + 2];
-    let d = matrices[source + 3];
-    matrices[destination] = d;
-    matrices[destination + 1] = -b % 998244353;
-    matrices[destination + 2] = -c % 998244353;
-    matrices[destination + 3] = a;
+fn inverse(a: Matrix) -> Matrix {
+    let scale = (a[0] * a[3] - a[1] * a[2]).inv();
+    return (a[3] * scale, -a[1] * scale, -a[2] * scale, a[0] * scale);
 }
 
-fn matrix_root(ref parents: Vec<Int>, ref potentials: Vec<Int>, vertex: Int) -> Int {
-    let parent = parents[vertex];
-    if parent < 0 { return vertex; }
-    // Union by size bounds the recursion depth.
-    let root = matrix_root(parents, potentials, parent);
-    if parent != root {
-        matrix_product(potentials, 4 * parent, 4 * vertex, 4 * vertex);
-        parents[vertex] = root;
-    }
-    return root;
-}
-
-// The relation from u to v is inverse(potential[u]) * potential[v].
-fn matrix_relation(ref potentials: Vec<Int>, u: Int, v: Int, result: Int) {
-    matrix_inverse(potentials, 4 * u, result);
-    matrix_product(potentials, result, 4 * v, result);
-}
-
-fn matrix_constrain(ref parents: Vec<Int>, ref potentials: Vec<Int>, u: Int, v: Int, delta: Int, scratch: Int, temporary: Int) -> Bool {
-    let a = matrix_root(parents, potentials, u);
-    let b = matrix_root(parents, potentials, v);
-    if a == b {
-        matrix_relation(potentials, u, v, scratch);
-        for i in 0..4 {
-            if potentials[delta + i] != potentials[scratch + i] { return false; }
-        }
-        return true;
-    }
-
-    matrix_product(potentials, 4 * u, delta, scratch);
-    matrix_inverse(potentials, 4 * v, temporary);
-    if parents[a] > parents[b] {
-        matrix_product(potentials, scratch, temporary, scratch);
-        matrix_inverse(potentials, scratch, 4 * a);
-        parents[b] += parents[a];
-        parents[a] = b;
-    } else {
-        matrix_product(potentials, scratch, temporary, 4 * b);
-        parents[a] += parents[b];
-        parents[b] = a;
-    }
-    return true;
-}
-
-in n: Int, q: Int;
-let parents = [-1; n];
-let delta = 4 * n;
-let scratch = delta + 4;
-let temporary = scratch + 4;
-let potentials = [0; temporary + 4];
-for i in 0..n {
-    potentials[4 * i] = 1;
-    potentials[4 * i + 3] = 1;
-}
-for i in 0..q {
-    in kind: Int, u: Int, v: Int;
+in n, q: Int;
+let one = ModInt998244353(1);
+let zero = ModInt998244353();
+let uf = PotentializedUnionFind(n, (one, zero, zero, one), multiply, inverse);
+for query in 0 .. q {
+    in kind, u, v: Int;
     if kind == 0 {
-        in a: Int, b: Int, c: Int, d: Int;
-        potentials[delta] = a;
-        potentials[delta + 1] = b;
-        potentials[delta + 2] = c;
-        potentials[delta + 3] = d;
-        wt if matrix_constrain(parents, potentials, v, u, delta, scratch, temporary) { 1 } else { 0 };
+        in a, b, c, d: Int;
+        let delta = (
+            ModInt998244353(a),
+            ModInt998244353(b),
+            ModInt998244353(c),
+            ModInt998244353(d)
+        );
+        wt Int(uf.constrain(v, u, delta) != PotentialMerge::Contradiction);
     } else {
-        let x = matrix_root(parents, potentials, u);
-        let y = matrix_root(parents, potentials, v);
-        if x == y {
-            matrix_relation(potentials, v, u, scratch);
-            wt potentials[scratch], potentials[scratch + 1], potentials[scratch + 2], potentials[scratch + 3];
+        if let Some(delta) = uf.diff(v, u) {
+            wt delta;
         } else {
             wt -1;
         }

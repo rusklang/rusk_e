@@ -2,12 +2,11 @@
 // ITP1_7_C - Spreadsheet
 // https://onlinejudge.u-aizu.ac.jp/problems/ITP1_7_C
 // 行列の集計
-include "../../lib/math/int-basics.rusk";
-in r: Int, c: Int;
+in r, c: Int;
 let totals = [0; c + 1];
 for i in 0 .. r {
     in row(c): Vec<Int>;
-    row.push(int_sum(row));
+    row.push_back(row.sum());
     for j in 0 .. (c + 1) {
         totals[j] += row[j];
     }

@@ -9,7 +9,7 @@ fn digit_sum(n: Int) -> Int {
     }
     return total;
 }
-in n: Int, a: Int, b: Int;
+in n, a, b: Int;
 let answer = 0;
 for i in 1 .. (n + 1) {
     let digits = digit_sum(i);

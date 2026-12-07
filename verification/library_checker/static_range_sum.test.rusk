@@ -1,11 +1,13 @@
 // verification-helper: PROBLEM https://judge.yosupo.jp/problem/static_range_sum
-in n: Int, q: Int;
-in values(n): Vec<Int>;
+// Static Range Sum
+// 累積和
+in n, q: Int;
+in a(n): Vec<Int>;
 let prefix = [0];
-for i in 0..n {
-    prefix.push(prefix[-1] + values[i]);
+for value in a {
+    prefix.push_back(prefix[-1] + value);
 }
-for i in 0..q {
-    in left: Int, right: Int;
-    wt prefix[right] - prefix[left];
+for i in 0 .. q {
+    in l, r: Int;
+    wt prefix[r] - prefix[l];
 }

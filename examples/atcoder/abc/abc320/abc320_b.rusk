@@ -1,6 +1,5 @@
 // B - Longest Palindrome
 // https://atcoder.jp/contests/abc320/tasks/abc320_b
-include "../../../../lib/math/int-basics.rusk";
 fn palindrome(s: Str, left: Int, right: Int) -> Bool {
     let l = left;
     let r = right;
@@ -18,7 +17,7 @@ let answer = 1;
 for left in 0 .. s.len() {
     for right in left .. s.len() {
         if palindrome(s, left, right) {
-            answer = int_max(answer, right - left + 1);
+            answer = max(answer, right - left + 1);
         }
     }
 }

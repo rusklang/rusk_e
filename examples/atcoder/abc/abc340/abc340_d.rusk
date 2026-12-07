@@ -1,22 +1,11 @@
 // D - Super Takahashi Bros.
 // https://atcoder.jp/contests/abc340/tasks/abc340_d
-include "../../../../lib/graph/adjacency.rusk";
-include "../../../../lib/graph/dijkstra.rusk";
-
 in n: Int;
-let heads = [-1; n];
-let arcs = 2 * (n - 1);
-let next = [0; arcs];
-let targets = [0; arcs];
-let weights = [0; arcs];
+let stages = Graph(n);
 rep i, n - 1 {
     in a, b, x: Int;
-    graph_add_arc(heads, next, targets, 2 * i, i, i + 1);
-    graph_add_arc(heads, next, targets, 2 * i + 1, i, x - 1);
-    weights[2 * i] = a;
-    weights[2 * i + 1] = b;
+    stages.add_directed_edge(i, i + 1, a);
+    stages.add_directed_edge(i, x - 1, b);
 }
-let times = [-1; n];
-let parents = [-1; n];
-dijkstra_int(heads, next, targets, weights, 0, times, parents);
-wt times[n - 1];
+let time = dijkstra(stages, 0);
+wt time[n - 1]?!;

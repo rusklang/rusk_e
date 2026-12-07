@@ -1,7 +1,12 @@
 // C - Collinearity
 // https://atcoder.jp/contests/abc181/tasks/abc181_c
 // 外積と全探索
-in n: Int, points(n, 2): Vec<Vec<Int>>;
+in n: Int;
+let points: Vec<Vec<Int>> = [];
+for i in 0 .. n {
+    in point(2): Vec<Int>;
+    points.push_back(point);
+}
 let found = false;
 for i in 0 .. n {
     for j in (i + 1) .. n {

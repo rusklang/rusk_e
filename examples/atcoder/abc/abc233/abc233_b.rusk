@@ -1,7 +1,7 @@
 // B - A Reverse
 // https://atcoder.jp/contests/abc233/tasks/abc233_b
 // 両端からの交換
-in l: Int, r: Int;
+in l, r: Int;
 in s: Str;
 l -= 1;
 r -= 1;

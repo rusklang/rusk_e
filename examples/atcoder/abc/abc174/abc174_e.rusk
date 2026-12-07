@@ -1,14 +1,15 @@
 // E - Logs
 // https://atcoder.jp/contests/abc174/tasks/abc174_e
 // 切り上げ除算と境界探索
-include "../../../../lib/math/number-theory.rusk";
-in n: Int, k: Int, lengths(n): Vec<Int>;
-let low = 0;
-let high = 1000000000;
-while high - low > 1 {
-    let limit = low + (high - low) / 2;
-    let cuts = 0;
-    for i in 0..n { cuts += ceil_div(lengths[i], limit) - 1; }
-    if cuts <= k { high = limit; } else { low = limit; }
-}
-wt high;
+in n, k: Int, lengths(n): Vec<Int>;
+wt first_true(
+    1,
+    1000000001,
+    (limit: Int) => {
+        let cuts = 0;
+        for length in lengths {
+            cuts += ceil_div(length, limit) - 1;
+        }
+        cuts <= k
+    }
+);

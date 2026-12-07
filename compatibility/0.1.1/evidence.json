@@ -9053,1039 +9053,1168 @@
   "verification": {
     "verification/library_checker/aplusb.test.rusk": {
       "status": "equivalent",
-      "note": "ε 版で公式チェッカーの全 12 ケースが通過。",
+      "note": "0.1.1 の解答ソースと同一。公式 checker と全配布ケースで LLVM・提出用 C++20 を照合。",
       "tests": [
         "verification/library_checker/aplusb.test.rusk",
         "tests/library_checker.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "verification/library_checker/many_aplusb.test.rusk": {
       "status": "equivalent",
-      "note": "ε 版で公式チェッカーの全 9 ケースが通過。",
+      "note": "0.1.1 の解答ソースと同一。公式 checker と全配布ケースで LLVM・提出用 C++20 を照合。",
       "tests": [
         "verification/library_checker/many_aplusb.test.rusk",
         "tests/library_checker.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "verification/library_checker/static_range_sum.test.rusk": {
-      "status": "equivalent",
-      "note": "ε 版で公式チェッカーの全 11 ケースが通過。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式 checker と全配布ケースで LLVM・提出用 C++20 を照合。",
       "tests": [
         "verification/library_checker/static_range_sum.test.rusk",
         "tests/library_checker.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/library_checker/unionfind.test.rusk": {
-      "status": "equivalent",
-      "note": "同梱の UnionFind で旧版の検証ソースを移植。LLVM と単一 C++20 とも公式チェッカーの18ケースに合格。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式 checker と全配布ケースで LLVM・提出用 C++20 を照合。",
       "tests": [
         "verification/library_checker/unionfind.test.rusk",
         "lib/data_structures/unionfind.rusk",
         "tests/library_checker.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/library_checker/point_add_range_sum.test.rusk": {
-      "status": "equivalent",
-      "note": "固定版と同じ FenwickTree の標準 API を使う解答を LLVM と単一 C++20 の公式チェッカー全21ケースで検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式 checker と全配布ケースで LLVM・提出用 C++20 を照合。",
       "tests": [
         "verification/library_checker/point_add_range_sum.test.rusk",
         "tests/library_checker.py",
         "lib/data_structures/fenwick-tree.rusk"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/library_checker/point_add_range_sum_segment_tree.test.rusk": {
-      "status": "equivalent",
-      "note": "固定版と同じ SumSegTree の標準 API を使う解答を LLVM と単一 C++20 の公式チェッカー全21ケースで検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式 checker と全配布ケースで LLVM・提出用 C++20 を照合。",
       "tests": [
         "verification/library_checker/point_add_range_sum_segment_tree.test.rusk",
         "tests/library_checker.py",
         "lib/data_structures/sum-segtree.rusk"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/library_checker/zalgorithm.test.rusk": {
       "status": "equivalent",
-      "note": "共有Ruskライブラリをincludeした解答が公式チェッカーの全29ケースを通過。",
+      "note": "0.1.1 の解答ソースと同一。公式 checker と全配布ケースで LLVM・提出用 C++20 を照合。",
       "tests": [
         "verification/library_checker/zalgorithm.test.rusk",
         "tests/library_checker.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "verification/library_checker/longest_increasing_subsequence.test.rusk": {
-      "status": "equivalent",
-      "note": "ε 版で公式チェッカーの全 19 ケースが通過。共有の最長増加部分列ライブラリを使用。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式 checker と全配布ケースで LLVM・提出用 C++20 を照合。",
       "tests": [
         "verification/library_checker/longest_increasing_subsequence.test.rusk",
         "tests/library_checker.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/library_checker/staticrmq.test.rusk": {
-      "status": "equivalent",
-      "note": "ε 版で公式チェッカーの全 27 ケースが通過。整数の区間最小値セグメント木を解答内で定義。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式 checker と全配布ケースで LLVM・提出用 C++20 を照合。",
       "tests": [
         "verification/library_checker/staticrmq.test.rusk",
         "tests/library_checker.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/library_checker/unionfind_with_potential.test.rusk": {
-      "status": "equivalent",
-      "note": "ε 版で公式チェッカーの全 18 ケースが通過。法 998244353 の重み付き Union-Find を解答内で定義。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式 checker と全配布ケースで LLVM・提出用 C++20 を照合。",
       "tests": [
         "verification/library_checker/unionfind_with_potential.test.rusk",
         "tests/library_checker.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/library_checker/point_set_range_composite.test.rusk": {
-      "status": "equivalent",
-      "note": "固定版の ValueArray<Affine> と標準 SegTree を使う解答を移植。LLVM と単一 C++20 の両方で公式チェッカー全16ケースを通過。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式 checker と全配布ケースで LLVM・提出用 C++20 を照合。",
       "tests": [
         "verification/library_checker/point_set_range_composite.test.rusk",
         "tests/library_checker.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/library_checker/jump_on_tree.test.rusk": {
-      "status": "equivalent",
-      "note": "ε 版で公式チェッカーの全 21 ケースが通過。共有の倍増表を使用。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式 checker と全配布ケースで LLVM・提出用 C++20 を照合。",
       "tests": [
         "verification/library_checker/jump_on_tree.test.rusk",
         "tests/library_checker.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/library_checker/lca.test.rusk": {
-      "status": "equivalent",
-      "note": "ε 版で公式チェッカーの全 25 ケースが通過。共有の倍増表を使用。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式 checker と全配布ケースで LLVM・提出用 C++20 を照合。",
       "tests": [
         "verification/library_checker/lca.test.rusk",
         "tests/library_checker.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/library_checker/shortest_path.test.rusk": {
       "status": "migration",
-      "note": "ShortestPaths の距離と頂点列を使う解答を移植。公式 checker で両バックエンドを検証。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式 checker と全配布ケースで LLVM・提出用 C++20 を照合。",
       "tests": [
         "verification/library_checker/shortest_path.test.rusk",
         "tests/library_checker.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/library_checker/tree_diameter.test.rusk": {
-      "status": "equivalent",
-      "note": "ε 版で公式チェッカーの全 16 ケースが通過。共通の木探索を2回実行し、経路を復元。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式 checker と全配布ケースで LLVM・提出用 C++20 を照合。",
       "tests": [
         "verification/library_checker/tree_diameter.test.rusk",
         "tests/library_checker.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/library_checker/tree_path_composite_sum.test.rusk": {
-      "status": "equivalent",
-      "note": "ε 版で公式チェッカーの全 16 ケースが通過。共通の木探索順を使用する全方位 DP。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式 checker と全配布ケースで LLVM・提出用 C++20 を照合。",
       "tests": [
         "verification/library_checker/tree_path_composite_sum.test.rusk",
         "tests/library_checker.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/library_checker/associative_array.test.rusk": {
-      "status": "equivalent",
-      "note": "0.1.1 と同じ Dict<Int, Int> を使用し、get の不在値を 0 とする。公式 checker の全 20 ケースを LLVM と提出用 C++20 で検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式 checker と全配布ケースで LLVM・提出用 C++20 を照合。",
       "tests": [
         "verification/library_checker/associative_array.test.rusk",
         "tests/library_checker.py",
         "lib/collections/hash.rusk"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/library_checker/unionfind_with_potential_non_commutative_group.test.rusk": {
-      "status": "equivalent",
-      "note": "ε 版で公式チェッカーの全 18 ケースが通過。行列積の順序を保つ重み付き Union-Find を解答内に実装。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式 checker と全配布ケースで LLVM・提出用 C++20 を照合。",
       "tests": [
         "verification/library_checker/unionfind_with_potential_non_commutative_group.test.rusk",
         "tests/library_checker.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/alds1_10_a.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/alds1_10_a.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/alds1_10_c.test.rusk": {
-      "status": "partial",
-      "note": "旧版と同一のソースから longest_common_subsequence を呼び、LLVM と単一 C++20 で公式サンプルを検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/alds1_10_c.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "verification/aoj/alds1_1_b.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/alds1_1_b.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/alds1_1_d.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/alds1_1_d.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/alds1_2_a.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/alds1_2_a.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/alds1_2_b.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/alds1_2_b.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/alds1_4_b.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/alds1_4_b.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/dpl_1_a.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/dpl_1_a.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/dpl_1_b.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/dpl_1_b.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/dpl_1_d.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/dpl_1_d.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "verification/aoj/dpl_1_e.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/dpl_1_e.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/grl_1_a_standard.test.rusk": {
-      "status": "migration",
-      "note": "固定版の公開グラフ API を使う解答を移植。AOJ の公式サンプルを LLVM と単一 C++20 出力で照合。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/grl_1_a_standard.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "verification/aoj/grl_5_a.test.rusk": {
-      "status": "migration",
-      "note": "固定版の公開グラフ API を使う解答を移植。AOJ の公式サンプルを LLVM と単一 C++20 出力で照合。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/grl_5_a.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "verification/aoj/itp1_1_a.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_1_a.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "verification/aoj/itp1_1_b.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_1_b.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "verification/aoj/itp1_1_c.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_1_c.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "verification/aoj/itp1_1_d.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_1_d.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "verification/aoj/itp1_2_a.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_2_a.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "verification/aoj/itp1_2_b.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_2_b.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "verification/aoj/itp1_2_c.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_2_c.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "verification/aoj/itp1_2_d.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_2_d.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "verification/aoj/itp1_3_b.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_3_b.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/itp1_3_c.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_3_c.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "verification/aoj/itp1_3_d.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_3_d.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/itp1_4_d.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_4_d.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "verification/aoj/itp1_6_a.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_6_a.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "verification/aoj/itp1_6_d.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_6_d.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/itp1_6_d_bulk.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_6_d_bulk.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/itp1_7_a.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_7_a.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/itp1_7_b.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_7_b.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/itp1_7_c.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_7_c.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/itp1_8_b.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_8_b.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc050/abc050_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc050/abc050_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc079/abc079_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc079/abc079_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc080/abc080_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc080/abc080_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc081/abc081_a.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc081/abc081_a.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc083/abc083_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc083/abc083_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc086/abc086_a.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc086/abc086_a.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "examples/atcoder/abc/abc087/abc087_a.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 4 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc087/abc087_a.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "examples/atcoder/abc/abc087/abc087_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc087/abc087_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc088/abc088_a.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc088/abc088_a.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "examples/atcoder/abc/abc092/abc092_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc092/abc092_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "examples/atcoder/abc/abc095/abc095_a.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc095/abc095_a.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc096/abc096_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc096/abc096_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc097/abc097_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc097/abc097_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc099/abc099_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc099/abc099_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc100/abc100_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc100/abc100_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "examples/atcoder/abc/abc111/abc111_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc111/abc111_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "examples/atcoder/abc/abc125/abc125_a.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc125/abc125_a.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "examples/atcoder/abc/abc163/abc163_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 4 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc163/abc163_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc163/abc163_c.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc163/abc163_c.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc178/abc178_e.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc178/abc178_e.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc179/abc179_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc179/abc179_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc179/abc179_c.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc179/abc179_c.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc184/abc184_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc184/abc184_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "examples/atcoder/abc/abc186/abc186_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc186/abc186_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc186/abc186_c.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc186/abc186_c.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc188/abc188_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc188/abc188_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc190/abc190_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc190/abc190_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc193/abc193_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc193/abc193_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc194/abc194_c.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc194/abc194_c.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc199/abc199_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc199/abc199_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc200/abc200_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc200/abc200_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "examples/atcoder/abc/abc206/abc206_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc206/abc206_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc214/abc214_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 4 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc214/abc214_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc215/abc215_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc215/abc215_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc229/abc229_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc229/abc229_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc235/abc235_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc235/abc235_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc236/abc236_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc236/abc236_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc237/abc237_c.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc237/abc237_c.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc239/abc239_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 5 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc239/abc239_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "examples/atcoder/abc/abc244/abc244_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc244/abc244_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc248/abc248_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc248/abc248_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc252/abc252_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc252/abc252_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc256/abc256_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc256/abc256_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc257/abc257_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc257/abc257_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc263/abc263_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc263/abc263_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc265/abc265_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc265/abc265_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc320/abc320_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc320/abc320_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc332/abc332_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc332/abc332_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc373/abc373_c.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc373/abc373_c.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "examples/atcoder/abc/abc373/abc373_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc373/abc373_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/alds1_5_d.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/alds1_5_d.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "examples/atcoder/abc/abc085/abc085_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc085/abc085_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "examples/atcoder/abc/abc088/abc088_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc088/abc088_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc094/abc094_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc094/abc094_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc095/abc095_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc095/abc095_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "examples/atcoder/abc/abc134/abc134_c.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc134/abc134_c.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc143/abc143_d.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc143/abc143_d.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc175/abc175_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 4 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc175/abc175_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc180/abc180_c.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc180/abc180_c.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc205/abc205_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 4 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc205/abc205_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc206/abc206_c.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc206/abc206_c.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc238/abc238_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc238/abc238_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc241/abc241_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc241/abc241_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc084/abc084_b.rusk": {
-      "status": "partial",
-      "note": "文字の順序比較と連鎖を使って移植。公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc084/abc084_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc192/abc192_b.rusk": {
-      "status": "partial",
-      "note": "文字の順序比較と連鎖を使って移植。公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc192/abc192_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc085/abc085_a.rusk": {
-      "status": "partial",
-      "note": "文字列の添字更新または文字演算を使って移植。公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc085/abc085_a.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "examples/atcoder/abc/abc098/abc098_b.rusk": {
-      "status": "partial",
-      "note": "文字列の添字更新または文字演算を使って移植。公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc098/abc098_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc176/abc176_b.rusk": {
-      "status": "partial",
-      "note": "文字列の添字更新または文字演算を使って移植。公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc176/abc176_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc221/abc221_b.rusk": {
-      "status": "partial",
-      "note": "文字列の添字更新または文字演算を使って移植。公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc221/abc221_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc232/abc232_b.rusk": {
-      "status": "partial",
-      "note": "文字列の添字更新または文字演算を使って移植。公式サンプル 4 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc232/abc232_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc233/abc233_b.rusk": {
-      "status": "partial",
-      "note": "文字列の添字更新または文字演算を使って移植。公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc233/abc233_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "examples/atcoder/abc/abc249/abc249_b.rusk": {
-      "status": "partial",
-      "note": "文字列の添字更新または文字演算を使って移植。公式サンプル 4 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc249/abc249_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/awc/awc0209/awc0209_a.rusk": {
-      "status": "partial",
-      "note": "文字列の添字更新または文字演算を使って移植。公式サンプル 5 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/awc/awc0209/awc0209_a.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc086/abc086_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc086/abc086_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc090/abc090_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc090/abc090_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc136/abc136_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc136/abc136_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc146/abc146_c.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、公式サンプル 4 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc146/abc146_c.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc196/abc196_c.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc196/abc196_c.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc202/abc202_b.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc202/abc202_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "tests/buffered_io.rs": {
       "status": "partial",
@@ -10115,84 +10244,94 @@
       ]
     },
     "examples/atcoder/abc/abc089/abc089_b.rusk": {
-      "status": "partial",
-      "note": "文字を順番に読み判定。公式サンプルで照合。非公開ジャッジは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc089/abc089_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "verification/aoj/alds1_1_c.test.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/alds1_1_c.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc174/abc174_e.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc174/abc174_e.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc177/abc177_e.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc177/abc177_e.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/alds1_4_d.test.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/alds1_4_d.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc208/abc208_b.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc208/abc208_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc227/abc227_b.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc227/abc227_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc289/abc289_b.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc289/abc289_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/awc/awc0210/awc0210_a.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 5 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/awc/awc0210/awc0210_a.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/awc/awc0210/awc0210_b.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 5 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/awc/awc0210/awc0210_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "tests/e2e.rs": {
       "status": "partial",
@@ -10219,124 +10358,139 @@
       ]
     },
     "examples/atcoder/abc/abc240/abc240_c.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc240/abc240_c.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc258/abc258_b.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc258/abc258_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc261/abc261_b.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc261/abc261_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc272/abc272_b.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc272/abc272_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc293/abc293_b.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc293/abc293_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc305/abc305_c.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc305/abc305_c.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/alds1_10_b.test.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 1 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/alds1_10_b.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc181/abc181_c.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc181/abc181_c.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc187/abc187_b.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 3 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc187/abc187_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc217/abc217_b.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc217/abc217_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "examples/atcoder/abc/abc271/abc271_b.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc271/abc271_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc194/abc194_b.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc194/abc194_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc228/abc228_b.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc228/abc228_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc250/abc250_b.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 出力で公式サンプル 4 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc250/abc250_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc211/abc211_b.rusk": {
-      "status": "partial",
-      "note": "旧版と同一のソースを LLVM と単一 C++20 でコンパイルし、公式サンプル2件を検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc211/abc211_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "tests/overloads.rs": {
       "status": "partial",
@@ -10360,36 +10514,40 @@
       ]
     },
     "examples/atcoder/abc/abc226/abc226_b.rusk": {
-      "status": "partial",
-      "note": "LLVM と単一 C++20 で入れ子配列のソート・重複除去を使い、公式サンプル3件を検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc226/abc226_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc213/abc213_b.rusk": {
-      "status": "partial",
-      "note": "argsort で元の添字を求め、LLVM と単一 C++20 で公式サンプル2件を検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc213/abc213_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "examples/atcoder/awc/awc0209/awc0209_c.rusk": {
-      "status": "partial",
-      "note": "旧版のアルゴリズムを移植し、LLVM と単一 C++20 で公式サンプル3件を検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/awc/awc0209/awc0209_c.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/awc/awc0210/awc0210_c.rusk": {
-      "status": "partial",
-      "note": "旧版のアルゴリズムを移植し、LLVM と単一 C++20 で公式サンプル5件を検証。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/awc/awc0210/awc0210_c.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "tests/blocks_labels.rs": {
       "status": "partial",
@@ -10431,12 +10589,13 @@
       ]
     },
     "examples/atcoder/abc/abc141/abc141_e.rusk": {
-      "status": "partial",
-      "note": "旧版の接尾辞配列・LCPと rep による解法を移植。LLVM と単一 C++20 で公式サンプル3件を照合。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc141/abc141_e.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "tests/iteration_adapters.rs": {
       "status": "partial",
@@ -10448,20 +10607,22 @@
       ]
     },
     "verification/aoj/itp1_3_c_option.test.rusk": {
-      "status": "partial",
-      "note": "タプル読み込みを先頭の try_read と 2 番目の in に展開し、ラベル付き while let と番兵を保持。公式サンプル 1 件。",
+      "status": "migration",
+      "note": "値ブロック内の EOF 分岐を let Some(first) … else に移植し、タプルとラベル付き脱出を保持。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_3_c_option.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "adapted"
     },
     "examples/atcoder/awc/awc0209/awc0209_b.rusk": {
-      "status": "partial",
-      "note": "map による桁和をループに展開。argmin による最初の最小位置を保つ。公式サンプル 5 件。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/awc/awc0209/awc0209_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "tests/fixtures/runtime/option_operations.rusk": {
       "status": "partial",
@@ -10472,12 +10633,13 @@
       ]
     },
     "examples/atcoder/abc/abc081/abc081_b.rusk": {
-      "status": "partial",
-      "note": "map をループに展開。trailing_zeros と min で元と同じ計算を行い、公式サンプル 3 件を検証。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc081/abc081_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "tests/patterns.rs": {
       "status": "partial",
@@ -10507,12 +10669,13 @@
       ]
     },
     "examples/atcoder/abc/abc191/abc191_b.rusk": {
-      "status": "partial",
-      "note": "filter と to_vec による抽出をガード付き for let と出力配列に展開。2 件の公式サンプルで確認。元の高階 API の検証は未移植。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc191/abc191_b.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "tests/enums.rs": {
       "status": "partial",
@@ -10526,36 +10689,40 @@
       ]
     },
     "examples/atcoder/abc/abc340/abc340_d.rusk": {
-      "status": "partial",
-      "note": "隣接リストとヒープによる Dijkstra を共有ライブラリで呼び、公式サンプル3件を照合。旧版の Graph 型と Option 距離列の API は未移植。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc340/abc340_d.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/awc/awc0209/awc0209_d.rusk": {
-      "status": "partial",
-      "note": "2列の DP と旧版と同じ法による加算を使い、公式サンプル5件を照合。ModInt998244353 型は未移植。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/awc/awc0209/awc0209_d.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/awc/awc0209/awc0209_e.rusk": {
-      "status": "partial",
-      "note": "元の copy 呼び出しと閉路走査を維持し、コピー代入で公式サンプル5件を照合。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/awc/awc0209/awc0209_e.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/awc/awc0210/awc0210_d.rusk": {
-      "status": "partial",
-      "note": "環状の添字と 998244353 を法とする DP を維持し、公式サンプル5件を照合。定数引数の ModInt 型は未移植。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/awc/awc0210/awc0210_d.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "tests/minmax.rs": {
       "status": "partial",
@@ -10567,20 +10734,22 @@
       ]
     },
     "verification/aoj/itp1_3_c_patterns.test.rusk": {
-      "status": "partial",
-      "note": "タプルを二つの Option 読み込みに展開。ガード付き match による並び替え・番兵を残し、LLVM と C++20 で公式サンプル 1 件を照合。",
+      "status": "equivalent",
+      "note": "0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_3_c_patterns.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "original"
     },
     "examples/atcoder/abc/abc294/abc294_g.rusk": {
-      "status": "partial",
-      "note": "辺更新と距離照会で標準 FenwickTree<Int> を使用し、公式4サンプルを照合。旧版の RootedTree・Lca を使う部分は配列と関数への移植。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc294/abc294_g.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "tests/value_array.rs": {
       "status": "partial",
@@ -10602,22 +10771,22 @@
       ]
     },
     "examples/atcoder/abc/abc280/abc280_f.rusk": {
-      "status": "partial",
-      "note": "矛盾した頂点を最終的な連結成分へ対応付け、到達不能・無限・有限の距離を出力する。 加法群の Int について親・重み配列と関数で旧 API を移行し、公式サンプルを照合。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc280/abc280_f.rusk",
-        "tests/judge_samples.py",
-        "tests/cases/potential_union_find/main.rusk"
-      ]
+        "tests/judge_samples.py"
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/dsl_1_b.test.rusk": {
-      "status": "partial",
-      "note": "差の制約を追加し、未連結なら ? を出力する。 加法群の Int について親・重み配列と関数で旧 API を移行し、公式サンプルを照合。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/dsl_1_b.test.rusk",
-        "tests/judge_samples.py",
-        "tests/cases/potential_union_find/main.rusk"
-      ]
+        "tests/judge_samples.py"
+      ],
+      "source_form": "copy-syntax"
     },
     "tests/ordering.rs": {
       "status": "partial",
@@ -10632,21 +10801,22 @@
       ]
     },
     "verification/aoj/alds1_2_c.test.rusk": {
-      "status": "partial",
-      "note": "構造体 Card と Vec<Card> で安定性を比較。LLVM と単一 C++20 で公式サンプル2件に合格。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/alds1_2_c.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc120/abc120_d.rusk": {
-      "status": "partial",
-      "note": "辺を構造体に格納し、旧解答の逆順処理と UnionFind を移植。LLVM と単一 C++20 で公式サンプル3件に合格。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc120/abc120_d.rusk",
-        "lib/data_structures/unionfind.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "tests/tuples.rs": {
       "status": "migration",
@@ -10659,12 +10829,13 @@
       ]
     },
     "examples/atcoder/awc/awc0210/awc0210_e.rusk": {
-      "status": "partial",
-      "note": "木の入力、RootedTree の帰りがけ順と子一覧を使う旧版の木 DP を移植。固定版の公式5サンプルを LLVM と提出用 C++20 で照合。",
+      "status": "migration",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/awc/awc0210/awc0210_e.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "tests/fixtures/runtime/coalesce_protocols.rusk": {
       "status": "partial",
@@ -10685,210 +10856,228 @@
     },
     "examples/atcoder/abc/abc213/abc213_c.rusk": {
       "status": "migration",
-      "note": "旧版と同じ Compress<T> で公式2サンプルを LLVM・提出用 C++20 で検証。行・列の抽出を配列への追加で表現。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc213/abc213_c.rusk",
-        "tests/judge_samples.py",
-        "lib/data_structures/compress.rusk"
-      ]
+        "tests/judge_samples.py"
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc231/abc231_f.rusk": {
       "status": "migration",
-      "note": "旧版と同じ Compress<T> で公式3サンプルを LLVM・提出用 C++20 で検証。組の列を添字付きループで構築。二重に数える同順位を含め、旧版と同じ FenwickTree を使う。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc231/abc231_f.rusk",
-        "tests/judge_samples.py",
-        "lib/data_structures/compress.rusk"
-      ]
+        "tests/judge_samples.py"
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/dsl_5_b.test.rusk": {
       "status": "migration",
-      "note": "旧版の二次元表と同じアルゴリズムを使用。LLVM と提出用 C++20 で公式 3 サンプルを確認。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/dsl_5_b.test.rusk",
-        "lib/data_structures/prefix-sum-2d.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/itp1_7_c_prefix_sum.test.rusk": {
       "status": "migration",
-      "note": "旧版の二次元表と同じアルゴリズムを使用。LLVM と提出用 C++20 で公式 1 サンプルを確認。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_7_c_prefix_sum.test.rusk",
-        "lib/data_structures/prefix-sum-2d.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc247/abc247_d.rusk": {
       "status": "migration",
-      "note": "同じ両端キューと連長表現で公式 3 サンプルを両バックエンドで検証。先頭要素の個数を減らすときは set で明示的に書き戻す。",
+      "note": "Deque の先頭から取り出した個数の更新を set で書き戻す。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc247/abc247_d.rusk",
-        "lib/data_structures/deque.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "adapted"
     },
     "verification/aoj/1595.test.rusk": {
       "status": "migration",
-      "note": "旧版の解法をコピー/ref 仕様で移植し、公式 2 サンプルを LLVM と提出用 C++20 で検証。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/1595.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/dsl_3_a.test.rusk": {
       "status": "migration",
-      "note": "旧版の解法をコピー/ref 仕様で移植し、公式 3 サンプルを LLVM と提出用 C++20 で検証。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/dsl_3_a.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/dsl_3_a_min_left.test.rusk": {
       "status": "migration",
-      "note": "旧版の解法をコピー/ref 仕様で移植し、公式 3 サンプルを LLVM と提出用 C++20 で検証。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/dsl_3_a_min_left.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/grl_1_a.test.rusk": {
       "status": "migration",
-      "note": "旧版の解法をコピー/ref 仕様で移植し、公式 2 サンプルを LLVM と提出用 C++20 で検証。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/grl_1_a.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/itp1_4_d_fold.test.rusk": {
       "status": "migration",
-      "note": "旧版の解法をコピー/ref 仕様で移植し、公式 1 サンプルを LLVM と提出用 C++20 で検証。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp1_4_d_fold.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc185/abc185_f.rusk": {
       "status": "migration",
-      "note": "旧版の解法をコピー/ref 仕様で移植し、公式 2 サンプルを LLVM と提出用 C++20 で検証。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc185/abc185_f.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc217/abc217_e.rusk": {
       "status": "migration",
-      "note": "旧版の解法をコピー/ref 仕様で移植し、公式 2 サンプルを LLVM と提出用 C++20 で検証。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc217/abc217_e.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc220/abc220_f.rusk": {
       "status": "migration",
-      "note": "旧版の解法をコピー/ref 仕様で移植し、公式 3 サンプルを LLVM と提出用 C++20 で検証。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc220/abc220_f.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc217/abc217_d.rusk": {
       "status": "migration",
-      "note": "旧版と同じ整列辞書による区間管理で公式 3 サンプルに両バックエンドで合格。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
-        "tests/judge_samples.py",
         "examples/atcoder/abc/abc217/abc217_d.rusk",
-        "lib/data_structures/ordered-dict.rusk"
-      ]
+        "tests/judge_samples.py"
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/typical90/typical90_ac.rusk": {
       "status": "migration",
-      "note": "旧版と同じ整列辞書による区間管理で公式 4 サンプルに両バックエンドで合格。",
+      "note": "境界を追加する順序付き辞書の仮引数に ref を明示。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
-        "tests/judge_samples.py",
         "examples/atcoder/typical90/typical90_ac.rusk",
-        "lib/data_structures/ordered-dict.rusk"
-      ]
+        "tests/judge_samples.py"
+      ],
+      "source_form": "adapted"
     },
     "examples/atcoder/abc/abc285/abc285_d.rusk": {
       "status": "migration",
-      "note": "旧版と同じハッシュコンテナを使う解法を移植。公式 3 サンプルを LLVM と提出用 C++20 で照合。",
+      "note": "名前から頂点番号への辞書を更新する仮引数に ref を明示。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc285/abc285_d.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "adapted"
     },
     "verification/aoj/alds1_4_c.test.rusk": {
       "status": "migration",
-      "note": "旧版と同じハッシュコンテナを使う解法を移植。公式 2 サンプルを LLVM と提出用 C++20 で照合。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/alds1_4_c.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/0029.test.rusk": {
       "status": "migration",
-      "note": "旧版と同じデータ構造を使う解答を移植。公式サンプルを LLVM と提出用 C++20 で照合。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/0029.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/itp2_7_d.test.rusk": {
       "status": "migration",
-      "note": "旧版と同じデータ構造を使う解答を移植。公式サンプルを LLVM と提出用 C++20 で照合。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/itp2_7_d.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc330/abc330_e.rusk": {
       "status": "migration",
-      "note": "旧版と同じデータ構造を使う解答を移植。公式サンプルを LLVM と提出用 C++20 で照合。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc330/abc330_e.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/2971.test.rusk": {
       "status": "migration",
-      "note": "固定版の解答を定数パラメータと同じ標準 API を使って移植。全公式サンプルを LLVM と提出用 C++20 で照合。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/2971.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc132/abc132_d.rusk": {
       "status": "migration",
-      "note": "固定版の解答を定数パラメータと同じ標準 API を使って移植。全公式サンプルを LLVM と提出用 C++20 で照合。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc132/abc132_d.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "examples/atcoder/abc/abc145/abc145_d.rusk": {
       "status": "migration",
-      "note": "固定版の解答を定数パラメータと同じ標準 API を使って移植。全公式サンプルを LLVM と提出用 C++20 で照合。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "examples/atcoder/abc/abc145/abc145_d.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/3372.test.rusk": {
       "status": "migration",
-      "note": "固定版の公開グラフ API を使う解答を移植。AOJ の公式サンプルを LLVM と単一 C++20 出力で照合。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/3372.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "verification/aoj/alds1_11_c.test.rusk": {
       "status": "migration",
-      "note": "固定版の公開グラフ API を使う解答を移植。AOJ の公式サンプルを LLVM と単一 C++20 出力で照合。",
+      "note": "束縛と再代入の := を = に置換。その他は 0.1.1 の解答ソースと同一。公式サンプルを LLVM・提出用 C++20 の双方で照合。",
       "tests": [
         "verification/aoj/alds1_11_c.test.rusk",
         "tests/judge_samples.py"
-      ]
+      ],
+      "source_form": "copy-syntax"
     },
     "tests/fixtures/library/containers_and_sequences.rusk": {
       "status": "migration",

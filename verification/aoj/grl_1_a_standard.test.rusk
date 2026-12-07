@@ -1,6 +1,6 @@
 // verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/GRL_1_A
 // Source: https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=GRL_1_A
-in n, m, source: Int, graph(n, m, 0, true, true): Graph;
+in n, m, source: Int, graph(n, m, padding: 0, directed: true, weighted: true): Graph;
 for distance in dijkstra(graph, source) {
     if let Some(value) = distance {
         wt value;

@@ -1,21 +1,13 @@
 // verification-helper: PROBLEM https://judge.yosupo.jp/problem/lca
-include "../../lib/graph/tree-queries.rusk";
 
-in n: Int, q: Int;
-let heads = [-1; n];
-let next = [0; n - 1];
-let destinations = [0; n - 1];
-for vertex in 1..n {
+in n, q: Int;
+let edges: Vec<(Int, Int)> = [];
+for vertex in 1 .. n {
     in parent: Int;
-    graph_add_arc(heads, next, destinations, vertex - 1, parent, vertex);
+    edges.push_back((parent, copy(vertex)));
 }
-
-let parents = [0; n];
-let depth = [0; n];
-let weights = [];
-tree_traverse(heads, next, destinations, weights, 0, parents, depth);
-let table = tree_ancestor_table(parents);
-for i in 0..q {
-    in u: Int, v: Int;
-    wt tree_lca(table, depth, u, v);
+let table = Lca(RootedTree(n, edges, 0));
+for query in 0 .. q {
+    in u, v: Int;
+    wt table.lca(u, v);
 }

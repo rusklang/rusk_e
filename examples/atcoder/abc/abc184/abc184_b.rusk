@@ -1,14 +1,13 @@
 // B - Quizzes
 // https://atcoder.jp/contests/abc184/tasks/abc184_b
 // シミュレーション
-include "../../../../lib/math/int-basics.rusk";
-in n: Int, x: Int;
+in n, x: Int;
 in s: Str;
 for i in 0 .. n {
     if s[i] == 'o' {
         x += 1;
     } else {
-        x = int_max(0, x - 1);
+        x = max(0, x - 1);
     }
 }
 wt x;

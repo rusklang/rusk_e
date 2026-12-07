@@ -1,10 +1,5 @@
 // B - Store with the Lowest Sales
 // https://atcoder.jp/contests/awc0209/tasks/awc0209_b
 in h, w: Int, rows(h): Vec<Str>;
-let totals: Vec<Int> = [];
-for row in rows {
-    let total = 0;
-    for j in 0 .. w { total += row[j] - '0'; }
-    totals.push_back(total);
-}
+let totals = rows.map((row: Str) => (0 .. w).map((j: Int) => row[j] - '0').sum());
 wt totals.argmin()?! + 1;

@@ -1,4 +1,4 @@
 // A - Buying Sweets
 // https://atcoder.jp/contests/abc087/tasks/abc087_a
-in x: Int, a: Int, b: Int;
+in x, a, b: Int;
 wt (x - a) % b;

@@ -1,12 +1,11 @@
 // B - Exponential
 // https://atcoder.jp/contests/abc097/tasks/abc097_b
-include "../../../../lib/math/int-basics.rusk";
 in x: Int;
 let answer = 1;
 for base in 2 .. (x + 1) {
     let power = base * base;
     while power <= x {
-        answer = int_max(answer, power);
+        answer = max(answer, power);
         power *= base;
     }
 }

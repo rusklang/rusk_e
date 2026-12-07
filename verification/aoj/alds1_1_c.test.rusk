@@ -2,11 +2,12 @@
 // ALDS1_1_C - Prime Numbers
 // https://onlinejudge.u-aizu.ac.jp/problems/ALDS1_1_C
 // 試し割り
-include "../../lib/math/number-theory.rusk";
 in n: Int;
+in values(n): Vec<Int>;
 let count = 0;
-for i in 0..n {
-    in value: Int;
-    if is_prime(value) { count += 1; }
+for value in values {
+    if is_prime(value) {
+        count += 1;
+    }
 }
 wt count;

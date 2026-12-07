@@ -1,9 +1,8 @@
 // B - Maximum Sum
 // https://atcoder.jp/contests/abc096/tasks/abc096_b
 // 貪欲法
-include "../../../../lib/math/int-basics.rusk";
-in a: Int, b: Int, c: Int, k: Int;
-let largest = int_max(a, int_max(b, c));
+in a, b, c, k: Int;
+let largest = max(a, max(b, c));
 let doubled = largest;
 for i in 0 .. k {
     doubled *= 2;

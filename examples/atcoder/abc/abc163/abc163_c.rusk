@@ -4,11 +4,9 @@
 in n: Int;
 in managers(n - 1): Vec<Int>;
 let reports = [0; n];
-for manager_index in 0..managers.len() {
-    let manager = managers[manager_index];
+for manager in managers {
     reports[manager - 1] += 1;
 }
-for count_index in 0..reports.len() {
-    let count = reports[count_index];
+for count in reports {
     wt count;
 }

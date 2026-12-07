@@ -1,3 +1,5 @@
 // verification-helper: PROBLEM https://judge.yosupo.jp/problem/zalgorithm
-in text: Str;
-wt z_algorithm(text);
+// Z Algorithm
+// 線形時間の文字列走査
+in s: Str;
+wt z_algorithm(s);

@@ -1,21 +1,17 @@
 // B - Pizza
 // https://atcoder.jp/contests/abc238/tasks/abc238_b
 // 角度の累積とソート
-include "../../../../lib/algorithms/int-order.rusk";
-include "../../../../lib/math/int-basics.rusk";
-
 in n: Int;
 in rotations(n): Vec<Int>;
 let cuts = [0, 360];
 let angle = 0;
-for i in 0..n {
-    let rotation = rotations[i];
+for rotation in rotations {
     angle = (angle + rotation) % 360;
-    cuts.push(angle);
+    cuts.push_back(copy(angle));
 }
 cuts.sort();
 let answer = 0;
-for i in 1..cuts.len() {
-    answer = int_max(answer, cuts[i] - cuts[i - 1]);
+for i in 1 .. cuts.len() {
+    answer = max(answer, cuts[i] - cuts[i - 1]);
 }
 wt answer;

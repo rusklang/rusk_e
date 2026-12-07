@@ -1,6 +1,5 @@
 // B - Remove It
 // https://atcoder.jp/contests/abc191/tasks/abc191_b
-in n, x: Int, values(n): Vec<Int>;
-let kept: Vec<Int> = [];
-for let value in values if value != x { kept.push_back(value); }
-wt kept;
+// filter による抽出
+in n, x: Int, a(n): Vec<Int>;
+wt a.filter((value: Int) => value != x).to_vec();
