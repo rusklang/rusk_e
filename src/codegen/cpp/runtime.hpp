@@ -1,4 +1,3 @@
-// Rusk-provided code: MIT-0
 #include <bit>
 #include <cstddef>
 #include <cstdint>

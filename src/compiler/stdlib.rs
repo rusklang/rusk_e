@@ -80,6 +80,7 @@ const MODULES: &[Module] = &[
         )
     },
     module!("core/ordering.rusk", "ordering_rank", "compare_values"),
+    module!("core/metadata.rusk"),
     module!("collections/value-array.rusk"),
     Module {
         opaque: &["ReadonlySlice"],
@@ -306,7 +307,7 @@ pub(super) fn append(
         if explicit.contains(module.path) {
             continue;
         }
-        let file = sources.add_library(module.path.into());
+        let file = sources.add(module.path.into(), None);
         let cst = syntax::parse_cst(module.source, sources.path(file))?;
         let unit = ast::lower(&cst, file, sources)?;
         tuple_arities.extend(unit.tuple_arities);
@@ -315,7 +316,7 @@ pub(super) fn append(
         }
     }
     for arity in tuple_arities {
-        let file = sources.add_library(format!("<stdlib/derive/tuple-{arity}.rusk>").into());
+        let file = sources.add(format!("<stdlib/derive/tuple-{arity}.rusk>").into(), None);
         let source = tuples::declarations(arity);
         let cst = syntax::parse_cst(&source, sources.path(file))?;
         for item in ast::lower(&cst, file, sources)?.items {

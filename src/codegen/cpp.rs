@@ -2,7 +2,7 @@ use crate::types::BitCount;
 use crate::{lir::*, source::SourceFiles};
 use std::fmt::Write;
 
-pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
+pub(crate) fn generate(program: &Program, sources: &SourceFiles, compact: bool) -> String {
     let mut output = include_str!("cpp/runtime.hpp").to_owned();
     if !program.records.is_empty() {
         output.push_str(include_str!("cpp/records.hpp"));
@@ -44,7 +44,19 @@ pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
     output.push_str(
         "\n} // namespace rusk_detail\n\nint main() {\n    try {\n        rusk_detail::run();\n    } catch (const rusk_detail::runtime_failure&) {\n        return 1;\n    } catch (const std::bad_alloc&) {\n        return 1;\n    } catch (const std::length_error&) {\n        return 1;\n    }\n    return 0;\n}\n",
     );
-    output
+    let mut submission = crate::metadata::cpp_header(sources, compact);
+    if compact {
+        for line in output
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+        {
+            writeln!(submission, "{line}").unwrap();
+        }
+    } else {
+        submission.push_str(&output);
+    }
+    submission
 }
 
 fn type_name(ty: Type) -> String {

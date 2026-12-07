@@ -3,6 +3,7 @@ mod compiler;
 mod hir;
 mod legacy;
 mod lir;
+mod metadata;
 mod source;
 mod syntax;
 mod types;
@@ -84,7 +85,7 @@ fn read_source(path: &Path) -> Result<String, String> {
 fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String> {
     const USAGE: &str = concat!(
         "Usage: rusk compile <source.rusk> [-O0|-O2] [-o <executable>]\n",
-        "       rusk transpile <source.rusk> [--target <llvm-ir|cpp>] [-o <output>]\n",
+        "       rusk transpile <source.rusk> [--target <llvm-ir|cpp>] [--compact] [-o <output>]\n",
         "       rusk dependencies <source.rusk>\n",
         "       rusk --compat=0.1 <command> [options...]\n",
         "       rusk --version",
@@ -117,6 +118,7 @@ fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String> {
     let mut source = None;
     let mut output = None;
     let mut target = None;
+    let mut compact = false;
     let mut optimization = None;
     while let Some(arg) = args.next() {
         match arg.to_str() {
@@ -129,6 +131,7 @@ fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String> {
             Some("-O2") if compile && optimization.is_none() => {
                 optimization = Some(OptimizationLevel::O2);
             }
+            Some("--compact") if !compile && !compact => compact = true,
             Some("--target") if !compile && target.is_none() => {
                 let name = args.next().ok_or(USAGE)?;
                 target = Some(match name.to_str() {
@@ -145,6 +148,10 @@ fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String> {
             _ if source.is_none() => source = Some(PathBuf::from(arg)),
             _ => return Err(USAGE.into()),
         }
+    }
+    let target = target.unwrap_or_default();
+    if compact && !matches!(target, TranspileTarget::Cpp) {
+        return Err("--compact requires --target cpp".into());
     }
     let source = source.ok_or(USAGE)?;
     if compile && output.is_none() {
@@ -169,7 +176,7 @@ fn run(mut args: impl Iterator<Item = OsString>) -> Result<(), String> {
             }
         }
     }
-    let generated = program.transpile(target.unwrap_or_default())?;
+    let generated = program.transpile(target, compact)?;
     match output {
         Some(path) if compile => link(&generated, &path, optimization.unwrap_or_default()),
         Some(path) => {

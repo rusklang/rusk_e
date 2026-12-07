@@ -1,0 +1,15 @@
+/// プログラムを生成した処理系の版です。
+fn compiler_version() -> Str { return __compiler_version__(); }
+/// 処理系と標準ライブラリの公開元です。
+fn compiler_source_url() -> Str { return __compiler_source_url__(); }
+/// ビルド時の Git リビジョンです。ソースアーカイブから情報を得られなければ None です。
+fn compiler_revision() -> Option<Str> {
+    let revision = __compiler_revision__();
+    if revision.is_empty() { return None; }
+    return Some(revision);
+}
+/// ビルド時の作業ツリーに変更があったかを返します。
+fn compiler_modified() -> Option<Bool> {
+    if __compiler_revision__().is_empty() { return None; }
+    return Some(__compiler_modified__());
+}

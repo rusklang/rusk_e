@@ -1,0 +1,4 @@
+include "extra.rusk";
+include "extra.rusk";
+wt compiler_version().len() > 0, compiler_source_url().len() > 0, extra;
+wt compiler_revision().is_some() == compiler_modified().is_some();

@@ -642,6 +642,24 @@ pub(super) fn lower_call(
         return Ok(ResolvedCall::BuiltinValue(result));
     }
     match (builtin, arguments.as_slice()) {
+        ("__compiler_version__" | "__compiler_source_url__" | "__compiler_revision__", [])
+            if context.standard_library =>
+        {
+            let text = match builtin {
+                "__compiler_version__" => crate::metadata::VERSION,
+                "__compiler_source_url__" => crate::metadata::SOURCE_URL,
+                _ => crate::metadata::REVISION,
+            };
+            return Ok(ResolvedCall::BuiltinValue(Value::Str {
+                bytes: text.as_bytes().to_vec(),
+                position: name.position,
+            }));
+        }
+        ("__compiler_modified__", []) if context.standard_library => {
+            return Ok(ResolvedCall::BuiltinValue(Value::Bool(
+                crate::metadata::MODIFIED,
+            )));
+        }
         ("__float_bits__" | "__float_from_bits__", [_]) if context.standard_library => {
             let value = lowered.next().expect("arity checked");
             let (input, result) = if builtin == "__float_bits__" {

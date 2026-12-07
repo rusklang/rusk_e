@@ -62,10 +62,10 @@ impl Loader {
         if let Some(module) = module {
             self.explicit_modules.insert(module.path);
         }
-        let file = self
-            .loaded
-            .sources
-            .add(display_path.unwrap_or(&canonical).to_owned());
+        let file = self.loaded.sources.add(
+            display_path.unwrap_or(&canonical).to_owned(),
+            Some(source.to_owned()),
+        );
         self.loaded.dependencies.push(canonical.clone());
         self.active.push(canonical);
 

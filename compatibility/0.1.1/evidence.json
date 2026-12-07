@@ -7733,6 +7733,38 @@
         "tests/cases/slice_errors/main.rusk",
         "src/compiler.rs"
       ]
+    },
+    "api-stdlib-12f3212e136c1fce": {
+      "status": "equivalent",
+      "note": "LLVM と単一 C++20 でビルド情報を取得できる。隔離した配布候補でも Git リビジョン・変更状態・版・公開元をマニフェストと照合する。",
+      "tests": [
+        "tests/cases/compiler_metadata/main.rusk",
+        "tools/candidate.py"
+      ]
+    },
+    "api-stdlib-136d357ff3a94ba7": {
+      "status": "equivalent",
+      "note": "LLVM と単一 C++20 でビルド情報を取得できる。隔離した配布候補でも Git リビジョン・変更状態・版・公開元をマニフェストと照合する。",
+      "tests": [
+        "tests/cases/compiler_metadata/main.rusk",
+        "tools/candidate.py"
+      ]
+    },
+    "api-stdlib-7ec53730285a868b": {
+      "status": "equivalent",
+      "note": "LLVM と単一 C++20 でビルド情報を取得できる。隔離した配布候補でも Git リビジョン・変更状態・版・公開元をマニフェストと照合する。",
+      "tests": [
+        "tests/cases/compiler_metadata/main.rusk",
+        "tools/candidate.py"
+      ]
+    },
+    "api-stdlib-e82d883ee9dc0d0c": {
+      "status": "equivalent",
+      "note": "LLVM と単一 C++20 でビルド情報を取得できる。隔離した配布候補でも Git リビジョン・変更状態・版・公開元をマニフェストと照合する。",
+      "tests": [
+        "tests/cases/compiler_metadata/main.rusk",
+        "tools/candidate.py"
+      ]
     }
   },
   "verification": {
@@ -11709,6 +11741,24 @@
         "tests/cases/slices/main.rusk",
         "tests/cases/slice_errors/main.rusk",
         "src/compiler.rs"
+      ]
+    },
+    "tests/metadata.rs::metadata_identifies_the_compiler_and_source_comments_preserve_loaded_inputs": {
+      "status": "equivalent",
+      "note": "通常・compact で入力ファイルの重複排除と JSON による全文の復元を確認。パッケージから LLVM と C++ の実行結果を照合。",
+      "tests": [
+        "tests/cases/compiler_metadata/main.rusk",
+        "tools/candidate.py",
+        "src/metadata.rs"
+      ]
+    },
+    "tests/metadata.rs::revision_availability_and_modified_state_are_consistent": {
+      "status": "equivalent",
+      "note": "通常・compact で入力ファイルの重複排除と JSON による全文の復元を確認。パッケージから LLVM と C++ の実行結果を照合。",
+      "tests": [
+        "tests/cases/compiler_metadata/main.rusk",
+        "tools/candidate.py",
+        "src/metadata.rs"
       ]
     }
   }

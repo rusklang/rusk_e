@@ -25,19 +25,23 @@ impl Compilation {
         &self.0.dependencies
     }
 
-    pub(crate) fn transpile(&self, target: TranspileTarget) -> Result<String, String> {
+    pub(crate) fn transpile(
+        &self,
+        target: TranspileTarget,
+        compact: bool,
+    ) -> Result<String, String> {
         let hir = hir::lower(&self.0.ast, &self.0.sources)?;
         let lir = lir::lower(&hir, &self.0.sources)?;
         Ok(match target {
             TranspileTarget::LlvmIr => llvm::generate(&lir, &self.0.sources),
-            TranspileTarget::Cpp => cpp::generate(&lir, &self.0.sources),
+            TranspileTarget::Cpp => cpp::generate(&lir, &self.0.sources, compact),
         })
     }
 }
 
 #[cfg(test)]
 fn transpile(source: &str, path: &Path) -> Result<String, String> {
-    load(source, path)?.transpile(TranspileTarget::LlvmIr)
+    load(source, path)?.transpile(TranspileTarget::LlvmIr, false)
 }
 
 #[cfg(test)]

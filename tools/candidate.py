@@ -91,6 +91,37 @@ def smoke(archive, work, stage, manifest, legacy_tests):
         if output(project / name, data=b"17 25\n") != b"42\n":
             raise ValueError(f"wrong output for {name}")
 
+    source.write_bytes(b'include "extra.rusk";\ninclude "extra.rusk";\nwt compiler_version(), compiler_source_url();\n'
+                       b'wt compiler_revision()?!, compiler_modified()?!, extra;\n')
+    extra = project / "extra.rusk"
+    extra.write_bytes("let extra = 42;\r\n// 日本語 */ ".encode() + bytes([92, 32, 9]))
+    native_info = manifest["compilers"]["rusk"]
+    revision = native_info["revision"]
+    version = native_info["version"].split()[-1]
+    expected = f'{version} {native_info["source_url"]}\n{revision} No 42\n'.encode()
+    output(rusk, "compile", source, "-o", "native")
+    if output(project / "native") != expected:
+        raise ValueError("native build information differs from the candidate manifest")
+    sizes = []
+    for flags in ([], ["--compact"]):
+        cpp = output(rusk, "transpile", *flags, source, "--target", "cpp")
+        header, body = cpp.split(b"\n// Generated C++\n", 1)
+        prefix = b"// Rusk source JSON: "
+        inputs = [json.loads(line[len(prefix):]) for line in header.splitlines() if line.startswith(prefix)]
+        if inputs != [{"name": str(p), "text": p.read_bytes().decode()} for p in (source, extra)]:
+            raise ValueError("submission does not preserve both exact source files once")
+        if (f"// Revision: {revision}; modified: false".encode() not in header.splitlines()
+                or (b"\n//| " in header) != (not flags) or prefix in body):
+            raise ValueError("submission provenance does not match build or compact mode")
+        (project / "metadata.cpp").write_bytes(cpp)
+        output(env.get("CXX") or "c++", "-std=c++20", "-O2", "metadata.cpp", "-o", "metadata")
+        if output(project / "metadata") != expected:
+            raise ValueError("C++ build information differs from the candidate manifest")
+        sizes.append(len(cpp))
+    if sizes[1] >= sizes[0]:
+        raise ValueError("compact output was not shorter")
+
+
 
 def build_candidate(reference, output, offline):
     rust = subprocess.check_output(["rustc", "-vV"], text=True)
@@ -118,7 +149,7 @@ def build_candidate(reference, output, offline):
             package = tomllib.loads((src / "Cargo.toml").read_text())["package"]
             if version != f'{package["name"]} {package["version"]}':
                 raise ValueError(f"unexpected version for {name}: {version}")
-            manifest["compilers"][name] = {"revision": revision, "version": version, "sha256": digest(binary)}
+            manifest["compilers"][name] = {"revision": revision, "version": version, "source_url": package["repository"], "sha256": digest(binary)}
         for name in ("LICENSE", "LICENSE-MIT-0"):
             if (roots[0] / name).read_bytes() != (roots[1] / name).read_bytes():
                 raise ValueError(f"{name} differs between compilers; include both notices")

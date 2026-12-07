@@ -303,9 +303,12 @@ target/release/rusk compile examples/hello.rusk -o /tmp/rusk-epsilon
 
 `transpile` の出力形式は `--target` で指定します。`llvm-ir` が既定値です。`cpp` は標準ライブラリだけでビルドできる単一の C++20 ソースを生成します。`-o` を省略すると標準出力に書き出します。`transpile` の実行に Clang は不要です。
 
+C++ の先頭には、コンパイラの版・公開元・ビルド時の Git リビジョンと変更の有無、および読み込んだ各入力ファイルの名前と全文を記録します。`--compact` は元ソースを JSON のみにして、生成コードの空行と字下げを省きます。Rusk プログラムからも `compiler_version()`、`compiler_source_url()`、`compiler_revision()`、`compiler_modified()` でビルド情報を取得できます。Git 情報のないソース配布では後二者は `None` です。
+
+
 ```sh
 cargo run --locked -- transpile examples/hello.rusk --target llvm-ir -o /tmp/rusk-epsilon.ll
-cargo run --locked -- transpile examples/hello.rusk --target cpp -o /tmp/rusk-epsilon.cpp
+cargo run --locked -- transpile examples/hello.rusk --target cpp --compact -o /tmp/rusk-epsilon.cpp
 c++ -std=c++20 -O2 /tmp/rusk-epsilon.cpp -o /tmp/rusk-epsilon-cpp
 ```
 
