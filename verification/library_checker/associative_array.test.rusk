@@ -1,15 +1,12 @@
 // verification-helper: PROBLEM https://judge.yosupo.jp/problem/associative_array
-include "../../lib/collections/int-dictionary.rusk";
-
 in q: Int;
-let nodes = [];
-let root = -1;
-for i in 0..q {
-    in kind: Int, key: Int;
+let values = Dict::<Int, Int>();
+for i in 0 .. q {
+    in kind, key: Int;
     if kind == 0 {
         in value: Int;
-        int_dict_set(nodes, root, key, value);
+        values.set(key, value);
     } else {
-        wt int_dict_get_or(nodes, root, key, 0);
+        wt values.get(key) ?? 0;
     }
 }

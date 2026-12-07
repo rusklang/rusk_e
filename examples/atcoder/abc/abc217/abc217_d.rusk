@@ -1,0 +1,17 @@
+// D - Cutting Woods
+// https://atcoder.jp/contests/abc217/tasks/abc217_d
+in length, q: Int;
+// 各区間を右端から左端への対応として保持する。
+let intervals = OrderedDict::<Int, Int>();
+intervals.set(length, 0);
+rep q {
+    in kind, x: Int;
+    let right = intervals.lower_bound(x)?!;
+    let left = intervals.get(right)?!;
+    if kind == 1 {
+        intervals.set(x, left);
+        intervals.set(right, x);
+    } else {
+        wt right - left;
+    }
+}

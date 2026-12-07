@@ -79,26 +79,32 @@
     },
     "api-stdlib-945228064909381a": {
       "status": "partial",
-      "note": "int_dict_set で Int キーと値を登録・更新できる。型引数を取る Dict と旧版の共有ハンドルは未対応。",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
       "tests": [
-        "tests/cases/int_dictionary/main.rusk",
-        "verification/library_checker/associative_array.test.rusk"
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
       ]
     },
     "api-stdlib-a3bfa36d33a83cd0": {
       "status": "partial",
-      "note": "int_dict_get_or で Int の値を取得し、未登録時の値を指定できる。Option<T> の戻り値と型引数は未対応。",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
       "tests": [
-        "tests/cases/int_dictionary/main.rusk",
-        "verification/library_checker/associative_array.test.rusk"
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
       ]
     },
     "api-stdlib-a85d4458753bb105": {
       "status": "partial",
-      "note": "空の整数配列と根の -1 を使って整数辞書を作る。Dict<K, V> のコンストラクターと共有ハンドルは未対応。",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
       "tests": [
-        "tests/cases/int_dictionary/main.rusk",
-        "verification/library_checker/associative_array.test.rusk"
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
       ]
     },
     "api-stdlib-01640fe2dc3cc720": {
@@ -3053,6 +3059,609 @@
         "tests/cases/callback_boundaries/main.rusk",
         "tests/cases/callback_errors/main.rusk"
       ]
+    },
+    "api-stdlib-023773a3231fae10": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-0305f9015c806e8a": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-05991649a4709a64": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-176735746fb6fe18": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-2c955b22b824c216": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-2de48f64853080d2": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-2fb958c47a304ebe": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-3b40237f018c0440": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-3c62c4d0f51b07cf": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-4060361f17118164": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-568820126965e78a": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-568dfbbb861c9e07": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-76ab6d984814c69d": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-933be5d10b36b77a": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-9d39a62c3f733c50": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-a6546327c55499b4": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-bdbb3225f575b467": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-c1272b34ab8f793d": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-cafeba29435088d8": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-cca463828239d699": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-ef80716657167e5f": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-f1847bda8a137405": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-faa9dd33fbe6346b": {
+      "status": "migration",
+      "note": "キーの全順序で同値判定する AVL 木を実装。取得値と走査元は独立したコピー。新規登録・置換・削除・境界・昇順走査の結果を 0.1.1 と照合する。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-051a7ef936a01dc2": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-0ba27162608953eb": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-0c299827c75be803": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-143149f4e60b2d31": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-29e42a5558a91d8f": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-3fa56d6267ab7b3d": {
+      "status": "partial",
+      "note": "Int・Bool・Char・Str・Vec・Option のハッシュを Rusk で定義。値自体は版をまたぐ契約に含まれない。",
+      "tests": [
+        "lib/collections/hash.rusk",
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-3ffe289c86f33636": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-403cbcc5885dc6eb": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-439f4e1a81e4d507": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-49c7e109677ee8f9": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-4dd81e8dd0876725": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-50f08c3e8e0b9382": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-586c178ae23a29fb": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-59c279ccebfb8566": {
+      "status": "partial",
+      "note": "Int・Bool・Char・Str・Vec・Option のハッシュを Rusk で定義。値自体は版をまたぐ契約に含まれない。",
+      "tests": [
+        "lib/collections/hash.rusk",
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-5e97e204559489a6": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-61848a505987007f": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-6cc358d113663122": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-6db64d89543d18ad": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-738cc20a85049de0": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-86d099ed12e20443": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-9449e6fc14895bd0": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-97fb8751c35f3745": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-a005df1c5489af61": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-a80b1b35303b3979": {
+      "status": "partial",
+      "note": "Int・Bool・Char・Str・Vec・Option のハッシュを Rusk で定義。値自体は版をまたぐ契約に含まれない。",
+      "tests": [
+        "lib/collections/hash.rusk",
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-ab237e02e523ae6a": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-b09c074e3a0ec44d": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-b2da50c52c6f4672": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-b73be6837bdd4631": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-b89d635d50aeb4d2": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-ba05948e2a58a8e0": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-bb73c7d4cd82a7fe": {
+      "status": "partial",
+      "note": "Int・Bool・Char・Str・Vec・Option のハッシュを Rusk で定義。値自体は版をまたぐ契約に含まれない。",
+      "tests": [
+        "lib/collections/hash.rusk",
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-c72837bc0d76775e": {
+      "status": "partial",
+      "note": "Int・Bool・Char・Str・Vec・Option のハッシュを Rusk で定義。値自体は版をまたぐ契約に含まれない。",
+      "tests": [
+        "lib/collections/hash.rusk",
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-c90bb74b16c5504f": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-e4e48e8a1b3a5348": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-e85066b428cd39ad": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-f0c04ec48aaa2f88": {
+      "status": "partial",
+      "note": "Int・Bool・Char・Str・Vec・Option のハッシュを Rusk で定義。値自体は版をまたぐ契約に含まれない。",
+      "tests": [
+        "lib/collections/hash.rusk",
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-f185fc0579960db0": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-f32ad2e8dc0f53e3": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-f8addb891b33f6f3": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "verification": {
@@ -3189,10 +3798,11 @@
     },
     "verification/library_checker/associative_array.test.rusk": {
       "status": "equivalent",
-      "note": "ε 版で公式チェッカーの全 20 ケースが通過。圧縮二分トライの整数辞書を使用。",
+      "note": "0.1.1 と同じ Dict<Int, Int> を使用し、get の不在値を 0 とする。公式 checker の全 20 ケースを LLVM と提出用 C++20 で検証。",
       "tests": [
         "verification/library_checker/associative_array.test.rusk",
-        "tests/library_checker.py"
+        "tests/library_checker.py",
+        "lib/collections/hash.rusk"
       ]
     },
     "verification/library_checker/unionfind_with_potential_non_commutative_group.test.rusk": {
@@ -4791,6 +5401,40 @@
         "examples/atcoder/abc/abc220/abc220_f.rusk",
         "tests/judge_samples.py"
       ]
+    },
+    "examples/atcoder/abc/abc217/abc217_d.rusk": {
+      "status": "migration",
+      "note": "旧版と同じ整列辞書による区間管理で公式 3 サンプルに両バックエンドで合格。",
+      "tests": [
+        "tests/judge_samples.py",
+        "examples/atcoder/abc/abc217/abc217_d.rusk",
+        "lib/data_structures/ordered-dict.rusk"
+      ]
+    },
+    "examples/atcoder/typical90/typical90_ac.rusk": {
+      "status": "migration",
+      "note": "旧版と同じ整列辞書による区間管理で公式 4 サンプルに両バックエンドで合格。",
+      "tests": [
+        "tests/judge_samples.py",
+        "examples/atcoder/typical90/typical90_ac.rusk",
+        "lib/data_structures/ordered-dict.rusk"
+      ]
+    },
+    "examples/atcoder/abc/abc285/abc285_d.rusk": {
+      "status": "migration",
+      "note": "旧版と同じハッシュコンテナを使う解法を移植。公式 3 サンプルを LLVM と提出用 C++20 で照合。",
+      "tests": [
+        "examples/atcoder/abc/abc285/abc285_d.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/alds1_4_c.test.rusk": {
+      "status": "migration",
+      "note": "旧版と同じハッシュコンテナを使う解法を移植。公式 2 サンプルを LLVM と提出用 C++20 で照合。",
+      "tests": [
+        "verification/aoj/alds1_4_c.test.rusk",
+        "tests/judge_samples.py"
+      ]
     }
   },
   "operators": {
@@ -5894,6 +6538,45 @@
         "tests/cases/callback_capture/main.rusk",
         "tests/cases/function_families/main.rusk"
       ]
+    },
+    "docs/library/extended.md:62": {
+      "status": "partial",
+      "note": "OrderedDict の登録・境界・削除・走査を実装。ε では取得した値はコピーで、走査中に元を消去しても取得済みの走査状態は有効。OrderedSet・MultiSet は未移植。",
+      "tests": [
+        "tests/cases/ordered_dictionary/main.rusk",
+        "tests/cases/ordered_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "docs/library/collections.md:9": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "docs/library/collections.md:57": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "docs/library/collections.md:81": {
+      "status": "partial",
+      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "regressions": {
@@ -6566,6 +7249,16 @@
       "note": "辺の追加順、重み、追加番号を使った全方位 DP と切断両側の復元を移植。構造体とタプルで異なる状態型を検証。旧回帰の Int128 は ε ではまだ Int で検証している。",
       "tests": [
         "tests/cases/rerooting_states/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/collection_operations.rs::dictionary_and_set_match_reference_after_many_operations": {
+      "status": "equivalent",
+      "note": "旧版の 240 操作の乱数列で辞書と集合の更新・不在・走査後の集計を照合する。",
+      "tests": [
+        "tests/cases/hash_operations/main.rusk",
+        "tests/cases/hash_collisions/main.rusk",
+        "tests/cases/hash_updates/main.rusk",
         "tests/verify.py"
       ]
     }

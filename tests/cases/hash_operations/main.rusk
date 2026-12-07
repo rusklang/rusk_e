@@ -1,0 +1,7 @@
+let d=Dict::<Int,Int>();let s=Set::<Int>();
+in n:Int;for i in 0..n{in op,key,value:Int;
+if op==0{d.set(key,value);s.insert(key);}
+else{if op==1{d.erase(key);s.erase(key);}else{wt d.get(key)??(-1),s.contains(key),d.len(),s.len();}}
+}
+let total=0;for (k,v) in d{total+=k+v;}wt total;
+let sum=0;for k in s{sum+=k;}wt sum;

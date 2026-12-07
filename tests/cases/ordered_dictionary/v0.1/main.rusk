@@ -1,0 +1,21 @@
+let d = OrderedDict::<Int, Str>();
+d.set(3, "c");
+d.set(1, "a");
+let held := d.get(1) ?? "?";
+d[1] = "A";
+wt d.keys(), d.values(), held;
+let detached = d;
+detached[1] = "X";
+wt d.values(), detached.values();
+wt d[2].len(), d.len(), d.contains(2), d.count(0);
+let cursor := __iter__(copy(d));
+d.clear();
+wt d.is_empty(), d.first().is_none(), d.last().is_none();
+while __iter_has_next__(cursor) { let (key, value) = __iter_next__(cursor); wt key, value.len(); }
+struct Key { rank: Int; tag: Str; }
+fn __cmp__(a: Key, b: Key) -> Ordering { return a.rank <=> b.rank; }
+let custom = OrderedDict::<Key, Int>();
+custom.set(Key {rank: 1, tag: "first"}, 9);
+custom.set(Key {rank: 1, tag: "second"}, 10);
+let key = custom.first()?!;
+wt custom.len(), key.tag, custom.get(key)??0;

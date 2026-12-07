@@ -1,0 +1,34 @@
+// 029 - Long Bricks
+// https://atcoder.jp/contests/typical90/tasks/typical90_ac
+// 同じ高さの区間を右端で管理し、必要な位置に境界を追加する。
+fn split_at(ref heights: OrderedDict<Int, Int>, position: Int) {
+    if position == 0 {
+        return;
+    }
+    let right = heights.lower_bound(position)?!;
+    if right != position {
+        heights.set(position, heights.get(right)?!);
+    }
+}
+
+in width, n: Int;
+let heights = OrderedDict::<Int, Int>();
+heights.set(width, 0);
+rep n {
+    in start, right: Int;
+    let left = start - 1;
+    split_at(heights, left);
+    split_at(heights, right);
+
+    // 各クエリで追加する境界は高々2つ。途中の境界は走査と同時に削除する。
+    let highest = heights.get(right)?!;
+    let end = heights.upper_bound(left)?!;
+    while end < right {
+        highest >?= heights.get(end)?!;
+        heights.erase(end);
+        end = heights.upper_bound(left)?!;
+    }
+    let height = highest + 1;
+    heights.set(right, height);
+    wt height;
+}

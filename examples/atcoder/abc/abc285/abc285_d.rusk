@@ -1,0 +1,19 @@
+// D - Change Usernames
+// https://atcoder.jp/contests/abc285/tasks/abc285_d
+fn user_id(ref names: Dict<Str, Int>, name: Str) -> Int {
+    if let Some(index) = names.get(name) {
+        return index;
+    }
+    let index = names.len();
+    names.set(name, index);
+    return index;
+}
+
+in n: Int;
+let names = Dict::<Str, Int>();
+let changes: Vec<(Int, Int)> = [];
+rep n {
+    in before, after: Str;
+    changes.push_back((user_id(names, before), user_id(names, after)));
+}
+wt topological_sort(names.len(), changes).is_some();

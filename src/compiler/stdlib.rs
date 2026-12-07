@@ -32,6 +32,19 @@ const MODULES: &[Module] = &[
         ..module!("collections/option.rusk")
     },
     module!("collections/vec-comparison.rusk"),
+    Module {
+        opaque: &["Dict", "Set", "HashIter", "HashEntry"],
+        ..module!(
+            "collections/hash.rusk",
+            "hash_combine",
+            "hash_bucket",
+            "hash_find",
+            "hash_grow",
+            "hash_put",
+            "hash_relink",
+            "hash_erase"
+        )
+    },
     module!("core/ordering.rusk", "ordering_rank", "compare_values"),
     module!("collections/value-array.rusk"),
     module!("collections/potential-union-find.rusk"),
@@ -43,6 +56,22 @@ const MODULES: &[Module] = &[
     Module {
         opaque: &["Deque", "DequeIter"],
         ..module!("data_structures/deque.rusk", "deque_index", "deque_grow")
+    },
+    Module {
+        opaque: &["OrderedDict", "OrderedDictNode", "OrderedDictIter"],
+        ..module!(
+            "data_structures/ordered-dict.rusk",
+            "ordered_height",
+            "ordered_refresh",
+            "ordered_rotate_left",
+            "ordered_rotate_right",
+            "ordered_balance",
+            "ordered_put",
+            "ordered_remove",
+            "ordered_extreme",
+            "ordered_find",
+            "ordered_bound"
+        )
     },
     module!("data_structures/fenwick-tree.rusk"),
     module!(

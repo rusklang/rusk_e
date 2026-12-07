@@ -1,0 +1,20 @@
+let d = Dict::<Int, Int>();
+let calls = 0;
+fn key(ref n: Int) -> Int { n += 1; return 2; }
+fn value(ref numbers: Dict<Int, Int>, ref n: Int) -> Int {
+    n += 10;
+    numbers.set(2, 100);
+    return 3;
+}
+d[key(calls)] += 7;
+wt calls, d[2], Bool(d), !d;
+d[key(calls)] *= value(d, calls);
+wt calls, d[2];
+let tree = OrderedDict::<Str, Int>();
+tree["x"] += 4;
+tree["x"] >?= 17;
+wt tree["x"];
+let s = Set::<Int>();
+wt Bool(s), !s;
+s.insert(0);
+wt if s && d { 9 } else { 0 };

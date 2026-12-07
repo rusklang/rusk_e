@@ -1,0 +1,37 @@
+struct Key { id: Int; tag: Str; }
+fn __hash__(key: Key) -> Int { return -1; }
+fn __eq__(a: Key, b: Key) -> Bool { return a.id == b.id; }
+let d = Dict::<Key, Vec<Int>>();
+let s = Set::<Key>();
+for i in 0 .. 128 {
+    let key = Key {id: i, tag: "original"};
+    d.set(key, [i]);
+    assert(s.insert(key));
+}
+for i in 0 .. 128 {
+    let key = Key {id: i, tag: "updated"};
+    if i % 3 == 0 { assert(d.erase(key) && s.erase(key)); }
+    else { d.set(key, [i + 1]); assert(!s.insert(key)); }
+}
+let total = 0;
+for (key, values) in d {
+    assert(key.tag == "original" && s.contains(key));
+    total += values[0];
+}
+let absent = Key {id: 0, tag: ""};
+let found = Key {id: 2, tag: ""};
+wt total, d.len(), s.len(), s.get(found)?!.tag;
+wt d[absent].len(), d.len();
+let held = d[found];
+d[found] = [1000];
+wt held, d[found];
+let saved = __iter__(d);
+d.clear();
+let count = 0;
+while __iter_has_next__(saved) { let entry = __iter_next__(saved); count += 1; }
+wt count, d.is_empty();
+let vectors = Set::<Vec<Int>>();
+let first = [1, 2];
+vectors.insert(first);
+first.push_back(3);
+wt vectors.contains([1,2]), vectors.contains(first);

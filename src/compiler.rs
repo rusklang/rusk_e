@@ -876,6 +876,32 @@ mod tests {
     }
 
     #[test]
+    fn checks_truth_hooks_and_indexed_updates() {
+        let path = Path::new("example.rusk");
+        for (source, message) in [
+            (
+                "struct K{x:Int;} fn __bool__(x:K)->Int{return x.x;} if K{x:1} {}",
+                "'__bool__' must return Bool",
+            ),
+            (
+                "struct K{x:Int;} fn __bool__(ref x:K)->Bool{return true;} if K{x:1} {}",
+                "must be a variable for a 'ref' parameter",
+            ),
+            (
+                "let d=Dict::<Int,Str>(); d[0]*=2;",
+                "invalid operand types for compound assignment",
+            ),
+            (
+                "struct P{x:Int;} fn __getitem__(p:P,k:Int)->Int{return p.x;} fn __setitem__(ref p:P,ref k:Int,v:Int){p.x=v;} let p=P{x:0}; p[1]+=2;",
+                "argument 2 of '__setitem__' must be a variable",
+            ),
+        ] {
+            let diagnostic = transpile(source, path).unwrap_err();
+            assert!(diagnostic.contains(message), "{diagnostic}");
+        }
+    }
+
+    #[test]
     fn checks_lambda_parameters_and_captured_storage() {
         let path = Path::new("example.rusk");
         for (source, message) in [

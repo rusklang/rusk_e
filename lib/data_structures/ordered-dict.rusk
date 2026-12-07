@@ -1,0 +1,228 @@
+//! 全順序に従う AVL 木です。子は配列内の添字で表し、空の部分木には -1 を使います。
+struct OrderedDictNode<K, V> {
+    key: Option<K>;
+    value: Option<V>;
+    left: Int;
+    right: Int;
+    height: Int;
+}
+
+struct OrderedDict<K, V> {
+    nodes: Vec<OrderedDictNode<K, V>>;
+    free: Vec<Int>;
+    root: Int;
+}
+
+fn OrderedDict<K, V>() -> OrderedDict<K, V> {
+    return OrderedDict::<K, V> {nodes: [], free: [], root: -1};
+}
+
+fn len<K, V>(tree: OrderedDict<K, V>) -> Int { return tree.nodes.len() - tree.free.len(); }
+fn is_empty<K, V>(tree: OrderedDict<K, V>) -> Bool { return tree.root < 0; }
+fn clear<K, V>(ref tree: OrderedDict<K, V>) { tree = OrderedDict::<K, V>(); }
+
+fn ordered_height<K, V>(tree: OrderedDict<K, V>, i: Int) -> Int {
+    if i < 0 { return 0; }
+    return tree.nodes[i].height;
+}
+fn ordered_refresh<K, V>(ref tree: OrderedDict<K, V>, i: Int) {
+    tree.nodes[i].height = 1 + max(ordered_height(tree, tree.nodes[i].left),
+                                    ordered_height(tree, tree.nodes[i].right));
+}
+fn ordered_rotate_left<K, V>(ref tree: OrderedDict<K, V>, i: Int) -> Int {
+    let pivot = tree.nodes[i].right;
+    tree.nodes[i].right = tree.nodes[pivot].left;
+    tree.nodes[pivot].left = i;
+    ordered_refresh(tree, i);
+    ordered_refresh(tree, pivot);
+    return pivot;
+}
+fn ordered_rotate_right<K, V>(ref tree: OrderedDict<K, V>, i: Int) -> Int {
+    let pivot = tree.nodes[i].left;
+    tree.nodes[i].left = tree.nodes[pivot].right;
+    tree.nodes[pivot].right = i;
+    ordered_refresh(tree, i);
+    ordered_refresh(tree, pivot);
+    return pivot;
+}
+fn ordered_balance<K, V>(ref tree: OrderedDict<K, V>, i: Int) -> Int {
+    ordered_refresh(tree, i);
+    let left = tree.nodes[i].left;
+    let right = tree.nodes[i].right;
+    let difference = ordered_height(tree, left) - ordered_height(tree, right);
+    if difference > 1 {
+        if ordered_height(tree, tree.nodes[left].left) < ordered_height(tree, tree.nodes[left].right) {
+            let child = ordered_rotate_left(tree, left);
+            tree.nodes[i].left = child;
+        }
+        return ordered_rotate_right(tree, i);
+    }
+    if difference < -1 {
+        if ordered_height(tree, tree.nodes[right].right) < ordered_height(tree, tree.nodes[right].left) {
+            let child = ordered_rotate_right(tree, right);
+            tree.nodes[i].right = child;
+        }
+        return ordered_rotate_left(tree, i);
+    }
+    return i;
+}
+
+fn ordered_put<K, V>(ref tree: OrderedDict<K, V>, i: Int, key: K, value: V) -> Int {
+    if i < 0 {
+        let node = OrderedDictNode::<K, V> {
+            key: Some(key), value: Some(value), left: -1, right: -1, height: 1
+        };
+        if tree.free.is_empty() {
+            let index = tree.nodes.len();
+            tree.nodes.push_back(node);
+            return index;
+        }
+        let index = tree.free.pop_back();
+        tree.nodes[index] = node;
+        return index;
+    }
+    let order = key <=> tree.nodes[i].key?!;
+    if is_equal(order) {
+        tree.nodes[i].value = Some(value);
+        return i;
+    }
+    if is_less(order) {
+        let child = ordered_put(tree, tree.nodes[i].left, key, value);
+        tree.nodes[i].left = child;
+    } else {
+        let child = ordered_put(tree, tree.nodes[i].right, key, value);
+        tree.nodes[i].right = child;
+    }
+    return ordered_balance(tree, i);
+}
+
+fn set<K, V>(ref tree: OrderedDict<K, V>, key: K, value: V) {
+    let root = ordered_put(tree, tree.root, key, value);
+    tree.root = root;
+}
+
+fn ordered_extreme<K, V>(tree: OrderedDict<K, V>, i: Int, last: Bool) -> Int {
+    let current = i;
+    while current >= 0 {
+        let next = if last { tree.nodes[current].right } else { tree.nodes[current].left };
+        if next < 0 { break; }
+        current = next;
+    }
+    return current;
+}
+
+fn ordered_remove<K, V>(ref tree: OrderedDict<K, V>, i: Int, key: K) -> Int {
+    if i < 0 { return i; }
+    let order = key <=> tree.nodes[i].key?!;
+    if is_less(order) {
+        let child = ordered_remove(tree, tree.nodes[i].left, key);
+        tree.nodes[i].left = child;
+    } else if is_greater(order) {
+        let child = ordered_remove(tree, tree.nodes[i].right, key);
+        tree.nodes[i].right = child;
+    } else {
+        let left = tree.nodes[i].left;
+        let right = tree.nodes[i].right;
+        if left < 0 || right < 0 {
+            tree.nodes[i].key = None::<K>();
+            tree.nodes[i].value = None::<V>();
+            tree.free.push_back(i);
+            return max(left, right);
+        }
+        let next = ordered_extreme(tree, right, false);
+        let replacement = tree.nodes[next].key?!;
+        tree.nodes[i].key = Some(replacement);
+        tree.nodes[i].value = tree.nodes[next].value;
+        let child = ordered_remove(tree, right, replacement);
+        tree.nodes[i].right = child;
+    }
+    return ordered_balance(tree, i);
+}
+fn erase<K, V>(ref tree: OrderedDict<K, V>, key: K) -> Bool {
+    let before = tree.len();
+    let root = ordered_remove(tree, tree.root, key);
+    tree.root = root;
+    return tree.len() < before;
+}
+
+fn ordered_find<K, V>(tree: OrderedDict<K, V>, key: K) -> Int {
+    let i = tree.root;
+    while i >= 0 {
+        let order = key <=> tree.nodes[i].key?!;
+        if is_equal(order) { return i; }
+        i = if is_less(order) { tree.nodes[i].left } else { tree.nodes[i].right };
+    }
+    return -1;
+}
+fn contains<K, V>(tree: OrderedDict<K, V>, key: K) -> Bool { return ordered_find(tree, key) >= 0; }
+fn count<K, V>(tree: OrderedDict<K, V>, key: K) -> Int { return if tree.contains(key) { 1 } else { 0 }; }
+fn get<K, V>(tree: OrderedDict<K, V>, key: K) -> Option<V> {
+    let i = ordered_find(tree, key);
+    if i < 0 { return None::<V>(); }
+    return tree.nodes[i].value;
+}
+fn __getitem__<K, V>(ref tree: OrderedDict<K, V>, key: K) -> V {
+    if let Some(value) = tree.get(key) { return value; }
+    let value = V();
+    tree.set(key, value);
+    return value;
+}
+fn __setitem__<K, V>(ref tree: OrderedDict<K, V>, key: K, value: V) -> V {
+    tree.set(key, value);
+    return value;
+}
+
+fn ordered_bound<K, V>(tree: OrderedDict<K, V>, key: K, upper: Bool) -> Option<K> {
+    let i = tree.root;
+    let candidate = -1;
+    while i >= 0 {
+        let order = key <=> tree.nodes[i].key?!;
+        if is_less(order) || (!upper && is_equal(order)) {
+            candidate = i;
+            i = tree.nodes[i].left;
+        } else {
+            i = tree.nodes[i].right;
+        }
+    }
+    if candidate < 0 { return None::<K>(); }
+    return tree.nodes[candidate].key;
+}
+fn lower_bound<K, V>(tree: OrderedDict<K, V>, key: K) -> Option<K> { return ordered_bound(tree, key, false); }
+fn upper_bound<K, V>(tree: OrderedDict<K, V>, key: K) -> Option<K> { return ordered_bound(tree, key, true); }
+fn first<K, V>(tree: OrderedDict<K, V>) -> Option<K> {
+    if tree.is_empty() { return None::<K>(); }
+    return tree.nodes[ordered_extreme(tree, tree.root, false)].key;
+}
+fn last<K, V>(tree: OrderedDict<K, V>) -> Option<K> {
+    if tree.is_empty() { return None::<K>(); }
+    return tree.nodes[ordered_extreme(tree, tree.root, true)].key;
+}
+
+struct OrderedDictIter<K, V> { tree: OrderedDict<K, V>; stack: Vec<Int>; next: Int; }
+fn __iter__<K, V>(tree: OrderedDict<K, V>) -> OrderedDictIter<K, V> {
+    return OrderedDictIter::<K, V> {tree: tree, stack: [], next: tree.root};
+}
+fn __iter__<K, V>(it: OrderedDictIter<K, V>) -> OrderedDictIter<K, V> { return it; }
+fn __iter_has_next__<K, V>(it: OrderedDictIter<K, V>) -> Bool {
+    return it.next >= 0 || !it.stack.is_empty();
+}
+fn __iter_next__<K, V>(ref it: OrderedDictIter<K, V>) -> (K, V) {
+    __require__(it.__iter_has_next__(), "iterator exhausted");
+    while it.next >= 0 {
+        it.stack.push_back(it.next);
+        it.next = it.tree.nodes[it.next].left;
+    }
+    let i = it.stack.pop_back();
+    it.next = it.tree.nodes[i].right;
+    return (it.tree.nodes[i].key?!, it.tree.nodes[i].value?!);
+}
+fn keys<K, V>(tree: OrderedDict<K, V>) -> Vec<K> {
+    let result: Vec<K> = [];
+    for (key, _) in tree { result.push_back(key); }
+    return result;
+}
+fn values<K, V>(tree: OrderedDict<K, V>) -> Vec<V> {
+    let result: Vec<V> = [];
+    for (_, value) in tree { result.push_back(value); }
+    return result;
+}

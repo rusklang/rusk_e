@@ -151,6 +151,10 @@ wt a.x, b.x; // 2 7
 
 `rerooting_dp(tree, identity, initial, merge, along, at_vertex)` は、すべての頂点を根とした DP の値を返します。辺の状態を追加順で合成し、頂点の状態と辺の状態に別の型を使えます。`rerooting_dp_with_edges` は各辺を切った両側の値も返します。
 
+ハッシュ辞書と集合は `Dict::<K,V>()`、`Set::<K>()` で作ります。`get(key)` は未登録なら `None` を返します。辞書の添字読み出しは未登録なら既定値を追加するため、`counts[word] += 1;` で出現回数を数えられます。複合代入はキーと現在値を一度ずつ取得し、右辺を評価してから結果を書き戻します。取得値と走査開始時の内容はコピーされます。独自のキーには整合する `__hash__` と `__eq__` を定義します。
+
+整列辞書は `let d = OrderedDict::<Int, Str>();` で作ります。`set`、`erase`、`get`、`lower_bound`、`upper_bound` はキー数に対して O(log n) 回の比較を行います。`get` は不在なら `None` を返し、添字で不在のキーを読むと値型の既定値を登録します。取得した値はコピーです。`for (key, value) in d` は走査開始時の内容をキーの昇順に返します。
+
 `Deque::<T>()` は空の両端キューを作り、`Deque(values)` は配列の要素をコピーします。`push_front`・`push_back` は償却 O(1)、`pop_front`・`pop_back`、添字での読み書きは O(1) です。負の添字は末尾から数えます。`front()` と `back()` は要素のコピーを返し、たとえば先頭の更新には `q[0] = value;` を使います。`for x in q` は走査開始時点の要素を順に返します。
 
 二次元では `PrefixSum2D(grid).prod(top, left, bottom, right)` で半開区間の長方形の和を求めます。`Imos2D(height, width)` に `add(top, left, bottom, right, value)` で長方形への加算を登録し、`build()` でその時点の盤面を独立した二次元配列として取得できます。整数以外の型では、どちらのコンストラクターにも最後の引数に加算の単位元を渡します。
@@ -300,6 +304,14 @@ python3 tools/candidate.py ../rusk/target/rusk_c
 ```
 
 `target/candidates/` に検証済みのアーカイブと対応する `.sha256` ができます。配布先では同じディレクトリで `sha256sum -c <アーカイブ名>.sha256` を実行してから展開し、`rusk` と `rusk-0.1` を同じ場所に置きます。`candidate.json` に両コンパイラのコミット・版・SHA-256 とビルドに使った Rust の情報、`THIRD-PARTY-LICENSES/` に双方の依存ライセンスを収録します。作成時の検証では、展開先の `rusk compile`、単一 C++20 出力、`rusk --compat=0.1 compile` で同じ入力を処理し、互換経路の生成コードも旧版の直接実行と照合します。さらに固定した 0.1.1 の `tests/cli.rs` をそのままビルドし、両方のビルド用チェックアウトを取り除いてから、展開済みの `rusk --compat=0.1` に対して通常・無最適化の両設定で実行します。
+
+配布候補の互換経路で旧回帰を一括検証するには次を実行します。元の 0.1.1 の Rust テストをビルドし、結合テストから呼ぶ CLI を、展開した候補の `rusk --compat=0.1` に向けます。単体テストと Python テストは固定した 0.1.1 のチェックアウトで実行します。通常は除外される AtCoder のケースも含め、ケース名を台帳と照合します。失敗した結合テストは固定版の CLI でも再実行し、それぞれのログを保存します。
+
+```sh
+python3 -B tests/legacy_package.py /path/to/rusk-c-0.1.1 /path/to/candidate.tar.gz --resume
+```
+
+ログは `target/legacy-regressions/<アーカイブのSHA-256>/` にあります。`--resume` は同じアーカイブで全件の成功を確認できるスイートを再利用します。
 
 ## テスト
 

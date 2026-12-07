@@ -5,6 +5,7 @@ mod type_declarations;
 use calls::{ResolvedCall, lower_call};
 mod functions;
 mod generics;
+mod indexed_update;
 mod iteration;
 mod lambdas;
 mod matches;
@@ -307,25 +308,43 @@ fn lower_block<'ast>(
                 let vector = resolve(name, bindings, sources)?;
                 let mut element = locals[vector.0].clone();
                 if let [ast::Projection::Index(position, key)] = indices.as_slice()
-                    && compound.is_none()
                     && matches!(element, Type::Record { .. })
                 {
                     let receiver = ast::Expression::Name(ast::Lexeme {
                         text: name.text.clone(),
                         position: name.position,
                     });
-                    let (call, _) = calls::index_hook(
-                        ast::Lexeme {
-                            text: "__setitem__".into(),
+                    let site = ast::Lexeme {
+                        text: "__setitem__".into(),
+                        position: *position,
+                    };
+                    let arguments = [&receiver, key, value];
+                    let call = if let Some((op, position)) = compound {
+                        indexed_update::IndexedUpdate {
+                            site,
+                            args: arguments,
+                            receiver: vector,
+                            op: lower_integer_op(*op),
                             position: *position,
-                        },
-                        [&receiver, key, value],
-                        Value::Local(vector),
-                        bindings,
-                        locals,
-                        context,
-                        None,
-                    )?;
+                        }
+                        .lower(
+                            bindings,
+                            locals,
+                            context,
+                            &mut statements,
+                        )?
+                    } else {
+                        calls::index_hook(
+                            site,
+                            arguments,
+                            Value::Local(vector),
+                            bindings,
+                            locals,
+                            context,
+                            None,
+                        )?
+                        .0
+                    };
                     statements.push(Statement::Call(call));
                     continue;
                 }
@@ -632,17 +651,19 @@ fn lower_condition(
     truth(
         lower_expression(condition, bindings, locals, context)?,
         locals,
-        condition.position(),
-        context.sources,
+        condition,
+        context,
     )
 }
 
 fn truth(
     value: Value,
     locals: &[Type],
-    position: crate::source::Position,
-    sources: &SourceFiles,
+    expression: &ast::Expression,
+    context: &Lowering<'_, '_>,
 ) -> Result<Value, String> {
+    let position = expression.position();
+    let sources = context.sources;
     let zero = match value {
         Value::Int(value) => return Ok(Value::Bool(value != 0)),
         Value::Char(value) => return Ok(Value::Bool(value != 0)),
@@ -653,16 +674,32 @@ fn truth(
             Type::Tuple(_) => {
                 return Err(position.diagnostic(sources, "no truth conversion for tuple"));
             }
-            Type::Record { definition, .. } => {
-                return Err(position.diagnostic(
+            ty @ (Type::Record { .. } | Type::Enum(_)) => {
+                let hook = ast::Lexeme {
+                    text: "__bool__".into(),
+                    position,
+                };
+                let types = [generics::ArgumentType::from_value(&value, locals)];
+                let signature =
+                    calls::resolve_overload(&hook, &types, &[], Some(Type::Bool), context)?
+                        .ok_or_else(|| {
+                            position.diagnostic(sources, format!("no truth conversion for {ty:?}"))
+                        })?;
+                if signature.result != Some(Type::Bool) {
+                    return Err(position.diagnostic(sources, "'__bool__' must return Bool"));
+                }
+                let call = calls::bind_arguments(
+                    &hook,
+                    [expression].into_iter(),
+                    &signature,
+                    vec![value],
+                    locals,
                     sources,
-                    format!("no truth conversion for {}", definition.name),
-                ));
-            }
-            Type::Enum(kind) => {
-                return Err(
-                    position.diagnostic(sources, format!("no truth conversion for {}", kind.name))
-                );
+                )?;
+                return Ok(Value::Call {
+                    call,
+                    result: Type::Bool,
+                });
             }
             Type::Bool => return Ok(value),
             Type::Int => Value::Int(0),
@@ -966,8 +1003,8 @@ fn lower_expected(
             )?;
             let mut alternative = lower_expected(else_value, bindings, locals, context, expected)?;
             if matches!(origin, ast::IfOrigin::Logical(_)) {
-                consequent = truth(consequent, locals, then_value.position(), sources)?;
-                alternative = truth(alternative, locals, else_value.position(), sources)?;
+                consequent = truth(consequent, locals, then_value, context)?;
+                alternative = truth(alternative, locals, else_value, context)?;
             } else {
                 consequent.infer_vector_type(alternative.ty(locals));
                 alternative.infer_vector_type(consequent.ty(locals));

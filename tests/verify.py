@@ -81,6 +81,45 @@ def fixtures(group):
             output.append(f"{len(queue)} {'No' if queue else 'Yes'}")
         data = "\n".join([str(len(operations)), *operations]) + "\n"
         yield "ring-operations", data.encode(), 0, ("\n".join(output) + "\n").encode(), b""
+    elif group.name == "hash_operations":
+        seed, table, output, rows = 314159, {}, [], ["240"]
+        for _ in range(240):
+            seed = (seed * 6364136223846793005 + 1) % (1 << 64)
+            op, key, value = seed % 4, (seed >> 32) % 31, seed % 100
+            rows.append(f"{op} {key} {value}")
+            if op == 0:
+                table[key] = value
+            elif op == 1:
+                table.pop(key, None)
+            else:
+                output.append(f"{table.get(key, -1)} {'Yes' if key in table else 'No'} {len(table)} {len(table)}")
+        output.extend((str(sum(table) + sum(table.values())), str(sum(table))))
+        yield "pinned-operations", ("\n".join(rows) + "\n").encode(), 0, ("\n".join(output) + "\n").encode(), b""
+    elif group.name == "ordered_operations":
+        rng = random.Random(217)
+        table, rows, output = {}, [], []
+        for _ in range(4000):
+            op = rng.choices(range(7), weights=[40, 28, 12, 12, 4, 3, 1])[0]
+            key, value = rng.randrange(-64, 65), rng.randrange(1000)
+            rows.append(f"{op} {key} {value}")
+            keys = sorted(table)
+            if op == 0:
+                table[key] = value
+            elif op == 1:
+                output.append("Yes" if table.pop(key, None) is not None else "No")
+            elif op == 2:
+                output.append(f"{table.get(key, -1)} {'Yes 1' if key in table else 'No 0'}")
+            elif op == 3:
+                lo, hi = bisect_left(keys, key), bisect_right(keys, key)
+                output.append(f"{keys[lo] if lo < len(keys) else -999} {keys[hi] if hi < len(keys) else -999}")
+            elif op == 4:
+                output.append(f"{keys[0] if keys else -999} {keys[-1] if keys else -999} {len(keys)}")
+            elif op == 5:
+                output.extend((" ".join(map(str, keys)), " ".join(str(table[k]) for k in keys)))
+            else:
+                table.clear()
+        data = "\n".join([str(len(rows)), *rows]) + "\n"
+        yield "mixed-operations", data.encode(), 0, ("\n".join(output) + "\n").encode(), b""
     elif group.name == "callback_heap":
         data, output, values, seed = ["250"], [], [], 7
         for _ in range(250):
@@ -456,6 +495,7 @@ def compare_regressions(rusk, work, reference_root):
     }
     for name in ("function_families", "callback_result", "callback_structures", "callback_boundaries",
                  "callback_heap", "callback_scan", "callback_errors", "rerooting_states",
+                 "ordered_dictionary", "ordered_operations", "hash_operations", "hash_collisions", "hash_updates",
                  "mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "io_integer_edge", "read_existing", "block_control",
                  "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "match", "or_patterns", "ordering", "enum_tags", "union_find", "rollback_union_find", "rollback_history_copy", "prime_sieve_api", "graph_api", "graph_input", "graph_input_errors", "graph_partitions", "tree_api", "tree_errors", "tree_input", "tuple_iteration_copy", "tuple_binding_copy", "tuple_assignments", "custom_tuple_readers", "tuple_input_errors", "potential_union_find", "value_arrays", "type_aliases", "ref_migration", "rebind_slots", "ordered_extrema", "integer_extrema_division", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "coalesce_protocols", "coalesce_payloads", "generic_records", "generic_record_tags", "generic_record_layouts", "range_sum_trees", "range_sum_queries", "range_sum_tree_errors", "rectangle_snapshots", "rectangle_updates", "rectangle_errors", "rectangle_fields", "compress_api", "compress_order", "compress_errors", "compress_queries", "deque_api", "deque_operations", "deque_errors", "deque_versions", "contest_tables", "coalesce_hook_error", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "permutation_cursor", "permutation_cursor_state", "permutation_cursor_errors", "permutation_rows", "iterator_protocol", "scalar_math"):
         group = CASES / name

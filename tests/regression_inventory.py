@@ -17,16 +17,18 @@ def rust_names(binary, *selection):
     return names
 
 
-def rust_cases(reference):
+def rust_harnesses(reference, *cargo_flags, env=None):
     manifest = reference / "Cargo.toml"
     metadata = json.loads(subprocess.check_output(
-        ["cargo", "metadata", "--locked", "--no-deps", "--format-version", "1"], cwd=reference,
+        ["cargo", "metadata", "--locked", *cargo_flags, "--no-deps", "--format-version", "1"],
+        cwd=reference, env=env,
     ))
     package = next(p for p in metadata["packages"] if Path(p["manifest_path"]) == manifest)
     targets = {t["src_path"] for t in package["targets"]
                if t["test"] and set(t["kind"]) & {"lib", "bin", "test"}}
     build = subprocess.check_output(
-        ["cargo", "test", "--locked", "--tests", "--no-run", "--message-format=json-render-diagnostics"], cwd=reference,
+        ["cargo", "test", "--locked", *cargo_flags, "--tests", "--no-run", "--message-format=json-render-diagnostics"],
+        cwd=reference, env=env,
     )
     harnesses = {}
     for line in build.splitlines():
@@ -38,7 +40,11 @@ def rust_cases(reference):
         harnesses[target["src_path"]] = (event["executable"], target["kind"])
     if harnesses.keys() != targets:
         raise ValueError(f"reference test targets disagree with Cargo metadata: {targets ^ harnesses.keys()}")
-    for path, (binary, kind) in sorted(harnesses.items()):
+    return harnesses
+
+
+def rust_cases(reference):
+    for path, (binary, kind) in sorted(rust_harnesses(reference).items()):
         source = Path(path).relative_to(reference).as_posix()
         group = "rust-integration" if "test" in kind else "rust-unit"
         names = rust_names(binary)

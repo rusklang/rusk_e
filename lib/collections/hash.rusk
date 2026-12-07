@@ -1,0 +1,149 @@
+//! ハッシュ値の版をまたぐ安定性と辞書・集合の走査順は保証しません。
+fn __hash__(x: Int) -> Int { return x; }
+fn __hash__(x: Bool) -> Int { return if x { 1 } else { 0 }; }
+fn __hash__(x: Char) -> Int { return Int(x); }
+fn hash_combine(state: Int, part: Int) -> Int {
+    return ((state & 4294967295) * 1000003) ^ part;
+}
+fn __hash__(x: Str) -> Int {
+    let state = 0;
+    for ch in x { state = hash_combine(state, Int(ch)); }
+    return state;
+}
+fn __hash__<T>(x: Vec<T>) -> Int {
+    let state = 0;
+    for item in x { state = hash_combine(state, __hash__(item)); }
+    return state;
+}
+fn __hash__<T>(x: Option<T>) -> Int {
+    if let Some(item) = x { return hash_combine(1, __hash__(item)); }
+    return 0;
+}
+
+struct HashEntry<K, V> { key: K; value: V; hash: Int; next: Int; }
+struct Dict<K, V> { buckets: Vec<Int>; entries: Vec<HashEntry<K, V>>; }
+struct Set<K> { buckets: Vec<Int>; entries: Vec<HashEntry<K, Bool>>; }
+fn Dict<K, V>() -> Dict<K, V> { return Dict::<K, V> {buckets: [], entries: []}; }
+fn Set<K>() -> Set<K> { return Set::<K> {buckets: [], entries: []}; }
+
+fn hash_bucket(hash: Int, size: Int) -> Int {
+    return (hash ^ (hash >> 32) ^ (hash >> 16)) & (size - 1);
+}
+fn hash_find<D, K>(table: D, key: K, hash: Int) -> Int {
+    if table.entries.is_empty() { return -1; }
+    let i = table.buckets[hash_bucket(hash, table.buckets.len())];
+    while i >= 0 {
+        if table.entries[i].hash == hash && table.entries[i].key == key { return i; }
+        i = table.entries[i].next;
+    }
+    return -1;
+}
+fn hash_grow<D>(ref table: D) {
+    let size = max(8, 2 * table.buckets.len());
+    let buckets = [-1; size];
+    for i in 0 .. table.entries.len() {
+        let b = hash_bucket(table.entries[i].hash, size);
+        table.entries[i].next = buckets[b];
+        buckets[b] = i;
+    }
+    table.buckets = buckets;
+}
+fn hash_put<D, K, V>(ref table: D, key: K, value: V) -> Bool {
+    let hash = __hash__(key);
+    let i = hash_find(table, key, hash);
+    if i >= 0 { table.entries[i].value = value; return false; }
+    if table.entries.len() >= table.buckets.len() { hash_grow(table); }
+    let b = hash_bucket(hash, table.buckets.len());
+    let head = table.buckets[b];
+    table.buckets[b] = table.entries.len();
+    table.entries.push_back(HashEntry::<K, V> {key: key, value: value, hash: hash, next: head});
+    return true;
+}
+
+// バケットまたは直前の要素が持つリンクを更新します。
+fn hash_relink<D>(ref table: D, b: Int, old: Int, replacement: Int) {
+    let i = table.buckets[b];
+    if i == old { table.buckets[b] = replacement; return; }
+    while table.entries[i].next != old { i = table.entries[i].next; }
+    table.entries[i].next = replacement;
+}
+fn hash_erase<D, K>(ref table: D, key: K) -> Bool {
+    let hash = __hash__(key);
+    let i = hash_find(table, key, hash);
+    if i < 0 { return false; }
+    let size = table.buckets.len();
+    hash_relink(table, hash_bucket(hash, size), i, table.entries[i].next);
+    let last = table.entries.len() - 1;
+    if i == last { table.entries.pop_back(); return true; }
+    hash_relink(table, hash_bucket(table.entries[last].hash, size), last, i);
+    let moved = table.entries.pop_back();
+    table.entries[i] = moved;
+    return true;
+}
+
+fn len<K, V>(d: Dict<K, V>) -> Int { return d.entries.len(); }
+fn len<K>(s: Set<K>) -> Int { return s.entries.len(); }
+fn is_empty<K, V>(d: Dict<K, V>) -> Bool { return d.entries.is_empty(); }
+fn is_empty<K>(s: Set<K>) -> Bool { return s.entries.is_empty(); }
+fn __bool__<K, V>(d: Dict<K, V>) -> Bool { return !d.is_empty(); }
+fn __bool__<K>(s: Set<K>) -> Bool { return !s.is_empty(); }
+fn __not__<K, V>(d: Dict<K, V>) -> Bool { return d.is_empty(); }
+fn __not__<K>(s: Set<K>) -> Bool { return s.is_empty(); }
+fn clear<K, V>(ref d: Dict<K, V>) { d = Dict::<K, V>(); }
+fn clear<K>(ref s: Set<K>) { s = Set::<K>(); }
+fn contains<K, V>(d: Dict<K, V>, key: K) -> Bool { return hash_find(d, key, __hash__(key)) >= 0; }
+fn contains<K>(s: Set<K>, key: K) -> Bool { return hash_find(s, key, __hash__(key)) >= 0; }
+fn erase<K, V>(ref d: Dict<K, V>, key: K) -> Bool { return hash_erase(d, key); }
+fn erase<K>(ref s: Set<K>, key: K) -> Bool { return hash_erase(s, key); }
+fn set<K, V>(ref d: Dict<K, V>, key: K, value: V) { hash_put(d, key, value); }
+fn insert<K>(ref s: Set<K>, key: K) -> Bool { return hash_put(s, key, true); }
+fn get<K, V>(d: Dict<K, V>, key: K) -> Option<V> {
+    let i = hash_find(d, key, __hash__(key));
+    if i < 0 { return None::<V>(); }
+    return Some(d.entries[i].value);
+}
+fn get<K>(s: Set<K>, key: K) -> Option<K> {
+    let i = hash_find(s, key, __hash__(key));
+    if i < 0 { return None::<K>(); }
+    return Some(s.entries[i].key);
+}
+fn __setitem__<K, V>(ref d: Dict<K, V>, key: K, value: V) -> V { d.set(key, value); return value; }
+fn __getitem__<K, V>(ref d: Dict<K, V>, key: K) -> V {
+    if let Some(value) = d.get(key) { return value; }
+    let value = V();
+    d.set(key, value);
+    return value;
+}
+
+fn keys<K, V>(d: Dict<K, V>) -> Vec<K> {
+    let result: Vec<K> = [];
+    for i in 0 .. d.len() { result.push_back(d.entries[i].key); }
+    return result;
+}
+fn values<K, V>(d: Dict<K, V>) -> Vec<V> {
+    let result: Vec<V> = [];
+    for i in 0 .. d.len() { result.push_back(d.entries[i].value); }
+    return result;
+}
+fn keys<K>(s: Set<K>) -> Vec<K> {
+    let result: Vec<K> = [];
+    for i in 0 .. s.len() { result.push_back(s.entries[i].key); }
+    return result;
+}
+fn values<K>(s: Set<K>) -> Vec<K> { return s.keys(); }
+
+struct HashIter<T> { items: Vec<T>; pos: Int; }
+fn __iter__<K, V>(d: Dict<K, V>) -> HashIter<(K, V)> {
+    let items: Vec<(K, V)> = [];
+    for i in 0 .. d.len() { items.push_back((d.entries[i].key, d.entries[i].value)); }
+    return HashIter::<(K, V)> {items: items, pos: 0};
+}
+fn __iter__<K>(s: Set<K>) -> HashIter<K> { return HashIter::<K> {items: s.keys(), pos: 0}; }
+fn __iter__<T>(it: HashIter<T>) -> HashIter<T> { return it; }
+fn __iter_has_next__<T>(it: HashIter<T>) -> Bool { return it.pos < it.items.len(); }
+fn __iter_next__<T>(ref it: HashIter<T>) -> T {
+    __require__(it.__iter_has_next__(), "iterator exhausted");
+    let i = it.pos;
+    it.pos += 1;
+    return it.items[i];
+}

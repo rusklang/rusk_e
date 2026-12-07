@@ -109,7 +109,7 @@ pub(super) fn index_hook<const N: usize>(
 ) -> Result<(Call, Option<Type>), String> {
     let ty = receiver.ty(locals);
     let mut known = expressions.map(|expr| known_argument_type(expr, bindings, locals));
-    known[0] = Some(ty.clone());
+    known[0] = Some(ty);
     let hints = parameter_hints(&name, &known, &[], expected.clone(), context, |i, hint| {
         i == 0 || accepts_hint(expressions[i], hint, bindings)
     });
@@ -117,6 +117,18 @@ pub(super) fn index_hook<const N: usize>(
     for (expr, hint) in expressions.iter().zip(hints).skip(1) {
         values.push(lower_expected(expr, bindings, locals, context, hint)?);
     }
+    bind_index_hook(name, expressions, values, locals, context, expected)
+}
+
+pub(super) fn bind_index_hook<const N: usize>(
+    name: ast::Lexeme,
+    expressions: [&ast::Expression; N],
+    values: Vec<Value>,
+    locals: &[Type],
+    context: &Lowering<'_, '_>,
+    expected: Option<Type>,
+) -> Result<(Call, Option<Type>), String> {
+    let ty = values[0].ty(locals);
     let types: Vec<_> = values
         .iter()
         .map(|v| ArgumentType::from_value(v, locals))
@@ -581,6 +593,14 @@ pub(super) fn lower_call(
                 value.infer_vector_type(Type::vector_of(Type::Char));
             }
             let source = value.ty(locals);
+            if builtin == "Bool" && matches!(source, Type::Record { .. } | Type::Enum(_)) {
+                return Ok(ResolvedCall::BuiltinValue(truth(
+                    value,
+                    locals,
+                    &arguments[0],
+                    context,
+                )?));
+            }
             if matches!(
                 source,
                 Type::Tuple(_)
@@ -600,8 +620,8 @@ pub(super) fn lower_call(
                     return Ok(ResolvedCall::BuiltinValue(truth(
                         value,
                         locals,
-                        name.position,
-                        sources,
+                        &arguments[0],
+                        context,
                     )?));
                 }
                 "Int" if !source.is_vector() => Type::Int,
