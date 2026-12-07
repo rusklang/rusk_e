@@ -1,0 +1,8 @@
+// D - Blue and Red Balls
+// https://atcoder.jp/contests/abc132/tasks/abc132_d
+// 青球を分ける方法と、青球の塊を置く場所の組合せ
+in n, k: Int;
+let combinations = Combinations::<1000000007>(n);
+for groups in 1 .. (k + 1) {
+    wt combinations.choose(k - 1, groups - 1) * combinations.choose(n - k + 1, groups);
+}

@@ -1,0 +1,121 @@
+//! 群の演算を指定するポテンシャル付きUnion-Findです。
+
+/// 頂点の連結と相対ポテンシャルを管理します。
+struct PotentializedUnionFind<T, Combine, Inverse> {
+    /// 親または負の成分サイズの内部表です。直接変更しないでください。
+    parents: IntArray;
+    /// 親から頂点への差の内部表です。直接変更しないでください。
+    weights: Vec<T>;
+    /// 群の単位元です。直接変更しないでください。
+    identity: T;
+    /// 群の積です。
+    combine: Combine;
+    /// 群の逆元です。
+    inverse: Inverse;
+}
+
+/// n頂点を独立な成分として作ります。演算と逆元は引数を変更せず、独立した値を返す必要があります。
+fn PotentializedUnionFind<T, Combine, Inverse>(
+    n: Int,
+    identity: T,
+    combine: Combine,
+    inverse: Inverse
+) -> PotentializedUnionFind<T, Combine, Inverse> {
+    assert(n >= 0);
+    return PotentializedUnionFind::<T, Combine, Inverse> {
+        parents: IntArray(n, -1),
+        weights: [identity; n],
+        identity: copy(identity),
+        combine: combine,
+        inverse: inverse
+    };
+}
+
+fn __potential_find__<T, Combine, Inverse>(
+    ref uf: PotentializedUnionFind<T, Combine, Inverse>,
+    vertex: Int
+) -> (Int, T) {
+    // Union by size bounds recursion depth, even before path compression.
+    let parent = uf.parents.get(vertex);
+    if parent < 0 {
+        return (copy(vertex), copy(uf.identity));
+    }
+    let (root, prefix) = __potential_find__(uf, parent);
+    let weight = uf.combine(prefix, uf.weights[vertex]);
+    uf.parents.set(vertex, root);
+    uf.weights[vertex] = weight;
+    return (root, weight);
+}
+
+/// 頂点の代表を返し、経路を圧縮します。
+fn leader<T, Combine, Inverse>(ref uf: PotentializedUnionFind<T, Combine, Inverse>, vertex: Int) -> Int {
+    assert(0 <= vertex && vertex < uf.parents.len());
+    let (root, _) = __potential_find__(uf, vertex);
+    return root;
+}
+
+/// uとvが同じ成分に属するか返します。
+fn same<T, Combine, Inverse>(ref uf: PotentializedUnionFind<T, Combine, Inverse>, u: Int, v: Int) -> Bool {
+    return uf.leader(u) == uf.leader(v);
+}
+
+/// vertexが属する成分の要素数を返します。
+fn size<T, Combine, Inverse>(ref uf: PotentializedUnionFind<T, Combine, Inverse>, vertex: Int) -> Int {
+    let root = uf.leader(vertex);
+    return -uf.parents[root];
+}
+
+/// inv(potential(u)) * potential(v)を返します。別の成分ならNoneです。
+fn diff<T, Combine, Inverse>(ref uf: PotentializedUnionFind<T, Combine, Inverse>, u: Int, v: Int) -> Option<
+    T
+> {
+    assert(0 <= u && u < uf.parents.len() && 0 <= v && v < uf.parents.len());
+    let (a, left) = __potential_find__(uf, u);
+    let (b, right) = __potential_find__(uf, v);
+    if a != b {
+        return None::<T>();
+    }
+    return Some(uf.combine(uf.inverse(left), right));
+}
+
+/// diff(u,v)がdeltaになるように異なる成分を併合します。同じ成分ならfalseです。
+fn unite<T, Combine, Inverse>(
+    ref uf: PotentializedUnionFind<T, Combine, Inverse>,
+    u: Int,
+    v: Int,
+    delta: T
+) -> Bool {
+    assert(0 <= u && u < uf.parents.len() && 0 <= v && v < uf.parents.len());
+    let (a, left) = __potential_find__(uf, u);
+    let (b, right) = __potential_find__(uf, v);
+    if a == b {
+        return false;
+    }
+    let weight = uf.combine(uf.combine(left, delta), uf.inverse(right));
+    if uf.parents[a] > uf.parents[b] {
+        uf.weights[a] = uf.inverse(weight);
+        uf.parents.set(b, uf.parents[b] + uf.parents[a]);
+        uf.parents.set(a, b);
+    } else {
+        uf.weights[b] = weight;
+        uf.parents.set(a, uf.parents[a] + uf.parents[b]);
+        uf.parents.set(b, a);
+    }
+    return true;
+}
+
+/// diff(u,v)=deltaを追加し、併合・既存の制約と一致・矛盾を区別します。
+fn constrain<T, Combine, Inverse>(
+    ref uf: PotentializedUnionFind<T, Combine, Inverse>,
+    u: Int,
+    v: Int,
+    delta: T
+) -> PotentialMerge {
+    if uf.unite(u, v, delta) {
+        return PotentialMerge::Merged;
+    }
+    if uf.diff(u, v)?! == delta {
+        return PotentialMerge::AlreadyConsistent;
+    }
+    return PotentialMerge::Contradiction;
+}

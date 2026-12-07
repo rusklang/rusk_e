@@ -992,6 +992,50 @@ mod tests {
     }
 
     #[test]
+    fn validates_integer_parameters_and_specialization_identity() {
+        let path = Path::new("constants.rusk");
+        for (source, message) in [
+            ("struct X<N: Bool> {}", "constant parameter requires Int"),
+            ("fn f<N: Int, N>() {}", "duplicate type parameter"),
+            ("struct X<N: Int> { x: N; }", "expected a type"),
+            (
+                "struct X<N: Int> {} type Bad = X<Int>;",
+                "expected an integer constant argument",
+            ),
+            (
+                "struct X<N: Int> {} let a=X::<Int>();",
+                "argument kind mismatch",
+            ),
+            ("let a=Some::<7>(1);", "expected a type argument"),
+            (
+                "fn value<N: Int>()->Int{return N;} wt value::<9223372036854775808>();",
+                "out of range",
+            ),
+            (
+                "fn value<N: Int>()->Int{return N;} wt value::<Int>();",
+                "no matching specialization",
+            ),
+            (
+                "struct X<N: Int> {} let a=X::<7>(); a=X::<11>();",
+                "cannot assign X<11>",
+            ),
+            (
+                "wt ModInt::<7>(1) + ModInt::<11>(1);",
+                "unsupported operand",
+            ),
+            (
+                "fn update<N: Int>() {N = 1;} update::<2>();",
+                "undefined variable",
+            ),
+        ] {
+            let diagnostic = transpile(source, path).unwrap_err();
+            assert!(diagnostic.contains(message), "{source}: {diagnostic}");
+        }
+        let source = "fn literal<N: Int>()->Int{return N;} wt literal::<-9223372036854775808>();";
+        transpile(source, path).unwrap();
+    }
+
+    #[test]
     fn validates_generic_record_fields_arguments_and_identity() {
         let path = Path::new("record.rusk");
         for (source, message) in [

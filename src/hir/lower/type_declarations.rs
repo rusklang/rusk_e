@@ -35,11 +35,12 @@ pub(super) fn scope<'ast>(
             ast::TypeDefinition::Record { parameters, fields } => {
                 let mut seen = HashSet::new();
                 for parameter in parameters {
-                    if !seen.insert(&parameter.text) {
+                    super::generics::validate_parameter(parameter, sources)?;
+                    if !seen.insert(&parameter.name.text) {
                         return Err(error(
                             sources,
-                            parameter,
-                            format!("duplicate type parameter '{}'", parameter.text),
+                            &parameter.name,
+                            format!("duplicate type parameter '{}'", parameter.name.text),
                         ));
                     }
                 }
@@ -49,7 +50,7 @@ pub(super) fn scope<'ast>(
                     opaque: declaration.opaque,
                     id,
                     name: name.into(),
-                    arity: parameters.len(),
+                    integer_parameters: parameters.iter().map(|p| p.kind.is_some()).collect(),
                     position: declaration.name.position,
                 });
                 let binding = if parameters.is_empty() {

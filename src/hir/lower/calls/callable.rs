@@ -7,7 +7,7 @@ use std::rc::Rc;
 pub(super) struct Site<'a> {
     pub(super) name: &'a ast::Lexeme,
     pub(super) arguments: &'a [ast::Expression],
-    pub(super) explicit: &'a [Type],
+    pub(super) explicit: &'a [crate::hir::types::GenericArgument],
     pub(super) expected: Option<Type>,
 }
 

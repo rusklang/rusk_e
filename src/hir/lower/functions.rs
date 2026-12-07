@@ -1,5 +1,6 @@
 use super::generics::{Declaration, TypeBinding, TypeBindings};
 use super::{Lowering, ReturnContext, check_new_binding, error, lower_block};
+use crate::hir::types::GenericArgument;
 use crate::{
     hir::{Function, FunctionId, LocalId, Type, flow},
     source::{Position, SourceFiles, SourceId},
@@ -17,7 +18,7 @@ enum Pending {
     Named {
         signature: Rc<Signature>,
         declaration: usize,
-        types: Vec<Type>,
+        types: Vec<GenericArgument>,
         site: Position,
     },
     Lambda(Function),
@@ -25,7 +26,7 @@ enum Pending {
 
 #[derive(Default)]
 struct Instances {
-    ids: HashMap<(usize, Vec<Type>), Rc<Signature>>,
+    ids: HashMap<(usize, Vec<GenericArgument>), Rc<Signature>>,
     lambdas: HashMap<usize, Rc<Signature>>,
     queue: Vec<Option<Pending>>,
     generic_count: usize,
@@ -80,12 +81,16 @@ impl Signatures<'_> {
     pub(super) fn instantiate(
         &self,
         decl: &Declaration<'_>,
-        types: Vec<Type>,
+        types: Vec<GenericArgument>,
         site: Position,
         sources: &SourceFiles,
     ) -> Result<Rc<Signature>, String> {
         let mut instances = self.instances.borrow_mut();
-        if types.iter().any(|t| !t.within_specialization_limit()) {
+        if types
+            .iter()
+            .filter_map(GenericArgument::ty)
+            .any(|t| !t.within_specialization_limit())
+        {
             return Err(site.diagnostic(sources, "generic function specialization limit exceeded"));
         }
         let key = (decl.index, types);
@@ -201,7 +206,15 @@ pub(super) fn lower_functions<'ast>(
                 .type_parameters
                 .iter()
                 .zip(&type_arguments)
-                .map(|(p, t)| (p.text.as_str(), TypeBinding::Parameter(t.clone()))),
+                .map(|(p, t)| {
+                    (
+                        p.name.text.as_str(),
+                        match t {
+                            GenericArgument::Type(t) => TypeBinding::Parameter(t.clone()),
+                            GenericArgument::Integer(n) => TypeBinding::Integer(*n),
+                        },
+                    )
+                }),
         );
         let context = Lowering {
             captures: None,

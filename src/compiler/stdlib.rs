@@ -48,6 +48,10 @@ const MODULES: &[Module] = &[
     module!("core/ordering.rusk", "ordering_rank", "compare_values"),
     module!("collections/value-array.rusk"),
     module!("collections/potential-union-find.rusk"),
+    module!(
+        "data_structures/potentialized-unionfind.rusk",
+        "__potential_find__"
+    ),
     module!("data_structures/unionfind.rusk"),
     Module {
         opaque: &["Compress"],
@@ -105,11 +109,15 @@ const MODULES: &[Module] = &[
         "selection_set"
     ),
     module!("math/numeric.rusk"),
-    module!(
-        "math/modular-arithmetic.rusk",
-        "modular_add",
-        "modular_multiply"
-    ),
+    Module {
+        opaque: &["ModInt"],
+        ..module!(
+            "math/modular-arithmetic.rusk",
+            "modular_add",
+            "modular_multiply"
+        )
+    },
+    module!("math/combinatorics.rusk"),
     module!(
         "graph/graph.rusk",
         "graph_add_edge",

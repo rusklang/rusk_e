@@ -1,0 +1,25 @@
+// verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/2971
+
+fn consistent<M: Int>(n: Int, rules: Vec<(Int, Int, Int)>) -> Bool {
+    type Mint = ModInt<M>;
+    let uf = PotentializedUnionFind(
+        n,
+        ModInt::<M>(1),
+        (a: Mint, b: Mint) => a * b,
+        (a: Mint) => a.inv()
+    );
+    for (from, to, count) in rules {
+        let ratio = ModInt::<M>(count);
+        if ratio.value() != 0 && uf.constrain(from - 1, to - 1, ratio) == PotentialMerge::Contradiction {
+            return false;
+        }
+    }
+    return true;
+}
+
+in n, m: Int;
+in rules(m): Vec<(Int, Int, Int)>;
+// shogo-library の検証と同じ3つの素数で積の一致を調べる。
+wt consistent::<998244353>(n, rules) && consistent::<1000000007>(n, rules) && consistent::<
+    1000000009
+>(n, rules);

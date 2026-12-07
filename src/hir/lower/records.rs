@@ -1,4 +1,5 @@
 use super::{Lowering, error, lower_expected};
+use crate::hir::types::GenericArgument;
 use crate::{
     hir::{LocalId, Type, Value},
     syntax::ast,
@@ -10,7 +11,7 @@ pub(super) type Records = RefCell<Vec<RecordFields>>;
 
 pub(super) fn record_type(
     name: &ast::Lexeme,
-    arguments: &[Type],
+    arguments: &[GenericArgument],
     context: &Lowering<'_, '_>,
 ) -> Result<Option<Type>, String> {
     use super::generics::TypeBinding;
@@ -18,7 +19,21 @@ pub(super) fn record_type(
         return Ok(None);
     };
     match binding {
-        TypeBinding::RecordTemplate(definition) if definition.arity == arguments.len() => {
+        TypeBinding::RecordTemplate(definition)
+            if definition.integer_parameters.len() == arguments.len() =>
+        {
+            if !definition
+                .integer_parameters
+                .iter()
+                .zip(arguments)
+                .all(|(integer, arg)| *integer == matches!(arg, GenericArgument::Integer(_)))
+            {
+                return Err(error(
+                    context.sources,
+                    name,
+                    "record generic argument kind mismatch",
+                ));
+            }
             Ok(Some(Type::Record {
                 definition: definition.clone(),
                 arguments: arguments.into(),
@@ -29,7 +44,8 @@ pub(super) fn record_type(
             name,
             format!(
                 "type '{}' expects {} type arguments",
-                name.text, definition.arity
+                name.text,
+                definition.integer_parameters.len()
             ),
         )),
         _ if matches!(binding.ty(), Some(Type::Record { .. })) && arguments.is_empty() => {
@@ -111,7 +127,7 @@ pub(super) fn construct(
 ) -> Result<Value, String> {
     let arguments = type_arguments
         .iter()
-        .map(|t| super::generics::resolve_type(t, context.types, context.sources))
+        .map(|t| super::generics::resolve_argument(t, context.types, context.sources))
         .collect::<Result<Vec<_>, _>>()?;
     let Some(ty) = record_type(name, &arguments, context)? else {
         return Err(error(

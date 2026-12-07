@@ -1,0 +1,6 @@
+in scenario: Int;
+if scenario == 0 { wt ModInt::<0>(1); }
+if scenario == 1 { wt ModInt::<12>(6).inv(); }
+if scenario == 2 { wt Combinations::<8>(5).choose(5, 2); }
+if scenario == 3 { wt Combinations::<7>(5).choose(6, 2); }
+if scenario == 4 { wt ModInt::<7>(2).pow(-1); }

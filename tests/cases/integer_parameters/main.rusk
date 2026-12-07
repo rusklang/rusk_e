@@ -1,0 +1,12 @@
+struct Tagged<T, N: Int> { item: T; }
+fn tag<T, N: Int>(x: Tagged<T, N>) -> Int { return N; }
+fn relay<N: Int, T>(value: T) -> Tagged<T, N> {
+    type Result = Tagged<T, N>;
+    let result: Result = Tagged::<T, N> {item: value};
+    return result;
+}
+fn offset<N: Int>() -> Int { return N; }
+type Seven = Tagged<Vec<Int>, 7>;
+let pair: Seven = relay::<7, Vec<Int>>([1,2]);
+wt pair.item, tag(pair), tag(relay::<11, Str>("abc"));
+wt offset::<0>(), offset::<9223372036854775807>();

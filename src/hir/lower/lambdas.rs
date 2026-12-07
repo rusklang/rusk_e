@@ -96,7 +96,7 @@ pub(super) fn lower(
             id,
             name: format!("lambda@{}:{}", position.line, position.column),
             position,
-            arity: 0,
+            integer_parameters: Vec::new(),
             opaque: true,
         }),
         arguments: Rc::new([]),

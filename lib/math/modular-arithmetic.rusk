@@ -27,3 +27,64 @@ fn pow_mod(base: Int, exponent: Int, modulus: Int) -> Int {
     }
     return result;
 }
+
+//! ModInt<M> は 0 以上 M 未満の代表値を保持します。
+struct ModInt<M: Int> { residue: Int; }
+type ModInt998244353 = ModInt<998244353>;
+type ModInt1000000007 = ModInt<1000000007>;
+
+fn ModInt<M: Int>(value: Int) -> ModInt<M> {
+    __require__(M > 1, "ModInt modulus must be greater than one");
+    return ModInt::<M> {residue: value % M};
+}
+fn ModInt<M: Int>() -> ModInt<M> { return ModInt::<M>(0); }
+fn value<M: Int>(x: ModInt<M>) -> Int { return x.residue; }
+fn __unwrap__<M: Int>(x: ModInt<M>) -> Int { return x.residue; }
+fn __write__<M: Int>(x: ModInt<M>) { __write__(x.residue); }
+fn __add__<M: Int>(a: ModInt<M>, b: ModInt<M>) -> ModInt<M> {
+    return ModInt::<M> {residue: modular_add(a.residue, b.residue, M)};
+}
+fn __sub__<M: Int>(a: ModInt<M>, b: ModInt<M>) -> ModInt<M> {
+    return ModInt::<M>(a.residue - b.residue);
+}
+fn __mul__<M: Int>(a: ModInt<M>, b: ModInt<M>) -> ModInt<M> {
+    return ModInt::<M> {residue: modular_multiply(a.residue, b.residue, M)};
+}
+fn __neg__<M: Int>(x: ModInt<M>) -> ModInt<M> { return ModInt::<M>(-x.residue); }
+fn __eq__<M: Int>(a: ModInt<M>, b: ModInt<M>) -> Bool { return a.residue == b.residue; }
+fn __ne__<M: Int>(a: ModInt<M>, b: ModInt<M>) -> Bool { return a.residue != b.residue; }
+fn pow<M: Int>(x: ModInt<M>, exponent: Int) -> ModInt<M> {
+    return ModInt::<M> {residue: pow_mod(x.residue, exponent, M)};
+}
+fn __pow__<M: Int>(x: ModInt<M>, exponent: Int) -> ModInt<M> { return x.pow(exponent); }
+fn inv<M: Int>(x: ModInt<M>) -> ModInt<M> {
+    // Bézout coefficients of x alternate in sign and never exceed M in magnitude.
+    let a = M;
+    let b = x.residue;
+    let previous = 0;
+    let current = 1;
+    while b != 0 {
+        let quotient = a / b;
+        let next = previous - quotient * current;
+        let remainder = a % b;
+        a = b;
+        b = remainder;
+        previous = current;
+        current = next;
+    }
+    assert(a == 1);
+    return ModInt::<M>(previous);
+}
+fn __div__<M: Int>(a: ModInt<M>, b: ModInt<M>) -> ModInt<M> { return a * b.inv(); }
+fn ModInt998244353() -> ModInt998244353 { return ModInt::<998244353>(); }
+fn ModInt998244353(value: Int) -> ModInt998244353 { return ModInt::<998244353>(value); }
+fn ModInt1000000007() -> ModInt1000000007 { return ModInt::<1000000007>(); }
+fn ModInt1000000007(value: Int) -> ModInt1000000007 { return ModInt::<1000000007>(value); }
+fn __add__<M: Int>(a: ModInt<M>, b: Int) -> ModInt<M> { return a + ModInt::<M>(b); }
+fn __add__<M: Int>(a: Int, b: ModInt<M>) -> ModInt<M> { return ModInt::<M>(a) + b; }
+fn __sub__<M: Int>(a: ModInt<M>, b: Int) -> ModInt<M> { return a - ModInt::<M>(b); }
+fn __sub__<M: Int>(a: Int, b: ModInt<M>) -> ModInt<M> { return ModInt::<M>(a) - b; }
+fn __mul__<M: Int>(a: ModInt<M>, b: Int) -> ModInt<M> { return a * ModInt::<M>(b); }
+fn __mul__<M: Int>(a: Int, b: ModInt<M>) -> ModInt<M> { return ModInt::<M>(a) * b; }
+fn __div__<M: Int>(a: ModInt<M>, b: Int) -> ModInt<M> { return a / ModInt::<M>(b); }
+fn __div__<M: Int>(a: Int, b: ModInt<M>) -> ModInt<M> { return ModInt::<M>(a) / b; }

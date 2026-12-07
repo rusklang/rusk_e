@@ -1,4 +1,5 @@
 use super::error;
+use crate::hir::types::GenericArgument;
 use crate::{
     hir::{Type, Value, types::RecordType},
     source::SourceFiles,
@@ -16,20 +17,21 @@ pub(super) enum TypeBinding {
     Declared(Type),
     RecordTemplate(Rc<RecordType>),
     Parameter(Type),
+    Integer(i64),
 }
 
 impl TypeBinding {
     pub(super) fn ty(&self) -> Option<&Type> {
         match self {
             Self::Declared(ty) | Self::Parameter(ty) => Some(ty),
-            Self::RecordTemplate(_) => None,
+            Self::RecordTemplate(_) | Self::Integer(_) => None,
         }
     }
 
     pub(super) fn parameter(&self) -> Option<&Type> {
         match self {
             Self::Parameter(ty) => Some(ty),
-            Self::Declared(_) | Self::RecordTemplate(_) => None,
+            Self::Declared(_) | Self::RecordTemplate(_) | Self::Integer(_) => None,
         }
     }
 }
@@ -51,6 +53,82 @@ pub(super) fn resolve_type(
 ) -> Result<Type, String> {
     let pattern = Pattern::parse(ty, &[], bindings, sources)?;
     Ok(pattern.substitute(&[]).expect("fully bound type"))
+}
+
+pub(super) fn resolve_argument(
+    arg: &ast::TypeName,
+    bindings: &TypeBindings<'_>,
+    sources: &SourceFiles,
+) -> Result<GenericArgument, String> {
+    if let Some(n) = constant(arg, bindings, sources)? {
+        return Ok(GenericArgument::Integer(n));
+    }
+    resolve_type(arg, bindings, sources).map(GenericArgument::Type)
+}
+
+fn constant(
+    arg: &ast::TypeName,
+    bindings: &TypeBindings<'_>,
+    sources: &SourceFiles,
+) -> Result<Option<i64>, String> {
+    if !arg.arguments.is_empty() {
+        return Ok(None);
+    }
+    if let Some(TypeBinding::Integer(n)) = bindings.get(arg.name.text.as_str()) {
+        return Ok(Some(*n));
+    }
+    if arg
+        .name
+        .text
+        .starts_with(|c: char| c.is_ascii_digit() || c == '-')
+    {
+        return arg
+            .name
+            .text
+            .parse()
+            .map(Some)
+            .map_err(|_| error(sources, &arg.name, "integer argument is out of range"));
+    }
+    Ok(None)
+}
+
+pub(super) fn validate_parameter(
+    param: &ast::GenericParameter,
+    sources: &SourceFiles,
+) -> Result<(), String> {
+    if let Some(kind) = &param.kind
+        && kind.text != "Int"
+    {
+        return Err(error(sources, kind, "constant parameter requires Int"));
+    }
+    Ok(())
+}
+
+#[derive(Clone)]
+pub(in crate::hir) enum ArgumentPattern {
+    Type(Pattern),
+    Integer(i64),
+    Parameter(usize),
+}
+
+impl ArgumentPattern {
+    fn substitute(&self, bindings: &[Option<GenericArgument>]) -> Option<GenericArgument> {
+        match self {
+            Self::Type(p) => p.substitute(bindings).map(GenericArgument::Type),
+            Self::Integer(n) => Some(GenericArgument::Integer(*n)),
+            Self::Parameter(i) => bindings[*i].clone(),
+        }
+    }
+    fn infer(&self, value: &GenericArgument, bindings: &mut [Option<GenericArgument>]) -> bool {
+        match (self, value) {
+            (Self::Type(p), GenericArgument::Type(t)) => p.infer(t.clone(), bindings),
+            (Self::Integer(n), GenericArgument::Integer(m)) => n == m,
+            (Self::Parameter(i), GenericArgument::Integer(_)) => {
+                bindings[*i].get_or_insert_with(|| value.clone()) == value
+            }
+            _ => false,
+        }
+    }
 }
 
 fn require_tuple(ty: &ast::TypeName, sources: &SourceFiles) -> Result<(), String> {
@@ -122,7 +200,7 @@ pub(in crate::hir) enum Pattern {
     },
     Aggregate {
         record: Option<Rc<RecordType>>,
-        fields: Vec<Pattern>,
+        fields: Vec<ArgumentPattern>,
         layers: Vec<Layer>,
     },
 }
@@ -130,7 +208,7 @@ pub(in crate::hir) enum Pattern {
 impl Pattern {
     pub(super) fn parse(
         mut ty: &ast::TypeName,
-        params: &[ast::Lexeme],
+        params: &[ast::GenericParameter],
         aliases: &TypeBindings<'_>,
         sources: &SourceFiles,
     ) -> Result<Self, String> {
@@ -141,7 +219,14 @@ impl Pattern {
             layers.push(unary_layer(ty, sources)?);
             ty = inner;
         }
-        if let Some(index) = params.iter().position(|p| p.text == ty.name.text) {
+        if let Some(index) = params.iter().position(|p| p.name.text == ty.name.text) {
+            if params[index].kind.is_some() {
+                return Err(error(
+                    sources,
+                    &ty.name,
+                    "expected a type, found an integer parameter",
+                ));
+            }
             if !ty.arguments.is_empty() {
                 return Err(error(
                     sources,
@@ -156,11 +241,15 @@ impl Pattern {
             _ => None,
         };
         if let Some(def) = &record {
-            if ty.arguments.len() != def.arity {
+            if ty.arguments.len() != def.integer_parameters.len() {
                 return Err(error(
                     sources,
                     &ty.name,
-                    format!("type '{}' expects {} type arguments", def.name, def.arity),
+                    format!(
+                        "type '{}' expects {} type arguments",
+                        def.name,
+                        def.integer_parameters.len()
+                    ),
                 ));
             }
         } else if ty.name.text == "Tuple" {
@@ -176,7 +265,24 @@ impl Pattern {
             let fields = ty
                 .arguments
                 .iter()
-                .map(|t| Self::parse(t, params, aliases, sources))
+                .enumerate()
+                .map(|(index, t)| {
+                    if record.as_ref().is_some_and(|r| r.integer_parameters[index]) {
+                        if let Some(i) = params.iter().position(|p| p.name.text == t.name.text) {
+                            if params[i].kind.is_some() && t.arguments.is_empty() {
+                                return Ok(ArgumentPattern::Parameter(i));
+                            }
+                        } else if let Some(n) = constant(t, aliases, sources)? {
+                            return Ok(ArgumentPattern::Integer(n));
+                        }
+                        return Err(error(
+                            sources,
+                            &t.name,
+                            "expected an integer constant argument",
+                        ));
+                    }
+                    Self::parse(t, params, aliases, sources).map(ArgumentPattern::Type)
+                })
                 .collect::<Result<Vec<_>, _>>()?;
             let aggregate = Self::Aggregate {
                 record,
@@ -204,7 +310,7 @@ impl Pattern {
         ))
     }
 
-    pub(in crate::hir) fn substitute(&self, types: &[Option<Type>]) -> Option<Type> {
+    pub(in crate::hir) fn substitute(&self, types: &[Option<GenericArgument>]) -> Option<Type> {
         match self {
             Self::Concrete(ty) => Some(ty.clone()),
             Self::Aggregate {
@@ -221,7 +327,9 @@ impl Pattern {
                         definition: definition.clone(),
                         arguments: items.into(),
                     },
-                    None => Type::Tuple(items.into()),
+                    None => {
+                        Type::Tuple(items.into_iter().map(|a| a.ty().unwrap().clone()).collect())
+                    }
                 };
                 Some(layers.iter().rev().fold(base, |t, l| l.wrap(t)))
             }
@@ -229,12 +337,12 @@ impl Pattern {
                 layers
                     .iter()
                     .rev()
-                    .fold(types[*index].clone()?, |t, l| l.wrap(t)),
+                    .fold(types[*index].as_ref()?.ty()?.clone(), |t, l| l.wrap(t)),
             ),
         }
     }
 
-    fn infer(&self, mut actual: Type, types: &mut [Option<Type>]) -> bool {
+    fn infer(&self, mut actual: Type, types: &mut [Option<GenericArgument>]) -> bool {
         let layers = match self {
             Self::Concrete(_) => return true,
             Self::Aggregate { layers, .. } | Self::Parameter { layers, .. } => layers,
@@ -247,11 +355,12 @@ impl Pattern {
         }
         match self {
             Self::Parameter { index, .. } => {
-                types[*index].get_or_insert_with(|| actual.clone()) == &actual
+                let argument = GenericArgument::Type(actual);
+                types[*index].get_or_insert_with(|| argument.clone()) == &argument
             }
             Self::Aggregate { record, fields, .. } => {
                 let items = match (record, actual) {
-                    (None, Type::Tuple(items)) => items,
+                    (None, Type::Tuple(items)) => return fields.len() == items.len() && fields.iter().zip(items.iter()).all(|(p,t)| matches!(p, ArgumentPattern::Type(p) if p.infer(t.clone(), types))),
                     (
                         Some(expected),
                         Type::Record {
@@ -265,7 +374,7 @@ impl Pattern {
                     && fields
                         .iter()
                         .zip(items.iter())
-                        .all(|(p, t)| p.infer(t.clone(), types))
+                        .all(|(p, t)| p.infer(t, types))
             }
             Self::Concrete(_) => unreachable!(),
         }
@@ -312,11 +421,12 @@ impl<'ast> Declaration<'ast> {
     ) -> Result<Self, String> {
         let mut names = HashSet::new();
         for param in &function.type_parameters {
-            if !names.insert(&param.text) {
+            validate_parameter(param, sources)?;
+            if !names.insert(&param.name.text) {
                 return Err(error(
                     sources,
-                    param,
-                    format!("duplicate type parameter '{}'", param.text),
+                    &param.name,
+                    format!("duplicate type parameter '{}'", param.name.text),
                 ));
             }
         }
@@ -365,11 +475,18 @@ impl<'ast> Declaration<'ast> {
         self.function.type_parameters.is_empty()
     }
 
-    fn initial_types(&self, explicit: &[Type]) -> Option<Vec<Option<Type>>> {
+    fn initial_types(&self, explicit: &[GenericArgument]) -> Option<Vec<Option<GenericArgument>>> {
         let count = self.function.type_parameters.len();
         if explicit.is_empty() {
             Some(vec![None; count])
-        } else if explicit.len() == count {
+        } else if explicit.len() == count
+            && self
+                .function
+                .type_parameters
+                .iter()
+                .zip(explicit)
+                .all(|(p, a)| p.kind.is_some() == matches!(a, GenericArgument::Integer(_)))
+        {
             Some(explicit.iter().cloned().map(Some).collect())
         } else {
             None
@@ -379,7 +496,7 @@ impl<'ast> Declaration<'ast> {
     pub(super) fn argument_hints(
         &self,
         known: &[Option<Type>],
-        explicit: &[Type],
+        explicit: &[GenericArgument],
         expected: Option<Type>,
     ) -> Option<Vec<Option<Type>>> {
         if self.parameters.len() != known.len() {
@@ -421,9 +538,9 @@ impl<'ast> Declaration<'ast> {
     pub(super) fn infer(
         &self,
         values: &[ArgumentType],
-        explicit: &[Type],
+        explicit: &[GenericArgument],
         expected: Option<Type>,
-    ) -> Option<Vec<Type>> {
+    ) -> Option<Vec<GenericArgument>> {
         if values.len() != self.parameters.len() {
             return None;
         }
@@ -451,7 +568,9 @@ impl<'ast> Declaration<'ast> {
         }
         for (ty, depth) in types.iter_mut().zip(depths) {
             if let Some(depth) = depth {
-                *ty = Some((0..depth).fold(Type::Int, |t, _| Type::vector_of(t)));
+                *ty = Some(GenericArgument::Type(
+                    (0..depth).fold(Type::Int, |t, _| Type::vector_of(t)),
+                ));
             }
         }
         for ((pattern, _), value) in self.parameters.iter().zip(values) {

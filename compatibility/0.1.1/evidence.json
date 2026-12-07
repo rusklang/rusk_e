@@ -1265,62 +1265,66 @@
       ]
     },
     "api-stdlib-40ab7587e4ffafe8": {
-      "status": "equivalent",
-      "note": "3つの結果を同じ名前の列挙型で区別し、制約を追加したときの結果を旧版と照合。",
+      "status": "migration",
+      "note": "群の型、積、逆元をパラメータとする構造体を移植。経路圧縮を伴う操作は ref 引数。整数・可換でない置換の合成・3種類の法での剰余積を検証。",
       "tests": [
-        "tests/cases/potential_union_find/main.rusk",
-        "examples/atcoder/abc/abc280/abc280_f.rusk"
+        "tests/cases/group_potentials/main.rusk",
+        "verification/aoj/2971.test.rusk",
+        "tests/cases/potential_union_find/main.rusk"
       ]
     },
     "api-stdlib-45a3ee73df8dee29": {
-      "status": "equivalent",
-      "note": "3つの結果を同じ名前の列挙型で区別し、制約を追加したときの結果を旧版と照合。",
+      "status": "migration",
+      "note": "群の型、積、逆元をパラメータとする構造体を移植。経路圧縮を伴う操作は ref 引数。整数・可換でない置換の合成・3種類の法での剰余積を検証。",
       "tests": [
-        "tests/cases/potential_union_find/main.rusk",
-        "examples/atcoder/abc/abc280/abc280_f.rusk"
+        "tests/cases/group_potentials/main.rusk",
+        "verification/aoj/2971.test.rusk",
+        "tests/cases/potential_union_find/main.rusk"
       ]
     },
     "api-stdlib-530998bb3152d58b": {
-      "status": "equivalent",
-      "note": "3つの結果を同じ名前の列挙型で区別し、制約を追加したときの結果を旧版と照合。",
+      "status": "migration",
+      "note": "群の型、積、逆元をパラメータとする構造体を移植。経路圧縮を伴う操作は ref 引数。整数・可換でない置換の合成・3種類の法での剰余積を検証。",
       "tests": [
-        "tests/cases/potential_union_find/main.rusk",
-        "examples/atcoder/abc/abc280/abc280_f.rusk"
+        "tests/cases/group_potentials/main.rusk",
+        "verification/aoj/2971.test.rusk",
+        "tests/cases/potential_union_find/main.rusk"
       ]
     },
     "api-stdlib-a431f71b1d8828ce": {
-      "status": "partial",
-      "note": "整数の加法群で経路圧縮・相対差・矛盾検出を実装。汎用の群演算引数と PotentializedUnionFind 型は未移植。",
+      "status": "migration",
+      "note": "群の型、積、逆元をパラメータとする構造体を移植。経路圧縮を伴う操作は ref 引数。整数・可換でない置換の合成・3種類の法での剰余積を検証。",
       "tests": [
-        "tests/cases/potential_union_find/main.rusk",
-        "examples/atcoder/abc/abc280/abc280_f.rusk",
-        "verification/aoj/dsl_1_b.test.rusk"
+        "tests/cases/group_potentials/main.rusk",
+        "verification/aoj/2971.test.rusk",
+        "tests/cases/potential_union_find/main.rusk"
       ]
     },
     "api-stdlib-a442195141749806": {
-      "status": "equivalent",
-      "note": "3つの結果を同じ名前の列挙型で区別し、制約を追加したときの結果を旧版と照合。",
+      "status": "migration",
+      "note": "群の型、積、逆元をパラメータとする構造体を移植。経路圧縮を伴う操作は ref 引数。整数・可換でない置換の合成・3種類の法での剰余積を検証。",
       "tests": [
-        "tests/cases/potential_union_find/main.rusk",
-        "examples/atcoder/abc/abc280/abc280_f.rusk"
+        "tests/cases/group_potentials/main.rusk",
+        "verification/aoj/2971.test.rusk",
+        "tests/cases/potential_union_find/main.rusk"
       ]
     },
     "api-stdlib-bd96052a44a2399a": {
-      "status": "partial",
-      "note": "整数の加法群で経路圧縮・相対差・矛盾検出を実装。汎用の群演算引数と PotentializedUnionFind 型は未移植。",
+      "status": "migration",
+      "note": "群の型、積、逆元をパラメータとする構造体を移植。経路圧縮を伴う操作は ref 引数。整数・可換でない置換の合成・3種類の法での剰余積を検証。",
       "tests": [
-        "tests/cases/potential_union_find/main.rusk",
-        "examples/atcoder/abc/abc280/abc280_f.rusk",
-        "verification/aoj/dsl_1_b.test.rusk"
+        "tests/cases/group_potentials/main.rusk",
+        "verification/aoj/2971.test.rusk",
+        "tests/cases/potential_union_find/main.rusk"
       ]
     },
     "api-stdlib-f55cc521f508eb93": {
-      "status": "partial",
-      "note": "整数の加法群で経路圧縮・相対差・矛盾検出を実装。汎用の群演算引数と PotentializedUnionFind 型は未移植。",
+      "status": "migration",
+      "note": "群の型、積、逆元をパラメータとする構造体を移植。経路圧縮を伴う操作は ref 引数。整数・可換でない置換の合成・3種類の法での剰余積を検証。",
       "tests": [
-        "tests/cases/potential_union_find/main.rusk",
-        "examples/atcoder/abc/abc280/abc280_f.rusk",
-        "verification/aoj/dsl_1_b.test.rusk"
+        "tests/cases/group_potentials/main.rusk",
+        "verification/aoj/2971.test.rusk",
+        "tests/cases/potential_union_find/main.rusk"
       ]
     },
     "api-stdlib-2461feab6e04bdf5": {
@@ -4066,6 +4070,459 @@
         "verification/aoj/itp2_7_d.test.rusk",
         "verification/aoj/0029.test.rusk"
       ]
+    },
+    "api-stdlib-04181ae89087f69d": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-0aad80c97d03dfed": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-0e3e88aff9d05e37": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-1088536204321535": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-12fdf2f80d5b4e0f": {
+      "status": "migration",
+      "note": "群の型、積、逆元をパラメータとする構造体を移植。経路圧縮を伴う操作は ref 引数。整数・可換でない置換の合成・3種類の法での剰余積を検証。",
+      "tests": [
+        "tests/cases/group_potentials/main.rusk",
+        "verification/aoj/2971.test.rusk",
+        "tests/cases/potential_union_find/main.rusk"
+      ]
+    },
+    "api-stdlib-153f55bf8001ccf8": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-1b014f11165722c8": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-1b7e78f07bb2bf7b": {
+      "status": "migration",
+      "note": "群の型、積、逆元をパラメータとする構造体を移植。経路圧縮を伴う操作は ref 引数。整数・可換でない置換の合成・3種類の法での剰余積を検証。",
+      "tests": [
+        "tests/cases/group_potentials/main.rusk",
+        "verification/aoj/2971.test.rusk",
+        "tests/cases/potential_union_find/main.rusk"
+      ]
+    },
+    "api-stdlib-2d5a00133e6f25a9": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-30f2646d2948f06e": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-3c18bbf74b093f29": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-41f98108acc0ba0d": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-48308f0769ec6dbd": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-48f5dae7f0e0d952": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-4d89f9c9099ca181": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-579d21285f22b54d": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-5a68e330a420c1b0": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-6520c849466b4d3f": {
+      "status": "migration",
+      "note": "階乗・逆階乗を ModInt<P> の配列として前計算。素数の要求、範囲外の k、n の上限、取得後の値の独立性を検証。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "examples/atcoder/abc/abc145/abc145_d.rusk"
+      ]
+    },
+    "api-stdlib-657f1056618d72a2": {
+      "status": "migration",
+      "note": "階乗・逆階乗を ModInt<P> の配列として前計算。素数の要求、範囲外の k、n の上限、取得後の値の独立性を検証。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "examples/atcoder/abc/abc145/abc145_d.rusk"
+      ]
+    },
+    "api-stdlib-6ce442b972532e46": {
+      "status": "migration",
+      "note": "群の型、積、逆元をパラメータとする構造体を移植。経路圧縮を伴う操作は ref 引数。整数・可換でない置換の合成・3種類の法での剰余積を検証。",
+      "tests": [
+        "tests/cases/group_potentials/main.rusk",
+        "verification/aoj/2971.test.rusk",
+        "tests/cases/potential_union_find/main.rusk"
+      ]
+    },
+    "api-stdlib-6de266d7be44dc46": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-71485b2c44db4c19": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-7c33cd72690db7d4": {
+      "status": "migration",
+      "note": "群の型、積、逆元をパラメータとする構造体を移植。経路圧縮を伴う操作は ref 引数。整数・可換でない置換の合成・3種類の法での剰余積を検証。",
+      "tests": [
+        "tests/cases/group_potentials/main.rusk",
+        "verification/aoj/2971.test.rusk",
+        "tests/cases/potential_union_find/main.rusk"
+      ]
+    },
+    "api-stdlib-82c8c239aaa14a48": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-8359fc47166fb2d5": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-8aa18cd27def3ea5": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-92f801992ea7c9a0": {
+      "status": "migration",
+      "note": "階乗・逆階乗を ModInt<P> の配列として前計算。素数の要求、範囲外の k、n の上限、取得後の値の独立性を検証。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "examples/atcoder/abc/abc145/abc145_d.rusk"
+      ]
+    },
+    "api-stdlib-95dd8a5f35d2263e": {
+      "status": "migration",
+      "note": "群の型、積、逆元をパラメータとする構造体を移植。経路圧縮を伴う操作は ref 引数。整数・可換でない置換の合成・3種類の法での剰余積を検証。",
+      "tests": [
+        "tests/cases/group_potentials/main.rusk",
+        "verification/aoj/2971.test.rusk",
+        "tests/cases/potential_union_find/main.rusk"
+      ]
+    },
+    "api-stdlib-9a4c230ae39fc5bd": {
+      "status": "migration",
+      "note": "群の型、積、逆元をパラメータとする構造体を移植。経路圧縮を伴う操作は ref 引数。整数・可換でない置換の合成・3種類の法での剰余積を検証。",
+      "tests": [
+        "tests/cases/group_potentials/main.rusk",
+        "verification/aoj/2971.test.rusk",
+        "tests/cases/potential_union_find/main.rusk"
+      ]
+    },
+    "api-stdlib-a24449013e270737": {
+      "status": "migration",
+      "note": "群の型、積、逆元をパラメータとする構造体を移植。経路圧縮を伴う操作は ref 引数。整数・可換でない置換の合成・3種類の法での剰余積を検証。",
+      "tests": [
+        "tests/cases/group_potentials/main.rusk",
+        "verification/aoj/2971.test.rusk",
+        "tests/cases/potential_union_find/main.rusk"
+      ]
+    },
+    "api-stdlib-a9a75f8eabef1968": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-abef61c3d870bcfa": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-ad6609f37640bcac": {
+      "status": "migration",
+      "note": "階乗・逆階乗を ModInt<P> の配列として前計算。素数の要求、範囲外の k、n の上限、取得後の値の独立性を検証。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "examples/atcoder/abc/abc145/abc145_d.rusk"
+      ]
+    },
+    "api-stdlib-b53abf1ce3cd2b6c": {
+      "status": "migration",
+      "note": "群の型、積、逆元をパラメータとする構造体を移植。経路圧縮を伴う操作は ref 引数。整数・可換でない置換の合成・3種類の法での剰余積を検証。",
+      "tests": [
+        "tests/cases/group_potentials/main.rusk",
+        "verification/aoj/2971.test.rusk",
+        "tests/cases/potential_union_find/main.rusk"
+      ]
+    },
+    "api-stdlib-b986ec33ec558da4": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-d4a9eabe30f8f741": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-d8c2fea13ffc5f07": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-db4f8105c18cb9b0": {
+      "status": "migration",
+      "note": "階乗・逆階乗を ModInt<P> の配列として前計算。素数の要求、範囲外の k、n の上限、取得後の値の独立性を検証。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "examples/atcoder/abc/abc145/abc145_d.rusk"
+      ]
+    },
+    "api-stdlib-df739336eaee1166": {
+      "status": "migration",
+      "note": "群の型、積、逆元をパラメータとする構造体を移植。経路圧縮を伴う操作は ref 引数。整数・可換でない置換の合成・3種類の法での剰余積を検証。",
+      "tests": [
+        "tests/cases/group_potentials/main.rusk",
+        "verification/aoj/2971.test.rusk",
+        "tests/cases/potential_union_find/main.rusk"
+      ]
+    },
+    "api-stdlib-e0866a1b369f0548": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-e156abd479bc8ae0": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-e31746ed0bf8e999": {
+      "status": "migration",
+      "note": "群の型、積、逆元をパラメータとする構造体を移植。経路圧縮を伴う操作は ref 引数。整数・可換でない置換の合成・3種類の法での剰余積を検証。",
+      "tests": [
+        "tests/cases/group_potentials/main.rusk",
+        "verification/aoj/2971.test.rusk",
+        "tests/cases/potential_union_find/main.rusk"
+      ]
+    },
+    "api-stdlib-e598a423d2d942fd": {
+      "status": "migration",
+      "note": "群の型、積、逆元をパラメータとする構造体を移植。経路圧縮を伴う操作は ref 引数。整数・可換でない置換の合成・3種類の法での剰余積を検証。",
+      "tests": [
+        "tests/cases/group_potentials/main.rusk",
+        "verification/aoj/2971.test.rusk",
+        "tests/cases/potential_union_find/main.rusk"
+      ]
+    },
+    "api-stdlib-ede77363ab995b8d": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-f25cb0cc5a4ada7a": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-fbb453bcc62779ca": {
+      "status": "migration",
+      "note": "Int の定数パラメータで法を区別。加減乗除、累乗、逆元、Int との演算、代表値、両定義済みの法を検証。0.2 の取り出しと代入は値コピー。構築・逆元の失敗は標準関数内の位置を示す。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_operations/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-ffbec9f4dafb632d": {
+      "status": "migration",
+      "note": "階乗・逆階乗を ModInt<P> の配列として前計算。素数の要求、範囲外の k、n の上限、取得後の値の独立性を検証。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/cases/modular_errors/main.rusk",
+        "examples/atcoder/abc/abc145/abc145_d.rusk"
+      ]
     }
   },
   "verification": {
@@ -5863,6 +6320,30 @@
         "examples/atcoder/abc/abc330/abc330_e.rusk",
         "tests/judge_samples.py"
       ]
+    },
+    "verification/aoj/2971.test.rusk": {
+      "status": "migration",
+      "note": "固定版の解答を定数パラメータと同じ標準 API を使って移植。全公式サンプルを LLVM と提出用 C++20 で照合。",
+      "tests": [
+        "verification/aoj/2971.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc132/abc132_d.rusk": {
+      "status": "migration",
+      "note": "固定版の解答を定数パラメータと同じ標準 API を使って移植。全公式サンプルを LLVM と提出用 C++20 で照合。",
+      "tests": [
+        "examples/atcoder/abc/abc132/abc132_d.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc145/abc145_d.rusk": {
+      "status": "migration",
+      "note": "固定版の解答を定数パラメータと同じ標準 API を使って移植。全公式サンプルを LLVM と提出用 C++20 で照合。",
+      "tests": [
+        "examples/atcoder/abc/abc145/abc145_d.rusk",
+        "tests/judge_samples.py"
+      ]
     }
   },
   "operators": {
@@ -6490,11 +6971,12 @@
     },
     "docs/reference/functions.md:65": {
       "status": "partial",
-      "note": "トップレベルで型パラメータ、引数・期待型からの推論、明示型引数とメソッド形式を扱う。ローカル関数の捕捉と関数値のフィールドは未対応。",
+      "note": "トップレベルで型パラメータ、引数・期待型からの推論、明示型引数とメソッド形式を扱う。ローカル関数の捕捉と関数値のフィールドは未対応。 Int の定数パラメータは型パラメータと混在でき、レコードの型と関数の具体化を定数値で区別する。",
       "tests": [
         "tests/cases/generic_functions/main.rusk",
         "tests/cases/generic_ref/main.rusk",
-        "src/compiler.rs"
+        "src/compiler.rs",
+        "tests/cases/integer_parameters/main.rusk"
       ]
     },
     "docs/reference/control-flow.md:87": {
@@ -6813,12 +7295,13 @@
     },
     "docs/reference/records.md:93": {
       "status": "partial",
-      "note": "複数の型引数、明示的な構築、引数・戻り値からの推論、型ごとの具体化と上限を検証。旧版のブロック内関数と型に関連付けた名前探索は未移植。",
+      "note": "複数の型引数、明示的な構築、引数・戻り値からの推論、型ごとの具体化と上限を検証。旧版のブロック内関数と型に関連付けた名前探索は未移植。 Int の定数パラメータは型パラメータと混在でき、レコードの型と関数の具体化を定数値で区別する。",
       "tests": [
         "tests/cases/generic_records/main.rusk",
         "tests/cases/generic_record_tags/main.rusk",
         "tests/cases/generic_record_layouts/main.rusk",
-        "src/compiler.rs"
+        "src/compiler.rs",
+        "tests/cases/integer_parameters/main.rusk"
       ]
     },
     "docs/library/data-structures.md:41": {
@@ -7737,6 +8220,22 @@
       "note": "固定テストプログラムを移植し、旧版・LLVM -O0/-O2・C++20 で検証。",
       "tests": [
         "tests/cases/counter_mex/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/standard_expansion.rs::modint_mixes_with_int_and_combinations_return_detached_values": {
+      "status": "migration",
+      "note": "固定版のテストを移植し両版で実行。ModInt の配列要素を取り出した後の変更は0.2の値コピーに従う。",
+      "tests": [
+        "tests/cases/modint/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/contest_algorithms.rs::potentials_preserve_direction_when_components_swap_and_compress": {
+      "status": "migration",
+      "note": "固定版の加算群と非可換な置換群でのテストを移植。併合方向、経路圧縮、整合・矛盾を両版で照合。",
+      "tests": [
+        "tests/cases/group_potentials/main.rusk",
         "tests/verify.py"
       ]
     }

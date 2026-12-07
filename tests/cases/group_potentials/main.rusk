@@ -1,0 +1,15 @@
+let uf = PotentializedUnionFind(5, 0, (a:Int,b:Int)=>a+b, (x:Int)=>-x);
+wt uf.diff(0,4).is_none(), uf.unite(0,1,4), uf.unite(2,3,1);
+wt uf.constrain(1,2,-2) == PotentialMerge::Merged, uf.size(3), uf.diff(0,3)?!, uf.diff(3,0)?!;
+wt uf.constrain(0,3,3) == PotentialMerge::AlreadyConsistent, uf.constrain(0,3,4) == PotentialMerge::Contradiction;
+wt uf.diff(0,3)?!, uf.same(1,4);
+fn compose(a:Vec<Int>,b:Vec<Int>)->Vec<Int> {
+    return [copy(a[b[0]]),copy(a[b[1]]),copy(a[b[2]])];
+}
+fn inverse(a:Vec<Int>)->Vec<Int> {
+    return inverse_permutation(a);
+}
+let permutations = PotentializedUnionFind(3,[0,1,2],compose,inverse);
+assert(permutations.unite(1,2,[0,2,1]));
+assert(permutations.unite(0,1,[1,0,2]));
+wt permutations.diff(0,2)?!, permutations.diff(2,0)?!;

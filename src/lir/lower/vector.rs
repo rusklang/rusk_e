@@ -394,7 +394,7 @@ impl FunctionLowering<'_> {
         &mut self,
         root: hir::LocalId,
         projections: &[hir::Projection],
-        compound: Option<(hir::IntegerOp, Position)>,
+        compound: Option<hir::IndexUpdate>,
         value: &hir::Value,
     ) {
         let mut path = self.place_path(root, projections);
@@ -403,6 +403,12 @@ impl FunctionLowering<'_> {
             PathStep::Index(i) => self.path_load(&path, i),
             PathStep::Field { index, ty } => self.field_load(path.clone(), index, ty),
         });
+        if let (Some(hir::IndexUpdate::Capture(destination)), Some(previous)) = (compound, left) {
+            self.operations.push(Operation::Assign {
+                destination: LocalId(destination.0),
+                value: previous,
+            });
+        }
         let right = self.value(value);
         let store = |this: &mut Self, result| {
             if value.may_write(root) {
@@ -423,7 +429,7 @@ impl FunctionLowering<'_> {
                 },
             });
         };
-        if let (Some((op, position)), Some(left)) = (compound, left) {
+        if let (Some(hir::IndexUpdate::Builtin(op, position)), Some(left)) = (compound, left) {
             self.update_integer(op, left, right, position, store);
         } else {
             store(self, right);

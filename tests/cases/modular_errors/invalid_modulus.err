@@ -1,0 +1,1 @@
+<stdlib/math/modular-arithmetic.rusk>:37:5: ModInt modulus must be greater than one

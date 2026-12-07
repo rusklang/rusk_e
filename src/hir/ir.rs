@@ -81,6 +81,13 @@ pub(crate) enum Reader {
     Tuple(Vec<(Type, Reader)>),
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum IndexUpdate {
+    Builtin(IntegerOp, Position),
+    // Save the element before evaluating an overloaded operator and its RHS.
+    Capture(LocalId),
+}
+
 pub(crate) enum Statement {
     Match(Match<Vec<Statement>>),
     Assign {
@@ -102,7 +109,7 @@ pub(crate) enum Statement {
     SetIndex {
         vector: LocalId,
         indices: Vec<Projection>,
-        compound: Option<(IntegerOp, Position)>,
+        compound: Option<IndexUpdate>,
         value: Value,
     },
     Write(Vec<OutputValue>, OutputMode),

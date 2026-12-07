@@ -263,6 +263,7 @@ fn lower_block<'ast>(
             } => {
                 let destination = resolve(name, bindings, sources)?;
                 let expected = locals[destination.0].clone();
+                let rhs_expression = value;
                 let mut value = lower_expected(
                     value,
                     bindings,
@@ -273,17 +274,26 @@ fn lower_block<'ast>(
                 value.infer_vector_type(expected.clone());
                 let actual = value.ty(locals);
                 if let Some((op, position)) = compound {
-                    if lower_integer_op(*op).result(expected.clone(), actual, context.ordering)
-                        != Some(expected)
-                    {
-                        return Err(position
-                            .diagnostic(sources, "invalid operand types for compound assignment"));
-                    }
-                    Statement::Update {
-                        destination,
-                        op: lower_integer_op(*op),
-                        position: *position,
-                        value,
+                    let op = lower_integer_op(*op);
+                    if op.result(expected.clone(), actual, context.ordering) == Some(expected) {
+                        Statement::Update {
+                            destination,
+                            op,
+                            position: *position,
+                            value,
+                        }
+                    } else {
+                        let rhs = calls::compound_hook(
+                            (op, *position),
+                            (&ast::Expression::Name(name.clone()), rhs_expression),
+                            (destination, value),
+                            locals,
+                            context,
+                        )?;
+                        Statement::Assign {
+                            destination,
+                            value: rhs,
+                        }
                     }
                 } else {
                     if expected != actual {
@@ -380,6 +390,7 @@ fn lower_block<'ast>(
                     ));
                 }
                 let position_of_value = value.position();
+                let rhs_expression = value;
                 let mut value = lower_expected(
                     value,
                     bindings,
@@ -389,22 +400,35 @@ fn lower_block<'ast>(
                 )?;
                 value.infer_vector_type(element.clone());
                 let actual = value.ty(locals);
-                if let Some((op, position)) = compound {
-                    if lower_integer_op(*op).result(element.clone(), actual, context.ordering)
-                        != Some(element)
+                let update = if let Some((op, position)) = compound {
+                    let op = lower_integer_op(*op);
+                    if op.result(element.clone(), actual, context.ordering) == Some(element.clone())
                     {
-                        return Err(position
-                            .diagnostic(sources, "invalid operand types for compound assignment"));
+                        Some(super::IndexUpdate::Builtin(op, *position))
+                    } else {
+                        let previous = LocalId(locals.len());
+                        locals.push(element);
+                        value = calls::compound_hook(
+                            (op, *position),
+                            (&ast::Expression::Name(name.clone()), rhs_expression),
+                            (previous, value),
+                            locals,
+                            context,
+                        )?;
+                        Some(super::IndexUpdate::Capture(previous))
                     }
-                } else if actual != element {
-                    return Err(
-                        position_of_value.diagnostic(sources, format!("expected {element:?}"))
-                    );
-                }
+                } else {
+                    if actual != element {
+                        return Err(
+                            position_of_value.diagnostic(sources, format!("expected {element:?}"))
+                        );
+                    }
+                    None
+                };
                 Statement::SetIndex {
                     vector,
                     indices: path,
-                    compound: compound.map(|(op, position)| (lower_integer_op(op), position)),
+                    compound: update,
                     value,
                 }
             }
@@ -882,6 +906,12 @@ fn lower_expected(
             *position, option, fallback, bindings, locals, context, expected,
         ),
         ast::Expression::Name(name) => {
+            if !bindings.contains_key(name.text.as_str())
+                && let Some(generics::TypeBinding::Integer(n)) =
+                    context.types.get(name.text.as_str())
+            {
+                return Ok(Value::Int(*n));
+            }
             if !bindings.contains_key(name.text.as_str())
                 && let Some(declaration) = context.signatures.named(name).next()
             {

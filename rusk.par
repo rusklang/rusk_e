@@ -14,7 +14,8 @@ FunctionDeclaration
     : FnKeyword Identifier@name [ TypeParameters ] '(' [ Bindings ] ')'
       [ FunctionResult ] Block@body
     ;
-TypeParameters: '<' Identifier { ',' Identifier } RightAngle;
+TypeParameters: '<' GenericParameter { ',' GenericParameter } RightAngle;
+GenericParameter: Identifier@name [ TypeColon Identifier@kind ];
 TypeArguments: TypeScope TypeOpen TypeName { ListComma TypeName } TypeClose;
 TypeScope: '::' ?= /(?:\s|\/\/[^\r\n]*[\r\n])*</;
 VariantScope: /[:][:]/ ?= /(?:\s|\/\/[^\r\n]*[\r\n])*[A-Za-z_]/;
@@ -26,7 +27,7 @@ Bindings: TypedBinding { ',' TypedBinding };
 TypedBinding: [ RefKeyword ] Identifier@name TypeColon TypeName@ty;
 TypeColon: ':';
 TypeArrow: '->';
-TypeName: NamedType | TupleType;
+TypeName: NamedType | TupleType | IntLiteral | NegativePattern;
 NamedType: Identifier [ TypeOpen TypeList TypeClose ];
 TypeList: TypeName { ListComma TypeName };
 TupleType: '(' TypeName ListComma TypeList ')';

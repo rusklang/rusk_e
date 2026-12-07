@@ -1,0 +1,13 @@
+// D - Knight
+// https://atcoder.jp/contests/abc145/tasks/abc145_d
+in x, y: Int;
+let right = 2 * x - y;
+let up = 2 * y - x;
+if right < 0 || up < 0 || right % 3 != 0 || up % 3 != 0 {
+    wt 0;
+} else {
+    let a = right / 3;
+    let b = up / 3;
+    let ways = Combinations::<1000000007>(a + b);
+    wt ways.choose(a + b, a);
+}

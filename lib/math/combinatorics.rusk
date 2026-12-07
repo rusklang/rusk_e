@@ -1,0 +1,46 @@
+//! 素数を法とする組合せと順列の前計算です。
+
+/// 法Pの階乗と逆階乗の表です。
+struct Combinations<P: Int> {
+    /// 階乗の内部表です。直接変更しないでください。
+    factorials: Vec<ModInt<P>>;
+    /// 逆階乗の内部表です。直接変更しないでください。
+    inverse_factorials: Vec<ModInt<P>>;
+}
+
+/// 素数Pについて、0以上P未満の上限まで表を作ります。
+fn Combinations<P: Int>(limit: Int) -> Combinations<P> {
+    assert(0 <= limit && limit < P && is_prime(P));
+    let factorials = [ModInt::<P>(1); limit + 1];
+    for i in 1 .. (limit + 1) {
+        factorials[i] = factorials[i - 1] * i;
+    }
+    let inverses = [ModInt::<P>(); limit + 1];
+    inverses[limit] = factorials[limit].inv();
+    for offset in 0 .. limit {
+        let i = limit - offset;
+        inverses[i - 1] = inverses[i] * i;
+    }
+    return Combinations::<P> {
+        factorials: factorials,
+        inverse_factorials: inverses
+    };
+}
+
+/// n個からk個を選ぶ通り数です。kが0..nの外なら0です。
+fn choose<P: Int>(table: Combinations<P>, n: Int, k: Int) -> ModInt<P> {
+    assert(0 <= n && n < table.factorials.len());
+    if k < 0 || k > n {
+        return ModInt::<P>();
+    }
+    return table.factorials[n] * table.inverse_factorials[k] * table.inverse_factorials[n - k];
+}
+
+/// n個からk個を選んで並べる通り数です。kが0..nの外なら0です。
+fn permute<P: Int>(table: Combinations<P>, n: Int, k: Int) -> ModInt<P> {
+    assert(0 <= n && n < table.factorials.len());
+    if k < 0 || k > n {
+        return ModInt::<P>();
+    }
+    return table.factorials[n] * table.inverse_factorials[n - k];
+}

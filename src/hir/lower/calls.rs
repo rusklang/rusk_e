@@ -1,3 +1,4 @@
+use crate::hir::types::GenericArgument;
 mod callable;
 use super::functions::Signature;
 use super::generics::ArgumentType;
@@ -48,7 +49,7 @@ pub(super) fn argument_hints(
     arguments: &[ast::Expression],
     bindings: &HashMap<&str, LocalId>,
     locals: &[Type],
-    explicit: &[Type],
+    explicit: &[GenericArgument],
     expected: Option<Type>,
     context: &Lowering<'_, '_>,
 ) -> (Vec<Option<Type>>, Vec<Option<Type>>) {
@@ -75,7 +76,7 @@ fn accepts_hint(
 fn parameter_hints(
     name: &ast::Lexeme,
     known: &[Option<Type>],
-    explicit: &[Type],
+    explicit: &[GenericArgument],
     expected: Option<Type>,
     context: &Lowering<'_, '_>,
     accepts: impl Fn(usize, &Option<Type>) -> bool,
@@ -117,6 +118,32 @@ pub(super) fn operator_hook<const N: usize>(
     let signature = resolve_overload(&name, &types, &[], expected, context)?
         .ok_or_else(|| position.diagnostic(context.sources, missing))?;
     bind_operator(&name, &signature, operands, values, locals, context)
+}
+
+pub(super) fn compound_hook(
+    (op, position): (crate::hir::IntegerOp, crate::source::Position),
+    (lhs, rhs): (&ast::Expression, &ast::Expression),
+    (left, right): (LocalId, Value),
+    locals: &[Type],
+    context: &Lowering<'_, '_>,
+) -> Result<Value, String> {
+    let expected = locals[left.0].clone();
+    let message = "invalid operand types for compound assignment";
+    if !matches!(expected, Type::Record { .. } | Type::Enum(_))
+        && !matches!(right.ty(locals), Type::Record { .. } | Type::Enum(_))
+    {
+        return Err(position.diagnostic(context.sources, message));
+    }
+    let result = operator_hook(
+        (op.hook(), position),
+        [lhs, rhs],
+        [Value::Local(left), right],
+        locals,
+        context,
+        Some(expected.clone()),
+        message.into(),
+    )?;
+    require_type(result, expected, locals, position, context.sources, message)
 }
 
 pub(super) fn bind_operator<const N: usize>(
@@ -219,7 +246,7 @@ pub(super) fn lower_call(
     let explicit = expression
         .type_arguments
         .iter()
-        .map(|ty| super::resolve_type(ty, context.types, sources))
+        .map(|ty| super::generics::resolve_argument(ty, context.types, sources))
         .collect::<Result<Vec<_>, _>>()?;
     if !expression.method
         && let Some(&id) = bindings.get(name.text.as_str())
@@ -247,10 +274,14 @@ pub(super) fn lower_call(
         expected.clone(),
         context,
     );
-    let packed_hint = explicit.first().cloned().or_else(|| match &expected {
-        Some(Type::ValueArray(t)) => Some(t.as_ref().clone()),
-        _ => None,
-    });
+    let packed_hint = explicit
+        .first()
+        .and_then(GenericArgument::ty)
+        .cloned()
+        .or_else(|| match &expected {
+            Some(Type::ValueArray(t)) => Some(t.as_ref().clone()),
+            _ => None,
+        });
     if name.text == "ValueArray" && arguments.len() == 1 && hints[0].is_none() {
         hints[0] = packed_hint.clone().map(Type::vector_of);
     }
@@ -264,6 +295,7 @@ pub(super) fn lower_call(
     let option_constructor = matches!(name.text.as_str(), "Some" | "None" | "Option" | "try_read");
     let element_hint = explicit
         .first()
+        .and_then(GenericArgument::ty)
         .cloned()
         .or_else(|| expected.as_ref().and_then(Type::option_element));
     if let [argument] = arguments.as_slice() {
@@ -273,8 +305,14 @@ pub(super) fn lower_call(
             "is_some" | "is_none" | "unwrap" | "__coalesce_test__" | "__coalesce_value__"
             | "__unwrap__" => {
                 let element = match name.text.as_str() {
-                    "is_some" | "is_none" | "__coalesce_test__" => explicit.first().cloned(),
-                    _ => explicit.first().cloned().or_else(|| expected.clone()),
+                    "is_some" | "is_none" | "__coalesce_test__" => {
+                        explicit.first().and_then(GenericArgument::ty).cloned()
+                    }
+                    _ => explicit
+                        .first()
+                        .and_then(GenericArgument::ty)
+                        .cloned()
+                        .or_else(|| expected.clone()),
                 };
                 *hint = super::coalescing::operand_hint(
                     argument,
@@ -378,6 +416,23 @@ pub(super) fn lower_call(
             ast::OutputMode::Raw,
         ))));
     }
+
+    // Built-in type constructors and sequence methods take only type arguments.
+    let explicit = explicit
+        .iter()
+        .map(|a| {
+            a.ty().cloned().ok_or_else(|| {
+                error(
+                    sources,
+                    name,
+                    format!(
+                        "no matching specialization of '{}'; expected a type argument",
+                        name.text
+                    ),
+                )
+            })
+        })
+        .collect::<Result<Vec<_>, _>>()?;
 
     if name.text == "ValueArray" && values.len() == 1 && explicit.len() <= 1 {
         return super::value_arrays::from_vector(
@@ -841,7 +896,7 @@ pub(super) fn output_value(
 pub(super) fn resolve_overload(
     name: &ast::Lexeme,
     values: &[ArgumentType],
-    explicit: &[Type],
+    explicit: &[GenericArgument],
     expected: Option<Type>,
     context: &Lowering<'_, '_>,
 ) -> Result<Option<std::rc::Rc<Signature>>, String> {
@@ -852,7 +907,7 @@ fn resolve_at(
     name: &ast::Lexeme,
     site: &ast::Lexeme,
     values: &[ArgumentType],
-    explicit: &[Type],
+    explicit: &[GenericArgument],
     expected: Option<Type>,
     context: &Lowering<'_, '_>,
 ) -> Result<Option<std::rc::Rc<Signature>>, String> {

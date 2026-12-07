@@ -158,21 +158,27 @@ impl Lowering<'_, '_> {
         }
     }
 
-    // A single destructuring declaration snapshots the entire RHS. Its bindings
-    // cannot collide with source identifiers. Evaluate each target only when
-    // its assignment is reached, as for an ordinary field or subscript store.
-    fn type_parameters(&self, params: &TypeParameters<'_>) -> Vec<Lexeme> {
-        iter::once(params.identifier.as_ref())
+    fn type_parameters(&self, params: &TypeParameters<'_>) -> Vec<super::GenericParameter> {
+        iter::once(params.generic_parameter.as_ref())
             .chain(
                 params
                     .type_parameters_list
                     .iter()
-                    .map(|p| p.identifier.as_ref()),
+                    .map(|p| p.generic_parameter.as_ref()),
             )
-            .map(|p| self.lexeme(&p.identifier))
+            .map(|p| super::GenericParameter {
+                name: self.lexeme(&p.name.identifier),
+                kind: p
+                    .generic_parameter_opt
+                    .as_ref()
+                    .map(|k| self.lexeme(&k.kind.identifier)),
+            })
             .collect()
     }
 
+    // A single destructuring declaration snapshots the entire RHS. Its bindings
+    // cannot collide with source identifiers. Evaluate each target only when
+    // its assignment is reached, as for an ordinary field or subscript store.
     fn assignment_pattern(
         &self,
         places: &crate::syntax::parser::rusk_grammar_trait::TuplePlaces<'_>,
@@ -725,6 +731,20 @@ impl Lowering<'_, '_> {
                 .collect::<Vec<_>>()
         };
         let ty = match name {
+            CstTypeName::IntLiteral(node) => TypeName {
+                name: self.lexeme(&node.int_literal.int_literal),
+                arguments: Vec::new(),
+            },
+            CstTypeName::NegativePattern(node) => {
+                let token = &node.negative_pattern.int_literal.int_literal;
+                let mut name = self.lexeme(token);
+                name.text.insert(0, '-');
+                name.position = self.position(&node.negative_pattern.minus);
+                TypeName {
+                    name,
+                    arguments: Vec::new(),
+                }
+            }
             CstTypeName::NamedType(node) => {
                 let node = &node.named_type;
                 TypeName {

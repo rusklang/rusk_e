@@ -76,18 +76,24 @@ impl IndexedUpdate<'_> {
         });
         let mut rhs = lower_expression(args[2], bindings, locals, context)?;
         rhs.infer_vector_type(result.clone());
-        if op.result(result.clone(), rhs.ty(locals), context.ordering) != Some(result.clone()) {
-            return Err(position.diagnostic(
-                context.sources,
-                "invalid operand types for compound assignment",
-            ));
-        }
-        let updated = Value::Binary {
-            op,
-            position,
-            result,
-            left: Box::new(Value::Local(old)),
-            right: Box::new(rhs),
+        let updated = if op.result(result.clone(), rhs.ty(locals), context.ordering)
+            == Some(result.clone())
+        {
+            Value::Binary {
+                op,
+                position,
+                result,
+                left: Box::new(Value::Local(old)),
+                right: Box::new(rhs),
+            }
+        } else {
+            calls::compound_hook(
+                (op, position),
+                (args[0], args[2]),
+                (old, rhs),
+                locals,
+                context,
+            )?
         };
         let (mut setter, _) = calls::bind_index_hook(
             site,

@@ -13,7 +13,32 @@ pub(crate) struct RecordType {
     pub(crate) id: usize,
     pub(crate) name: String,
     pub(crate) position: crate::source::Position,
-    pub(crate) arity: usize,
+    pub(crate) integer_parameters: Vec<bool>,
+}
+
+#[derive(Clone, PartialEq, Eq, Hash)]
+pub(crate) enum GenericArgument {
+    Type(Type),
+    Integer(i64),
+}
+
+impl GenericArgument {
+    pub(crate) fn ty(&self) -> Option<&Type> {
+        if let Self::Type(ty) = self {
+            Some(ty)
+        } else {
+            None
+        }
+    }
+}
+
+impl fmt::Debug for GenericArgument {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Type(ty) => ty.fmt(f),
+            Self::Integer(n) => n.fmt(f),
+        }
+    }
 }
 
 #[derive(Clone, PartialEq, Eq, Hash)]
@@ -23,7 +48,7 @@ pub(crate) enum Type {
     Enum(Rc<EnumType>),
     Record {
         definition: Rc<RecordType>,
-        arguments: Rc<[Type]>,
+        arguments: Rc<[GenericArgument]>,
     },
     Int,
     Char,
@@ -52,9 +77,10 @@ impl Type {
         for _ in 0..16_384 {
             match pending.pop() {
                 None => return true,
-                Some(Self::Record { arguments, .. } | Self::Tuple(arguments)) => {
-                    pending.extend(arguments.iter())
+                Some(Self::Record { arguments, .. }) => {
+                    pending.extend(arguments.iter().filter_map(GenericArgument::ty))
                 }
+                Some(Self::Tuple(arguments)) => pending.extend(arguments.iter()),
                 Some(Self::Vector(t) | Self::ValueArray(t) | Self::Option(t)) => pending.push(t),
                 _ => {}
             }

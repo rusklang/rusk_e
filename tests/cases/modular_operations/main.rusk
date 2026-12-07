@@ -1,0 +1,12 @@
+fn calculate<M: Int>(a: Int, b: Int, e: Int) {
+    let x = ModInt::<M>(a);
+    let y = ModInt::<M>(b);
+    wt x + y, x - y, x * y, x ** e, x == y, x != y;
+    if gcd(y.value(), M) == 1 { wt x / y; }
+}
+in q: Int;
+rep q {
+    in mode, a, b, e: Int;
+    if mode == 0 { calculate::<12>(a, b, e); }
+    else { calculate::<9223372036854775807>(a, b, e); }
+}

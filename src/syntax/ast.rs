@@ -33,10 +33,15 @@ pub(crate) enum FunctionOrigin {
     Derived,
 }
 
+pub(crate) struct GenericParameter {
+    pub(crate) name: Lexeme,
+    pub(crate) kind: Option<Lexeme>,
+}
+
 pub(crate) struct Function {
     pub(crate) origin: FunctionOrigin,
     pub(crate) name: Lexeme,
-    pub(crate) type_parameters: Vec<Lexeme>,
+    pub(crate) type_parameters: Vec<GenericParameter>,
     pub(crate) parameters: Vec<TypedBinding>,
     pub(crate) result: Option<TypeName>,
     pub(crate) body: Vec<Statement>,
@@ -52,7 +57,7 @@ pub(crate) enum OutputMode {
 pub(crate) enum TypeDefinition {
     Alias(TypeName),
     Record {
-        parameters: Vec<Lexeme>,
+        parameters: Vec<GenericParameter>,
         fields: Vec<(Lexeme, TypeName)>,
     },
     Enum(Vec<Lexeme>),
@@ -351,6 +356,7 @@ pub(crate) enum IntegerOp {
     Maximum,
 }
 
+#[derive(Clone)]
 pub(crate) struct Lexeme {
     pub(crate) text: String,
     pub(crate) position: Position,
