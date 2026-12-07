@@ -1,0 +1,23 @@
+struct Number { n: Int; }
+fn __add__(a: Number, b: Int) -> Int { return a.n + b; }
+fn __sub__(a: Number, b: Int) -> Int { return a.n - b; }
+fn __mul__(a: Number, b: Int) -> Int { return a.n * b; }
+fn __div__(a: Number, b: Int) -> Int { return a.n / b; }
+fn __mod__(a: Number, b: Int) -> Int { return a.n % b; }
+fn __pow__(a: Number, b: Int) -> Int { return a.n ** b; }
+fn __bitand__(a: Number, b: Int) -> Int { return a.n & b; }
+fn __bitor__(a: Number, b: Int) -> Int { return a.n | b; }
+fn __bitxor__(a: Number, b: Int) -> Int { return a.n ^ b; }
+fn __shl__(a: Number, b: Int) -> Int { return a.n << b; }
+fn __shr__(a: Number, b: Int) -> Int { return a.n >> b; }
+fn __min__(a: Number, b: Int) -> Int { return a.n <? b; }
+fn __max__(a: Number, b: Int) -> Int { return a.n >? b; }
+fn __pos__(a: Number) -> Int { return +a.n; }
+fn __neg__(a: Number) -> Int { return -a.n; }
+fn __bitnot__(a: Number) -> Int { return ~a.n; }
+let n = Number {n: 7};
+wt +n, -n, ~n;
+wt n + 2, n - 2, n * 2, n / 2, n % 2, n ** 2, n & 2, n | 2, n ^ 2, n << 2, n >> 2, n <? 2, n >? 2;
+fn __bool__(x: Number) -> Bool { return x.n > 0; }
+fn __not__(x: Number) -> Bool { return x.n == 7; }
+wt if n { 1 } else { 0 }, !n;

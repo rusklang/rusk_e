@@ -254,6 +254,10 @@ pub(crate) enum Expression {
         option: Box<Expression>,
         fallback: Box<Expression>,
     },
+    LogicalNot {
+        operator: Lexeme,
+        operand: Box<Expression>,
+    },
     Positive {
         operator: Lexeme,
         operand: Box<Expression>,
@@ -299,7 +303,8 @@ impl Expression {
             Self::If { origin, .. } => match origin {
                 IfOrigin::Written(position) | IfOrigin::Logical(position) => *position,
             },
-            Self::Positive { operator, .. }
+            Self::LogicalNot { operator, .. }
+            | Self::Positive { operator, .. }
             | Self::BitNot { operator, .. }
             | Self::Negate { operator, .. }
             | Self::Binary { operator, .. } => operator.position,

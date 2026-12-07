@@ -1061,15 +1061,53 @@ fn lower_expected(
                 )),
             }
         }
+        ast::Expression::LogicalNot { operator, operand } => {
+            let value = lower_expression(operand, bindings, locals, context)?;
+            if matches!(value.ty(locals), Type::Record { .. } | Type::Enum(_)) {
+                let name = ast::Lexeme {
+                    text: "__not__".into(),
+                    position: operator.position,
+                };
+                let types = [generics::ArgumentType::from_value(&value, locals)];
+                if let Some(signature) =
+                    calls::resolve_overload(&name, &types, &[], expected, context)?
+                {
+                    return calls::bind_operator(
+                        &name,
+                        &signature,
+                        [operand.as_ref()],
+                        [value],
+                        locals,
+                        context,
+                    );
+                }
+            }
+            let condition = truth(value, locals, operand, context)?;
+            Ok(Value::If {
+                condition: Box::new(condition),
+                then_value: Box::new(Value::Bool(false)),
+                else_value: Box::new(Value::Bool(true)),
+                result: Type::Bool,
+            })
+        }
         ast::Expression::Positive { operator, operand }
         | ast::Expression::BitNot { operator, operand } => {
             let value = lower_expression(operand, bindings, locals, context)?;
             if value.ty(locals) != Type::Int {
-                return Err(error(
-                    sources,
-                    operator,
+                let hook = if matches!(expression, ast::Expression::Positive { .. }) {
+                    "__pos__"
+                } else {
+                    "__bitnot__"
+                };
+                return calls::operator_hook(
+                    (hook, operator.position),
+                    [operand.as_ref()],
+                    [value],
+                    locals,
+                    context,
+                    expected,
                     format!("unary '{}' requires an Int operand", operator.text),
-                ));
+                );
             }
             if matches!(expression, ast::Expression::Positive { .. }) {
                 return Ok(value);
@@ -1092,11 +1130,15 @@ fn lower_expected(
             }
             let value = lower_expression(operand, bindings, locals, context)?;
             if value.ty(locals) != Type::Int {
-                return Err(error(
-                    sources,
-                    operator,
-                    "unary '-' requires an Int operand",
-                ));
+                return calls::operator_hook(
+                    ("__neg__", operator.position),
+                    [operand.as_ref()],
+                    [value],
+                    locals,
+                    context,
+                    expected,
+                    "unary '-' requires an Int operand".into(),
+                );
             }
             Ok(Value::Binary {
                 result: Type::Int,
@@ -1124,56 +1166,28 @@ fn lower_expected(
             }
             let Some(result) = op.result(left.ty(locals), right.ty(locals), context.ordering)
             else {
-                if matches!(op, IntegerOp::Add | IntegerOp::Subtract) {
-                    let name = ast::Lexeme {
-                        text: if matches!(op, IntegerOp::Add) {
-                            "__add__"
-                        } else {
-                            "__sub__"
-                        }
-                        .into(),
-                        position: operator.position,
-                    };
-                    let types =
-                        [&left, &right].map(|v| generics::ArgumentType::from_value(v, locals));
-                    if let Some(signature) =
-                        calls::resolve_overload(&name, &types, &[], expected, context)?
-                    {
-                        let result = signature.result.clone().ok_or_else(|| {
-                            error(
-                                sources,
-                                operator,
-                                format!("'{}' does not return a value", name.text),
-                            )
-                        })?;
-                        let call = calls::bind_arguments(
-                            &name,
-                            [left_expr.as_ref(), right_expr.as_ref()].into_iter(),
-                            &signature,
-                            vec![left, right],
-                            locals,
-                            sources,
-                        )?;
-                        return Ok(Value::Call { call, result });
-                    }
-                }
-                return Err(error(
-                    sources,
-                    operator,
-                    match op {
-                        IntegerOp::Minimum | IntegerOp::Maximum => format!(
-                            "'{}' requires ordered operands of the same type",
-                            operator.text
-                        ),
-                        IntegerOp::Add | IntegerOp::Subtract => format!(
-                            "unsupported operand types for '{}': {:?} and {:?}",
-                            operator.text,
-                            left.ty(locals),
-                            right.ty(locals)
-                        ),
-                        _ => format!("'{}' requires Int operands", operator.text),
-                    },
-                ));
+                let message = match op {
+                    IntegerOp::Minimum | IntegerOp::Maximum => format!(
+                        "'{}' requires ordered operands of the same type",
+                        operator.text
+                    ),
+                    IntegerOp::Add | IntegerOp::Subtract => format!(
+                        "unsupported operand types for '{}': {:?} and {:?}",
+                        operator.text,
+                        left.ty(locals),
+                        right.ty(locals)
+                    ),
+                    _ => format!("'{}' requires Int operands", operator.text),
+                };
+                return calls::operator_hook(
+                    (op.hook(), operator.position),
+                    [left_expr.as_ref(), right_expr.as_ref()],
+                    [left, right],
+                    locals,
+                    context,
+                    expected,
+                    message,
+                );
             };
             Ok(Value::Binary {
                 result,

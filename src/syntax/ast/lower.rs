@@ -1094,19 +1094,10 @@ impl Lowering<'_, '_> {
             },
             Unary::LogicalNot(expression) => {
                 let expression = &expression.logical_not;
-                let position = self.position(&expression.bang);
-                logical_if(
-                    position,
-                    self.lower_unary(&expression.unary),
-                    Expression::Bool {
-                        value: false,
-                        position,
-                    },
-                    Expression::Bool {
-                        value: true,
-                        position,
-                    },
-                )
+                Expression::LogicalNot {
+                    operator: self.lexeme(&expression.bang),
+                    operand: Box::new(self.lower_unary(&expression.unary)),
+                }
             }
             Unary::Power(expression) => {
                 let expression = &expression.power;

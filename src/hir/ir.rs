@@ -331,6 +331,24 @@ pub(crate) enum IntegerOp {
 }
 
 impl IntegerOp {
+    pub(super) fn hook(self) -> &'static str {
+        match self {
+            Self::Add => "__add__",
+            Self::Subtract => "__sub__",
+            Self::Multiply => "__mul__",
+            Self::Divide => "__div__",
+            Self::Remainder => "__mod__",
+            Self::Power => "__pow__",
+            Self::BitAnd => "__bitand__",
+            Self::BitOr => "__bitor__",
+            Self::BitXor => "__bitxor__",
+            Self::ShiftLeft => "__shl__",
+            Self::ShiftRight => "__shr__",
+            Self::Minimum => "__min__",
+            Self::Maximum => "__max__",
+        }
+    }
+
     pub(super) fn result(self, left: Type, right: Type, ordering: &Type) -> Option<Type> {
         match (self, left, right) {
             (Self::Minimum | Self::Maximum, a, b) if a == b && a.supports_order(ordering) => {

@@ -5440,88 +5440,98 @@
   "operators": {
     "+x": {
       "status": "partial",
-      "note": "Int の単項プラスあり。Float・Int128 は未対応。",
+      "note": "Int の単項プラスあり。Float・Int128 は未対応。 独自の型では __pos__ の呼び出しを旧版と照合。",
       "tests": [
         "src/compiler.rs",
-        "tests/cases/bitwise/main.rusk"
+        "tests/cases/bitwise/main.rusk",
+        "tests/cases/record_operators/main.rusk"
       ]
     },
     "&": {
       "status": "partial",
-      "note": "Int の演算・優先順位・端の値を確認。Int128 は未対応。",
+      "note": "Int の演算・優先順位・端の値を確認。Int128 は未対応。 独自の型では __bitand__ の呼び出しを旧版と照合。",
       "tests": [
         "src/compiler.rs",
-        "tests/cases/bitwise/main.rusk"
+        "tests/cases/bitwise/main.rusk",
+        "tests/cases/record_operators/main.rusk"
       ]
     },
     "|": {
       "status": "partial",
-      "note": "Int の演算・優先順位・端の値を確認。Int128 は未対応。",
+      "note": "Int の演算・優先順位・端の値を確認。Int128 は未対応。 独自の型では __bitor__ の呼び出しを旧版と照合。",
       "tests": [
         "src/compiler.rs",
-        "tests/cases/bitwise/main.rusk"
+        "tests/cases/bitwise/main.rusk",
+        "tests/cases/record_operators/main.rusk"
       ]
     },
     "^": {
       "status": "partial",
-      "note": "Int の演算・優先順位・端の値を確認。Int128 は未対応。",
+      "note": "Int の演算・優先順位・端の値を確認。Int128 は未対応。 独自の型では __bitxor__ の呼び出しを旧版と照合。",
       "tests": [
         "src/compiler.rs",
-        "tests/cases/bitwise/main.rusk"
+        "tests/cases/bitwise/main.rusk",
+        "tests/cases/record_operators/main.rusk"
       ]
     },
     "~": {
       "status": "partial",
-      "note": "Int の演算・優先順位・端の値を確認。Int128 は未対応。",
+      "note": "Int の演算・優先順位・端の値を確認。Int128 は未対応。 独自の型では __bitnot__ の呼び出しを旧版と照合。",
       "tests": [
         "src/compiler.rs",
-        "tests/cases/bitwise/main.rusk"
+        "tests/cases/bitwise/main.rusk",
+        "tests/cases/record_operators/main.rusk"
       ]
     },
     "<<": {
       "status": "partial",
-      "note": "Int の演算・優先順位・端の値を確認。Int128 は未対応。",
+      "note": "Int の演算・優先順位・端の値を確認。Int128 は未対応。 独自の型では __shl__ の呼び出しを旧版と照合。",
       "tests": [
         "src/compiler.rs",
-        "tests/cases/bitwise/main.rusk"
+        "tests/cases/bitwise/main.rusk",
+        "tests/cases/record_operators/main.rusk"
       ]
     },
     ">>": {
       "status": "partial",
-      "note": "Int の演算・優先順位・端の値を確認。Int128 は未対応。",
+      "note": "Int の演算・優先順位・端の値を確認。Int128 は未対応。 独自の型では __shr__ の呼び出しを旧版と照合。",
       "tests": [
         "src/compiler.rs",
-        "tests/cases/bitwise/main.rusk"
+        "tests/cases/bitwise/main.rusk",
+        "tests/cases/record_operators/main.rusk"
       ]
     },
     "**": {
       "status": "partial",
-      "note": "Int に対応。旧版の他の型の対応、演算フックは未実装。",
+      "note": "Int に対応。旧版の他の型の対応、演算フックは未実装。 独自の型では __pow__ の呼び出しを旧版と照合。",
       "tests": [
         "tests/cases/integer_power/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/record_operators/main.rusk"
       ]
     },
     "<?": {
       "status": "partial",
-      "note": "整数・Char・Str・入れ子の配列の順序とコピーを照合。ε は Bool の順序も持つ。等しい場合は左辺を選ぶ。旧版の他の型と演算フックは未移植。",
+      "note": "整数・Char・Str・入れ子の配列の順序とコピーを照合。ε は Bool の順序も持つ。等しい場合は左辺を選ぶ。 独自の型では __min__ の呼び出しを旧版と照合。",
       "tests": [
         "tests/cases/integer_power/main.rusk",
         "tests/verify.py",
         "tests/cases/ordered_extrema/main.rusk",
         "tests/cases/extrema_values/main.rusk",
-        "tests/cases/integer_extrema_division/main.rusk"
+        "tests/cases/integer_extrema_division/main.rusk",
+        "tests/cases/record_operators/main.rusk"
       ]
     },
     ">?": {
       "status": "partial",
-      "note": "整数・Char・Str・入れ子の配列の順序とコピーを照合。ε は Bool の順序も持つ。等しい場合は左辺を選ぶ。旧版の他の型と演算フックは未移植。",
+      "note": "整数・Char・Str・入れ子の配列の順序とコピーを照合。ε は Bool の順序も持つ。等しい場合は左辺を選ぶ。 独自の型では __max__ の呼び出しを旧版と照合。",
       "tests": [
         "tests/cases/integer_power/main.rusk",
         "tests/verify.py",
         "tests/cases/ordered_extrema/main.rusk",
         "tests/cases/extrema_values/main.rusk",
-        "tests/cases/integer_extrema_division/main.rusk"
+        "tests/cases/integer_extrema_division/main.rusk",
+        "tests/cases/record_operators/main.rusk"
       ]
     },
     "+=": {
@@ -5643,15 +5653,16 @@
     },
     "-x": {
       "status": "partial",
-      "note": "Int 最小値への単項マイナスはオーバーフロー。Float と Int128 は未対応。",
+      "note": "Int 最小値への単項マイナスはオーバーフロー。Float と Int128 は未対応。 独自の型では __neg__ の呼び出しを旧版と照合。",
       "tests": [
         "tests/cases/arithmetic/main.rusk",
-        "tests/cases/arithmetic_errors/main.rusk"
+        "tests/cases/arithmetic_errors/main.rusk",
+        "tests/cases/record_operators/main.rusk"
       ]
     },
     "+": {
       "status": "partial",
-      "note": "Int 同士の加算、Char + Int、Str 同士・同型の配列同士の連結に対応。連結結果は独立した値。その他の数値型・配列型は未対応。 組み込み演算がない組について __add__ を解決し、利用者定義型で検証。",
+      "note": "Int 同士の加算、Char + Int、Str 同士・同型の配列同士の連結に対応。連結結果は独立した値。その他の数値型・配列型は未対応。 組み込み演算がない組について __add__ を解決し、利用者定義型で検証。 独自の型では __add__ の呼び出しを旧版と照合。",
       "tests": [
         "tests/cases/arithmetic/main.rusk",
         "tests/cases/arithmetic_errors/main.rusk",
@@ -5661,43 +5672,48 @@
         "tests/cases/scalar_vectors/main.rusk",
         "tests/cases/vector_type_inference/main.rusk",
         "tests/cases/range_sum_trees/main.rusk",
-        "src/compiler.rs"
+        "src/compiler.rs",
+        "tests/cases/record_operators/main.rusk"
       ]
     },
     "-": {
       "status": "partial",
-      "note": "Int 同士の減算、Char - Int の ASCII 範囲検査、Char - Char のコード差を検証。Int128・Float は未対応。 組み込み演算がない組について __sub__ を解決し、利用者定義型で検証。",
+      "note": "Int 同士の減算、Char - Int の ASCII 範囲検査、Char - Char のコード差を検証。Int128・Float は未対応。 組み込み演算がない組について __sub__ を解決し、利用者定義型で検証。 独自の型では __sub__ の呼び出しを旧版と照合。",
       "tests": [
         "tests/cases/arithmetic/main.rusk",
         "tests/cases/arithmetic_errors/main.rusk",
         "tests/cases/characters/main.rusk",
         "tests/cases/string_update/main.rusk",
         "tests/cases/range_sum_trees/main.rusk",
-        "src/compiler.rs"
+        "src/compiler.rs",
+        "tests/cases/record_operators/main.rusk"
       ]
     },
     "*": {
       "status": "partial",
-      "note": "Int の乗算と範囲外の診断を確認。他の数値型は未対応。",
+      "note": "Int の乗算と範囲外の診断を確認。他の数値型は未対応。 独自の型では __mul__ の呼び出しを旧版と照合。",
       "tests": [
         "tests/cases/arithmetic/main.rusk",
-        "tests/cases/arithmetic_errors/main.rusk"
+        "tests/cases/arithmetic_errors/main.rusk",
+        "tests/cases/record_operators/main.rusk"
       ]
     },
     "/": {
       "status": "partial",
-      "note": "Int の床除算、ゼロ除算と最小値 / -1 の診断を確認。他の数値型は未対応。",
+      "note": "Int の床除算、ゼロ除算と最小値 / -1 の診断を確認。他の数値型は未対応。 独自の型では __div__ の呼び出しを旧版と照合。",
       "tests": [
         "tests/cases/arithmetic/main.rusk",
-        "tests/cases/arithmetic_errors/main.rusk"
+        "tests/cases/arithmetic_errors/main.rusk",
+        "tests/cases/record_operators/main.rusk"
       ]
     },
     "%": {
       "status": "partial",
-      "note": "Int の剰余はゼロまたは除数の符号。最小値 % -1 はゼロ。Int128 は未対応。",
+      "note": "Int の剰余はゼロまたは除数の符号。最小値 % -1 はゼロ。Int128 は未対応。 独自の型では __mod__ の呼び出しを旧版と照合。",
       "tests": [
         "tests/cases/arithmetic/main.rusk",
-        "tests/cases/arithmetic_errors/main.rusk"
+        "tests/cases/arithmetic_errors/main.rusk",
+        "tests/cases/record_operators/main.rusk"
       ]
     },
     "==": {
@@ -5786,32 +5802,35 @@
     },
     "!": {
       "status": "partial",
-      "note": "現行型の真偽変換に基づく Bool 値。論理積と論理和は右辺を短絡する。追加の型とユーザー定義の真偽変換は未対応。",
+      "note": "現行型の真偽変換に基づく Bool 値。論理積と論理和は右辺を短絡する。 独自の型では __not__ の呼び出しを旧版と照合。 条件の真偽変換は __bool__ を使う。",
       "tests": [
         "tests/cases/loop_control/main.rusk",
         "tests/cases/if_expressions/main.rusk",
         "tests/cases/vector_copy/main.rusk",
-        "tests/cases/strings/main.rusk"
+        "tests/cases/strings/main.rusk",
+        "tests/cases/record_operators/main.rusk"
       ]
     },
     "&&": {
       "status": "partial",
-      "note": "現行型の真偽変換に基づく Bool 値。論理積と論理和は右辺を短絡する。追加の型とユーザー定義の真偽変換は未対応。",
+      "note": "現行型の真偽変換に基づく Bool 値。論理積と論理和は右辺を短絡する。 辞書・集合は __bool__ で真偽変換する。",
       "tests": [
         "tests/cases/loop_control/main.rusk",
         "tests/cases/if_expressions/main.rusk",
         "tests/cases/vector_copy/main.rusk",
-        "tests/cases/strings/main.rusk"
+        "tests/cases/strings/main.rusk",
+        "tests/cases/hash_updates/main.rusk"
       ]
     },
     "||": {
       "status": "partial",
-      "note": "現行型の真偽変換に基づく Bool 値。論理積と論理和は右辺を短絡する。追加の型とユーザー定義の真偽変換は未対応。",
+      "note": "現行型の真偽変換に基づく Bool 値。論理積と論理和は右辺を短絡する。 辞書・集合は __bool__ で真偽変換する。",
       "tests": [
         "tests/cases/loop_control/main.rusk",
         "tests/cases/if_expressions/main.rusk",
         "tests/cases/vector_copy/main.rusk",
-        "tests/cases/strings/main.rusk"
+        "tests/cases/strings/main.rusk",
+        "tests/cases/hash_updates/main.rusk"
       ]
     },
     "=": {
@@ -6576,6 +6595,13 @@
         "tests/cases/hash_collisions/main.rusk",
         "tests/cases/hash_updates/main.rusk",
         "tests/verify.py"
+      ]
+    },
+    "docs/reference/semantics.md:186": {
+      "status": "partial",
+      "note": " 単項の符号・反転、二項の算術・ビット・シフト・極値を型別の関数で定義できる。真偽変換と論理否定も別々に定義できる。複合代入の全フックは未対応。",
+      "tests": [
+        "tests/cases/record_operators/main.rusk"
       ]
     }
   },

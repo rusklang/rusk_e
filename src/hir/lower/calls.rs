@@ -98,6 +98,53 @@ fn parameter_hints(
     hints
 }
 
+pub(super) fn operator_hook<const N: usize>(
+    (hook, position): (&str, crate::source::Position),
+    operands: [&ast::Expression; N],
+    values: [Value; N],
+    locals: &[Type],
+    context: &Lowering<'_, '_>,
+    expected: Option<Type>,
+    missing: String,
+) -> Result<Value, String> {
+    let name = ast::Lexeme {
+        text: hook.into(),
+        position,
+    };
+    let types = values
+        .each_ref()
+        .map(|v| ArgumentType::from_value(v, locals));
+    let signature = resolve_overload(&name, &types, &[], expected, context)?
+        .ok_or_else(|| position.diagnostic(context.sources, missing))?;
+    bind_operator(&name, &signature, operands, values, locals, context)
+}
+
+pub(super) fn bind_operator<const N: usize>(
+    name: &ast::Lexeme,
+    signature: &Signature,
+    operands: [&ast::Expression; N],
+    values: [Value; N],
+    locals: &[Type],
+    context: &Lowering<'_, '_>,
+) -> Result<Value, String> {
+    let result = signature.result.clone().ok_or_else(|| {
+        error(
+            context.sources,
+            name,
+            format!("'{}' does not return a value", name.text),
+        )
+    })?;
+    let call = bind_arguments(
+        name,
+        operands.into_iter(),
+        signature,
+        Vec::from(values),
+        locals,
+        context.sources,
+    )?;
+    Ok(Value::Call { call, result })
+}
+
 pub(super) fn index_hook<const N: usize>(
     name: ast::Lexeme,
     expressions: [&ast::Expression; N],
