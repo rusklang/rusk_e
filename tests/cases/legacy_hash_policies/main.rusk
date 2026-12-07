@@ -1,0 +1,27 @@
+// The standard key policy must never dispatch to either of these homonyms.
+fn __hash_key__(key:Int)->Int { assert(false); return key; }
+fn __equal_key__(a:Int,b:Int)->Bool { assert(false); return false; }
+let integers = Dict::<Int, Int>();
+integers.set(-1, 3);
+integers.set(0, 4);
+integers.set(-9223372036854775808, 5);
+integers.set(9223372036854775807, 6);
+wt integers.get(-1)?!, integers.get(0)?!, integers.get(-9223372036854775808)?!, integers.get(
+    9223372036854775807
+)?!, 0;
+let flags = Set::<Bool>();
+flags.insert(true);
+flags.insert(false);
+wt flags.len(), flags.contains(true), flags.contains(false);
+let chars = Dict::<Char, Int>();
+chars.set('a', 7);
+chars.set('z', 8);
+wt chars.get('a')?!, chars.get('z')?!;
+let records = Dict::<(Int, (Str, Bool), Char), Vec<Int>>();
+let key = (4, ("name", true), 'x');
+records.set(key, [9]);
+key[1][0][0] = 'X';
+wt records.contains((4, ("name", true), 'x')), records.get((4, ("name", true), 'x'))?!;
+let copied = records;
+records.clear();
+wt copied.len(), records.len();

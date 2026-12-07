@@ -10625,11 +10625,12 @@
       "source_form": "copy-syntax"
     },
     "tests/fixtures/runtime/option_operations.rusk": {
-      "status": "partial",
-      "note": "Char の取り出し後に元の Option を空にしても値が生存することを確認。0.2 のコピー、ref での更新を別途検証。旧版のタプル入力・Unit extern は未移植。",
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "Option 内の文字参照、Unit のオブジェクト同一性と C++ デリーターの実行回数を原文で確認する。配布候補の互換経路で固定版の stdout とメモリ検査を照合。",
       "tests": [
-        "tests/cases/option_copy/main.rusk",
-        "tests/cases/option_input/main.rusk"
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
       ]
     },
     "examples/atcoder/abc/abc081/abc081_b.rusk": {
@@ -10838,8 +10839,8 @@
       "source_form": "copy-syntax"
     },
     "tests/fixtures/runtime/coalesce_protocols.rusk": {
-      "status": "partial",
-      "note": "固定版の原文を rusk_c で実行。ε でも Envelope<T> の __unwrap__ を使用し、配列の共有とコピーによる出力差を照合。ジェネリック enum の Choice<T> は ε ではタプルに移植。",
+      "status": "migration",
+      "note": "元と同じ Choice<T>・Envelope<T> の演算フックで遅延評価・型推論を照合。取り出した配列はコピーされる。Char の一時変数は宣言時に初期化。",
       "tests": [
         "tests/cases/coalesce_payloads/main.rusk",
         "tests/verify.py"
@@ -11399,6 +11400,57 @@
       "note": "固定版の全9件を配布済みファイルの互換 CLI で実行。",
       "tests": [
         "tests/legacy_package.py"
+      ]
+    },
+    "tests/fixtures/library/graph_copy.rusk": {
+      "status": "migration",
+      "note": "循環するオブジェクト参照をノード番号の辺に移植。2頂点の閉路・自己ループ・コピーと更新の独立性を同じ出力で照合。",
+      "tests": [
+        "tests/cases/cyclic_graph_copy/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/fixtures/library/numeric_operators.rusk": {
+      "status": "equivalent",
+      "note": "整数・Int128・Float のべき乗と符号付きシフト、境界値と優先順位を固定版の原文・期待値で照合。",
+      "tests": [
+        "tests/cases/legacy_numeric_operators/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/fixtures/runtime/hash_key_policies.rusk": {
+      "status": "migration",
+      "note": "C++ の呼び出しカウンターを、呼ばれれば失敗する Rusk 関数に移植し、予約名の無視と元のキー・辞書の全操作を照合。",
+      "tests": [
+        "tests/cases/legacy_hash_policies/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/fixtures/runtime/enum_fields.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "C++ テンプレートで variant とフィールドを列挙してコピーし、Unit のオブジェクト識別も確認する。配布候補の互換経路で固定版の stdout とメモリ検査を照合。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/enum_copy_lifetime.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "列挙値のコピー後の寿命と Option<Unit> のオブジェクト同一性を同じ原文で確認する。配布候補の互換経路で固定版の stdout とメモリ検査を照合。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/lazy_iterators.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "遅延評価するイテレーターと文字の共有を観測し、最後に C++ の Unit オブジェクト同一性を比較する。配布候補の互換経路で固定版の stdout とメモリ検査を照合。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
       ]
     }
   },
@@ -13385,8 +13437,8 @@
       ]
     },
     "tests/library_migration.rs::coalesce_and_unwrap_resolve_ordinary_operations_for_unrelated_types": {
-      "status": "partial",
-      "note": "固定版の原文を rusk_c で実行。ε でも Envelope<T> の __unwrap__ を使用し、配列の共有とコピーによる出力差を照合。ジェネリック enum の Choice<T> は ε ではタプルに移植。",
+      "status": "migration",
+      "note": "元と同じ Choice<T>・Envelope<T> の演算フックで遅延評価・型推論を照合。取り出した配列はコピーされる。Char の一時変数は宣言時に初期化。",
       "tests": [
         "tests/cases/coalesce_payloads/main.rusk",
         "tests/verify.py"
@@ -14747,6 +14799,22 @@
       "note": "Unit のペイロード、ゼロ・一・複数のフィールド、入れ子の Option と or パターンを照合。共有していた配列は 0.2 でコピーする。",
       "tests": [
         "tests/cases/unit_enum_patterns/main.rusk"
+      ]
+    },
+    "tests/records.rs::manual_graph_copy_and_equality_handle_cycles_and_keep_copies_separate": {
+      "status": "migration",
+      "note": "循環するオブジェクト参照をノード番号の辺に移植。2頂点の閉路・自己ループ・コピーと更新の独立性を同じ出力で照合。",
+      "tests": [
+        "tests/cases/cyclic_graph_copy/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/library_migration.rs::hash_policies_use_logical_keys_and_preserve_basic_and_nested_key_behavior": {
+      "status": "migration",
+      "note": "C++ の呼び出しカウンターを、呼ばれれば失敗する Rusk 関数に移植し、予約名の無視と元のキー・辞書の全操作を照合。",
+      "tests": [
+        "tests/cases/legacy_hash_policies/main.rusk",
+        "tests/verify.py"
       ]
     }
   }

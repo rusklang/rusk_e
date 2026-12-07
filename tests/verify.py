@@ -683,6 +683,9 @@ def compare_regressions(rusk, work, reference_root):
     programs = [work / name for name in ("io-old", "io-llvm-o0", "io-llvm-o2", "io-cpp")]
     total = 0
     pinned = {
+        "legacy_hash_policies": "tests/fixtures/runtime/hash_key_policies.rusk",
+        "cyclic_graph_copy": "tests/fixtures/library/graph_copy.rusk",
+        "legacy_numeric_operators": "tests/fixtures/library/numeric_operators.rusk",
         "language_features": "tests/fixtures/language/features.rusk",
         "shared_copy_assignment": "tests/fixtures/library/shared_copy_assignment.rusk",
         "vector_output_lifetime": "tests/fixtures/runtime/vector_output_lifetime.rusk",
@@ -704,7 +707,7 @@ def compare_regressions(rusk, work, reference_root):
                  "mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "io_integer_edge", "read_existing", "block_control",
                  "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "boolean_type_arguments", "boolean_generic_defaults", "boolean_generic_tags", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "match", "or_patterns", "ordering", "truth_operators", "truth_input", "operator_examples", "tuple_total_order", "tuple_field_order", "order_hook_counts", "enum_tags", "union_find", "rollback_union_find", "rollback_history_copy", "prime_sieve_api", "graph_api", "graph_input", "graph_input_errors", "graph_partitions", "tree_api", "tree_errors", "tree_input", "tuple_iteration_copy", "tuple_binding_copy", "tuple_assignments", "custom_tuple_readers", "tuple_input_errors", "potential_union_find", "value_arrays", "type_aliases", "ref_migration", "rebind_slots", "ordered_extrema", "integer_extrema_division", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "coalesce_protocols", "coalesce_payloads", "generic_records", "generic_record_tags", "generic_record_layouts", "range_sum_trees", "range_sum_queries", "range_sum_tree_errors", "rectangle_snapshots", "rectangle_updates", "rectangle_errors", "rectangle_fields", "compress_api", "compress_order", "compress_errors", "compress_queries", "deque_api", "deque_operations", "deque_errors", "deque_versions", "contest_tables", "coalesce_hook_error", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "named_arguments", "named_overloads", "named_standard_arguments", "named_input", "graph_input_rebinding", "named_enumerate", "generic_functions", "generic_order", "permutation", "permutation_cursor", "permutation_cursor_state", "permutation_cursor_errors", "permutation_rows", "iterator_protocol", "scalar_math")
     source_pairs = sorted(path.parent.parent.name for path in CASES.glob("*/v0.1/main.rusk"))
-    for name in dict.fromkeys((*shared_cases, *source_pairs)):
+    for name in dict.fromkeys((*shared_cases, *pinned, *source_pairs)):
         group = CASES / name
         source = group / "main.rusk"
         original = reference_root / pinned[name] if name in pinned else source.resolve()

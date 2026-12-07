@@ -1,0 +1,18 @@
+// An edge stores a node index, so a cycle remains finite when the graph is copied.
+struct Node { id:Int; next:Vec<Int>; }
+let nodes = [Node{id:1,next:[]}, Node{id:2,next:[]}];
+nodes[0].next.push_back(1);
+nodes[1].next.push_back(0);
+let cloned = copy(nodes);
+wt nodes == cloned;
+let second = cloned[0].next[0];
+let root = cloned[second].next[0];
+cloned[root].id = 10;
+wt nodes[0].id, cloned[0].id, nodes == cloned;
+nodes[1].next = [];
+cloned[second].next = [];
+nodes[0].next = [];
+cloned[0].next = [];
+let self_loop = [Node{id:3,next:[]}];
+self_loop[0].next.push_back(0);
+self_loop[0].next = [];

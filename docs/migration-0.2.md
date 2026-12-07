@@ -32,6 +32,8 @@ wt n;  // 4
 
 [名前付き引数を使うイテレーターの移植例](../tests/cases/named_enumerate/) · [旧版のメモリ検査](../tests/legacy_sanitizers.py) · [互換性台帳](../compatibility/0.1.1/)
 
+循環グラフは `Vec<Node>` に頂点を置き、辺に頂点番号を格納すると、閉路を保ったままグラフ全体をコピーできます。移植例は二つの辺をたどってコピー側の始点を更新し、元の頂点の値を確かめています。[循環グラフのコピー](../tests/cases/cyclic_graph_copy/main.rusk)
+
 ## ジャッジ用解答の移植
 
 0.1.1 の検証用解答199本のうち、41本はバイト単位で同じソースを使います。154本は `:=` を `=` に置き換えています。Library Checker の18解答はすべてこの二つに含まれます。`python3 -B tests/compatibility.py check ../rusk/target/rusk_c` は固定版の各ファイルと比較し、互換性台帳の `source_form` を検証します。
