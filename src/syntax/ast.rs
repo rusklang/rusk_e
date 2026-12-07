@@ -64,7 +64,7 @@ pub(crate) enum TypeDefinition {
 }
 
 pub(crate) struct TypeDeclaration {
-    pub(crate) opaque: bool,
+    pub(crate) access: crate::types::RecordAccess,
     pub(crate) name: Lexeme,
     pub(crate) definition: TypeDefinition,
 }

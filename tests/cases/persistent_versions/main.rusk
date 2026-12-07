@@ -1,0 +1,9 @@
+fn add(a: Int, b: Int) -> Int { return a + b; }
+in n, q: Int;
+let trees = [PersistentSegTree([0; n], 0, add)];
+rep q {
+    in op, version, i, v: Int;
+    if op == 0 { let next = trees[version].updated(i, v); trees.push_back(next); }
+    if op == 1 { wt trees[version].prod(i, v); }
+    if op == 2 { wt trees[version].get(i); }
+}

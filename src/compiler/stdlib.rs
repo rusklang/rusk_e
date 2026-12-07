@@ -10,6 +10,7 @@ pub(super) struct Module {
     source: &'static str,
     private: &'static [&'static str],
     opaque: &'static [&'static str],
+    immutable: &'static [&'static str],
     intrinsics: &'static [&'static str],
 }
 
@@ -21,6 +22,7 @@ macro_rules! module {
             private: &[$($helper),*],
             intrinsics: &[],
             opaque: &[],
+            immutable: &[],
         }
     };
 }
@@ -80,6 +82,16 @@ const MODULES: &[Module] = &[
         )
     },
     module!("core/ordering.rusk", "ordering_rank", "compare_values"),
+    Module {
+        immutable: &["PersistentSegTreeNode"],
+        ..module!(
+            "data_structures/persistent-segtree.rusk",
+            "__persistent_segtree_build__",
+            "__persistent_segtree_update__",
+            "__persistent_segtree_prod__",
+            "__persistent_segtree_branch__"
+        )
+    },
     module!("core/metadata.rusk"),
     Module {
         opaque: &[
@@ -296,7 +308,15 @@ impl Module {
     ) -> Result<(), String> {
         match item {
             ast::Item::Statement(ast::Statement::TypeDeclaration(mut ty)) => {
-                ty.opaque = self.opaque.contains(&ty.name.text.as_str());
+                use crate::types::RecordAccess;
+                let name = ty.name.text.as_str();
+                ty.access = if self.immutable.contains(&name) {
+                    RecordAccess::Immutable
+                } else if self.opaque.contains(&name) {
+                    RecordAccess::Private
+                } else {
+                    RecordAccess::Public
+                };
                 program.library_types.push(ty)
             }
             ast::Item::Function(mut function) => {

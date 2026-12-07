@@ -73,6 +73,29 @@ def fixtures(group):
             rows.append(f"{x!r} {digits}")
             expected.append(f"{sign}{shortest} {x:.{digits}f} Yes")
         yield "binary64", ("\n".join([str(len(rows)), *rows]) + "\n").encode(), 0, ("\n".join(expected) + "\n").encode(), b""
+    elif group.name == "persistent_versions":
+        rng = random.Random(691)
+        versions = [[0] * 53]
+        ops, output = [], []
+        for _ in range(3500):
+            op = rng.choice([0, 0, 1, 2])
+            version = rng.randrange(len(versions))
+            i = rng.randrange(53)
+            if op == 0:
+                v = rng.randint(-1000, 1000)
+                next_version = versions[version].copy()
+                next_version[i] = v
+                versions.append(next_version)
+            elif op == 1:
+                i = rng.randrange(54)
+                v = rng.randrange(i, 54)
+                output.append(str(sum(versions[version][i:v])))
+            else:
+                v = 0
+                output.append(str(versions[version][i]))
+            ops.append(f"{op} {version} {i} {v}")
+        data = f"53 {len(ops)}\n" + "\n".join(ops) + "\n"
+        yield "branching-versions", data.encode(), 0, ("\n".join(output) + "\n").encode(), b""
     elif group.name == "iterator_states":
         rng = random.Random(149)
         for case in range(16):
@@ -663,7 +686,7 @@ def compare_regressions(rusk, work, reference_root):
         "coalesce_payloads": "tests/fixtures/runtime/coalesce_protocols.rusk",
     }
     for name in ("function_families", "callback_result", "callback_structures", "callback_boundaries",
-                 "callback_heap", "iterator_adapters", "iterator_callbacks", "iterator_collections", "iterator_errors", "iterator_states", "stepped_adapters", "callback_order", "key_sort_lifetime", "selection_numeric", "range_values", "range_errors", "hash_protocol", "callback_scan", "callback_errors", "rerooting_states", "record_operators", "counter_mex", "mex_updates", "ordered_set", "multiset", "slices", "slice_errors", "container_sequences", "modint", "group_potentials", "integer_parameters", "modular_operations", "modular_errors", "int128", "int128_checked", "shortest_paths", "tree_queries", "congruences", "spanning_forest", "lazy_segment_tree", "packed_segment_tree", "lazy_range_updates", "segment_tree_errors", "fixed_array", "packed_bits", "sequence_errors", "bigint_arithmetic", "bigint_values", "bigint_io", "scalar_conversions", "bigint_errors", "float_values", "caller_locations", "compiler_metadata", "float_tokens", "float_decimal", "float_errors", "wide_values",
+                 "callback_heap", "iterator_adapters", "iterator_callbacks", "iterator_collections", "iterator_errors", "iterator_states", "stepped_adapters", "callback_order", "key_sort_lifetime", "selection_numeric", "range_values", "range_errors", "hash_protocol", "callback_scan", "callback_errors", "rerooting_states", "record_operators", "counter_mex", "mex_updates", "ordered_set", "multiset", "slices", "slice_errors", "container_sequences", "modint", "group_potentials", "integer_parameters", "modular_operations", "modular_errors", "int128", "int128_checked", "shortest_paths", "tree_queries", "congruences", "spanning_forest", "lazy_segment_tree", "persistent_segment_tree", "algorithms_and_structures", "persistent_versions", "persistent_errors", "packed_segment_tree", "lazy_range_updates", "segment_tree_errors", "fixed_array", "packed_bits", "sequence_errors", "bigint_arithmetic", "bigint_values", "bigint_io", "scalar_conversions", "bigint_errors", "float_values", "caller_locations", "compiler_metadata", "float_tokens", "float_decimal", "float_errors", "wide_values",
                  "ordered_dictionary", "ordered_operations", "hash_operations", "hash_collisions", "hash_updates",
                  "mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "io_integer_edge", "read_existing", "block_control",
                  "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "match", "or_patterns", "ordering", "enum_tags", "union_find", "rollback_union_find", "rollback_history_copy", "prime_sieve_api", "graph_api", "graph_input", "graph_input_errors", "graph_partitions", "tree_api", "tree_errors", "tree_input", "tuple_iteration_copy", "tuple_binding_copy", "tuple_assignments", "custom_tuple_readers", "tuple_input_errors", "potential_union_find", "value_arrays", "type_aliases", "ref_migration", "rebind_slots", "ordered_extrema", "integer_extrema_division", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "coalesce_protocols", "coalesce_payloads", "generic_records", "generic_record_tags", "generic_record_layouts", "range_sum_trees", "range_sum_queries", "range_sum_tree_errors", "rectangle_snapshots", "rectangle_updates", "rectangle_errors", "rectangle_fields", "compress_api", "compress_order", "compress_errors", "compress_queries", "deque_api", "deque_operations", "deque_errors", "deque_versions", "contest_tables", "coalesce_hook_error", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "permutation_cursor", "permutation_cursor_state", "permutation_cursor_errors", "permutation_rows", "iterator_protocol", "scalar_math"):
@@ -858,6 +881,20 @@ def benchmark_input(name, stdin, expected):
         expected.write(f"{count}\n")
         return f"n={n}, q={n}"
 
+    if name == "persistent_versions":
+        # Keep all versions live. Each branch changes a previously untouched
+        # index, so its range sum can be checked without copying the array.
+        n, versions = 65536, 24000
+        totals = [0]
+        stdin.write(f"{n} {2 * versions}\n")
+        for i in range(versions):
+            parent = rng.randrange(len(totals))
+            value = rng.randrange(-1000, 1001)
+            totals.append(totals[parent] + value)
+            stdin.write(f"0 {parent} {i} {value}\n1 {i+1} 0 {n}\n")
+            expected.write(f"{totals[-1]}\n")
+        return f"n={n}, versions={versions + 1}"
+
     if name == "abc177_e":
         # No pair shares a prime, so the solution must factor every element.
         limit, count = 1_000_000, 200_000
@@ -907,6 +944,8 @@ def benchmark(rusk, work, reference):
     benchmarks.append(("unionfind", unionfind, unionfind))
     coprime = Path("examples/atcoder/abc/abc177/abc177_e.rusk")
     benchmarks.append(("abc177_e", coprime, coprime))
+    persistent = CASES / "persistent_versions"
+    benchmarks.append(("persistent_versions", persistent / "main.rusk", (persistent / "v0.1/main.rusk").resolve()))
     for name, source, original in benchmarks:
         stdin, expected, output, memory = (work / name for name in ("input", "expected", "output", "rss"))
         with stdin.open("w") as data, expected.open("w") as answers:

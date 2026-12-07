@@ -74,6 +74,22 @@ impl crate::hir::Program {
     }
 }
 
+pub(super) fn mutable_fields(
+    owner: &Type,
+    position: crate::source::Position,
+    sources: &crate::source::SourceFiles,
+) -> Result<(), String> {
+    if let Type::Record { definition, .. } = owner
+        && definition.access == crate::types::RecordAccess::Immutable
+    {
+        return Err(position.diagnostic(
+            sources,
+            format!("fields of '{}' are immutable", definition.name),
+        ));
+    }
+    Ok(())
+}
+
 pub(super) fn field(
     owner: &Type,
     name: &ast::Lexeme,
@@ -90,7 +106,9 @@ pub(super) fn field(
             format!("{owner:?} has no field '{}'", name.text),
         ));
     };
-    if definition.opaque && definition.position.file != name.position.file {
+    if definition.access != crate::types::RecordAccess::Public
+        && definition.position.file != name.position.file
+    {
         return Err(error(
             context.sources,
             name,
@@ -139,7 +157,9 @@ pub(super) fn construct(
     let Type::Record { definition, .. } = &ty else {
         unreachable!()
     };
-    if definition.opaque && definition.position.file != name.position.file {
+    if definition.access != crate::types::RecordAccess::Public
+        && definition.position.file != name.position.file
+    {
         return Err(error(
             context.sources,
             name,

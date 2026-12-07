@@ -97,7 +97,7 @@ pub(super) fn lower(
             name: format!("lambda@{}:{}", position.line, position.column),
             position,
             integer_parameters: Vec::new(),
-            opaque: true,
+            access: crate::types::RecordAccess::Private,
         }),
         arguments: Rc::new([]),
     };

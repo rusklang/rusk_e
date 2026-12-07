@@ -9,7 +9,13 @@ pub(crate) fn generate(program: &Program, sources: &SourceFiles, compact: bool) 
         for id in program.records.keys() {
             writeln!(output, "struct Record{id};").unwrap();
         }
-        for (id, fields) in &program.records {
+        for (id, layout) in &program.records {
+            if layout.immutable {
+                writeln!(output, "template<> struct record_box<Record{id}> : immutable_record_box<Record{id}> {{ using immutable_record_box<Record{id}>::immutable_record_box; }};").unwrap();
+            }
+        }
+        for (id, layout) in &program.records {
+            let fields = &layout.fields;
             writeln!(output, "struct Record{id} {{").unwrap();
             for (index, &ty) in fields.iter().enumerate() {
                 writeln!(output, "    {} f{index}{{}};", type_name(ty)).unwrap();

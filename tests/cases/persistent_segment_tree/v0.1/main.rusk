@@ -1,0 +1,15 @@
+
+fn concatenate(a:Str,b:Str)->Str { return a+b; }
+let values := ["a","b","c","d","e"];
+let base := PersistentSegTree(values, "", concatenate);
+values[1]="!";
+let first := base.updated(1,"X");
+let second := first.updated(3,"Y");
+let branch := base.updated(4,"Z");
+let handle = second;
+let result := handle.get(3);
+result="!";
+wt base.prod(0,5), first.prod(0,5), second.prod(0,5), branch.prod(0,5), handle.get(3);
+wt base.prod(1,4), base.prod(3,3)=="";
+let no_values:Vec<Str> := [];
+wt PersistentSegTree(no_values,"",concatenate).prod(0,0)=="";

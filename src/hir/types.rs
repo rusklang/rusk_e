@@ -9,7 +9,7 @@ pub(crate) struct EnumType {
 
 #[derive(PartialEq, Eq, Hash)]
 pub(crate) struct RecordType {
-    pub(crate) opaque: bool,
+    pub(crate) access: crate::types::RecordAccess,
     pub(crate) id: usize,
     pub(crate) name: String,
     pub(crate) position: crate::source::Position,

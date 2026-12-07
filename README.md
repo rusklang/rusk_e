@@ -161,6 +161,8 @@ wt a.x, b.x; // 2 7
 
 `SegTree` は `Vec<T>` と `ValueArray<T>` の両方を受け取ります。`LazySegTree(values, identity, identity_action, operation, mapping, composition)` は半開区間に対する `apply_range(left, right, action)` を提供します。`mapping(action, total, length)` は作用後の集計値、`composition(newer, older)` は古い作用の後に新しい作用を適用した結果を返します。`get` と `prod` も遅延タグを子に伝播するため、木を変数に格納して呼び出します。
 
+`PersistentSegTree(values, identity, operation)` は各版を保持できるセグメント木です。`let next = base.updated(i, value);` は根から更新位置までのノードだけを新しく作り、残りを元の版と共有します。各版を `get(i)` や `prod(l, r)` で読み取れます。要素と演算が定数時間なら、初期構築は O(n)、一点更新・区間クエリは O(log n) です。
+
 `rerooting_dp(tree, identity, initial, merge, along, at_vertex)` は、すべての頂点を根とした DP の値を返します。辺の状態を追加順で合成し、頂点の状態と辺の状態に別の型を使えます。`rerooting_dp_with_edges` は各辺を切った両側の値も返します。
 
 独自の型では、たとえば `fn __mul__(a: Box, b: Int) -> Box` で `a * b` の結果を定義できます。単項の符号、ビット演算、シフト、最小・最大も対応する演算フックを呼びます。`if x` は `__bool__(x)`、`!x` は定義されていれば `__not__(x)` を呼びます。

@@ -8717,6 +8717,206 @@
         "tests/cases/iterator_states/main.rusk",
         "tests/cases/stepped_adapters/main.rusk"
       ]
+    },
+    "api-stdlib-08aea7acdba0c021": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-10cc2c5273fd3888": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-143eaac2ce94c3d4": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-1d1a3be6d6d2ff54": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-2d90309949a8f059": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-484bb129c05893d7": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-5633bc0567ffce18": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-56a9bf8efb9ad792": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-5baffa7ac01d6346": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-63bfb776d7ec5406": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-8085d17829f08cca": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-932e0bccea580aae": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-99e051f1ba60b5ef": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-b617eda1696070f1": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-ea40b694775bc4e9": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-efc92a04ef57d9b5": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-f1d9daf94d3e6db8": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-f713e196b57c78b8": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-f949e1f7bdd998b6": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-fb924fd045706070": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "verification": {
@@ -10569,6 +10769,13 @@
       "note": "旧版の実行ソースを移植し、キーの順序と所有者の寿命を照合。0.2 では文字のコピーを更新しても元の文字列は変化しない。",
       "tests": [
         "tests/cases/key_sort_lifetime/main.rusk"
+      ]
+    },
+    "tests/fixtures/library/algorithms_and_structures.rusk": {
+      "status": "equivalent",
+      "note": "遅延・永続セグメント木、巻き戻し Union-Find、グラフ、接尾辞配列、数論を組み合わせた旧版の検証ソースを移植し、全出力を照合。",
+      "tests": [
+        "tests/cases/algorithms_and_structures/main.rusk"
       ]
     }
   },
@@ -12769,6 +12976,23 @@
       "tests": [
         "tests/cases/iterator_callbacks/main.rusk",
         "tests/cases/iterator_errors/main.rusk"
+      ]
+    },
+    "tests/standard_expansion.rs::persistent_segment_tree_preserves_versions_and_value_order": {
+      "status": "equivalent",
+      "note": "変更した根から葉までのノードだけを作成し、他の部分木を不変の参照カウントで共有。非可換の積、旧版を分岐させた更新、空区間、取得後の値の独立性、異常時の位置を旧版と照合。",
+      "tests": [
+        "tests/cases/persistent_segment_tree/main.rusk",
+        "tests/cases/persistent_versions/main.rusk",
+        "tests/cases/persistent_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/standard_expansion.rs::algorithms_and_structures_example": {
+      "status": "equivalent",
+      "note": "遅延・永続セグメント木、巻き戻し Union-Find、グラフ、接尾辞配列、数論を組み合わせた旧版の検証ソースを移植し、全出力を照合。",
+      "tests": [
+        "tests/cases/algorithms_and_structures/main.rusk"
       ]
     }
   }

@@ -68,7 +68,7 @@ pub(super) fn emit(ir: &mut String, program: &Program) {
         return;
     }
     let mut sequences = BTreeMap::new();
-    for &ty in program.records.values().flatten().chain(
+    for &ty in program.records.values().flat_map(|r| &r.fields).chain(
         std::iter::once(&program.entry)
             .chain(&program.functions)
             .flat_map(|f| &f.locals),
@@ -112,13 +112,26 @@ yes:
         )
         .unwrap();
     }
-    for (id, fields) in &program.records {
-        let layout = fields
+    for (id, record) in &program.records {
+        let fields = &record.fields;
+        let bits = usize::BITS;
+        let count_index = fields.len();
+        let mut members = fields
             .iter()
             .map(|&ty| llvm_type(ty))
-            .collect::<Vec<_>>()
-            .join(", ");
-        let bits = usize::BITS;
+            .map(str::to_owned)
+            .collect::<Vec<_>>();
+        if record.immutable {
+            members.push(format!("i{bits}"));
+        }
+        let layout = members.join(", ");
+        let initialize = if record.immutable {
+            format!(
+                "  %count = getelementptr %record.{id}, ptr %mem, i32 0, i32 {count_index}\n  store i{bits} 1, ptr %count\n"
+            )
+        } else {
+            String::new()
+        };
         writeln!(ir, "%record.{id} = type {{ {layout} }}").unwrap();
         writeln!(
             ir,
@@ -134,23 +147,55 @@ oom:
   call void @exit(i32 1)
   unreachable
 done:
-  ret ptr %mem
+{initialize}  ret ptr %mem
 }}"
         )
         .unwrap();
-        writeln!(ir,"define internal ptr @record.{id}.clone(ptr %src) {{\n  %dst = call ptr @record.{id}.new()").unwrap();
-        for (i, &ty) in fields.iter().enumerate() {
-            let kind = llvm_type(ty);
-            writeln!(ir,"  %p{i} = getelementptr %record.{id}, ptr %src, i32 0, i32 {i}\n  %v{i} = load {kind}, ptr %p{i}\n  %q{i} = getelementptr %record.{id}, ptr %dst, i32 0, i32 {i}").unwrap();
-            let mut val = format!("%v{i}");
-            if ty.owned() {
-                writeln!(ir, "  %c{i} = {}", clone_value(ty, &val)).unwrap();
-                val = format!("%c{i}");
+        if record.immutable {
+            writeln!(
+                ir,
+                "define internal ptr @record.{id}.clone(ptr %src) {{
+  %null = icmp eq ptr %src, null
+  br i1 %null, label %done, label %retain
+retain:
+  %count = getelementptr %record.{id}, ptr %src, i32 0, i32 {count_index}
+  %old = load i{bits}, ptr %count
+  %next = add i{bits} %old, 1
+  store i{bits} %next, ptr %count
+  br label %done
+done:
+  ret ptr %src
+}}"
+            )
+            .unwrap();
+        } else {
+            writeln!(ir,"define internal ptr @record.{id}.clone(ptr %src) {{\n  %dst = call ptr @record.{id}.new()").unwrap();
+            for (i, &ty) in fields.iter().enumerate() {
+                let kind = llvm_type(ty);
+                writeln!(ir,"  %p{i} = getelementptr %record.{id}, ptr %src, i32 0, i32 {i}\n  %v{i} = load {kind}, ptr %p{i}\n  %q{i} = getelementptr %record.{id}, ptr %dst, i32 0, i32 {i}").unwrap();
+                let mut val = format!("%v{i}");
+                if ty.owned() {
+                    writeln!(ir, "  %c{i} = {}", clone_value(ty, &val)).unwrap();
+                    val = format!("%c{i}");
+                }
+                writeln!(ir, "  store {kind} {val}, ptr %q{i}").unwrap();
             }
-            writeln!(ir, "  store {kind} {val}, ptr %q{i}").unwrap();
+            ir.push_str("  ret ptr %dst\n}\n");
         }
-        ir.push_str("  ret ptr %dst\n}\n");
         writeln!(ir,"define internal void @record.{id}.drop(ptr %src) {{\n  %null = icmp eq ptr %src, null\n  br i1 %null, label %done, label %release\nrelease:").unwrap();
+        if record.immutable {
+            writeln!(
+                ir,
+                "  %count = getelementptr %record.{id}, ptr %src, i32 0, i32 {count_index}
+  %old = load i{bits}, ptr %count
+  %next = sub i{bits} %old, 1
+  store i{bits} %next, ptr %count
+  %last = icmp eq i{bits} %next, 0
+  br i1 %last, label %destroy, label %done
+destroy:"
+            )
+            .unwrap();
+        }
         for (i, &ty) in fields.iter().enumerate().filter(|(_, ty)| ty.owned()) {
             writeln!(ir,"  %p{i} = getelementptr %record.{id}, ptr %src, i32 0, i32 {i}\n  %v{i} = load ptr, ptr %p{i}\n  {}",drop_value(ty,&format!("%v{i}"))).unwrap();
         }

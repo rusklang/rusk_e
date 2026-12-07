@@ -380,6 +380,7 @@ fn lower_block<'ast>(
                             unreachable!()
                         };
                         let (index, ty) = records::field(&element, field, context)?;
+                        records::mutable_fields(&element, field.position, sources)?;
                         element = ty.clone();
                         path.push(super::Projection::Field { index, ty });
                         continue;

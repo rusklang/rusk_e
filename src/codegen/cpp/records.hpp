@@ -16,3 +16,13 @@ struct record_box {
         return *value == *other.value;
     }
 };
+
+template<class T>
+struct immutable_record_box {
+    std::shared_ptr<const T> value;
+    immutable_record_box() = default;
+    explicit immutable_record_box(T item) : value(std::make_shared<const T>(std::move(item))) {}
+    bool operator==(immutable_record_box const& other) const {
+        return value == other.value || (value && other.value && *value == *other.value);
+    }
+};

@@ -1,5 +1,12 @@
 use std::fmt;
 
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+pub(crate) enum RecordAccess {
+    Public,
+    Private,
+    Immutable,
+}
+
 #[derive(Clone, Copy)]
 pub(crate) enum BitCount {
     Ones,

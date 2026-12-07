@@ -1188,6 +1188,7 @@ pub(super) fn bind_arguments<'a>(
                 } = &value
                 && let Value::Local(root) = **receiver
             {
+                super::records::mutable_fields(&locals[root.0], argument.position(), sources)?;
                 values.push(Argument::FieldRef {
                     root,
                     index: *index,
@@ -1280,6 +1281,11 @@ pub(super) fn sequence_target(
                     ty,
                 },
             ) => {
+                super::records::mutable_fields(
+                    &receiver.ty(locals),
+                    syntax.position(),
+                    context.sources,
+                )?;
                 path.push(crate::hir::Projection::Field { index, ty });
                 syntax = parent;
                 value = *receiver;

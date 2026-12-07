@@ -306,8 +306,13 @@ impl Function {
     }
 }
 
+pub(crate) struct RecordLayout {
+    pub(crate) fields: Vec<Type>,
+    pub(crate) immutable: bool,
+}
+
 pub(crate) struct Program {
-    pub(crate) records: std::collections::BTreeMap<usize, Vec<Type>>,
+    pub(crate) records: std::collections::BTreeMap<usize, RecordLayout>,
     pub(crate) entry: Function,
     pub(crate) functions: Vec<Function>,
 }

@@ -55,7 +55,7 @@ impl Storage {
         self,
         hir: &hir::Program,
         sources: &SourceFiles,
-    ) -> Result<BTreeMap<usize, Vec<Type>>, String> {
+    ) -> Result<BTreeMap<usize, crate::lir::ir::RecordLayout>, String> {
         // Library declarations also enter HIR. Emit layouts only for reachable types,
         // including records reachable solely through another record's fields.
         let mut records = BTreeMap::new();
@@ -86,7 +86,14 @@ impl Storage {
                             .diagnostic(sources, "struct specialization limit exceeded"));
                     }
                 }
-                records.insert(id, fields.iter().map(|t| self.ty(t)).collect());
+                let immutable = matches!(&ty, hir::Type::Record { definition, .. } if definition.access == crate::types::RecordAccess::Immutable);
+                records.insert(
+                    id,
+                    crate::lir::ir::RecordLayout {
+                        fields: fields.iter().map(|t| self.ty(t)).collect(),
+                        immutable,
+                    },
+                );
             }
             start = end;
             depth += 1;

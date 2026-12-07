@@ -240,7 +240,7 @@ impl Lowering<'_, '_> {
             CstStatement::StructDeclaration(item) => {
                 let decl = &item.struct_declaration;
                 Statement::TypeDeclaration(super::TypeDeclaration {
-                    opaque: false,
+                    access: crate::types::RecordAccess::Public,
                     name: self.lexeme(&decl.name.identifier),
                     definition: super::TypeDefinition::Record {
                         parameters: decl
@@ -275,13 +275,13 @@ impl Lowering<'_, '_> {
                     .map(|token| self.lexeme(token))
                     .collect();
                 Statement::TypeDeclaration(super::TypeDeclaration {
-                    opaque: false,
+                    access: crate::types::RecordAccess::Public,
                     name: self.lexeme(&decl.name.identifier),
                     definition: super::TypeDefinition::Enum(variants),
                 })
             }
             CstStatement::TypeAlias(item) => Statement::TypeDeclaration(super::TypeDeclaration {
-                opaque: false,
+                access: crate::types::RecordAccess::Public,
                 name: self.lexeme(&item.type_alias.name.identifier),
                 definition: super::TypeDefinition::Alias(
                     self.lower_type_name(&item.type_alias.target),

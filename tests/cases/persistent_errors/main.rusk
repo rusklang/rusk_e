@@ -1,0 +1,6 @@
+in mode: Int;
+let tree = PersistentSegTree([4], 0, (a: Int, b: Int) => a + b);
+if mode == 0 { wt tree.get(-1); }
+if mode == 1 { wt tree.prod(1, 0); }
+if mode == 2 { let bad = tree.updated(1, 0); }
+if mode == 3 { wt __persistent_segtree_value__(__persistent_segtree_left__(tree.root)); }

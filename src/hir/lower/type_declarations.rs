@@ -47,7 +47,7 @@ pub(super) fn scope<'ast>(
                 let id = records.borrow().len();
                 records.borrow_mut().push(Vec::new());
                 let definition = Rc::new(RecordType {
-                    opaque: declaration.opaque,
+                    access: declaration.access,
                     id,
                     name: name.into(),
                     integer_parameters: parameters.iter().map(|p| p.kind.is_some()).collect(),
