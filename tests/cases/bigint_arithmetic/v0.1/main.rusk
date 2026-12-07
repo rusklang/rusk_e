@@ -1,0 +1,1 @@
+in count:Int;for i in 0..count{in left,right:Str;in shift:Int;let a:=BigInt(left);let b:=BigInt(right);wt a+b,a-b,a*b,a/b,a%b,a&b,a|b,a^b,~a,a<<shift,a>>shift,Str(a),a==b,a<b;}

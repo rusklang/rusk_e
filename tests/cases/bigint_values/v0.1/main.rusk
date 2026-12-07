@@ -1,0 +1,8 @@
+let a:=BigInt("123456789012345678901234567890");let b=a;a+=BigInt(1);wt a,b;wt BigInt(-7)/BigInt(3),BigInt(-7)%BigInt(3),BigInt(7)/BigInt(-3),BigInt(7)%BigInt(-3);wt BigInt(2)**100;wt BigInt(-3)>>1,BigInt(-3)&BigInt(6),~BigInt(0);wt Int(BigInt("-9223372036854775808"));
+let first = BigInt(-42);
+let second = BigInt(30);
+wt gcd(first,second), lcm(first,second), gcd(BigInt(),BigInt()), lcm(BigInt(),second);
+wt +first, abs(first), min(first,second), max(first,second), first <= second, first > second;
+wt first >> 9223372036854775807, first << -9223372036854775808, BigInt() << 9223372036854775807;
+wt Int128(BigInt(170141183460469231731687303715884105727i128)), Int(BigInt(9223372036854775807));
+let updates = BigInt(4); updates *= BigInt(20); updates -= BigInt(6); updates /= BigInt(-9); updates %= BigInt(4); wt updates;

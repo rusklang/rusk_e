@@ -29,6 +29,22 @@ const MODULES: &[Module] = &[
     module!("core/objects.rusk"),
     module!("core/int128.rusk"),
     Module {
+        opaque: &["BigInt"],
+        ..module!(
+            "math/big-int.rusk",
+            "big_trim",
+            "big_scale_add",
+            "big_compare",
+            "big_add",
+            "big_subtract",
+            "big_divmod",
+            "big_to_wide",
+            "big_twos",
+            "big_bitwise",
+            "big_shift"
+        )
+    },
+    Module {
         intrinsics: &["__coalesce_test__", "__coalesce_value__", "__unwrap__"],
         ..module!("collections/option.rusk")
     },

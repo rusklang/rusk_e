@@ -1,0 +1,1 @@
+in a:BigInt;in b(3):IntArray;wt a,b;wt a+BigInt(b.sum());

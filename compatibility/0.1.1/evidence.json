@@ -5479,6 +5479,506 @@
         "tests/cases/packed_bits/main.rusk",
         "tests/cases/sequence_errors/main.rusk"
       ]
+    },
+    "api-stdlib-00795e0ba21b9c37": {
+      "status": "migration",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。コピー、代入、複合更新、辞書キーは0.2の値仕様。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-0bb2b3098723b962": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-108d3c675b75c624": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-1456d5db499f7047": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-15a77fa23934ea4c": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-15b25e0aeeda3233": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-170c9742544bf755": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-19bcbd38c5037dc8": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-1c9082fa9f47eed7": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-28cd13ebd40c11b0": {
+      "status": "migration",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。コピー、代入、複合更新、辞書キーは0.2の値仕様。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-2dd1106c9cf04cbf": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-2f3668a58653091f": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-34313eb6ca7f9573": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-42edc754194f4edc": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-4452b1f367f91b4a": {
+      "status": "migration",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。コピー、代入、複合更新、辞書キーは0.2の値仕様。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-478d49e5b783444a": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-48686c6c209a675e": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-49837983efc6c09b": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-5012da00a040cbbf": {
+      "status": "migration",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。コピー、代入、複合更新、辞書キーは0.2の値仕様。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-511c3f20f953990c": {
+      "status": "migration",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。コピー、代入、複合更新、辞書キーは0.2の値仕様。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-51ce28f08d974259": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-5a913b97179478ba": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-6b8b10bba9c71f51": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-741a7f0855678992": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-7d5fad73d132dae4": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-85a2fecf811b8e43": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-864c657ce49bd34b": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-86ff118238de8385": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-900f7b80dc6bc4ed": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-93b9c8bf55f9edf3": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-960260e8ae7ac92d": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-9810d6e50623c7d5": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-9c29eefd7bcb3b55": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-9d284cc71803ef36": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-9e6c474c00d52831": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-a2c2cfaea9e7b308": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-a4d4e07de422a14f": {
+      "status": "migration",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。コピー、代入、複合更新、辞書キーは0.2の値仕様。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-a6b994d07cdd3eed": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-a919a20eb56db121": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-ad214dd98316164a": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-c892132612a1970e": {
+      "status": "migration",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。コピー、代入、複合更新、辞書キーは0.2の値仕様。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-ceb660919e3591eb": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-db3dca4f297ef95d": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-de07446b4aabe994": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-de2787a49039da66": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-e855c302c3959a6e": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-e98a08aa732ee9bb": {
+      "status": "migration",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。コピー、代入、複合更新、辞書キーは0.2の値仕様。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-f9d6e7490c9a137a": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-faee2e472689fb35": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
+    },
+    "api-stdlib-fe9fb1f3d21d956e": {
+      "status": "equivalent",
+      "note": "符号と30ビット桁列で任意精度整数を実装。符号付き除算・十進変換・シフト・ビット演算と境界値を旧版および Python 整数と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
     }
   },
   "verification": {
@@ -8495,6 +8995,16 @@
         "tests/cases/int128_checked/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "docs/library/extended.md:19": {
+      "status": "migration",
+      "note": "標準の BigInt と Int128・Int との変換、任意精度算術・比較・辞書・入力・出力を実装。要素は値渡しとし、標準関数内で検出したエラーは標準関数の検出位置を報告する。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/cases/bigint_errors/main.rusk",
+        "tests/cases/scalar_conversions/main.rusk"
+      ]
     }
   },
   "regressions": {
@@ -8735,10 +9245,10 @@
       ]
     },
     "tests/standard_expansion.rs::bigint_and_packed_integer_input_use_standard_io": {
-      "status": "partial",
-      "note": "IntArray の入力と空白区切りの出力、総和を照合。BigInt の入出力は未移植。",
+      "status": "equivalent",
+      "note": "固定版の回帰プログラムと期待値を移植し、LLVM -O0/-O2・C++20 と照合。",
       "tests": [
-        "tests/cases/value_arrays/main.rusk",
+        "tests/cases/bigint_io/main.rusk",
         "tests/verify.py"
       ]
     },
@@ -9298,6 +9808,30 @@
       "tests": [
         "tests/cases/packed_bits/main.rusk",
         "tests/cases/packed_bits/words.in"
+      ]
+    },
+    "tests/standard_expansion.rs::big_integers_use_floor_arithmetic_and_independent_copies": {
+      "status": "equivalent",
+      "note": "固定版の回帰プログラムと期待値を移植し、LLVM -O0/-O2・C++20 と照合。",
+      "tests": [
+        "tests/cases/bigint_values/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/standard_expansion.rs::bigint_arithmetic_matches_python_integer_fixtures": {
+      "status": "equivalent",
+      "note": "固定版の回帰プログラムと期待値を移植し、LLVM -O0/-O2・C++20 と照合。",
+      "tests": [
+        "tests/cases/bigint_arithmetic/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/standard_expansion.rs::scalar_conversions_hashes_and_static_lengths_are_consistent": {
+      "status": "equivalent",
+      "note": "固定版の回帰プログラムと期待値を移植し、LLVM -O0/-O2・C++20 と照合。",
+      "tests": [
+        "tests/cases/scalar_conversions/main.rusk",
+        "tests/verify.py"
       ]
     }
   }

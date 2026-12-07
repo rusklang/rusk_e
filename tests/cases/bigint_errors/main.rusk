@@ -1,0 +1,7 @@
+in op: Int;
+if op == 0 { wt Int(BigInt(2) ** 100); }
+if op == 1 { wt Int128(BigInt(2) ** 127); }
+if op == 2 { wt BigInt(1) / BigInt(0); }
+if op == 3 { wt BigInt(1) % BigInt(0); }
+if op == 4 { wt BigInt("1x"); }
+if op == 5 { wt BigInt(2) ** -1; }
