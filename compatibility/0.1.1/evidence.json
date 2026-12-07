@@ -7261,6 +7261,22 @@
         "tests/cases/hash_updates/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "tests/api.rs::library_reference_has_unique_stable_anchors_and_located_signatures": {
+      "status": "partial",
+      "note": "配布候補の互換コマンドと 053343c の直接実行の両方で、API 説明文の検査が失敗する。doc --json では ValueLazySegTree と ValueSegTree 関連の公開 18 項目の説明が空。ε の API カタログでの解消は未検証。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/regression-cases.tsv"
+      ]
+    },
+    "tests/documentation.rs::extended_library_examples_cover_permutations_and_multiset_removal": {
+      "status": "partial",
+      "note": "053343c の docs/library/extended.md に実行対象コードブロックが 3 件あり、固定テストの期待配列は 2 件。互換コマンドと固定版の直接実行で同じ件数不一致を確認。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/regression-cases.tsv"
+      ]
     }
   }
 }

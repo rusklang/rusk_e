@@ -311,7 +311,7 @@ python3 tools/candidate.py ../rusk/target/rusk_c
 python3 -B tests/legacy_package.py /path/to/rusk-c-0.1.1 /path/to/candidate.tar.gz --resume
 ```
 
-ログは `target/legacy-regressions/<アーカイブのSHA-256>/` にあります。`--resume` は同じアーカイブで全件の成功を確認できるスイートを再利用します。
+ログは `target/legacy-regressions/<アーカイブのSHA-256>/` にあります。`--resume` は同じアーカイブで全件の成功を確認できるスイートを再利用します。 全スイートの終了後、同じ場所の `results.json` に個別ケースの成否と失敗ケースの固定版での結果を記録します。
 
 ## テスト
 

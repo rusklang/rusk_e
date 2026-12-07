@@ -26,6 +26,20 @@ def check_rust_log(log, expected):
             summary is not None and int(summary[1]) == len(expected))
 
 
+def record_cases(report, suite, mode, names, output):
+    label = f"{Path(suite).stem}-{mode}"
+    log = (output / (label + ".log")).read_text()
+    actual = dict(re.findall(r"^test (\S+) \.\.\. (ok|FAILED)$", log, re.M))
+    baseline = output / (label + "-baseline.log")
+    original = dict(re.findall(r"^test (\S+) \.\.\. (ok|FAILED)$", baseline.read_text(), re.M)) if baseline.exists() else {}
+    for name in names:
+        status = actual.get(name, "missing")
+        entry = {"status": status}
+        if status == "FAILED" and name in original:
+            entry["direct_0.1.1"] = original[name]
+        report.setdefault(f"{suite}::{name}", {})[mode] = entry
+
+
 def run_rust(binary, suite, names, mode, threads, output, source, env, resume):
     label = f"{Path(suite).stem}-{mode}"
     log = output / (label + ".log")
@@ -103,6 +117,7 @@ def verify(reference, archive, reports, threads, resume):
         reference_targets = set(runpy.run_path(str(source / "tools/test.py"))["REFERENCE_TESTS"])
         covered = set()
         failed = []
+        cases = {}
         for path, (binary, _) in sorted(harnesses.items()):
             suite = Path(path).relative_to(source).as_posix()
             names = rust_names(binary)
@@ -114,6 +129,7 @@ def verify(reference, archive, reports, threads, resume):
             for mode, test_env in modes:
                 if not run_rust(binary, suite, names, mode, threads, output, source, test_env, resume):
                     failed.append(f"{suite} ({mode})")
+                record_cases(cases, suite, mode, names, output)
             covered.add(suite)
         py_names = {(suite, name) for suite, _, name, ignored in python_cases(source) if not ignored}
         if py_names != {(s, n) for s in expected if s.endswith(".py") for n in expected[s]}:
@@ -126,9 +142,16 @@ def verify(reference, archive, reports, threads, resume):
         log = py_log.read_text()
         if result.returncode or f"Ran {len(py_names)} tests in " not in log or not log.rstrip().endswith("OK"):
             raise ValueError(f"Python tests failed or were skipped: {py_log}")
+        for suite, name in py_names:
+            cases[f"{suite}::{name}"] = {"default": {"status": "ok"}}
         covered.update(s for s, _ in py_names)
         if covered != expected.keys():
             raise ValueError(f"missing regression suites: {expected.keys() - covered}")
+        report = {"candidate_sha256": checksum, "compilers": manifest["compilers"], "cases": cases}
+        result_file = output / "results.json"
+        pending = work / "results.json"
+        pending.write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+        pending.replace(result_file)
         if failed:
             raise ValueError(f"regression failures: {', '.join(failed)}; logs in {output}")
         print(f"{sum(map(len, expected.values()))} pinned tests passed for {checksum}; logs in {output}")
