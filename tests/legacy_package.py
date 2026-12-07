@@ -75,6 +75,17 @@ def summarize(report):
             "results": results, "baseline_failures": repeated, "unexpected_failures": unexpected}
 
 
+def check_pinned_baseline(summary, failed_suites):
+    baseline = json.loads((ROOT / "compatibility/0.1.1/package-regressions.json").read_text())
+    if baseline["compilers"]["rusk-0.1"]["revision"] != summary["compilers"]["rusk-0.1"]["revision"]:
+        raise ValueError("regression baseline uses a different 0.1 compiler revision")
+    failures = baseline["baseline_failures"]
+    expected_suites = {f"{case.split('::', 1)[0]} ({mode})" for case, modes in failures.items() for mode in modes}
+    if (summary["unexpected_failures"] or summary["baseline_failures"] != failures
+            or summary["results"] != baseline["results"] or set(failed_suites) != expected_suites):
+        raise ValueError("packaged compatibility results differ from the pinned regression baseline")
+
+
 def run_rust(binary, suite, names, mode, threads, output, source, env, resume):
     label = f"{Path(suite).stem}-{mode}"
     log = output / (label + ".log")
@@ -100,7 +111,7 @@ def run_rust(binary, suite, names, mode, threads, output, source, env, resume):
     return False
 
 
-def verify(reference, archive, reports, threads, resume):
+def verify(reference, archive, reports, threads, resume, match_baseline):
     checksum = digest(archive)
     expected_sum = archive.with_name(archive.name + ".sha256").read_text().split()
     if expected_sum != [checksum, archive.name]:
@@ -189,8 +200,13 @@ def verify(reference, archive, reports, threads, resume):
         pending.replace(result_file)
         summary_file = output / "summary.json"
         pending = work / "summary.json"
-        pending.write_text(json.dumps(summarize(report), ensure_ascii=False, indent=2) + "\n")
+        summary = summarize(report)
+        pending.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
         pending.replace(summary_file)
+        if match_baseline:
+            check_pinned_baseline(summary, failed)
+            print(f"pinned regression counts and diagnostics matched for {checksum}; logs in {output}")
+            return
         if failed:
             raise ValueError(f"regression failures: {', '.join(failed)}; logs in {output}")
         print(f"{sum(map(len, expected.values()))} pinned tests passed for {checksum}; logs in {output}")
@@ -203,7 +219,9 @@ if __name__ == "__main__":
     parser.add_argument("--reports", type=Path, default=ROOT / "target/legacy-regressions")
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--resume", action="store_true", help="reuse complete suite logs for this archive")
+    parser.add_argument("--match-pinned-baseline", action="store_true",
+                        help="require the same per-mode counts, failed cases and diagnostics as the pinned baseline")
     args = parser.parse_args()
     if args.threads < 1:
         parser.error("--threads must be positive")
-    verify(args.reference.resolve(), args.archive.resolve(), args.reports.resolve(), args.threads, args.resume)
+    verify(args.reference.resolve(), args.archive.resolve(), args.reports.resolve(), args.threads, args.resume, args.match_pinned_baseline)
