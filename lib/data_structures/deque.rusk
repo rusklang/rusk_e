@@ -101,7 +101,9 @@ fn to_vec<T>(q: Deque<T>) -> Vec<T> {
 fn __copy__<T>(q: Deque<T>) -> Deque<T> { return Deque(q.to_vec()); }
 fn __assign__<T>(ref q: Deque<T>, other: Deque<T>) {
     let version = q.version + 1;
-    q = other;
+    q.slots = other.slots;
+    q.head = other.head;
+    q.size = other.size;
     q.version = version;
 }
 
@@ -123,4 +125,7 @@ fn __iter_next__<T>(ref it: DequeIter<T>) -> T {
     return it.values[i];
 }
 fn __copy__<T>(it: DequeIter<T>) -> DequeIter<T> { return it; }
-fn __assign__<T>(ref it: DequeIter<T>, other: DequeIter<T>) { it = other; }
+fn __assign__<T>(ref it: DequeIter<T>, other: DequeIter<T>) {
+    it.values = other.values;
+    it.pos = other.pos;
+}

@@ -93,8 +93,17 @@ fn to_vec<S, I, T>(source: S) -> Vec<T> {
     return values;
 }
 
-fn __assign__<I, F, T, R>(ref target: Mapped<I, F, T, R>, other: Mapped<I, F, T, R>) { target = other; }
-fn __assign__<I, F, T>(ref target: Filtered<I, F, T>, other: Filtered<I, F, T>) { target = other; }
+fn __assign__<I, F, T, R>(ref target: Mapped<I, F, T, R>, other: Mapped<I, F, T, R>) {
+    target.source = other.source;
+    target.callback = other.callback;
+    target.finished = other.finished;
+}
+fn __assign__<I, F, T>(ref target: Filtered<I, F, T>, other: Filtered<I, F, T>) {
+    target.source = other.source;
+    target.callback = other.callback;
+    target.cached = other.cached;
+    target.finished = other.finished;
+}
 fn __enumerate__<S, I, T>(source: S, start: Int) -> Enumerated<I, T> {
     return enumerate::<S, I, T>(source, start);
 }

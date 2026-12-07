@@ -13,7 +13,7 @@ fn Compress<T>(values: Vec<T>) -> Compress<T> {
 }
 
 fn __copy__<T>(table: Compress<T>) -> Compress<T> { return table; }
-fn __assign__<T>(ref table: Compress<T>, source: Compress<T>) { table = source; }
+fn __assign__<T>(ref table: Compress<T>, source: Compress<T>) { table.keys = source.keys; }
 
 fn len<T>(table: Compress<T>) -> Int { return table.keys.len(); }
 fn is_empty<T>(table: Compress<T>) -> Bool { return table.len() == 0; }

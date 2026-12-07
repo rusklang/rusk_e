@@ -73,4 +73,8 @@ fn __iter_next__(ref it: ReverseStrIter) -> Char {
     return it.source[i];
 }
 
-fn __assign__<T>(ref target: ValueArrayIter<T>, other: ValueArrayIter<T>) { target = other; }
+fn __assign__<T>(ref target: ValueArrayIter<T>, other: ValueArrayIter<T>) {
+    target.source = other.source;
+    target.pos = other.pos;
+    target.end = other.end;
+}
