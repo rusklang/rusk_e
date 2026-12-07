@@ -356,6 +356,8 @@ python3 -B tests/legacy_package.py /path/to/rusk-c-0.1.1 /path/to/candidate.tar.
 
 `legacy_package.py` は配布物の SHA-256 ごとに `results.json`（各テスト）と `summary.json`（件数と失敗内容）を保存します。失敗は固定版の直接実行で再検査し、アサーションの位置とメッセージを照合します。既定では固定版でも同じ失敗があれば終了コードに反映します。配布候補で `--match-pinned-baseline` を指定すると、通常・最適化無効それぞれの合格件数、失敗したテスト名、固定版で再現した診断が記録とすべて一致した場合に成功します。最初の全件実行の集計を `compatibility/0.1.1/package-regressions.json` に収録しています。通常設定は979/983件、最適化無効の追加検査は568/574件が成功し、失敗した全件で固定版の診断と一致しました。
 
+配布候補の互換経路を ASan・LSan・UBSan で検査するには、`python3 -B tests/legacy_sanitizers.py /path/to/rusk-c-0.1.1 /path/to/candidate.tar.gz` を使います。固定版のメモリ検査103件と、別の旧回帰で検証していた言語機能のサンプル1件を実行し、旧版の検証用ソース49本をすべて含むことを確認します。同じソースの複数入力は1度コンパイルした実行ファイルで検査します。結果は `target/legacy-regressions/<アーカイブのSHA-256>/sanitizers.json` にケース番号・元ソース名とともに保存します。候補 `f6c9ff0` では104件すべてが成功しました。
+
 ログは `target/legacy-regressions/<アーカイブのSHA-256>/` にあります。`--resume` は同じアーカイブで全件の成功を確認できるスイートを再利用します。 全スイートの終了後、同じ場所の `results.json` に個別ケースの成否と失敗ケースの固定版での結果を記録します。
 
 ## テスト

@@ -111,11 +111,32 @@ def run_rust(binary, suite, names, mode, threads, output, source, env, resume):
     return False
 
 
-def verify(reference, archive, reports, threads, resume, match_baseline):
+def checked_digest(archive):
     checksum = digest(archive)
     expected_sum = archive.with_name(archive.name + ".sha256").read_text().split()
     if expected_sum != [checksum, archive.name]:
         raise ValueError("candidate checksum does not match its sidecar")
+    return checksum
+
+
+def unpack_candidate(archive, installed):
+    with tarfile.open(archive) as tar:
+        for name in ("rusk", "rusk-0.1", "candidate.json"):
+            member = tar.getmember(name)
+            if not member.isfile():
+                raise ValueError(f"expected a regular file: {name}")
+            tar.extract(member, installed, filter="data")
+    manifest = json.loads((installed / "candidate.json").read_text())
+    if manifest["compilers"]["rusk-0.1"]["revision"] != LEGACY:
+        raise ValueError("candidate contains a different compatibility compiler")
+    for name in ("rusk", "rusk-0.1"):
+        if digest(installed / name) != manifest["compilers"][name]["sha256"]:
+            raise ValueError(f"installed checksum mismatch: {name}")
+    return manifest
+
+
+def verify(reference, archive, reports, threads, resume, match_baseline):
+    checksum = checked_digest(archive)
     output = reports / checksum
     output.mkdir(parents=True, exist_ok=True)
     expected = defaultdict(set)
@@ -126,18 +147,7 @@ def verify(reference, archive, reports, threads, resume, match_baseline):
         work = Path(directory)
         source, installed = work / "source", work / "installed"
         checkout(reference, LEGACY, source)
-        with tarfile.open(archive) as tar:
-            for name in ("rusk", "rusk-0.1", "candidate.json"):
-                member = tar.getmember(name)
-                if not member.isfile():
-                    raise ValueError(f"expected a regular file: {name}")
-                tar.extract(member, installed, filter="data")
-        manifest = json.loads((installed / "candidate.json").read_text())
-        if manifest["compilers"]["rusk-0.1"]["revision"] != LEGACY:
-            raise ValueError("candidate contains a different compatibility compiler")
-        for name in ("rusk", "rusk-0.1"):
-            if digest(installed / name) != manifest["compilers"][name]["sha256"]:
-                raise ValueError(f"installed checksum mismatch: {name}")
+        manifest = unpack_candidate(archive, installed)
         env = os.environ.copy()
         for key in ("RUSK_LEGACY", "RUSK_TEST_NO_OPT", "RUSK_COMPARE_BASELINE"):
             env.pop(key, None)
