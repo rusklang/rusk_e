@@ -1,62 +1,48 @@
 // verification-helper: PROBLEM https://judge.yosupo.jp/problem/point_set_range_composite
-
-fn pull_affine(ref slopes: Vec<Int>, ref intercepts: Vec<Int>, node: Int) {
-    let left = 2 * node;
-    let right = left + 1;
-    slopes[node] = slopes[right] * slopes[left] % 998244353;
-    intercepts[node] = (slopes[right] * intercepts[left] + intercepts[right]) % 998244353;
+// Source: https://github.com/yosupo06/library-checker-problems/tree/master/data_structure/point_set_range_composite
+struct Affine {
+    a: Int;
+    b: Int;
 }
-
-fn apply_range(ref slopes: Vec<Int>, ref intercepts: Vec<Int>, size: Int, start: Int, end: Int, x: Int) -> Int {
-    let left = size + start;
-    let right = size + end;
-    let value = x;
-    let suffix_slope = 1;
-    let suffix_intercept = 0;
-    while left < right {
-        if left & 1 {
-            value = (slopes[left] * value + intercepts[left]) % 998244353;
-            left += 1;
+fn compose(f: Affine, g: Affine) -> Affine {
+    return Affine {
+        a: g.a * f.a % 998244353,
+        b: (g.a * f.b + g.b) % 998244353
+    };
+}
+in n, q: Int;
+let functions = ValueArray::<Affine>();
+for i in 0 .. n {
+    in a, b: Int;
+    functions.push_back(
+        Affine {
+            a: a,
+            b: b
         }
-        if right & 1 {
-            right -= 1;
-            // New nodes on the right precede the accumulated suffix.
-            suffix_intercept = (suffix_slope * intercepts[right] + suffix_intercept) % 998244353;
-            suffix_slope = suffix_slope * slopes[right] % 998244353;
-        }
-        left >>= 1;
-        right >>= 1;
-    }
-    return (suffix_slope * value + suffix_intercept) % 998244353;
+    );
 }
-
-in n: Int, q: Int;
-let size = 1;
-while size < n { size <<= 1; }
-let slopes = [1; 2 * size];
-let intercepts = [0; 2 * size];
-for i in 0..n {
-    in a: Int, b: Int;
-    slopes[size + i] = a;
-    intercepts[size + i] = b;
-}
-for i in 1..size {
-    pull_affine(slopes, intercepts, size - i);
-}
-
-for i in 0..q {
+let seg = SegTree(
+    functions,
+    Affine {
+        a: 1,
+        b: 0
+    },
+    compose
+);
+for i in 0 .. q {
     in kind: Int;
     if kind == 0 {
-        in position: Int, a: Int, b: Int;
-        let node = size + position;
-        slopes[node] = a;
-        intercepts[node] = b;
-        while node > 1 {
-            node >>= 1;
-            pull_affine(slopes, intercepts, node);
-        }
+        in p, a, b: Int;
+        seg.set(
+            p,
+            Affine {
+                a: a,
+                b: b
+            }
+        );
     } else {
-        in left: Int, right: Int, x: Int;
-        wt apply_range(slopes, intercepts, size, left, right, x);
+        in l, r, x: Int;
+        let f = seg.prod(l, r);
+        wt (f.a * x + f.b) % 998244353;
     }
 }

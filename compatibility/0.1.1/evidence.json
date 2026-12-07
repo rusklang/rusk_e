@@ -6375,6 +6375,801 @@
         "tests/cases/float_errors/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "api-stdlib-008191983d33aa3b": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-12a975101ad5c1f9": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-12cdc4b6bf9a989e": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-15fab48c7f8391ca": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-18629e15ee75b2c9": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-1897e50e1241d610": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-1a3b984c9e9a4205": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-1a96d35d1b2f5abc": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-213737ad0309e9e1": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-228cb558b7d42ad3": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-24932e0735aedbfe": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-26480065aac824d2": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-28ed827ed36adcda": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-290dc711d39a9d54": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-2e3fa8b3662c5002": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-30b5fe94c17e6b88": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-37babca9dc4ab92a": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-3a150b1d0773a6a0": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-3bbd67a60e3d7555": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-3e874940cc591aeb": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-3fe4469dbcd131ae": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-4069171b1c2ffa41": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-4249c99c82ec8123": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-42bccc8ed479645c": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-42de16f3b3c2ce07": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-435d74b78ae14ffd": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-43cb730686d84dd1": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-47ce9c96f88e7308": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-47f5cff557846709": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-4816c0dbdfc84968": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-4b05efe096325804": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-5254fe0d45755508": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-54ab1095175c58ae": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-5a58b5fc15370a44": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-5dbf27d4e0967736": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-6044da9407cc1d68": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-61eefbdca6ae0e1e": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-648e7605ff1aeb57": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-668dad351d29f09b": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-6c4c6b2a89d7a657": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-6cbcf8a66350a719": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-6d727f9249ca431e": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-6e3509a1fb1576c3": {
+      "status": "migration",
+      "note": "整数専用の内部ラッパーは値配列の区間操作と共通化。整数版の公開 API から呼び出す。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-7171ce4de3800f58": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-733dba9bd1048b5f": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-73b8927f3316ab05": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-74c76bdf7101edff": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-75ae2d1fed01129d": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-778cc551b6ff8ec1": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-7830e878652e1ea0": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-7ac4248ba66e039a": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-7c85baf9519e3f0b": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-7da961096c56bcec": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-7ed4f227c34ac80c": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-820ac7c186aa238a": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-8c6ffd8cd41edb5c": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-8e02c89e74c996a2": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-94fd1cae51044474": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-9d605a75ba0697f7": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-9e0e28095e213f0e": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-a5699a0a1b527e49": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-a5dad4bc23d912a9": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-abf225d88cd248a5": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-b3212b35374d52dd": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-b6ff61bb1bb7c6c0": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-bcee55657558f80c": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-bef06d911a181680": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-c07253cf9611ec1f": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-c0ed8140e309ba74": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-c1348d3271f95a87": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-c397c7bb8ef880c9": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-ca1ec61f3a2a42dd": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-cbb5caa1b7d5a794": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-cbbb2f4075ce4b14": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-cc294bd20f993c35": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-d0e43a1de808c93f": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-d0f9060475e4d1e0": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-d1422f2d7f276845": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-d9687b6d40d395a0": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-d99244a2fb4d196a": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-da0675f5371d90d7": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-dbd3eac7d73dff49": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-e49efd27b62ce503": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-e7f2accf4fcdb7a2": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-e8c8126d4ac1f5e4": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "verification/library_checker/point_set_range_composite.test.rusk"
+      ]
+    },
+    "api-stdlib-effb207ccd3efdc0": {
+      "status": "migration",
+      "note": "整数専用の内部ラッパーは値配列の区間操作と共通化。整数版の公開 API から呼び出す。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-f03a8951c26d8617": {
+      "status": "migration",
+      "note": "整数専用の内部ラッパーは値配列の区間操作と共通化。整数版の公開 API から呼び出す。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-f0cd7f8e9b098720": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-f22fbce4820b5f3c": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-f355b2f65d7e8786": {
+      "status": "migration",
+      "note": "0.2 のコピー渡しと ref を使う。木の更新と遅延タグを伝播する読み取りには変数を渡す。コピーして別の版を更新できる。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-f3b0bf3c28bd67c2": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-f3e9679cba1ebe71": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-fb3735d2df9ebb7f": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/packed_segment_tree/main.rusk",
+        "tests/cases/lazy_range_updates/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-fd86fa28772a2184": {
+      "status": "equivalent",
+      "note": "旧版の公開フィールドの名前・型と初期化方法を保持する。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk",
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
     }
   },
   "verification": {
@@ -6463,7 +7258,7 @@
     },
     "verification/library_checker/point_set_range_composite.test.rusk": {
       "status": "equivalent",
-      "note": "ε 版で公式チェッカーの全 16 ケースが通過。アフィン写像を適用順に合成するセグメント木を解答内で定義。",
+      "note": "固定版の ValueArray<Affine> と標準 SegTree を使う解答を移植。LLVM と単一 C++20 の両方で公式チェッカー全16ケースを通過。",
       "tests": [
         "verification/library_checker/point_set_range_composite.test.rusk",
         "tests/library_checker.py"
@@ -10305,6 +11100,27 @@
       "note": "範囲外の浮動小数点リテラル、整数からの暗黙変換、整数と Float を混ぜた演算をソース位置付きで拒否。",
       "tests": [
         "src/compiler.rs"
+      ]
+    },
+    "tests/standard_expansion.rs::lazy_segment_tree_composes_range_actions_and_preserves_order": {
+      "status": "equivalent",
+      "note": "加算と順序に依存するアフィン作用、空範囲、別版の独立性を固定版と照合。",
+      "tests": [
+        "tests/cases/lazy_segment_tree/main.rusk"
+      ]
+    },
+    "tests/standard_expansion.rs::lazy_segment_tree_rejects_invalid_ranges": {
+      "status": "equivalent",
+      "note": "旧版と同じ4つの範囲違反で終了コード1と assertion failed を確認。",
+      "tests": [
+        "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "tests/value_array.rs::int_lazy_segtree_invalid_ranges_keep_the_call_location": {
+      "status": "partial",
+      "note": "旧版と終了コード・エラー種別・それ以前の標準出力が一致。ε の診断位置は標準ライブラリの事前条件を示す。",
+      "tests": [
+        "tests/cases/segment_tree_errors/main.rusk"
       ]
     }
   }

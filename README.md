@@ -155,6 +155,8 @@ wt a.x, b.x; // 2 7
 
 `SegTree(values, identity, operation)` は結合的な演算を受け取り、半開区間の集計と `max_right`・`min_left` による境界探索に使えます。`PriorityQueue(values, compare)` は `compare(a, b)` が真のとき `a` を優先します。例えば整数の最小値から取り出すには `PriorityQueue(values, (a: Int, b: Int) => a < b)` と書きます。
 
+`SegTree` は `Vec<T>` と `ValueArray<T>` の両方を受け取ります。`LazySegTree(values, identity, identity_action, operation, mapping, composition)` は半開区間に対する `apply_range(left, right, action)` を提供します。`mapping(action, total, length)` は作用後の集計値、`composition(newer, older)` は古い作用の後に新しい作用を適用した結果を返します。`get` と `prod` も遅延タグを子に伝播するため、木を変数に格納して呼び出します。
+
 `rerooting_dp(tree, identity, initial, merge, along, at_vertex)` は、すべての頂点を根とした DP の値を返します。辺の状態を追加順で合成し、頂点の状態と辺の状態に別の型を使えます。`rerooting_dp_with_edges` は各辺を切った両側の値も返します。
 
 独自の型では、たとえば `fn __mul__(a: Box, b: Int) -> Box` で `a * b` の結果を定義できます。単項の符号、ビット演算、シフト、最小・最大も対応する演算フックを呼びます。`if x` は `__bool__(x)`、`!x` は定義されていれば `__not__(x)` を呼びます。

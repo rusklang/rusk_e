@@ -1,0 +1,220 @@
+/// 集計値を直接格納する整数のセグメント木です。
+struct IntSegTree<F> {
+    /// 元の配列の要素数です。
+    length: Int;
+    /// 内部の葉の数です。
+    size: Int;
+    /// 内部の要素配列。直接変更しないでください。
+    values: ValueArray<Int>;
+    /// 集計演算の単位元です。
+    identity: Int;
+    /// 結合的な集計演算です。
+    operation: F;
+}
+/// 値配列に集計値を格納するセグメント木です。
+struct ValueSegTree<T, F> {
+    length: Int;
+    size: Int;
+    values: ValueArray<T>;
+    identity: T;
+    operation: F;
+}
+
+fn __build_value_segtree__<T, F>(values: ValueArray<T>, identity: T, operation: F) -> (
+    Int,
+    ValueArray<T>
+) {
+    let size = 1;
+    while size < values.len() {
+        size *= 2;
+    }
+    let data = ValueArray(2 * size, identity);
+    for i in 0 .. values.len() {
+        data.set(size + i, values.get(i));
+    }
+    let index = size - 1;
+    while index > 0 {
+        data.set(index, operation(data.get(2 * index), data.get(2 * index + 1)));
+        index -= 1;
+    }
+    return (size, data);
+}
+
+/// 値配列から独立した集計値を持つセグメント木を構築します。
+fn SegTree<F>(values: ValueArray<Int>, identity: Int, operation: F) -> IntSegTree<F> {
+    let (size, data) = __build_value_segtree__(values, identity, operation);
+    return IntSegTree::<F> {
+        length: values.len(),
+        size: size,
+        values: data,
+        identity: copy(identity),
+        operation: operation
+    };
+}
+
+/// 値配列から独立した集計値を持つセグメント木を構築します。
+fn SegTree<T, F>(values: ValueArray<T>, identity: T, operation: F) -> ValueSegTree<T, F> {
+    let (size, data) = __build_value_segtree__(values, identity, operation);
+    return ValueSegTree::<T, F> {
+        length: values.len(),
+        size: size,
+        values: data,
+        identity: copy(identity),
+        operation: operation
+    };
+}
+
+fn __value_segtree_set__<Tree, T>(ref seg: Tree, position: Int, value: T) {
+    assert(0 <= position && position < seg.length);
+    let index = position + seg.size;
+    seg.values.set(index, value);
+    while index > 1 {
+        index /= 2;
+        seg.values.set(
+            index,
+            seg.operation(seg.values.get(2 * index), seg.values.get(2 * index + 1))
+        );
+    }
+}
+
+/// 指定位置の値をコピーして置き換えます。
+fn set<F>(ref seg: IntSegTree<F>, position: Int, value: Int) {
+    __value_segtree_set__(seg, position, value);
+}
+
+/// 指定位置の値をコピーして置き換えます。
+fn set<T, F>(ref seg: ValueSegTree<T, F>, position: Int, value: T) {
+    __value_segtree_set__(seg, position, value);
+}
+
+fn __value_segtree_get__<T, Tree>(seg: Tree, position: Int) -> T {
+    assert(0 <= position && position < seg.length);
+    return seg.values.get(seg.size + position);
+}
+
+/// 指定位置の値のコピーを返します。
+fn get<F>(seg: IntSegTree<F>, position: Int) -> Int {
+    return __value_segtree_get__::<Int, IntSegTree<F>>(seg, position);
+}
+
+/// 指定位置の値のコピーを返します。
+fn get<T, F>(seg: ValueSegTree<T, F>, position: Int) -> T {
+    return __value_segtree_get__::<T, ValueSegTree<T, F>>(seg, position);
+}
+
+fn __value_segtree_prod__<T, Tree>(seg: Tree, left: Int, right: Int) -> T {
+    assert(0 <= left && left <= right && right <= seg.length);
+    let l = left + seg.size;
+    let r = right + seg.size;
+    let a = seg.identity;
+    let b = seg.identity;
+    while l < r {
+        if l % 2 == 1 {
+            a = seg.operation(a, seg.values.get(l));
+            l += 1;
+        }
+        if r % 2 == 1 {
+            r -= 1;
+            b = seg.operation(seg.values.get(r), b);
+        }
+        l /= 2;
+        r /= 2;
+    }
+    return seg.operation(a, b);
+}
+
+/// 半開区間[left,right)の集計を独立した値として返します。
+fn prod<F>(seg: IntSegTree<F>, left: Int, right: Int) -> Int {
+    return __value_segtree_prod__::<Int, IntSegTree<F>>(seg, left, right);
+}
+
+/// 半開区間[left,right)の集計を独立した値として返します。
+fn prod<T, F>(seg: ValueSegTree<T, F>, left: Int, right: Int) -> T {
+    return __value_segtree_prod__::<T, ValueSegTree<T, F>>(seg, left, right);
+}
+
+fn __value_segtree_max_right__<Tree, P>(seg: Tree, left: Int, predicate: P) -> Int {
+    assert(0 <= left && left <= seg.length);
+    assert(predicate(copy(seg.identity)));
+    if left == seg.length {
+        return seg.length;
+    }
+    let index = left + seg.size;
+    let total = seg.identity;
+    loop {
+        while index % 2 == 0 {
+            index /= 2;
+        }
+        let candidate = seg.operation(total, seg.values.get(index));
+        if !predicate(candidate) {
+            while index < seg.size {
+                index *= 2;
+                let next = seg.operation(total, seg.values.get(index));
+                if predicate(next) {
+                    total = next;
+                    index += 1;
+                }
+            }
+            return index - seg.size;
+        }
+        total = candidate;
+        index += 1;
+        if (index & -index) == index {
+            break;
+        }
+    }
+    return seg.length;
+}
+
+/// 述語を満たす最大の右端を返します。
+fn max_right<F, P>(seg: IntSegTree<F>, left: Int, predicate: P) -> Int {
+    return __value_segtree_max_right__(seg, left, predicate);
+}
+
+/// 述語を満たす最大の右端を返します。
+fn max_right<T, F, P>(seg: ValueSegTree<T, F>, left: Int, predicate: P) -> Int {
+    return __value_segtree_max_right__(seg, left, predicate);
+}
+
+fn __value_segtree_min_left__<Tree, P>(seg: Tree, right: Int, predicate: P) -> Int {
+    assert(0 <= right && right <= seg.length);
+    assert(predicate(copy(seg.identity)));
+    if right == 0 {
+        return 0;
+    }
+    let index = right + seg.size;
+    let total = seg.identity;
+    loop {
+        index -= 1;
+        while index > 1 && index % 2 == 1 {
+            index /= 2;
+        }
+        let candidate = seg.operation(seg.values.get(index), total);
+        if !predicate(candidate) {
+            while index < seg.size {
+                index = 2 * index + 1;
+                let next = seg.operation(seg.values.get(index), total);
+                if predicate(next) {
+                    total = next;
+                    index -= 1;
+                }
+            }
+            return index + 1 - seg.size;
+        }
+        total = candidate;
+        if (index & -index) == index {
+            break;
+        }
+    }
+    return 0;
+}
+
+/// 述語を満たす最小の左端を返します。
+fn min_left<F, P>(seg: IntSegTree<F>, right: Int, predicate: P) -> Int {
+    return __value_segtree_min_left__(seg, right, predicate);
+}
+
+/// 述語を満たす最小の左端を返します。
+fn min_left<T, F, P>(seg: ValueSegTree<T, F>, right: Int, predicate: P) -> Int {
+    return __value_segtree_min_left__(seg, right, predicate);
+}

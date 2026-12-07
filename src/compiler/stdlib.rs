@@ -139,6 +139,34 @@ const MODULES: &[Module] = &[
     ),
     module!("data_structures/sum-segtree.rusk"),
     module!("data_structures/segtree.rusk"),
+    module!(
+        "data_structures/int-lazy-segtree.rusk",
+        "__value_lazy_segtree_apply_node__",
+        "__value_lazy_segtree_push__",
+        "__value_lazy_segtree_apply_range__",
+        "__value_lazy_apply_range_reference__",
+        "__value_lazy_segtree_prod__",
+        "__value_lazy_prod_reference__",
+        "__value_lazy_segtree_set__",
+        "__value_lazy_set_reference__"
+    ),
+    module!(
+        "data_structures/int-segtree.rusk",
+        "__build_value_segtree__",
+        "__value_segtree_set__",
+        "__value_segtree_get__",
+        "__value_segtree_prod__",
+        "__value_segtree_max_right__",
+        "__value_segtree_min_left__"
+    ),
+    module!(
+        "data_structures/lazy-segtree.rusk",
+        "__lazy_segtree_apply_node__",
+        "__lazy_segtree_push__",
+        "__lazy_segtree_apply_range__",
+        "__lazy_segtree_prod__",
+        "__lazy_segtree_set__"
+    ),
     module!("data_structures/rollback-unionfind.rusk"),
     module!("algorithms/aggregate.rusk", "sum_values", "extreme_index"),
     module!(

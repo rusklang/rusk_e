@@ -1,0 +1,17 @@
+fn add(left: Int, right: Int) -> Int { return left + right; }
+fn apply(delta: Int, total: Int, length: Int) -> Int { return total + delta * length; }
+
+in n, count: Int;
+let tree = LazySegTree(IntArray(n, 0), 0, 0, add, apply, add);
+rep count {
+    in kind, left, right, value: Int;
+    if kind == 0 {
+        tree.apply_range(left, right, value);
+    } else if kind == 1 {
+        tree.set(left, value);
+    } else if kind == 2 {
+        wt tree.prod(left, right);
+    } else {
+        wt tree.get(left);
+    }
+}

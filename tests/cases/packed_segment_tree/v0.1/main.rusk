@@ -1,0 +1,28 @@
+fn add(a:Int,b:Int)->Int{return a+b;}
+fn sum_action(change:Int,acc:Int,n:Int)->Int{return change*n+acc;}
+fn small(acc:Int)->Bool{return acc<=6;}
+fn cat(a:Str,b:Str)->Str{return a+b;}
+let input=IntArray([1,2,3,4]);
+let plain=SegTree(input,0,add);
+wt plain.length, plain.size, plain.values.get(1), plain.get(0), plain.prod(1,4);
+wt plain.max_right(0,small),plain.min_left(4,small);
+plain.set(2,5);
+wt plain.prod(0,4), input.get(0),input.get(1),input.get(2),input.get(3);
+let lazy=LazySegTree(input,0,0,add,sum_action,add);
+lazy.apply_range(1,4,5);
+let detached=lazy;
+lazy.set(1,2);
+wt lazy.length,lazy.size,lazy.prod(0,4),lazy.get(3),detached.prod(0,4);
+wt lazy.has_lazy.len(), lazy.values.len();
+let strings=ValueArray(["a","b","c"]);
+let order=SegTree(strings,"",cat);
+wt order.prod(0,3);
+order.set(1,"x");
+wt order.prod(0,3),strings.get(0),strings.get(1),strings.get(2);
+struct Action { prefix: Str; }
+fn last(newer:Action,older:Action)->Action {return newer;}
+fn write_text(a:Action,value:Str,n:Int)->Str {let s="";rep n {s+=a.prefix;}return s;}
+let painted=LazySegTree(strings,"",Action {prefix:""},cat,write_text,last);
+painted.apply_range(0,2,Action {prefix:"X"});
+painted.apply_range(1,3,Action {prefix:"Y"});
+wt painted.prod(0,3),painted.get(1),painted.prod(1,1)=="";

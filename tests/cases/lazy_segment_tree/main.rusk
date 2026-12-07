@@ -1,0 +1,17 @@
+fn add(a:Int,b:Int)->Int{return a+b;}
+fn add_to_sum(action:Int,value:Int,length:Int)->Int{return value+action*length;}
+fn compose_add(newer:Int,older:Int)->Int{return newer+older;}
+let seg=LazySegTree([1,2,3,4,5],0,0,add,add_to_sum,compose_add);
+seg.apply_range(0,3,2);seg.apply_range(1,5,4);
+wt seg.prod(0,2),seg.prod(2,5),seg.prod(0,5),seg.get(1);
+seg.set(2,10);wt seg.prod(0,5),seg.get(2);
+let detached=seg;detached.apply_range(0,5,1);wt seg.prod(0,5),detached.prod(0,5);
+let no_values:Vec<Int>=[];let empty=LazySegTree(no_values,0,0,add,add_to_sum,compose_add);
+empty.apply_range(0,0,8);wt empty.prod(0,0);
+struct Affine { a:Int; b:Int; }
+fn Affine(a:Int,b:Int)->Affine{return Affine {a:a,b:b};}
+fn affine_map(action:Affine,value:Int,length:Int)->Int{return action.a*value+action.b*length;}
+fn affine_compose(newer:Affine,older:Affine)->Affine{return Affine(newer.a*older.a,newer.a*older.b+newer.b);}
+let affine=LazySegTree([1,2,3],0,Affine(1,0),add,affine_map,affine_compose);
+affine.apply_range(0,3,Affine(2,1));affine.apply_range(1,3,Affine(3,4));
+wt affine.prod(0,3),affine.prod(1,3);
