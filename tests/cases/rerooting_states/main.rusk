@@ -1,23 +1,20 @@
-struct Summary { size:Int; distance_sum:Int; }
-fn combine(a:(Int,Int), b:(Int,Int))->(Int,Int) {
+struct Summary { size:Int; distance_sum:Int128; }
+fn combine(a:(Int,Int128), b:(Int,Int128))->(Int,Int128) {
     return (a[0]+b[0],a[1]+b[1]);
 }
-fn along(value:Summary, weight:Int, id:Int)->(Int,Int) {
-    return (value.size,value.distance_sum+Int(value.size)*Int(weight));
+fn along(value:Summary, weight:Int, id:Int)->(Int,Int128) {
+    return (value.size,value.distance_sum+Int128(value.size)*Int128(weight));
 }
-fn at_vertex(value:(Int,Int), vertex:Int)->Summary {
+fn at_vertex(value:(Int,Int128), vertex:Int)->Summary {
     return Summary { size:value[0]+1, distance_sum:value[1] };
 }
 let tree = Tree(Graph(3,[(1,0,2),(1,2,3)]));
-let initial = Summary {size:0,distance_sum:0};
-let (values,sides) = rerooting_dp_with_edges(tree,(0,0),initial,combine,along,at_vertex);
+let initial = Summary {size:0,distance_sum:0i128};
+let (values,sides) = rerooting_dp_with_edges(tree,(0,0i128),initial,combine,along,at_vertex);
 wt values[0].distance_sum, values[1].distance_sum, values[2].distance_sum;
 for (from,to,left,right) in sides {
     wt from,to,left.size,left.distance_sum,right.size,right.distance_sum;
 }
-let again = rerooting_dp(tree,(0,0),initial,combine,along,at_vertex);
-let equal = again.len() == values.len();
-for i in 0 .. again.len() { equal = equal && again[i].size == values[i].size && again[i].distance_sum == values[i].distance_sum; }
-wt equal;
-let (only,none) = rerooting_dp_with_edges(Tree(Graph(1)),(0,0),initial,combine,along,at_vertex);
+wt rerooting_dp(tree,(0,0i128),initial,combine,along,at_vertex) == values;
+let (only,none) = rerooting_dp_with_edges(Tree(Graph(1)),(0,0i128),initial,combine,along,at_vertex);
 wt only[0].size, only[0].distance_sum, none.len();

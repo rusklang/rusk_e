@@ -718,11 +718,12 @@
       ]
     },
     "api-stdlib-32494b1f2c173c1f": {
-      "status": "partial",
-      "note": "adjacent_difference を標準関数として提供。Int の演算を旧版と照合。ユーザー定義の演算子は未対応。",
+      "status": "migration",
+      "note": "利用者定義の加減乗算を持つ構造体と整数の両方で検証。0.2 は入力引数をコピーし、更新は結果の配列に限定される。",
       "tests": [
         "tests/cases/numeric_sequences/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/numeric_record_hooks/main.rusk"
       ]
     },
     "api-stdlib-5b87523eeac7e36d": {
@@ -736,19 +737,21 @@
       ]
     },
     "api-stdlib-64db0be7467c2dde": {
-      "status": "partial",
-      "note": "inner_product を標準関数として提供。Int の演算を旧版と照合。ユーザー定義の演算子は未対応。",
+      "status": "migration",
+      "note": "利用者定義の加減乗算を持つ構造体と整数の両方で検証。0.2 は入力引数をコピーし、更新は結果の配列に限定される。",
       "tests": [
         "tests/cases/numeric_sequences/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/numeric_record_hooks/main.rusk"
       ]
     },
     "api-stdlib-7c6534e5bc6fd8de": {
-      "status": "partial",
-      "note": "partial_sum を標準関数として提供。Int の演算を旧版と照合。ユーザー定義の演算子は未対応。",
+      "status": "migration",
+      "note": "利用者定義の加減乗算を持つ構造体と整数の両方で検証。0.2 は入力引数をコピーし、更新は結果の配列に限定される。",
       "tests": [
         "tests/cases/numeric_sequences/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/numeric_record_hooks/main.rusk"
       ]
     },
     "api-stdlib-a0d4da1181c6f6b5": {
@@ -893,30 +896,33 @@
       ]
     },
     "api-stdlib-0f4a68c4b6e973f5": {
-      "status": "partial",
-      "note": "Some と None の短い構築記法、入れ子、文のパターンに対応。Option の match 式・文を検証。型名で修飾した variant は未移植。",
+      "status": "migration",
+      "note": "修飾付きの Some・None、型推論、標準 API の戻り値と入れ子のパターンを照合。要素は 0.2 の規則でコピーする。",
       "tests": [
         "tests/cases/option_values/main.rusk",
         "tests/cases/option_copy/main.rusk",
-        "tests/cases/match/main.rusk"
+        "tests/cases/match/main.rusk",
+        "tests/cases/qualified_option/main.rusk"
       ]
     },
     "api-stdlib-23656ba55820b670": {
-      "status": "partial",
-      "note": "Some と None の短い構築記法、入れ子、文のパターンに対応。Option の match 式・文を検証。型名で修飾した variant は未移植。",
+      "status": "migration",
+      "note": "修飾付きの Some・None、型推論、標準 API の戻り値と入れ子のパターンを照合。要素は 0.2 の規則でコピーする。",
       "tests": [
         "tests/cases/option_values/main.rusk",
         "tests/cases/option_copy/main.rusk",
-        "tests/cases/match/main.rusk"
+        "tests/cases/match/main.rusk",
+        "tests/cases/qualified_option/main.rusk"
       ]
     },
     "api-stdlib-f3fbb4a8ffc00a30": {
-      "status": "partial",
-      "note": "Some と None の短い構築記法、入れ子、文のパターンに対応。Option の match 式・文を検証。型名で修飾した variant は未移植。",
+      "status": "migration",
+      "note": "修飾付きの Some・None、型推論、標準 API の戻り値と入れ子のパターンを照合。要素は 0.2 の規則でコピーする。",
       "tests": [
         "tests/cases/option_values/main.rusk",
         "tests/cases/option_copy/main.rusk",
-        "tests/cases/match/main.rusk"
+        "tests/cases/match/main.rusk",
+        "tests/cases/qualified_option/main.rusk"
       ]
     },
     "api-stdlib-4ec861e8faa78539": {
@@ -1004,11 +1010,12 @@
       ]
     },
     "api-stdlib-eaf43b7bc78e3166": {
-      "status": "partial",
-      "note": "Vec の先頭から等値検索し Option<Int> を返す。空・重複・入れ子配列・Option の要素型を確認。比較の利用者定義は未移植。",
+      "status": "migration",
+      "note": "先頭から検索して Option<Int> を返す。独自の等値比較で異なる値を等しいとみなす場合、最初に一致する添字と不一致の両方を照合。0.2 の要素は値渡し。",
       "tests": [
         "tests/cases/option_find/main.rusk",
-        "lib/algorithms/find.rusk"
+        "lib/algorithms/find.rusk",
+        "tests/cases/numeric_record_hooks/main.rusk"
       ]
     },
     "api-stdlib-0f48ba9cc1e2af55": {
@@ -1680,10 +1687,11 @@
       ]
     },
     "api-stdlib-0509689704a4cf7e": {
-      "status": "partial",
-      "note": "有向指定を第3位置引数で受ける。旧版の directed: 構文は未対応。",
+      "status": "equivalent",
+      "note": "重み付き辺列からの構築で directed: true と省略時の無向を旧版と照合。第3位置引数の既存の呼び出しにも対応。",
       "tests": [
-        "tests/cases/graph_api/main.rusk"
+        "tests/cases/graph_api/main.rusk",
+        "tests/cases/shortest_paths/main.rusk"
       ]
     },
     "api-stdlib-07b23b39f595443f": {
@@ -2964,8 +2972,8 @@
       ]
     },
     "api-stdlib-96ccdd0821118d0f": {
-      "status": "partial",
-      "note": "辺の追加順、重み、追加番号を使った全方位 DP と切断両側の復元を移植。構造体とタプルで異なる状態型を検証。旧回帰の Int128 は ε ではまだ Int で検証している。",
+      "status": "migration",
+      "note": "DP の状態に Int128 を含む構造体とタプルを使い、辺の順・方向・重み・単頂点・結果配列の等値比較を固定版の原例で検証。0.2 のコールバックは値渡し。",
       "tests": [
         "lib/graph/rerooting-dp.rusk",
         "tests/cases/rerooting_states/main.rusk",
@@ -2993,8 +3001,8 @@
       ]
     },
     "api-stdlib-d0556fc8d36e8647": {
-      "status": "partial",
-      "note": "辺の追加順、重み、追加番号を使った全方位 DP と切断両側の復元を移植。構造体とタプルで異なる状態型を検証。旧回帰の Int128 は ε ではまだ Int で検証している。",
+      "status": "migration",
+      "note": "DP の状態に Int128 を含む構造体とタプルを使い、辺の順・方向・重み・単頂点・結果配列の等値比較を固定版の原例で検証。0.2 のコールバックは値渡し。",
       "tests": [
         "lib/graph/rerooting-dp.rusk",
         "tests/cases/rerooting_states/main.rusk",
@@ -13347,8 +13355,8 @@
       ]
     },
     "tests/contest_algorithms.rs::rerooting_supports_distinct_edge_states_and_cut_directions": {
-      "status": "partial",
-      "note": "辺の追加順、重み、追加番号を使った全方位 DP と切断両側の復元を移植。構造体とタプルで異なる状態型を検証。旧回帰の Int128 は ε ではまだ Int で検証している。",
+      "status": "equivalent",
+      "note": "Int128 の距離を持つ構造体とタプルを用いた原例で、辺の両方向の復元、単頂点、結果配列の等値比較を照合。",
       "tests": [
         "tests/cases/rerooting_states/main.rusk",
         "tests/verify.py"

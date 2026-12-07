@@ -1,0 +1,13 @@
+struct Digit { n: Int; }
+fn __add__(a:Digit, b:Digit)->Digit { return Digit{n:a.n+b.n}; }
+fn __sub__(a:Digit, b:Digit)->Digit { return Digit{n:a.n-b.n}; }
+fn __mul__(a:Digit, b:Digit)->Digit { return Digit{n:a.n*b.n}; }
+fn __eq__(a:Digit, b:Digit)->Bool { return a.n%10 == b.n%10; }
+let zero = Digit{n:0};
+let xs = [Digit{n:3}, Digit{n:12}, Digit{n:2}];
+let sums = partial_sum(xs);
+let differences = adjacent_difference(xs);
+let dot = inner_product(xs,xs,zero);
+wt sums[0].n,sums[1].n,sums[2].n;
+wt differences[0].n,differences[1].n,differences[2].n;
+wt dot.n,xs[1].n,find(xs,Digit{n:22})?!,find(xs,zero).is_none();

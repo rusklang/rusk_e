@@ -29,8 +29,8 @@ fn Graph(n: Int, edges: Vec<(Int, Int, Int)>, directed: Bool) -> Graph {
     }
     return graph;
 }
-fn Graph(n: Int, edges: Vec<(Int, Int, Int)>) -> Graph {
-    return Graph(n, edges, false);
+fn Graph(n: Int, edges: Vec<(Int, Int, Int)>, *, directed: Bool = false) -> Graph {
+    return Graph(n, edges, directed);
 }
 
 fn __read__(n: Int, m: Int, padding: Int, weighted: Bool, directed: Bool) -> Graph {
