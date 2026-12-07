@@ -28,6 +28,7 @@ pub(super) struct Coverage {
     some: Option<Box<Self>>,
     literals: HashSet<Literal>,
     products: Vec<Vec<product::Cell>>,
+    record_fields: Option<Vec<Type>>,
 }
 
 impl Coverage {
@@ -51,6 +52,15 @@ impl Coverage {
                     None if *arity == 0 => Some(name.clone()),
                     None => Some(format!("{name}(...)")),
                 }),
+            Type::Record { .. } => match &self.record_fields {
+                Some(fields) => product::useful(
+                    &self.products,
+                    &vec![product::Cell::Any; fields.len()],
+                    fields,
+                )
+                .then(|| "_".into()),
+                None => Some("_".into()),
+            },
             Type::Enum(kind) => kind
                 .variants
                 .iter()
@@ -88,9 +98,13 @@ impl Coverage {
                 .or_insert_with(|| (element.clone(), Self::default()))
                 .1
                 .admit(inner, element, guarded),
-            Pattern::Tuple(fields) => {
-                let Type::Tuple(items) = ty else {
-                    unreachable!()
+            Pattern::Fields(fields) => {
+                let items: &[Type] = match ty {
+                    Type::Tuple(items) => items,
+                    Type::Record { .. } => self
+                        .record_fields
+                        .get_or_insert_with(|| fields.iter().map(|(ty, _)| ty.clone()).collect()),
+                    _ => unreachable!("product pattern"),
                 };
                 let row: Vec<_> = fields
                     .iter()

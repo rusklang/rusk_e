@@ -147,7 +147,12 @@ fn resolve_with_slots<'ast>(
                     )?,
                 ));
             }
-            Ok(Pattern::Tuple(fields))
+            Ok(Pattern::Fields(fields))
+        }
+        ast::Pattern::Record { owner, fields } => {
+            super::records::pattern(owner, fields, &ty, context, |inner, ty| {
+                resolve_with_slots(inner, ty, bindings, introduced, slots, locals, context)
+            })
         }
         ast::Pattern::Or(items) => {
             let mut coverage = Coverage::default();
@@ -206,6 +211,9 @@ fn resolve_with_slots<'ast>(
                     .position()
                     .diagnostic(context.sources, format!("pattern expects {ty:?}")));
             }
+            if matches!(value, Value::Unit) {
+                return Ok(Pattern::Wildcard);
+            }
             Ok(Pattern::Literal(Box::new(value)))
         }
         ast::Pattern::Variant {
@@ -213,7 +221,7 @@ fn resolve_with_slots<'ast>(
             variant,
             payload,
         } => {
-            super::enums::check_qualifier(owner, &ty, context)?;
+            super::type_declarations::check_qualifier(owner, &ty, context)?;
             super::enums::variant_pattern(&ty, variant, payload, context, |p, t| {
                 resolve_with_slots(p, t, bindings, introduced, slots, locals, context)
             })?

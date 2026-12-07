@@ -6,7 +6,7 @@ use std::collections::HashSet;
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub(super) enum Head {
     Variant(usize, Type),
-    Tuple,
+    Fields(Vec<Type>),
     Some,
     None,
     Literal(Literal),
@@ -33,8 +33,8 @@ impl Cell {
             ),
             Pattern::Some(p) => Self::Constructor(Head::Some, vec![Self::from_pattern(p)]),
             Pattern::None => Self::Constructor(Head::None, vec![]),
-            Pattern::Tuple(items) => Self::Constructor(
-                Head::Tuple,
+            Pattern::Fields(items) => Self::Constructor(
+                Head::Fields(items.iter().map(|(ty, _)| ty.clone()).collect()),
                 items.iter().map(|(_, p)| Self::from_pattern(p)).collect(),
             ),
             Pattern::Or(ps) => Self::Or(ps.iter().map(Self::from_pattern).collect()),
@@ -68,7 +68,7 @@ impl Cell {
 fn children(head: &Head, ty: &Type) -> Vec<Type> {
     match (head, ty) {
         (Head::Variant(_, element), _) => vec![element.clone()],
-        (Head::Tuple, Type::Tuple(items)) => items.to_vec(),
+        (Head::Fields(items), _) => items.clone(),
         (Head::Some, Type::Option(item)) => vec![(**item).clone()],
         _ => Vec::new(),
     }
@@ -132,6 +132,7 @@ pub(super) fn useful(rows: &[Vec<Cell>], candidate: &[Cell], types: &[Type]) -> 
                 Type::Record { definition, .. } if !definition.variants.is_empty() => {
                     definition.variants.len()
                 }
+                Type::Record { .. } => 1,
                 Type::Enum(e) => e.variants.len(),
                 Type::Char => 128,
                 _ => usize::MAX,

@@ -221,7 +221,7 @@ fn lower_block_items<'ast>(
                         ));
                     }
                 }
-                if failure.is_some() || matches!(pattern, ast::Pattern::Tuple(_)) {
+                if failure.is_some() || !matches!(pattern, ast::Pattern::Named(_, None)) {
                     let (test, names) =
                         patterns::match_subject(pattern, value, bindings, locals, context)?;
                     let failure = if let Some((position, failure)) = failure {

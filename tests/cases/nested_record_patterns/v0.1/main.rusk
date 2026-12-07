@@ -1,0 +1,8 @@
+struct Point<T>{x:T;y:Int;}
+enum Event<T>{Data(T),Empty}
+let event:=Event::Data(Some((2,Point::<Int>{x:3,y:4})));
+wt match event{Data(Some((n,Point{x:3,y})))=>n+y,Data(Some(_))|Data(None)=>-1,Empty=>0,};
+wt match (-9223372036854775808,"a",'\n',true){(-9223372036854775808,"\u0061",'\n',true)=>1,_=>0,};
+fn unit(){} wt match unit(){()=>8,};
+wt match 42{n=>n+1,};
+wt match Point::<Int>{x:5,y:6}{Point{x,..}=>x,};

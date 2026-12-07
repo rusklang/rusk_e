@@ -145,10 +145,19 @@ pub(crate) struct GuardedPattern {
     pub(crate) guard: Option<Box<Expression>>,
 }
 
+pub(crate) enum PatternField {
+    Field(Lexeme, Box<Pattern>),
+    Rest(Position),
+}
+
 pub(crate) enum Pattern {
     Tuple(Vec<Pattern>),
     Or(Vec<Pattern>),
     Named(Lexeme, Option<Vec<Pattern>>),
+    Record {
+        owner: TypeName,
+        fields: Vec<PatternField>,
+    },
     Variant {
         owner: TypeName,
         variant: Lexeme,
@@ -162,7 +171,7 @@ impl Pattern {
         match self {
             Self::Or(items) | Self::Tuple(items) => items[0].position(),
             Self::Named(name, _) => name.position,
-            Self::Variant { owner, .. } => owner.name.position,
+            Self::Record { owner, .. } | Self::Variant { owner, .. } => owner.name.position,
             Self::Literal(value) => value.position(),
         }
     }

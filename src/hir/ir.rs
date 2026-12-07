@@ -199,7 +199,7 @@ pub(crate) enum Pattern {
         element: Type,
         inner: Box<Pattern>,
     },
-    Tuple(Vec<(Type, Pattern)>),
+    Fields(Vec<(Type, Pattern)>),
     Or(Vec<Pattern>),
     Bind(LocalId),
     Wildcard,
@@ -212,7 +212,7 @@ impl Pattern {
     pub(super) fn binds(&self, local: LocalId) -> bool {
         match self {
             Self::Bind(id) => *id == local,
-            Self::Tuple(items) => items.iter().any(|(_, item)| item.binds(local)),
+            Self::Fields(items) => items.iter().any(|(_, item)| item.binds(local)),
             Self::Or(items) => items.iter().any(|item| item.binds(local)),
             Self::Some(inner) | Self::Variant { inner, .. } => inner.binds(local),
             _ => false,

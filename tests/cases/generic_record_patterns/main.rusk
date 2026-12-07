@@ -1,0 +1,7 @@
+enum Named<A>{T(A),Empty}
+struct Boxed<A>{value:A;}
+fn pick<T>(value:Named<Boxed<T>>,fallback:T)->T{
+    return match value{Named::<Boxed<T>>::T(Boxed::<T>{value})=>value,Empty=>fallback,};
+}
+fn condition<T>(value:Named<T>,fallback:T)->T{ return if let Named::<T>::T(x)=value{x}else{fallback}; }
+wt pick(Named::T(Boxed::<Int>{value:5}),0),condition(Named::T(6),0);

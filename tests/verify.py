@@ -4,6 +4,7 @@ from bisect import bisect_left, bisect_right
 from collections import Counter, deque
 from decimal import Decimal
 import hashlib
+import json
 from itertools import permutations, product
 from math import gcd
 import os
@@ -816,6 +817,19 @@ def compare_tuple_diagnostics(rusk, work, reference_root):
     print(f"tuples: {len(cases)} invalid programs rejected with source locations and no output by both compilers", flush=True)
 
 
+def compare_migrated_diagnostic(rusk, reference_root, source, case, native, message, native_message):
+    for compiler, mode, program, suffix, reason in [
+        (reference_root / "target/release/rusk", "compile", case, ".cpp", message),
+        (rusk, "transpile", native, ".ll", native_message),
+    ]:
+        source.write_text(program)
+        artifact = source.with_suffix(suffix)
+        result = subprocess.run([compiler, mode, source, "-o", artifact],
+                                capture_output=True, text=True, timeout=30)
+        if result.returncode != 1 or f"{source}:1:" not in result.stderr or reason not in result.stderr or artifact.exists():
+            raise RuntimeError(f"{compiler}: expected located {reason!r} for {program}: {result.stderr}")
+
+
 def compare_enum_diagnostics(rusk, work, reference_root):
     suite = (reference_root / "tests/enums.rs").read_text()
     body = suite.split("fn invalid_enums_patterns_and_inference_have_source_locations()", 1)[1].split("];", 1)[0]
@@ -839,17 +853,27 @@ def compare_enum_diagnostics(rusk, work, reference_root):
         if message == "limit":
             # Materialize the recursive specialization through a reachable value.
             native = native.replace("} let x:E<Int>;", ", End} let x=E::<Int>::End;")
-        for compiler, mode, program, suffix, reason in [
-            (reference_root / "target/release/rusk", "compile", case, ".cpp", message),
-            (rusk, "transpile", native, ".ll", messages.get(message, message)),
-        ]:
-            source.write_text(program)
-            artifact = source.with_suffix(suffix)
-            result = subprocess.run([compiler, mode, source, "-o", artifact],
-                                    capture_output=True, text=True, timeout=30)
-            if result.returncode != 1 or f"{source}:1:" not in result.stderr or reason not in result.stderr or artifact.exists():
-                raise RuntimeError(f"{compiler}: expected located {reason!r} for {program}: {result.stderr}")
+        compare_migrated_diagnostic(rusk, reference_root, source, case, native, message, messages.get(message, message))
     print(f"enums: {len(cases)} diagnostics checked against rusk_c", flush=True)
+
+
+def compare_pattern_diagnostics(rusk, work, reference_root):
+    suite = (reference_root / "tests/patterns.rs").read_text()
+    body = suite.split("fn invalid_patterns_and_guards_report_source_errors()", 1)[1].split("\n    ] {", 1)[0]
+    quoted = r'"(?:[^"\\]|\\.)*"'
+    cases = re.findall(rf'\(\s*({quoted}),\s*({quoted}),?\s*\)', body)
+    if len(cases) != 24:
+        raise RuntimeError("unexpected pinned pattern diagnostic corpus")
+    messages = {
+        "unknown": "undefined variable",
+        "type mismatch": "same type",
+        "unknown enum variant": "expected an Option in pattern",
+    }
+    for program, diagnostic in cases:
+        case, message = json.loads(program), json.loads(diagnostic)
+        compare_migrated_diagnostic(rusk, reference_root, work / "invalid-pattern.rusk",
+                                    case, case.replace(":=", "="), message, messages.get(message, message))
+    print(f"patterns: {len(cases)} diagnostics checked against rusk_c", flush=True)
 
 
 def compare_ordering_diagnostics(rusk, work, reference_root):
@@ -1140,6 +1164,7 @@ def main():
             compare_value_argument_diagnostics(rusk, work, reference)
             compare_type_alias_errors(rusk, work, reference)
             compare_enum_diagnostics(rusk, work, reference)
+            compare_pattern_diagnostics(rusk, work, reference)
             compare_tuple_diagnostics(rusk, work, reference)
             compare_ordering_diagnostics(rusk, work, reference)
             compare_shared_integer_sources(rusk, work, reference)

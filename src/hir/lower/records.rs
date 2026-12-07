@@ -210,3 +210,80 @@ pub(super) fn construct(
     }
     Ok(Value::Record { ty, fields: values })
 }
+
+pub(super) fn pattern<'ast>(
+    owner: &ast::TypeName,
+    fields: &'ast [ast::PatternField],
+    ty: &Type,
+    context: &Lowering<'_, '_>,
+    mut lower: impl FnMut(&'ast ast::Pattern, Type) -> Result<crate::hir::Pattern, String>,
+) -> Result<crate::hir::Pattern, String> {
+    use crate::hir::Pattern;
+    super::type_declarations::check_qualifier(owner, ty, context)?;
+    let Type::Record {
+        definition,
+        arguments,
+    } = ty
+    else {
+        return Err(error(
+            context.sources,
+            &owner.name,
+            "record pattern requires a struct",
+        ));
+    };
+    if !definition.variants.is_empty() {
+        return Err(error(
+            context.sources,
+            &owner.name,
+            "record pattern requires a struct",
+        ));
+    }
+    let args: Vec<_> = arguments.iter().cloned().map(Some).collect();
+    let mut resolved: Vec<_> = context.records.borrow()[definition.id]
+        .iter()
+        .map(|(_, field)| {
+            (
+                field.substitute(&args).expect("concrete field type"),
+                Pattern::Wildcard,
+            )
+        })
+        .collect();
+    let mut seen = std::collections::HashSet::new();
+    let mut rest = false;
+    for field in fields {
+        match field {
+            ast::PatternField::Rest(pos) => {
+                if rest {
+                    return Err(pos.diagnostic(context.sources, "duplicate struct pattern rest"));
+                }
+                rest = true;
+            }
+            ast::PatternField::Field(name, inner) => {
+                if rest {
+                    return Err(error(
+                        context.sources,
+                        name,
+                        "struct pattern rest must be last",
+                    ));
+                }
+                let (i, field_type) = self::field(ty, name, context)?;
+                if !seen.insert(i) {
+                    return Err(error(
+                        context.sources,
+                        name,
+                        "duplicate struct pattern field",
+                    ));
+                }
+                resolved[i].1 = lower(inner, field_type)?;
+            }
+        }
+    }
+    if !rest && seen.len() != resolved.len() {
+        return Err(error(
+            context.sources,
+            &owner.name,
+            "missing struct pattern fields",
+        ));
+    }
+    Ok(Pattern::Fields(resolved))
+}

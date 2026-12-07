@@ -1,0 +1,16 @@
+struct Pair<T> { a: T; b: T; }
+fn score(p: Pair<Bool>) -> Int {
+    return match (p, true) {
+        (Pair { b: true, a: true }, _) => 1,
+        (Pair { a: true, b: false }, _) => 2,
+        (Pair { a: false, .. }, _) => 3,
+    };
+}
+let p = Pair::<Bool>{a: true, b: false};
+wt score(p), score(Pair::<Bool>{a:false,b:true});
+if let Pair { a, b: false } = p { wt a; }
+fn extract(p: Pair<Int>) -> Int {
+    let Pair { b: 2, a } = p else { return 0; };
+    return a;
+}
+wt extract(Pair::<Int>{a:9,b:2}), extract(Pair::<Int>{a:9,b:1});

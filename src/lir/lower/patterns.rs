@@ -68,7 +68,7 @@ impl FunctionLowering<'_> {
                 self.start_block(done);
                 Operand::Local(result)
             }
-            hir::Pattern::Tuple(items) => {
+            hir::Pattern::Fields(items) => {
                 let mut matched = Operand::Bool(true);
                 for (i, (ty, pattern)) in items.iter().enumerate() {
                     if matches!(pattern, hir::Pattern::Wildcard) {

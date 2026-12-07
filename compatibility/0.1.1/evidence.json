@@ -12135,11 +12135,14 @@
       ]
     },
     "docs/reference/patterns.md:5": {
-      "status": "partial",
-      "note": "Int・Char・Str・Bool リテラル、変数、ワイルドカードと入れ子の標準 Option を照合。タプル・構造体・利用者定義 enum は未移植。",
+      "status": "migration",
+      "note": "旧版のリテラル、Unit、タプル、enum、構造体の分解、フィールド名の省略形と .. を照合。束縛は 0.2 のコピー規則に従う。",
       "tests": [
         "tests/cases/option_patterns/main.rusk",
-        "src/compiler.rs"
+        "src/compiler.rs",
+        "tests/cases/nested_record_patterns/main.rusk",
+        "tests/cases/generic_record_patterns/main.rusk",
+        "tests/cases/unit_enum_patterns/main.rusk"
       ]
     },
     "docs/reference/patterns.md:159": {
@@ -12685,6 +12688,24 @@
         "tests/cases/enum_independent_copies/main.rusk",
         "tests/cases/enum_match_evaluation/main.rusk"
       ]
+    },
+    "docs/reference/patterns.md:93": {
+      "status": "partial",
+      "note": "Bool・Option・enum・タプル・構造体の積を照合し、到達不能な分岐と不足、ガードが網羅性に寄与しないことを検証。固定版の解析量の上限との比較は未検証。",
+      "tests": [
+        "tests/cases/record_pattern_coverage/main.rusk",
+        "tests/cases/recursive_enum_values/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "docs/reference/enums.md:98": {
+      "status": "migration",
+      "note": "入れ子の enum・タプル・構造体・リテラルとガードを、0.2 のコピー束縛で照合。再帰列挙型を両バックエンドで実行。",
+      "tests": [
+        "tests/cases/nested_record_patterns/main.rusk",
+        "tests/cases/generic_record_patterns/main.rusk",
+        "tests/cases/recursive_enum_values/main.rusk"
+      ]
     }
   },
   "regressions": {
@@ -12828,11 +12849,12 @@
       ]
     },
     "tests/patterns.rs::nested_enum_tuple_struct_and_literal_patterns": {
-      "status": "partial",
-      "note": "入れ子の Option と整数・文字・文字列・真偽値のリテラルを検証。ユーザー定義 enum・タプル・構造体のパターンは未移植。",
+      "status": "equivalent",
+      "note": "固定版の原例で enum・Option・構造体・タプル・Unit とリテラル、フィールドの省略形・残余を照合。",
       "tests": [
         "tests/cases/option_patterns/main.rusk",
-        "tests/cases/string_literal_bytes/main.rusk"
+        "tests/cases/string_literal_bytes/main.rusk",
+        "tests/cases/nested_record_patterns/main.rusk"
       ]
     },
     "tests/patterns.rs::while_let_rechecks_once_per_iteration_with_else_and_labeled_exits": {
@@ -12873,8 +12895,8 @@
       ]
     },
     "tests/patterns.rs::invalid_patterns_and_guards_report_source_errors": {
-      "status": "partial",
-      "note": "網羅性、重複リテラル、無用な or 候補、候補間の束縛名・型の不一致を検証。構造体やタプルを含む旧版の全ケースは未移植。",
+      "status": "equivalent",
+      "note": "固定版の診断24件すべてについて、コンパイル失敗・該当する理由・ソース位置・生成物の不在を両版で確認。",
       "tests": [
         "tests/cases/or_patterns/main.rusk",
         "src/compiler.rs",
@@ -14522,6 +14544,20 @@
       "note": "列挙値と各ペイロードのコピー、分岐後の配列の寿命、旧版の共有代入で生じる出力差を照合。",
       "tests": [
         "tests/cases/enum_independent_copies/main.rusk"
+      ]
+    },
+    "tests/patterns.rs::generic_patterns_keep_variant_names_distinct_from_type_parameters": {
+      "status": "equivalent",
+      "note": "ジェネリック関数内の型仮引数、同名 variant、明示型の構造体と if let を照合。",
+      "tests": [
+        "tests/cases/generic_record_patterns/main.rusk"
+      ]
+    },
+    "tests/patterns.rs::empty_or_one_payload_enums_preserve_tags_in_both_orders_and_with_unit_payloads": {
+      "status": "migration",
+      "note": "Unit のペイロード、ゼロ・一・複数のフィールド、入れ子の Option と or パターンを照合。共有していた配列は 0.2 でコピーする。",
+      "tests": [
+        "tests/cases/unit_enum_patterns/main.rusk"
       ]
     }
   }

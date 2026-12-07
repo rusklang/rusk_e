@@ -176,3 +176,29 @@ pub(super) fn scope<'ast>(
     }
     Ok(types)
 }
+
+pub(super) fn check_qualifier(
+    owner: &ast::TypeName,
+    ty: &Type,
+    context: &super::Lowering<'_, '_>,
+) -> Result<(), String> {
+    if owner.name.text == "Option" && owner.arguments.is_empty() && matches!(ty, Type::Option(_)) {
+        return Ok(());
+    }
+    if owner.arguments.is_empty()
+        && let Some(TypeBinding::RecordTemplate(template)) =
+            context.types.get(owner.name.text.as_str())
+        && matches!(ty, Type::Record { definition, .. } if definition == template)
+    {
+        return Ok(());
+    }
+    let declared = super::generics::resolve_type(owner, context.types, context.sources)?;
+    if &declared == ty {
+        return Ok(());
+    }
+    Err(error(
+        context.sources,
+        &owner.name,
+        format!("pattern expects {ty:?}"),
+    ))
+}

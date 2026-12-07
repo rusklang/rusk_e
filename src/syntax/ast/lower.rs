@@ -1535,26 +1535,12 @@ impl Lowering<'_, '_> {
         match pattern {
             PatternAtom::GroupedPattern(part) => {
                 let p = &part.grouped_pattern;
-                match &p.grouped_pattern_opt {
-                    Some(tail) => self.tuple_pattern(&p.pattern, &tail.pattern_tail),
-                    None => self.pattern(&p.pattern),
-                }
-            }
-            PatternAtom::QualifiedPattern(part) => {
-                let p = &part.qualified_pattern;
-                super::Pattern::Variant {
-                    owner: TypeName {
-                        name: self.lexeme(&p.owner.identifier),
-                        arguments: p
-                            .qualified_pattern_opt
-                            .as_ref()
-                            .map_or_else(Vec::new, |a| self.type_arguments(&a.type_arguments)),
-                    },
-                    variant: self.lexeme(&p.variant.identifier),
-                    payload: p
-                        .qualified_pattern_opt0
-                        .as_ref()
-                        .map_or_else(Vec::new, |a| self.payload_pattern(&a.payload_pattern)),
+                let Some(group) = &p.grouped_pattern_opt else {
+                    return super::Pattern::Literal(Expression::Unit(self.position(&p.l_paren)));
+                };
+                match &group.grouped_pattern_opt0 {
+                    Some(tail) => self.tuple_pattern(&group.pattern, &tail.pattern_tail),
+                    None => self.pattern(&group.pattern),
                 }
             }
             PatternAtom::Literal(part) => {
@@ -1571,14 +1557,79 @@ impl Lowering<'_, '_> {
             }
             PatternAtom::NamedPattern(part) => {
                 let p = &part.named_pattern;
-                super::Pattern::Named(
-                    self.lexeme(&p.identifier.identifier),
-                    p.named_pattern_opt
+                use crate::syntax::parser::rusk_grammar_trait::{PatternBody, PatternSuffix};
+                let name = self.lexeme(&p.identifier.identifier);
+                let Some(part) = &p.named_pattern_opt else {
+                    return super::Pattern::Named(name, None);
+                };
+                let typed = match part.pattern_suffix.as_ref() {
+                    PatternSuffix::PayloadPattern(part) => {
+                        return super::Pattern::Named(
+                            name,
+                            Some(self.payload_pattern(&part.payload_pattern)),
+                        );
+                    }
+                    PatternSuffix::TypedPattern(part) => &part.typed_pattern,
+                };
+                let owner = TypeName {
+                    name,
+                    arguments: typed
+                        .typed_pattern_opt
                         .as_ref()
-                        .map(|part| self.payload_pattern(&part.payload_pattern)),
-                )
+                        .map_or_else(Vec::new, |a| self.type_arguments(&a.type_arguments)),
+                };
+                match typed.pattern_body.as_ref() {
+                    PatternBody::VariantPattern(part) => {
+                        let v = &part.variant_pattern;
+                        super::Pattern::Variant {
+                            owner,
+                            variant: self.lexeme(&v.variant.identifier),
+                            payload: v.variant_pattern_opt.as_ref().map_or_else(Vec::new, |p| {
+                                self.payload_pattern(&p.payload_pattern)
+                            }),
+                        }
+                    }
+                    PatternBody::RecordPattern(part) => {
+                        let fields = self.record_pattern_fields(&part.record_pattern);
+                        super::Pattern::Record { owner, fields }
+                    }
+                }
             }
         }
+    }
+
+    fn record_pattern_fields(
+        &self,
+        record: &crate::syntax::parser::rusk_grammar_trait::RecordPattern<'_>,
+    ) -> Vec<super::PatternField> {
+        use crate::syntax::parser::rusk_grammar_trait::RecordPatternField;
+        record
+            .record_pattern_opt
+            .iter()
+            .flat_map(|p| {
+                let fields = &p.record_pattern_fields;
+                iter::once(fields.record_pattern_field.as_ref()).chain(
+                    fields
+                        .record_pattern_fields_list
+                        .iter()
+                        .map(|p| p.record_pattern_field.as_ref()),
+                )
+            })
+            .map(|entry| match entry {
+                RecordPatternField::RangeDots(r) => {
+                    super::PatternField::Rest(self.position(&r.range_dots.range_dots))
+                }
+                RecordPatternField::FieldPattern(f) => {
+                    let field = &f.field_pattern;
+                    let name = self.lexeme(&field.identifier.identifier);
+                    let inner = field.field_pattern_opt.as_ref().map_or_else(
+                        || super::Pattern::Named(name.clone(), None),
+                        |p| self.pattern(&p.pattern),
+                    );
+                    super::PatternField::Field(name, Box::new(inner))
+                }
+            })
+            .collect()
     }
 
     fn lower_primary(&self, primary: &Primary<'_>) -> Expression {

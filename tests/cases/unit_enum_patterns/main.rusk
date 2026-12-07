@@ -1,0 +1,9 @@
+enum Maybe<T>{Absent,Present(T)}
+enum Many{A,B,Pair(Int,Int)}
+fn unit(){}
+let x=Maybe::Present([1]);let alias=x;let held=match x{Present(row)=>row,Absent=>[],};
+x=Maybe::Absent;held[0]=2;
+wt match alias{Absent=>true,Present(_)=>false,},held;
+let u=Maybe::Present(unit());wt match u{Present(())=>1,Absent=>0,};
+let option=Some(None::<Int>());wt match option{Some(None)=>3,Some(Some(_))|None=>4,};
+wt match Many::Pair(2,3){Many::Pair(x,y)=>x+y,Many::A|Many::B=>0,};

@@ -233,32 +233,6 @@ pub(super) fn construct(
     })
 }
 
-pub(super) fn check_qualifier(
-    owner: &ast::TypeName,
-    ty: &Type,
-    context: &Lowering<'_, '_>,
-) -> Result<(), String> {
-    if owner.name.text == "Option" && owner.arguments.is_empty() && matches!(ty, Type::Option(_)) {
-        return Ok(());
-    }
-    if owner.arguments.is_empty()
-        && let Some(TypeBinding::RecordTemplate(template)) =
-            context.types.get(owner.name.text.as_str())
-        && matches!(ty, Type::Record { definition, .. } if definition == template)
-    {
-        return Ok(());
-    }
-    let declared = super::generics::resolve_type(owner, context.types, context.sources)?;
-    if &declared == ty {
-        return Ok(());
-    }
-    Err(error(
-        context.sources,
-        &owner.name,
-        format!("pattern expects {ty:?}"),
-    ))
-}
-
 pub(super) fn variant_pattern<'a>(
     ty: &Type,
     name: &ast::Lexeme,
@@ -324,7 +298,7 @@ pub(super) fn variant_pattern<'a>(
             let Type::Tuple(types) = &element else {
                 unreachable!()
             };
-            Pattern::Tuple(
+            Pattern::Fields(
                 fields
                     .iter()
                     .zip(types.iter())
