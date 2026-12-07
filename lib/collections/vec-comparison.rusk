@@ -19,3 +19,10 @@ fn __lt__<T>(a: Vec<T>, b: Vec<T>) -> Bool {
 fn __le__<T>(a: Vec<T>, b: Vec<T>) -> Bool { return !(b < a); }
 fn __gt__<T>(a: Vec<T>, b: Vec<T>) -> Bool { return b < a; }
 fn __ge__<T>(a: Vec<T>, b: Vec<T>) -> Bool { return !(a < b); }
+
+fn contains<T>(a: Vec<T>, needle: T) -> Bool {
+    rep i, a.len() {
+        if a[i] == needle { return true; }
+    }
+    return false;
+}

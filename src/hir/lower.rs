@@ -581,12 +581,24 @@ fn lower_condition(
     )
 }
 
+// A diverging operand still performs its effects, but supplies no value
+// from which to select a conversion overload.
+fn diverging_bool(value: Value) -> Value {
+    Value::Block {
+        statements: vec![Statement::Discard(value)],
+        tail: Box::new(Value::Unreachable(Type::Bool)),
+    }
+}
+
 fn truth(
     value: Value,
     locals: &[Type],
     expression: &ast::Expression,
     context: &Lowering<'_, '_>,
 ) -> Result<Value, String> {
+    if !super::value_flow(&value).next {
+        return Ok(diverging_bool(value));
+    }
     let position = expression.position();
     let sources = context.sources;
     let hook = ast::Lexeme {
@@ -1063,6 +1075,9 @@ fn lower_expected(
         }
         ast::Expression::LogicalNot { operator, operand } => {
             let value = lower_expression(operand, bindings, locals, context)?;
+            if !super::value_flow(&value).next {
+                return Ok(diverging_bool(value));
+            }
             let name = ast::Lexeme {
                 text: "__not__".into(),
                 position: operator.position,

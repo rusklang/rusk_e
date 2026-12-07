@@ -595,12 +595,13 @@
       ]
     },
     "api-stdlib-8b03984fab214759": {
-      "status": "partial",
-      "note": "Int・Bool・Char・Str・入れ子配列の要素を等値で検索。0.2 の値引数の評価順・コピーを維持する。利用者定義型の等値フックと明示型引数は対象外。",
+      "status": "migration",
+      "note": "配列を先頭からユーザー定義の等値比較で検索する。0.2 のコピーされた比較引数は元のレコードの配列を変更しない。",
       "tests": [
         "tests/cases/contains/main.rusk",
         "tests/cases/contains_effects/main.rusk",
-        "tests/verify.py"
+        "tests/verify.py",
+        "tests/cases/vector_ordering_lifetime/main.rusk"
       ]
     },
     "api-stdlib-d5dcf422e64381d6": {
@@ -10909,6 +10910,86 @@
       "tests": [
         "tests/cases/tuple_field_order/main.rusk"
       ]
+    },
+    "tests/fixtures/language/features.rusk": {
+      "status": "migration",
+      "note": "辞書・集合、Option、比較連鎖を固定版の全出力と照合。0.2 で Option から取り出した配列は独立したコピー。",
+      "tests": [
+        "tests/cases/language_features/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/fixtures/library/shared_copy_assignment.rusk": {
+      "status": "migration",
+      "note": "配列・辞書・集合を代入後に独立して更新する。0.1 の独自コピーによる共有と、0.2 の値コピーの全出力を個別に検証。",
+      "tests": [
+        "tests/cases/shared_copy_assignment/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/fixtures/runtime/vector_output_lifetime.rusk": {
+      "status": "migration",
+      "note": "独自の文字出力を持つ構造体を入れ子の配列から出力する。0.1 の readonly noescape 仮引数を通常のコピー引数に移植。",
+      "tests": [
+        "tests/cases/vector_output_lifetime/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/fixtures/runtime/iterator_state_copies.rusk": {
+      "status": "migration",
+      "note": "反復位置、範囲、map の複製を検証。取り出したレコードの更新は独立したカーソルの要素に伝播しない。",
+      "tests": [
+        "tests/cases/iterator_state_copies/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/fixtures/runtime/iterator_shared_owners.rusk": {
+      "status": "migration",
+      "note": "配列・辞書・集合のカーソルの所有者を検証。配列の書き換え後もカーソルは作成時の値を保持。",
+      "tests": [
+        "tests/cases/iterator_shared_owners/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/fixtures/runtime/lazy_assignment_retention.rusk": {
+      "status": "migration",
+      "note": "範囲・map・filter と捕捉値を持つカーソルを明示的な ref 引数で代入し、両方の状態を照合。",
+      "tests": [
+        "tests/cases/lazy_assignment_retention/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/fixtures/runtime/vector_ordering_lifetime.rusk": {
+      "status": "migration",
+      "note": "sort・sorted・contains・二分探索から要素の比較フックを解決。0.2 のコピー引数と取り出した文字は所有元に書き戻さない。",
+      "tests": [
+        "tests/cases/vector_ordering_lifetime/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/fixtures/runtime/vector_comparison_lifetime.rusk": {
+      "status": "migration",
+      "note": "ユーザー定義の等値・順序、要素を取り出した後の配列の破棄、文字列の伸長を照合。比較引数と文字はコピー。",
+      "tests": [
+        "tests/cases/vector_comparison_lifetime/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/fixtures/runtime/hash_collection_operations.rusk": {
+      "status": "migration",
+      "note": "辞書の既定値、入れ子の更新、集合のキーと辞書の値の寿命を照合。入れ子の変更は明示的に格納し直す。",
+      "tests": [
+        "tests/cases/hash_collection_operations/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/fixtures/runtime/hash_collection_iterators.rusk": {
+      "status": "migration",
+      "note": "辞書・集合のカーソルをコピーして独立して進める。格納したカーソルはローカル変数に取り出し、テーブル更新前のスナップショットを保持する。",
+      "tests": [
+        "tests/cases/hash_collection_iterators/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "operators": {
@@ -12413,11 +12494,12 @@
       ]
     },
     "tests/conditional_expressions.rs::documented_example_runs_and_unwrap_reports_operator_position": {
-      "status": "partial",
-      "note": "空の Option から取り出した位置とエラーを照合。旧言語の features.rusk 全体は未移植。",
+      "status": "migration",
+      "note": "旧マニュアルの features.rusk 全体と空 Option の診断位置を照合。取り出した配列の変更は元の Option に伝わらない。",
       "tests": [
         "tests/cases/option_unwrap_error/main.rusk",
-        "tests/cases/option_unwrap_error/postfix.err"
+        "tests/cases/option_unwrap_error/postfix.err",
+        "tests/cases/language_features/main.rusk"
       ]
     },
     "tests/conditional_expressions.rs::let_else_binds_in_the_enclosing_scope_after_a_successful_match": {

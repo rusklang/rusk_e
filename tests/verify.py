@@ -682,10 +682,21 @@ def compare_regressions(rusk, work, reference_root):
     programs = [work / name for name in ("io-old", "io-llvm-o0", "io-llvm-o2", "io-cpp")]
     total = 0
     pinned = {
+        "language_features": "tests/fixtures/language/features.rusk",
+        "shared_copy_assignment": "tests/fixtures/library/shared_copy_assignment.rusk",
+        "vector_output_lifetime": "tests/fixtures/runtime/vector_output_lifetime.rusk",
+        "iterator_state_copies": "tests/fixtures/runtime/iterator_state_copies.rusk",
+        "iterator_shared_owners": "tests/fixtures/runtime/iterator_shared_owners.rusk",
+        "lazy_assignment_retention": "tests/fixtures/runtime/lazy_assignment_retention.rusk",
+        "vector_ordering_lifetime": "tests/fixtures/runtime/vector_ordering_lifetime.rusk",
+        "vector_comparison_lifetime": "tests/fixtures/runtime/vector_comparison_lifetime.rusk",
+        "hash_collection_operations": "tests/fixtures/runtime/hash_collection_operations.rusk",
+        "hash_collection_iterators": "tests/fixtures/runtime/hash_collection_iterators.rusk",
         "block_control": "tests/fixtures/language/control_flow.rusk",
         "coalesce_payloads": "tests/fixtures/runtime/coalesce_protocols.rusk",
     }
-    for name in ("function_families", "callback_result", "callback_structures", "callback_boundaries",
+    for name in ("language_features", "hash_collection_iterators", "hash_collection_operations", "shared_copy_assignment", "vector_output_lifetime", "iterator_state_copies", "iterator_shared_owners", "lazy_assignment_retention", "vector_ordering_lifetime", "vector_comparison_lifetime",
+                 "function_families", "callback_result", "callback_structures", "callback_boundaries",
                  "callback_heap", "assignment_values", "update_hooks", "typed_updates", "minmax_precedence", "minmax_updates", "minmax_payloads", "minmax_evaluation", "block_values", "block_exits", "block_value_control", "unit_values", "iterator_adapters", "iterator_callbacks", "iterator_collections", "iterator_errors", "iterator_states", "stepped_adapters", "callback_order", "key_sort_lifetime", "selection_numeric", "range_values", "range_errors", "hash_protocol", "callback_scan", "callback_errors", "rerooting_states", "record_operators", "counter_mex", "mex_updates", "ordered_set", "multiset", "slices", "slice_errors", "container_sequences", "modint", "group_potentials", "integer_parameters", "modular_operations", "modular_errors", "int128", "int128_checked", "shortest_paths", "tree_queries", "congruences", "spanning_forest", "lazy_segment_tree", "persistent_segment_tree", "algorithms_and_structures", "persistent_versions", "persistent_errors", "packed_segment_tree", "lazy_range_updates", "segment_tree_errors", "fixed_array", "packed_bits", "sequence_errors", "bigint_arithmetic", "bigint_values", "bigint_io", "scalar_conversions", "bigint_errors", "float_values", "float_powers", "numeric_operator_types", "concat_copy", "caller_locations", "compiler_metadata", "float_tokens", "float_decimal", "float_errors", "wide_values",
                  "ordered_dictionary", "ordered_operations", "hash_operations", "hash_collisions", "hash_updates",
                  "mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "io_integer_edge", "read_existing", "block_control",
