@@ -56,12 +56,12 @@ pub(super) fn infer(
                 {
                     sig.result.clone()
                 }
-                Some(Callee::Family(id)) => resolve_at(
-                    context.signatures.family_name(id),
+                Some(Callee::Family(family)) => resolve_at(
+                    context.signatures.family_name(family.declaration),
                     Some(site),
                     &[],
                     &[parameter],
-                    &[],
+                    &family.arguments,
                     None,
                     context,
                 )?

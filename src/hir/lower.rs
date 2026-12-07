@@ -893,6 +893,29 @@ fn lower_expected(
         } => coalescing::lower(
             *position, option, fallback, bindings, locals, context, expected,
         ),
+        ast::Expression::SpecializedFunction(name, arguments) => {
+            let arguments = arguments
+                .iter()
+                .map(|arg| generics::resolve_argument(arg, context.types, sources))
+                .collect::<Result<Vec<_>, _>>()?;
+            let declaration = context
+                .signatures
+                .named(name)
+                .find(|decl| decl.accepts_explicit(&arguments))
+                .ok_or_else(|| {
+                    error(
+                        sources,
+                        name,
+                        format!("no matching function specialization for '{}'", name.text),
+                    )
+                })?;
+            Ok(Value::Function(std::rc::Rc::new(
+                super::types::FunctionFamily {
+                    declaration: declaration.index,
+                    arguments,
+                },
+            )))
+        }
         ast::Expression::Name(name) => {
             if !bindings.contains_key(name.text.as_str())
                 && let Some(generics::TypeBinding::Constant(value)) =
@@ -906,7 +929,12 @@ fn lower_expected(
             if !bindings.contains_key(name.text.as_str())
                 && let Some(declaration) = context.signatures.named(name).next()
             {
-                return Ok(Value::Function(declaration.index));
+                return Ok(Value::Function(std::rc::Rc::new(
+                    super::types::FunctionFamily {
+                        declaration: declaration.index,
+                        arguments: Vec::new(),
+                    },
+                )));
             }
             resolve(name, bindings, sources).map(|id| lambdas::local(id, context))
         }

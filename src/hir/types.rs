@@ -70,10 +70,16 @@ impl fmt::Debug for GenericArgument {
     }
 }
 
+#[derive(PartialEq, Eq, Hash)]
+pub(crate) struct FunctionFamily {
+    pub(crate) declaration: usize,
+    pub(crate) arguments: Vec<GenericArgument>,
+}
+
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub(crate) enum Type {
     Unit,
-    Function(usize),
+    Function(Rc<FunctionFamily>),
     Tuple(Rc<[Type]>),
     Enum(Rc<EnumType>),
     Record {
@@ -111,6 +117,9 @@ impl Type {
                 None => return true,
                 Some(Self::Record { arguments, .. }) => {
                     pending.extend(arguments.iter().filter_map(GenericArgument::ty))
+                }
+                Some(Self::Function(family)) => {
+                    pending.extend(family.arguments.iter().filter_map(GenericArgument::ty));
                 }
                 Some(Self::Tuple(arguments)) => pending.extend(arguments.iter()),
                 Some(Self::Vector(t) | Self::ValueArray(t) | Self::Option(t)) => pending.push(t),
@@ -189,7 +198,13 @@ impl fmt::Debug for Type {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Unit => f.write_str("Unit"),
-            Self::Function(id) => write!(f, "function family #{id}"),
+            Self::Function(family) => {
+                write!(f, "function family #{}", family.declaration)?;
+                if !family.arguments.is_empty() {
+                    write!(f, " {:?}", family.arguments)?;
+                }
+                Ok(())
+            }
             Self::Vector(t) => write!(f, "Vec<{t:?}>"),
             Self::Option(t) => write!(f, "Option<{t:?}>"),
             Self::ValueArray(t) => write!(f, "ValueArray<{t:?}>"),

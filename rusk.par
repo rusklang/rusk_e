@@ -254,7 +254,7 @@ ElseValue: ValueBlock | IfExpression;
 RecordValue: RecordBrace RecordEntry { ',' RecordEntry } [ ',' ] '}';
 RecordEntry: Identifier TypeColon Expression;
 NamedValue: Identifier [ NamedTail ];
-NamedTail: TypeArguments ValueBody | ValueBody;
+NamedTail: TypeArguments [ ValueBody ] | ValueBody;
 ValueBody: RecordValue | CallBody;
 CallArguments: [ TypeArguments ] CallBody;
 CallBody: '(' [ CallItems ] ')';

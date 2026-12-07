@@ -540,17 +540,19 @@ impl<'ast> Declaration<'ast> {
         self.function.type_parameters.is_empty()
     }
 
-    fn initial_types(&self, explicit: &[GenericArgument]) -> Option<Vec<Option<GenericArgument>>> {
-        let count = self.function.type_parameters.len();
-        if explicit.is_empty() {
-            Some(vec![None; count])
-        } else if explicit.len() == count
+    pub(super) fn accepts_explicit(&self, explicit: &[GenericArgument]) -> bool {
+        self.kinds.len() == explicit.len()
             && self
                 .kinds
                 .iter()
                 .zip(explicit)
-                .all(|(kind, a)| *kind == a.constant_kind())
-        {
+                .all(|(kind, arg)| *kind == arg.constant_kind())
+    }
+    fn initial_types(&self, explicit: &[GenericArgument]) -> Option<Vec<Option<GenericArgument>>> {
+        let count = self.function.type_parameters.len();
+        if explicit.is_empty() {
+            Some(vec![None; count])
+        } else if self.accepts_explicit(explicit) {
             Some(explicit.iter().cloned().map(Some).collect())
         } else {
             None

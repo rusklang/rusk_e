@@ -1147,6 +1147,33 @@ mod tests {
     }
 
     #[test]
+    fn validates_bound_function_type_arguments() {
+        let path = Path::new("bound.rusk");
+        let declaration = "fn id<T>(x:T)->T {return x;}";
+        for (body, expected) in [
+            (
+                "let f=id::<Int,Str>;",
+                "no matching function specialization",
+            ),
+            ("let f=id::<3>;", "no matching function specialization"),
+            ("let f=id::<Missing>;", "unknown type"),
+            (
+                "let f=id; let g=f::<Int>;",
+                "no matching function specialization",
+            ),
+            (
+                "let f=id::<Int>; wt f::<Int>(3);",
+                "type arguments already supplied",
+            ),
+            ("let f=id::<Int>; wt f(true);", "no matching overload"),
+            ("let f=id::<Int>; f=id::<Bool>;", "cannot assign"),
+        ] {
+            let error = transpile(&format!("{declaration} {body}"), path).unwrap_err();
+            assert!(error.contains(expected), "{error}");
+        }
+    }
+
+    #[test]
     fn validates_generic_record_fields_arguments_and_identity() {
         let path = Path::new("record.rusk");
         for (source, message) in [

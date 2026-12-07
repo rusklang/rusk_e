@@ -1,0 +1,14 @@
+fn offset<N: Int>(x: Int) -> Int { return x + N; }
+fn apply<T, F>(value: T, callback: F) -> T { return callback(value); }
+fn same<T>(value: T, *, result: T = value) -> T { return result; }
+fn add_if<B: Bool>(x: Int) -> Int { return if B {x + 2} else {x}; }
+struct Box<F> { callback: F; }
+fn boxed<F>(f: F) -> Box<F> { return Box::<F> {callback: f}; }
+let f := offset::<3>;
+wt f(4), apply(0, offset::<-7>), boxed(f).callback(6);
+let same_text := same::<Str>;
+wt same_text("one"), same_text("two", result: "three");
+wt [2, 5].map(add_if::<true>).to_vec(), [2, 5].map(add_if::<false>).to_vec();
+let offset := 10;
+let g := offset::<3>;
+wt apply(1, g), offset;

@@ -231,6 +231,7 @@ pub(crate) enum Expression {
         position: Position,
     },
     Name(Lexeme),
+    SpecializedFunction(Lexeme, Vec<TypeName>),
     Record {
         name: Lexeme,
         type_arguments: Vec<TypeName>,
@@ -306,9 +307,11 @@ impl Expression {
             Self::Unit(position)
             | Self::Assignment { position, .. }
             | Self::Block { position, .. } => *position,
-            Self::Number(token) | Self::Char(token) | Self::Str(token) | Self::Name(token) => {
-                token.position
-            }
+            Self::Number(token)
+            | Self::Char(token)
+            | Self::Str(token)
+            | Self::Name(token)
+            | Self::SpecializedFunction(token, _) => token.position,
             Self::Lambda { position, .. }
             | Self::Bool { position, .. }
             | Self::Tuple { position, .. }

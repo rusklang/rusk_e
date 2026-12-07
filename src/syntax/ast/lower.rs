@@ -1652,8 +1652,14 @@ impl Lowering<'_, '_> {
             return Expression::Name(name);
         };
         let (types, body) = match tail.named_tail.as_ref() {
-            NamedTail::TypeArgumentsValueBody(part) => {
-                (Some(part.type_arguments.as_ref()), &part.value_body)
+            NamedTail::TypeArgumentsNamedTailOpt(part) => {
+                let Some(tail) = &part.named_tail_opt else {
+                    return Expression::SpecializedFunction(
+                        name,
+                        self.type_arguments(&part.type_arguments),
+                    );
+                };
+                (Some(part.type_arguments.as_ref()), &tail.value_body)
             }
             NamedTail::ValueBody(part) => (None, &part.value_body),
         };

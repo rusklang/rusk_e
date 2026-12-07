@@ -223,7 +223,7 @@ pub(crate) enum Value {
         statements: Vec<Statement>,
         tail: Box<Value>,
     },
-    Function(usize),
+    Function(std::rc::Rc<super::types::FunctionFamily>),
     Match {
         branches: Match<Value>,
         result: Type,
@@ -630,7 +630,7 @@ impl Value {
             Self::Unwrap { element, .. } => element.clone(),
             Self::WithLocal { body, .. } => body.ty(locals),
             Self::Record { ty, .. } | Self::Field { ty, .. } => ty.clone(),
-            Self::Function(id) => Type::Function(*id),
+            Self::Function(family) => Type::Function(family.clone()),
             Self::Variant { kind, .. } => Type::Enum(kind.clone()),
             Self::Int128(_) => Type::Int128,
             Self::Float(_) => Type::Float,

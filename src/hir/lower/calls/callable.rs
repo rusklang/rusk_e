@@ -13,14 +13,14 @@ pub(super) struct Site<'a> {
 }
 
 pub(super) enum Callee {
-    Family(usize),
+    Family(Rc<crate::hir::types::FunctionFamily>),
     Closure(Rc<Signature>),
 }
 
 impl Callee {
     pub(super) fn resolve(ty: &Type, context: &Lowering<'_, '_>) -> Option<Self> {
         match ty {
-            Type::Function(id) => Some(Self::Family(*id)),
+            Type::Function(family) => Some(Self::Family(family.clone())),
             _ => context.signatures.lambda(ty).map(Self::Closure),
         }
     }
@@ -40,10 +40,23 @@ impl Callee {
             explicit,
             expected,
         } = site;
+        let explicit = match &self {
+            Self::Family(family) if !family.arguments.is_empty() => {
+                if !explicit.is_empty() {
+                    return Err(error(
+                        context.sources,
+                        name,
+                        "type arguments already supplied to this function value",
+                    ));
+                }
+                &family.arguments
+            }
+            _ => explicit,
+        };
         let hints = match &self {
-            Self::Family(id) => {
+            Self::Family(family) => {
                 argument_hints(
-                    (context.signatures.family_name(*id), keywords),
+                    (context.signatures.family_name(family.declaration), keywords),
                     arguments,
                     bindings,
                     locals,
@@ -92,9 +105,9 @@ impl Callee {
             .map(|(arg, hint)| lower_expected(arg, bindings, locals, context, hint))
             .collect::<Result<Vec<_>, _>>()?;
         let is_closure = matches!(self, Self::Closure(_));
-        let signature = match self {
-            Self::Family(id) => {
-                let family = context.signatures.family_name(id);
+        let signature = match &self {
+            Self::Family(family) => {
+                let family = context.signatures.family_name(family.declaration);
                 let types: Vec<_> = values
                     .iter()
                     .map(|v| ArgumentType::from_value(v, locals))
@@ -119,7 +132,7 @@ impl Callee {
                     )
                 })?
             }
-            Self::Closure(signature) => signature,
+            Self::Closure(signature) => signature.clone(),
         };
         let mut call = bind_arguments(name, arguments.iter(), &signature, values, locals, context)?;
         // The closure environment is its first ABI argument. A named family has

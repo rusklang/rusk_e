@@ -14319,6 +14319,14 @@
         "tests/legacy_package.py",
         "compatibility/0.1.1/package-regressions.json"
       ]
+    },
+    "tests/function_families.rs::explicitly_specialized_references_validate_their_type_arguments_at_acquisition": {
+      "status": "equivalent",
+      "note": "関数値の取得時に型名、型引数の個数と種別を検査し、取得済みの指定を呼び出しとコールバックで使う。",
+      "tests": [
+        "tests/cases/specialized_functions/main.rusk",
+        "src/compiler.rs"
+      ]
     }
   }
 }
