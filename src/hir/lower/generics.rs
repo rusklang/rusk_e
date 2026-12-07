@@ -218,6 +218,24 @@ pub(in crate::hir) enum Pattern {
 }
 
 impl Pattern {
+    pub(super) fn tuple(fields: Vec<Self>) -> Self {
+        Self::Aggregate {
+            record: None,
+            fields: fields.into_iter().map(ArgumentPattern::Type).collect(),
+            layers: Vec::new(),
+        }
+    }
+
+    pub(super) fn optional(mut self) -> Self {
+        match &mut self {
+            Self::Concrete(ty) => return Self::Concrete(Type::option_of(ty.clone())),
+            Self::Parameter { layers, .. } | Self::Aggregate { layers, .. } => {
+                layers.insert(0, Layer::Option)
+            }
+        }
+        self
+    }
+
     pub(super) fn parse(
         mut ty: &ast::TypeName,
         params: &[ast::GenericParameter],
@@ -361,7 +379,7 @@ impl Pattern {
         }
     }
 
-    fn infer(&self, mut actual: Type, types: &mut [Option<GenericArgument>]) -> bool {
+    pub(super) fn infer(&self, mut actual: Type, types: &mut [Option<GenericArgument>]) -> bool {
         let layers = match self {
             Self::Concrete(_) => return true,
             Self::Aggregate { layers, .. } | Self::Parameter { layers, .. } => layers,

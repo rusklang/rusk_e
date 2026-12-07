@@ -12063,12 +12063,11 @@
       ]
     },
     "docs/reference/enums.md:78": {
-      "status": "partial",
-      "note": "標準 Option の構築・取り出し・条件変換と入れ子を検証。0.2 は値をコピーする。一般の enum は未移植。",
+      "status": "migration",
+      "note": "修飾付きと修飾なしの Option 構築・束縛、標準 API からの取り出しを照合。値は 0.2 の規則でコピーする。",
       "tests": [
-        "tests/cases/option_values/main.rusk",
-        "tests/cases/option_copy/main.rusk",
-        "tests/cases/option_unwrap_error/main.rusk"
+        "tests/cases/qualified_option/main.rusk",
+        "tests/cases/option_copy/main.rusk"
       ]
     },
     "docs/reference/expressions.md:23": {
@@ -12144,13 +12143,13 @@
       ]
     },
     "docs/reference/enums.md:23": {
-      "status": "partial",
-      "note": "Option・スカラーに対する match の文と式、対象の一度だけの評価、網羅性、分岐の選択、束縛のスコープを検証。値を返す複文ブロックは未移植。値なしの列挙型で修飾付き・修飾なしのパターン、or パターン、網羅性検査を移植。ユーザー定義の payload は未対応。",
+      "status": "migration",
+      "note": "値付きの列挙型を修飾付き・修飾なしで照合し、選んだ分岐だけを実行。分岐の束縛は 0.2 のコピー規則に従う。",
       "tests": [
-        "tests/cases/match/main.rusk",
-        "tests/cases/match_copy/main.rusk",
-        "src/compiler.rs",
-        "tests/cases/enum_tags/main.rusk"
+        "tests/cases/enum_payload_hints/main.rusk",
+        "tests/cases/enum_generic_match/main.rusk",
+        "tests/cases/enum_match_evaluation/main.rusk",
+        "tests/cases/enum_match_exits/main.rusk"
       ]
     },
     "docs/reference/errors.md:95": {
@@ -12202,11 +12201,11 @@
       ]
     },
     "docs/reference/enums.md:56": {
-      "status": "partial",
-      "note": "値なしの列挙型の等値比較とコピー、型別名、ref による更新を検証。payload を持つ一般の列挙型は未対応。",
+      "status": "migration",
+      "note": "値付きの列挙型、ペイロードに同じ配列を2回指定する構築、代入後の分岐と値の独立性を照合。",
       "tests": [
-        "tests/cases/enum_tags/main.rusk",
-        "tests/verify.py"
+        "tests/cases/enum_independent_copies/main.rusk",
+        "tests/cases/enum_in_containers/main.rusk"
       ]
     },
     "docs/reference/operators.md:72": {
@@ -12670,6 +12669,14 @@
         "tests/cases/boolean_generic_tags/main.rusk",
         "tests/cases/boolean_generic_defaults/main.rusk"
       ]
+    },
+    "docs/reference/semantics.md:227": {
+      "status": "migration",
+      "note": "列挙値・束縛した配列の代入後の独立性、旧版の共有との差を出力で照合。",
+      "tests": [
+        "tests/cases/enum_independent_copies/main.rusk",
+        "tests/cases/enum_match_evaluation/main.rusk"
+      ]
     }
   },
   "regressions": {
@@ -12828,20 +12835,17 @@
       ]
     },
     "tests/enums.rs::match_evaluates_scrutinee_once_and_only_selected_arm": {
-      "status": "partial",
-      "note": "Option の対象とガードの出力順で評価回数を照合。旧版の利用者定義 enum と共有セマンティクスを使うソースは未移植。",
+      "status": "migration",
+      "note": "参照引数で対象の評価回数を観測し、選択した分岐だけが実行されることと配列のコピーによる出力差を照合。",
       "tests": [
-        "tests/cases/match/main.rusk",
-        "tests/cases/match_copy/main.rusk",
-        "tests/verify.py"
+        "tests/cases/enum_match_evaluation/main.rusk"
       ]
     },
     "tests/enums.rs::returns_breaks_and_continues_from_arms_use_surrounding_control_flow": {
-      "status": "partial",
-      "note": "文の分岐から関数へ return、外側のループへ break・continue する動作を検証。結果を返す式の分岐からの脱出は未移植。",
+      "status": "equivalent",
+      "note": "列挙値に対する match 式の分岐から return・ラベル付き break・continue する原例を照合。",
       "tests": [
-        "tests/cases/match/main.rusk",
-        "tests/verify.py"
+        "tests/cases/enum_match_exits/main.rusk"
       ]
     },
     "tests/patterns.rs::guard_mutations_keep_decisions_and_shared_binding_targets_stable": {
@@ -12948,17 +12952,18 @@
       ]
     },
     "tests/enums.rs::invalid_enums_patterns_and_inference_have_source_locations": {
-      "status": "partial",
-      "note": "空の定義・重複・未知の variant、未処理・到達不能な分岐を診断。ジェネリック enum と payload 関連は未移植。",
+      "status": "migration",
+      "note": "固定版の診断20件について理由・位置・終了状態・生成物の不在を確認。特殊化の上限を調べる2件は到達可能な値で型を具体化。",
       "tests": [
+        "tests/verify.py",
         "src/compiler.rs"
       ]
     },
     "tests/enums.rs::enums_nest_in_records_vectors_dicts_and_other_enums": {
-      "status": "partial",
-      "note": "Vec と Option に値なしの列挙型を格納して照合。レコード、Dict、ユーザー定義の payload は未移植。",
+      "status": "migration",
+      "note": "構造体・Vec・Dict・Option に列挙値を格納し、代入後に Dict 内のコピーが独立する出力差を照合。",
       "tests": [
-        "tests/cases/enum_tags/main.rusk"
+        "tests/cases/enum_in_containers/main.rusk"
       ]
     },
     "tests/ordering.rs::total_and_partial_orders_drive_stable_sorting": {
@@ -13810,8 +13815,8 @@
       ]
     },
     "tests/value_arguments.rs::values_distinguish_nominal_types_infer_and_forward_to_specializations": {
-      "status": "partial",
-      "note": "整数と真偽の値引数を区別し、転送・推論と実行結果を照合。列挙型 Flag は構造体と Option で移植。",
+      "status": "equivalent",
+      "note": "整数・真偽の値引数を持つ構造体と列挙型について、推論・転送・コピー・等値比較の原例を照合。",
       "tests": [
         "tests/cases/boolean_type_arguments/main.rusk"
       ]
@@ -14474,6 +14479,41 @@
       "note": "固定版の同名テストの全プログラムと入出力を、コピー渡しの 0.2 で照合。",
       "tests": [
         "tests/cases/contest_integer_boundaries/main.rusk"
+      ]
+    },
+    "tests/enums.rs::variants_generics_and_payload_hints": {
+      "status": "equivalent",
+      "note": "ペイロードの個数・型、代入先と明示型引数からの推論、空配列・None に対する型ヒントを検証。",
+      "tests": [
+        "tests/cases/enum_payload_hints/main.rusk"
+      ]
+    },
+    "tests/enums.rs::match_binding_scopes_tuple_patterns_and_generic_functions": {
+      "status": "equivalent",
+      "note": "型引数に依存するペイロードと入れ子のタプルの束縛、ラムダ・ジェネリック関数内のスコープ、出力順を照合。",
+      "tests": [
+        "tests/cases/enum_generic_match/main.rusk"
+      ]
+    },
+    "tests/enums.rs::variant_names_are_not_replaced_by_generic_type_substitution": {
+      "status": "equivalent",
+      "note": "型仮引数と同名の variant を修飾付き・修飾なしの両方で照合。",
+      "tests": [
+        "tests/cases/enum_variant_shadow/main.rusk"
+      ]
+    },
+    "tests/enums.rs::option_compatibility_and_enum_constructors_interoperate": {
+      "status": "equivalent",
+      "note": "Option::Some・Option::None と従来の構文、検索・入力の Option との相互運用を照合。",
+      "tests": [
+        "tests/cases/qualified_option/main.rusk"
+      ]
+    },
+    "tests/enums.rs::copies_and_assignments_preserve_outer_identity_and_detach_payloads": {
+      "status": "migration",
+      "note": "列挙値と各ペイロードのコピー、分岐後の配列の寿命、旧版の共有代入で生じる出力差を照合。",
+      "tests": [
+        "tests/cases/enum_independent_copies/main.rusk"
       ]
     }
   }

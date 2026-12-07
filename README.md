@@ -179,7 +179,7 @@ wt a.x, b.x; // 2 7
 
 標準の `UnionFind` と `RollbackUnionFind` は `uf.unite(a, b)` で集合を併合します。`let checkpoint = uf.snapshot();` と `uf.rollback(checkpoint);` で後者の状態を復元できます。ε は併合時の頂点番号を履歴にコピーします。0.1.1 は引数との共有が残り得るため、両版で使うコードで併合後に頂点変数を書き換える場合は `uf.unite(copy(a), copy(b))` と書けます。
 
-値を持たない列挙型は `enum State { Off, Ready, Done }` と宣言します。`State::Ready` で値を作り、`match state { Off => 0, Ready => 1, Done => 2, }` で分岐できます。コンパイラーは未処理の variant と到達不能な分岐を検査します。別のブロックで宣言した同名の列挙型は独立した型です。代入・引数渡しでは値をコピーし、呼び出し元を更新する関数は `ref` 引数を取ります。
+列挙型は `enum Event<T> { Stop, Data(T), Pair(Int, T) }` のように宣言します。`Event::Pair(2, "ok")` は `Event<Str>` です。型を決める情報がない場合は `Event::<Str>::Stop` と書けます。`match event { Stop => 0, Data(_) => 1, Pair(n, _) => n, }` の各分岐では、その variant の値を取り出せます。コンパイラーは未処理の variant、到達不能な分岐、引数の個数と型を検査します。列挙型を代入・引数渡しすると中の配列もコピーされます。呼び出し元の列挙値を更新する関数には `ref` 引数を使います。
 
 `a <=> b` は三方比較です。結果の型は `Ordering` で、値は `Ordering::Less`、`Ordering::Equal`、`Ordering::Greater` のいずれかです。`wt 2 <=> 3;` は `Less` と改行を出力します。`Int`・`Int128`・`Char`・`Bool`・`Str`・`Ordering` と、全順序を持つ要素からなる配列・タプルに対応します。配列・タプルは先頭から順に各要素の `<=>` を一度ずつ呼び、最初に差が付いたところで比較を終えます。タプルに `Float` が含まれる場合は、`total_cmp` で比較規則を明示できます。`1 + 2 <=> 3 == Ordering::Equal` は真です。`a <=> b <=> c` はコンパイルエラーになります。
 

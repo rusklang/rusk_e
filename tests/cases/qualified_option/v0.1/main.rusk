@@ -1,0 +1,8 @@
+let n:Option<Int>:=Option::None;wt n??3;
+let a:=Option::Some(4);wt a?!,a.is_some(),!a;
+let b:=Some(Some(7));wt match b {Some(inner)=>{match inner{Some(n)=>n,None=>0,}}None=>-1,};
+wt None::<Int>()??8,Option::<Int>()??9;
+let values:=[1,2,3];wt match values.find(2){Some(i)=>i,None=>-1,};
+let d:=Dict::<Int,Int>();wt match d.get(0){Some(n)=>n,None=>10,};
+wt match try_read::<Int>(){Some(n)=>n,None=>-1,};
+wt match try_read::<Int>(){Some(n)=>n,None=>-1,};

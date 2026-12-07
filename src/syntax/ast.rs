@@ -60,7 +60,10 @@ pub(crate) enum TypeDefinition {
         parameters: Vec<GenericParameter>,
         fields: Vec<(Lexeme, TypeName)>,
     },
-    Enum(Vec<Lexeme>),
+    Enum {
+        parameters: Vec<GenericParameter>,
+        variants: Vec<(Lexeme, Vec<TypeName>)>,
+    },
 }
 
 pub(crate) struct TypeDeclaration {
@@ -145,7 +148,12 @@ pub(crate) struct GuardedPattern {
 pub(crate) enum Pattern {
     Tuple(Vec<Pattern>),
     Or(Vec<Pattern>),
-    Named(Lexeme, Option<Box<Pattern>>),
+    Named(Lexeme, Option<Vec<Pattern>>),
+    Variant {
+        owner: TypeName,
+        variant: Lexeme,
+        payload: Vec<Pattern>,
+    },
     Literal(Expression),
 }
 
@@ -154,6 +162,7 @@ impl Pattern {
         match self {
             Self::Or(items) | Self::Tuple(items) => items[0].position(),
             Self::Named(name, _) => name.position,
+            Self::Variant { owner, .. } => owner.name.position,
             Self::Literal(value) => value.position(),
         }
     }
@@ -242,8 +251,9 @@ pub(crate) enum Expression {
         name: Lexeme,
     },
     Variant {
-        owner: Lexeme,
+        owner: TypeName,
         variant: Lexeme,
+        payload: Vec<Expression>,
     },
     Vector {
         position: Position,
@@ -320,7 +330,7 @@ impl Expression {
             | Self::Coalesce { position, .. }
             | Self::Index { position, .. } => *position,
             Self::Record { name, .. } | Self::Field { name, .. } => name.position,
-            Self::Variant { owner, .. } => owner.position,
+            Self::Variant { owner, .. } => owner.name.position,
             Self::Call(call) | Self::ThreeWay(call) => call.name.position,
             Self::Match(expr) => expr.position,
             Self::If { origin, .. } => match origin {

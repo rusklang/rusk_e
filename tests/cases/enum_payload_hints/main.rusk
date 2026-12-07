@@ -1,0 +1,11 @@
+enum Result<T,E> { Ok(T), Err(E) }
+enum Event { Stop, Pair(Int, Vec<Int>) }
+let x:Result<Int,Str>=Result::Ok(4);
+wt match x { Result::Ok(n)=>n+1, Result::Err(_)=>0, };
+let e=Event::Pair(2,[3]);
+let held=match e { Event::Pair(n,row)=>{row[0]+=n;row} Event::Stop=>[], };
+e=Event::Stop;wt held;
+let empty=Result::<Vec<Int>,Str>::Ok([]);
+wt match empty { Ok(row)=>row.len(),Err(_)=>-1, };
+let absent:Result<Int,Option<Int>>=Result::Err(None);
+wt match absent { Ok(n)=>n,Err(o)=>o??7, };

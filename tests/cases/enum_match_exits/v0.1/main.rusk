@@ -1,0 +1,9 @@
+enum Step { Skip, Add(Int), Stop }
+fn extract(s:Step)->Int{let n:=match s{Add(n)=>n,Skip=>{return -1;}Stop=>{return -2;}};return n;}
+wt extract(Step::Skip),extract(Step::Stop),extract(Step::Add(5));
+let sum:=0;
+outer:for i in 0..5 {
+    let s:=if i==1{Step::Skip}else{if i==4{Step::Stop}else{Step::Add(i)}};
+    let n:=match s {Skip=>{continue outer;}Stop=>{break outer;}Add(n)=>n,};
+    sum+=n;
+}wt sum;

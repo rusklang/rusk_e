@@ -1,0 +1,9 @@
+enum Cell { Vacant, Full(Vec<Int>, Vec<Int>) }
+let row=[1];let c=Cell::Full(row,row);let alias=c;let independent=c;
+let held=match c {Full(a,b)=>{a[0]=2;wt b;a} Vacant=>[],};
+c=Cell::Vacant;held[0]=3;
+wt match alias {Vacant=>true,Full(_,_)=>false,};
+wt match independent {Full(a,b)=>{a[0]=4;wt b;a} Vacant=>[],};
+c=Cell::Full(held,held);held[0]=8;
+wt match c {Full(a,b)=>{a[0]=9;wt b;a} Vacant=>[],},held;
+c=c;wt match alias {Full(a,b)=>{wt a;b} Vacant=>[],};

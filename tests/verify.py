@@ -816,6 +816,42 @@ def compare_tuple_diagnostics(rusk, work, reference_root):
     print(f"tuples: {len(cases)} invalid programs rejected with source locations and no output by both compilers", flush=True)
 
 
+def compare_enum_diagnostics(rusk, work, reference_root):
+    suite = (reference_root / "tests/enums.rs").read_text()
+    body = suite.split("fn invalid_enums_patterns_and_inference_have_source_locations()", 1)[1].split("];", 1)[0]
+    cases = re.findall(r'\(\s*"([^"]+)",\s*"([^"]+)",?\s*\)', body)
+    if len(cases) != 20:
+        raise RuntimeError("unexpected pinned enum diagnostic corpus")
+    messages = {
+        "argument type mismatch": "invalid enum payload type",
+        "argument count mismatch": "wrong number of enum variant arguments",
+        "payload count mismatch": "wrong number of enum pattern fields",
+        "expected a tuple": "tuple pattern requires a tuple",
+        "type mismatch": "match arms must have the same type",
+        "another enum": "pattern expects E",
+        "cannot infer enum type parameter": "cannot infer enum type arguments",
+        "type argument count mismatch": "wrong number of enum type arguments",
+        "unknown": "undefined",
+    }
+    source = work / "invalid-enum.rusk"
+    for case, message in cases:
+        native = case.replace(":=", "=")
+        if message == "limit":
+            # Materialize the recursive specialization through a reachable value.
+            native = native.replace("} let x:E<Int>;", ", End} let x=E::<Int>::End;")
+        for compiler, mode, program, suffix, reason in [
+            (reference_root / "target/release/rusk", "compile", case, ".cpp", message),
+            (rusk, "transpile", native, ".ll", messages.get(message, message)),
+        ]:
+            source.write_text(program)
+            artifact = source.with_suffix(suffix)
+            result = subprocess.run([compiler, mode, source, "-o", artifact],
+                                    capture_output=True, text=True, timeout=30)
+            if result.returncode != 1 or f"{source}:1:" not in result.stderr or reason not in result.stderr or artifact.exists():
+                raise RuntimeError(f"{compiler}: expected located {reason!r} for {program}: {result.stderr}")
+    print(f"enums: {len(cases)} diagnostics checked against rusk_c", flush=True)
+
+
 def compare_ordering_diagnostics(rusk, work, reference_root):
     suite = (reference_root / "tests/ordering.rs").read_text()
     body = suite.split("fn missing_invalid_and_ambiguous_ordering_is_diagnosed()", 1)[1].split("] {", 1)[0]
@@ -1103,6 +1139,7 @@ def main():
             compare_named_call_diagnostics(rusk, work, reference)
             compare_value_argument_diagnostics(rusk, work, reference)
             compare_type_alias_errors(rusk, work, reference)
+            compare_enum_diagnostics(rusk, work, reference)
             compare_tuple_diagnostics(rusk, work, reference)
             compare_ordering_diagnostics(rusk, work, reference)
             compare_shared_integer_sources(rusk, work, reference)

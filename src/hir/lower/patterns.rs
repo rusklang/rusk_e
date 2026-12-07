@@ -133,7 +133,6 @@ fn resolve_with_slots<'ast>(
                 ));
             }
             let mut fields = Vec::new();
-            let start = introduced.len();
             for (p, ty) in items.iter().zip(types.iter()) {
                 fields.push((
                     ty.clone(),
@@ -147,16 +146,6 @@ fn resolve_with_slots<'ast>(
                         context,
                     )?,
                 ));
-            }
-            let mut names = std::collections::HashSet::new();
-            for b in &introduced[start..] {
-                if !names.insert(b.local.0) {
-                    return Err(error(
-                        context.sources,
-                        b.name,
-                        format!("duplicate variable '{}'", b.name.text),
-                    ));
-                }
             }
             Ok(Pattern::Tuple(fields))
         }
@@ -197,7 +186,16 @@ fn resolve_with_slots<'ast>(
                 }
                 alternatives.push(alternative);
             }
-            introduced.extend(first_names.expect("or-pattern has alternatives"));
+            for binding in first_names.expect("or-pattern has alternatives") {
+                if introduced.iter().any(|b| b.local == binding.local) {
+                    return Err(error(
+                        context.sources,
+                        binding.name,
+                        format!("duplicate variable '{}'", binding.name.text),
+                    ));
+                }
+                introduced.push(binding);
+            }
             Ok(Pattern::Or(alternatives))
         }
         ast::Pattern::Literal(literal) => {
@@ -210,30 +208,37 @@ fn resolve_with_slots<'ast>(
             }
             Ok(Pattern::Literal(Box::new(value)))
         }
-        ast::Pattern::Named(name, payload) => {
-            if let Type::Enum(kind) = &ty
-                && let Some(index) = kind.variants.iter().position(|v| v == &name.text)
-            {
-                if payload.is_some() {
-                    return Err(error(context.sources, name, "variant has no payload"));
-                }
-                return Ok(Pattern::Literal(Box::new(Value::Variant {
-                    kind: kind.clone(),
-                    index,
-                })));
-            }
-            match (name.text.as_str(), ty.option_element(), payload) {
-                ("Some", Some(element), Some(inner)) => {
-                    Ok(Pattern::Some(Box::new(resolve_with_slots(
-                        inner, element, bindings, introduced, slots, locals, context,
-                    )?)))
-                }
-                ("None", Some(_), None) => Ok(Pattern::None),
-                ("Some" | "None", Some(_), _) => Err(error(
+        ast::Pattern::Variant {
+            owner,
+            variant,
+            payload,
+        } => {
+            super::enums::check_qualifier(owner, &ty, context)?;
+            super::enums::variant_pattern(&ty, variant, payload, context, |p, t| {
+                resolve_with_slots(p, t, bindings, introduced, slots, locals, context)
+            })?
+            .ok_or_else(|| {
+                error(
                     context.sources,
-                    name,
-                    "invalid Option pattern payload",
-                )),
+                    variant,
+                    format!(
+                        "unknown enum variant '{}::{}'",
+                        owner.name.text, variant.text
+                    ),
+                )
+            })
+        }
+        ast::Pattern::Named(name, payload) => {
+            if let Some(pattern) = super::enums::variant_pattern(
+                &ty,
+                name,
+                payload.as_deref().unwrap_or_default(),
+                context,
+                |p, t| resolve_with_slots(p, t, bindings, introduced, slots, locals, context),
+            )? {
+                return Ok(pattern);
+            }
+            match (name.text.as_str(), ty.option_element(), payload.as_deref()) {
                 ("Some", None, Some(_)) => Err(error(
                     context.sources,
                     name,
@@ -256,6 +261,13 @@ fn resolve_with_slots<'ast>(
                             context.sources,
                             name,
                             "or-pattern alternatives must bind the same names with the same types",
+                        ));
+                    }
+                    if introduced.iter().any(|b| b.local == destination) {
+                        return Err(error(
+                            context.sources,
+                            name,
+                            format!("duplicate variable '{}'", name.text),
                         ));
                     }
                     introduced.push(PatternBinding {

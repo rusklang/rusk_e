@@ -1,0 +1,11 @@
+enum Answer<T> { Found(T), Missing }
+struct Holder<T> { value:T; }
+let a:=Answer::Found(Some([1]));
+let h:=Holder::<Answer<Option<Vec<Int>>>> {value:a};
+let rows:Vec<Answer<Option<Vec<Int>>>>:=[h.value,Answer::Missing];
+let detached=rows;
+let d:=Dict::<Str,Answer<Option<Vec<Int>>>>();d.set("a",rows[0]);
+rows[0]=Answer::Missing;
+wt match d.get("a")?! {Found(o)=>o.is_none(),Missing=>true,};
+wt match detached[0] {Found(o)=>o?!.len(),Missing=>-1,};
+wt match Answer::<Int>::Missing {Found(n)=>n,_=>5,};

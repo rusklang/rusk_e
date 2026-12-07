@@ -19,8 +19,8 @@ GenericParameter: Identifier@name [ TypeColon Identifier@kind ];
 TypeArguments: TypeScope TypeOpen TypeName { ListComma TypeName } TypeClose;
 TypeScope: '::' ?= /(?:\s|\/\/[^\r\n]*[\r\n])*</;
 VariantScope: /[:][:]/ ?= /(?:\s|\/\/[^\r\n]*[\r\n])*[A-Za-z_]/;
-VariantPath: Identifier@owner VariantScope Identifier@variant;
-VariantValue: VariantPath [ '(' ')' ];
+VariantArguments: '(' [ Arguments ] ')';
+VariantConstructor: VariantScope Identifier@variant [ VariantArguments ];
 ListComma: ',';
 FunctionResult: TypeArrow TypeName;
 FunctionParameters: ParameterSlot { ListComma ParameterSlot };
@@ -73,8 +73,9 @@ PlainBrace: '{' ?! /(?:\s|\/\/[^\r\n]*[\r\n])*[A-Za-z_][A-Za-z0-9_]*(?:\s|\/\/[^
 StructOpen: PlainBrace | RecordBrace;
 RecordBrace: '{' ?= /(?:\s|\/\/[^\r\n]*[\r\n])*[A-Za-z_][A-Za-z0-9_]*(?:\s|\/\/[^\r\n]*[\r\n])*:[^:]/;
 StructField: Identifier@name TypeColon TypeName@ty ';';
-EnumDeclaration: EnumKeyword Identifier@name PlainBrace { EnumMember } [ Identifier@last ] '}';
-EnumMember: Identifier ',';
+EnumDeclaration: EnumKeyword Identifier@name [ TypeParameters ] PlainBrace [ EnumVariants ] '}';
+EnumVariants: EnumVariant { ListComma EnumVariant } [ ListComma ];
+EnumVariant: Identifier [ '(' [ TypeList ] ')' ];
 TypeAlias: TypeKeyword Identifier@name '=' TypeName@target ';';
 Declaration: LetKeyword Pattern [ Annotation ] '=' Expression DeclarationEnd ';';
 DeclarationEnd: [ ElseKeyword Block ];
@@ -106,11 +107,12 @@ Condition: PatternCondition | Expression;
 PatternCondition: LetPattern '=' Expression PatternGuard;
 LetPattern: LetKeyword Pattern;
 Pattern: PatternAtom { '|' PatternAtom };
-PatternAtom: VariantValue | NamedPattern | Literal | NegativePattern | GroupedPattern;
+PatternAtom: QualifiedPattern | NamedPattern | Literal | NegativePattern | GroupedPattern;
 GroupedPattern: '(' Pattern [ PatternTail ] ')';
 PatternTail: ListComma Pattern { ListComma Pattern };
 NamedPattern: Identifier [ PayloadPattern ];
-PayloadPattern: '(' Pattern ')';
+QualifiedPattern: Identifier@owner [ TypeArguments ] VariantScope Identifier@variant [ PayloadPattern ];
+PayloadPattern: '(' [ Pattern [ PatternTail ] ] ')';
 NegativePattern: '-' NumberLiteral;
 PatternGuard: [ IfKeyword Expression ];
 IfStatement: IfKeyword Condition@condition Block@then_block [ ElseClause ];
@@ -218,7 +220,6 @@ BitNot: '~' Unary;
 Literal: NumberLiteral | CharLiteral | StringLiteral | TrueLiteral | FalseLiteral;
 Primary
     : Literal
-    | VariantValue
     | NamedValue
     | Parenthesized
     | IfExpression
@@ -255,7 +256,7 @@ RecordValue: RecordBrace RecordEntry { ',' RecordEntry } [ ',' ] '}';
 RecordEntry: Identifier TypeColon Expression;
 NamedValue: Identifier [ NamedTail ];
 NamedTail: TypeArguments [ ValueBody ] | ValueBody;
-ValueBody: RecordValue | CallBody;
+ValueBody: RecordValue | CallBody | VariantConstructor;
 CallArguments: [ TypeArguments ] CallBody;
 CallBody: '(' [ CallItems ] ')';
 CallItems: CallItem { ListComma CallItem };

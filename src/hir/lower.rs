@@ -4,6 +4,7 @@ mod coalescing;
 mod comparison;
 mod type_declarations;
 use calls::{ResolvedCall, lower_call};
+mod enums;
 mod functions;
 mod generics;
 mod indexed_update;
@@ -835,34 +836,11 @@ fn lower_expected(
                 ty,
             })
         }
-        ast::Expression::Variant { owner, variant } => {
-            let Some(Type::Enum(kind)) = context
-                .types
-                .get(owner.text.as_str())
-                .and_then(generics::TypeBinding::ty)
-            else {
-                return Err(error(
-                    sources,
-                    owner,
-                    format!("expected enum type '{}'", owner.text),
-                ));
-            };
-            let index = kind
-                .variants
-                .iter()
-                .position(|v| v == &variant.text)
-                .ok_or_else(|| {
-                    error(
-                        sources,
-                        variant,
-                        format!("unknown enum variant '{}::{}'", owner.text, variant.text),
-                    )
-                })?;
-            Ok(Value::Variant {
-                kind: kind.clone(),
-                index,
-            })
-        }
+        ast::Expression::Variant {
+            owner,
+            variant,
+            payload,
+        } => enums::construct(owner, variant, payload, expected, locals, bindings, context),
         ast::Expression::Number(token) => numeric_literal(token, None, expected.as_ref(), sources),
         ast::Expression::Char(token) => decode_char(&token.text)
             .map(Value::Char)

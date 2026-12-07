@@ -102,31 +102,42 @@ impl FunctionLowering<'_> {
                 let length = self.vector_length(subject);
                 self.binary(BinaryOp::Equal, length, Operand::Int(0), Type::Bool)
             }
-            hir::Pattern::Some(inner) => {
-                let length = self.vector_length(subject);
-                let present = self.binary(BinaryOp::NotEqual, length, Operand::Int(0), Type::Bool);
-                if matches!(inner.as_ref(), hir::Pattern::Wildcard) {
-                    return present;
-                }
-                let result = self.local(Type::Bool);
-                self.operations.push(Operation::Assign {
-                    destination: result,
-                    value: Operand::Bool(false),
-                });
-                let bind = self.new_block();
-                let done = self.new_block();
-                self.branch(present, bind, done);
-                self.start_block(bind);
-                let item = self.vector_load(subject, Operand::Int(0));
-                let matched = self.match_pattern(item, inner);
-                self.operations.push(Operation::Assign {
-                    destination: result,
-                    value: matched,
-                });
-                self.end_block(Terminator::Jump(done));
-                self.start_block(done);
-                Operand::Local(result)
+            hir::Pattern::Some(inner) => self.match_some(subject, inner),
+            hir::Pattern::Variant {
+                index,
+                element,
+                inner,
+            } => {
+                let ty = self.storage.ty(&hir::Type::option_of(element.clone()));
+                let field = self.field_load(subject.into(), *index, ty);
+                self.match_some(field, inner)
             }
         }
+    }
+
+    fn match_some(&mut self, subject: Operand, inner: &hir::Pattern) -> Operand {
+        let length = self.vector_length(subject);
+        let present = self.binary(BinaryOp::NotEqual, length, Operand::Int(0), Type::Bool);
+        if matches!(inner, hir::Pattern::Wildcard) {
+            return present;
+        }
+        let result = self.local(Type::Bool);
+        self.operations.push(Operation::Assign {
+            destination: result,
+            value: Operand::Bool(false),
+        });
+        let bind = self.new_block();
+        let done = self.new_block();
+        self.branch(present, bind, done);
+        self.start_block(bind);
+        let item = self.vector_load(subject, Operand::Int(0));
+        let matched = self.match_pattern(item, inner);
+        self.operations.push(Operation::Assign {
+            destination: result,
+            value: matched,
+        });
+        self.end_block(Terminator::Jump(done));
+        self.start_block(done);
+        Operand::Local(result)
     }
 }

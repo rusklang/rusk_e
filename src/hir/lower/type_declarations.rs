@@ -32,7 +32,41 @@ pub(super) fn scope<'ast>(
             ));
         }
         match &declaration.definition {
-            ast::TypeDefinition::Record { parameters, fields } => {
+            ast::TypeDefinition::Record { parameters, .. }
+            | ast::TypeDefinition::Enum { parameters, .. } => {
+                let mut variant_info = Vec::new();
+                if let ast::TypeDefinition::Enum { variants, .. } = &declaration.definition {
+                    if variants.is_empty() {
+                        return Err(error(
+                            sources,
+                            &declaration.name,
+                            "enum requires at least one variant",
+                        ));
+                    }
+                    let mut seen = HashSet::new();
+                    for (name, fields) in variants {
+                        if !seen.insert(&name.text) {
+                            return Err(error(
+                                sources,
+                                name,
+                                format!("duplicate enum variant '{}'", name.text),
+                            ));
+                        }
+                        variant_info.push((name.text.clone(), fields.len()));
+                    }
+                    if parameters.is_empty() && variants.iter().all(|(_, fields)| fields.is_empty())
+                    {
+                        types.insert(
+                            name,
+                            TypeBinding::Declared(Type::Enum(Rc::new(EnumType {
+                                declaration: declaration.name.position,
+                                name: name.to_owned(),
+                                variants: variant_info.into_iter().map(|(name, _)| name).collect(),
+                            }))),
+                        );
+                        continue;
+                    }
+                }
                 let mut seen = HashSet::new();
                 let mut parameter_kinds = Vec::new();
                 for parameter in parameters {
@@ -52,6 +86,7 @@ pub(super) fn scope<'ast>(
                     id,
                     name: name.into(),
                     parameter_kinds,
+                    variants: variant_info,
                     position: declaration.name.position,
                 });
                 let binding = if parameters.is_empty() {
@@ -63,34 +98,7 @@ pub(super) fn scope<'ast>(
                     TypeBinding::RecordTemplate(definition)
                 };
                 types.insert(name, binding);
-                structs.push((id, parameters, fields));
-            }
-            ast::TypeDefinition::Enum(variants) => {
-                if variants.is_empty() {
-                    return Err(error(
-                        sources,
-                        &declaration.name,
-                        "enum requires at least one variant",
-                    ));
-                }
-                let mut seen = HashSet::new();
-                for variant in variants {
-                    if !seen.insert(&variant.text) {
-                        return Err(error(
-                            sources,
-                            variant,
-                            format!("duplicate enum variant '{}'", variant.text),
-                        ));
-                    }
-                }
-                types.insert(
-                    name,
-                    TypeBinding::Declared(Type::Enum(Rc::new(EnumType {
-                        declaration: declaration.name.position,
-                        name: name.to_owned(),
-                        variants: variants.iter().map(|v| v.text.clone()).collect(),
-                    }))),
-                );
+                structs.push((id, parameters, &declaration.definition));
             }
             ast::TypeDefinition::Alias(target) => {
                 let alias = (&declaration.name, target);
@@ -127,7 +135,28 @@ pub(super) fn scope<'ast>(
             }
         }
     }
-    for (id, parameters, fields) in structs {
+    for (id, parameters, definition) in structs {
+        let fields = match definition {
+            ast::TypeDefinition::Record { fields, .. } => fields,
+            ast::TypeDefinition::Enum { variants, .. } => {
+                let mut layout = Vec::new();
+                for (name, fields) in variants {
+                    let mut payload = fields
+                        .iter()
+                        .map(|ty| Pattern::parse(ty, parameters, &types, sources))
+                        .collect::<Result<Vec<_>, _>>()?;
+                    let inner = match payload.len() {
+                        0 => Pattern::Concrete(Type::Unit),
+                        1 => payload.pop().unwrap(),
+                        _ => Pattern::tuple(payload),
+                    };
+                    layout.push((format!("${}", name.text), inner.optional()));
+                }
+                records.borrow_mut()[id] = layout;
+                continue;
+            }
+            ast::TypeDefinition::Alias(_) => unreachable!(),
+        };
         let mut layout = Vec::new();
         let mut seen = HashSet::new();
         for (field, annotation) in fields {

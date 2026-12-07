@@ -5,6 +5,7 @@ use std::collections::HashSet;
 // columns together, so coverage of (true, x) never loses its dependence on x.
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub(super) enum Head {
+    Variant(usize, Type),
     Tuple,
     Some,
     None,
@@ -22,6 +23,14 @@ impl Cell {
     pub(super) fn from_pattern(p: &Pattern) -> Self {
         match p {
             Pattern::Bind(_) | Pattern::Wildcard => Self::Any,
+            Pattern::Variant {
+                index,
+                element,
+                inner,
+            } => Self::Constructor(
+                Head::Variant(*index, element.clone()),
+                vec![Self::from_pattern(inner)],
+            ),
             Pattern::Some(p) => Self::Constructor(Head::Some, vec![Self::from_pattern(p)]),
             Pattern::None => Self::Constructor(Head::None, vec![]),
             Pattern::Tuple(items) => Self::Constructor(
@@ -58,6 +67,7 @@ impl Cell {
 
 fn children(head: &Head, ty: &Type) -> Vec<Type> {
     match (head, ty) {
+        (Head::Variant(_, element), _) => vec![element.clone()],
         (Head::Tuple, Type::Tuple(items)) => items.to_vec(),
         (Head::Some, Type::Option(item)) => vec![(**item).clone()],
         _ => Vec::new(),
@@ -119,6 +129,9 @@ pub(super) fn useful(rows: &[Vec<Cell>], candidate: &[Cell], types: &[Type]) -> 
             let total = match ty {
                 Type::Tuple(_) => 1,
                 Type::Option(_) | Type::Bool => 2,
+                Type::Record { definition, .. } if !definition.variants.is_empty() => {
+                    definition.variants.len()
+                }
                 Type::Enum(e) => e.variants.len(),
                 Type::Char => 128,
                 _ => usize::MAX,

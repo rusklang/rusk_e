@@ -14,6 +14,7 @@ pub(crate) struct RecordType {
     pub(crate) name: String,
     pub(crate) position: crate::source::Position,
     pub(crate) parameter_kinds: Vec<Option<ConstantKind>>,
+    pub(crate) variants: Vec<(String, usize)>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]

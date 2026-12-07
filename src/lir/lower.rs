@@ -266,10 +266,10 @@ impl FunctionLowering<'_> {
                 }
                 hir::Statement::Write(values, mode) => {
                     for (index, output) in values.iter().enumerate() {
-                        let value = self.value(&output.value);
                         if index != 0 {
                             self.write_text(" ");
                         }
+                        let value = self.value(&output.value);
                         if let Some((function, by_ref, position)) = output.writer {
                             let argument = if by_ref {
                                 let Operand::Local(local) = value else {

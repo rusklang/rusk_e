@@ -24,6 +24,7 @@ enum Literal {
 pub(super) struct Coverage {
     all: bool,
     none: bool,
+    variants: HashMap<usize, (Type, Coverage)>,
     some: Option<Box<Self>>,
     literals: HashSet<Literal>,
     products: Vec<Vec<product::Cell>>,
@@ -41,6 +42,15 @@ impl Coverage {
                 items,
             )
             .then(|| "_".into()),
+            Type::Record { definition, .. } if !definition.variants.is_empty() => definition
+                .variants
+                .iter()
+                .enumerate()
+                .find_map(|(index, (name, arity))| match self.variants.get(&index) {
+                    Some((ty, nested)) => nested.missing(ty).map(|w| format!("{name}({w})")),
+                    None if *arity == 0 => Some(name.clone()),
+                    None => Some(format!("{name}(...)")),
+                }),
             Type::Enum(kind) => kind
                 .variants
                 .iter()
@@ -68,6 +78,16 @@ impl Coverage {
             return false;
         }
         match pattern {
+            Pattern::Variant {
+                index,
+                element,
+                inner,
+            } => self
+                .variants
+                .entry(*index)
+                .or_insert_with(|| (element.clone(), Self::default()))
+                .1
+                .admit(inner, element, guarded),
             Pattern::Tuple(fields) => {
                 let Type::Tuple(items) = ty else {
                     unreachable!()

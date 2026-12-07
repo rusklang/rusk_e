@@ -1,0 +1,10 @@
+enum Packet<T> { Data(T, (Int,Str)), Empty }
+fn describe<T>(p:Packet<T>,fallback:T)->T {
+    return match p { Packet::Data(value,(_,label))=>{wt label;value} Packet::Empty=>fallback, };
+}
+fn empty<T>()->Packet<T>{return Packet::<T>::Empty;}
+let p:=Packet::Data([3],(8,"payload"));
+let f:=(p:Packet<Vec<Int>>)=>{match p {Data(row,(n,s))=>{wt n,s;row} Empty=>[],}};
+wt f(p),describe(p,[4]);
+let q:Packet<Int>:=empty::<Int>();wt describe(q,9);
+let name:=100;wt match Option::Some(2) {Some(name)=>name,None=>0,},name;

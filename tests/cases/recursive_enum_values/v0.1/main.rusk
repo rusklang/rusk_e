@@ -1,0 +1,16 @@
+enum List<T> { Nil, Cons(T, List<T>) }
+fn total(list: List<Int>) -> Int {
+    return match list { Cons(x, tail) => x + total(tail), Nil => 0, };
+}
+let end := List::<Int>::Nil;
+let first = List::Cons(2, end);
+let both = List::Cons(3, first);
+first = end;
+wt total(both), total(first);
+enum State { Start, Mark(Bool, Bool), }
+let mark = State::Mark(true, false);
+wt match (mark, false) {
+    (Mark(true, false), false) => 7,
+    (Mark(true, _), _) => 8,
+    (Mark(false, _), _) | (Start, _) => 9,
+};

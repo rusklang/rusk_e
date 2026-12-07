@@ -157,6 +157,13 @@ pub(super) fn construct(
     let Type::Record { definition, .. } = &ty else {
         unreachable!()
     };
+    if !definition.variants.is_empty() {
+        return Err(error(
+            context.sources,
+            name,
+            "enum construction requires a variant",
+        ));
+    }
     if definition.access != crate::types::RecordAccess::Public
         && definition.position.file != name.position.file
     {

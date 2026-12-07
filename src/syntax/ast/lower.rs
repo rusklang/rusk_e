@@ -442,21 +442,39 @@ impl Lowering<'_, '_> {
             }
             CommonStatement::EnumDeclaration(item) => {
                 let decl = &item.enum_declaration;
+                let parameters = decl
+                    .enum_declaration_opt
+                    .as_ref()
+                    .map_or_else(Vec::new, |p| self.type_parameters(&p.type_parameters));
                 let variants = decl
-                    .enum_declaration_list
+                    .enum_declaration_opt0
                     .iter()
-                    .map(|item| &item.enum_member.identifier.identifier)
-                    .chain(
-                        decl.enum_declaration_opt
+                    .flat_map(|part| {
+                        let items = &part.enum_variants;
+                        iter::once(items.enum_variant.as_ref()).chain(
+                            items
+                                .enum_variants_list
+                                .iter()
+                                .map(|part| part.enum_variant.as_ref()),
+                        )
+                    })
+                    .map(|item| {
+                        let fields = item
+                            .enum_variant_opt
                             .iter()
-                            .map(|tail| &tail.last.identifier),
-                    )
-                    .map(|token| self.lexeme(token))
+                            .flat_map(|p| p.enum_variant_opt0.iter())
+                            .flat_map(|p| self.lower_type_list(&p.type_list))
+                            .collect();
+                        (self.lexeme(&item.identifier.identifier), fields)
+                    })
                     .collect();
                 Statement::TypeDeclaration(super::TypeDeclaration {
                     access: crate::types::RecordAccess::Public,
                     name: self.lexeme(&decl.name.identifier),
-                    definition: super::TypeDefinition::Enum(variants),
+                    definition: super::TypeDefinition::Enum {
+                        parameters,
+                        variants,
+                    },
                 })
             }
             CommonStatement::TypeAlias(item) => {
@@ -777,14 +795,17 @@ impl Lowering<'_, '_> {
         }
     }
 
+    fn lower_type_list(
+        &self,
+        list: &crate::syntax::parser::rusk_grammar_trait::TypeList<'_>,
+    ) -> Vec<TypeName> {
+        iter::once(list.type_name.as_ref())
+            .chain(list.type_list_list.iter().map(|r| r.type_name.as_ref()))
+            .map(|t| self.lower_type_name(t))
+            .collect()
+    }
+
     fn lower_type_name(&self, name: &CstTypeName<'_>) -> TypeName {
-        use crate::syntax::parser::rusk_grammar_trait::TypeList;
-        let lower_list = |list: &TypeList<'_>| {
-            iter::once(list.type_name.as_ref())
-                .chain(list.type_list_list.iter().map(|r| r.type_name.as_ref()))
-                .map(|t| self.lower_type_name(t))
-                .collect::<Vec<_>>()
-        };
         let ty = match name {
             CstTypeName::TrueLiteral(node) => TypeName {
                 name: self.lexeme(&node.true_literal.true_literal),
@@ -815,14 +836,14 @@ impl Lowering<'_, '_> {
                     arguments: node
                         .named_type_opt
                         .as_ref()
-                        .map(|p| lower_list(&p.type_list))
+                        .map(|p| self.lower_type_list(&p.type_list))
                         .unwrap_or_default(),
                 }
             }
             CstTypeName::TupleType(node) => {
                 let node = &node.tuple_type;
                 let mut arguments = vec![self.lower_type_name(&node.type_name)];
-                arguments.extend(lower_list(&node.type_list));
+                arguments.extend(self.lower_type_list(&node.type_list));
                 TypeName {
                     name: Lexeme {
                         text: "Tuple".into(),
@@ -1478,14 +1499,23 @@ impl Lowering<'_, '_> {
         )
     }
 
-    fn variant(
+    fn payload_pattern(
         &self,
-        value: &crate::syntax::parser::rusk_grammar_trait::VariantValue<'_>,
-    ) -> Expression {
-        Expression::Variant {
-            owner: self.lexeme(&value.variant_path.owner.identifier),
-            variant: self.lexeme(&value.variant_path.variant.identifier),
+        payload: &crate::syntax::parser::rusk_grammar_trait::PayloadPattern<'_>,
+    ) -> Vec<super::Pattern> {
+        let Some(part) = &payload.payload_pattern_opt else {
+            return Vec::new();
+        };
+        let mut fields = vec![self.pattern(&part.pattern)];
+        if let Some(rest) = &part.payload_pattern_opt0 {
+            let tail = &rest.pattern_tail;
+            fields.extend(
+                iter::once(tail.pattern.as_ref())
+                    .chain(tail.pattern_tail_list.iter().map(|p| p.pattern.as_ref()))
+                    .map(|p| self.pattern(p)),
+            );
         }
+        fields
     }
 
     fn tuple_pattern(
@@ -1510,8 +1540,22 @@ impl Lowering<'_, '_> {
                     None => self.pattern(&p.pattern),
                 }
             }
-            PatternAtom::VariantValue(part) => {
-                super::Pattern::Literal(self.variant(&part.variant_value))
+            PatternAtom::QualifiedPattern(part) => {
+                let p = &part.qualified_pattern;
+                super::Pattern::Variant {
+                    owner: TypeName {
+                        name: self.lexeme(&p.owner.identifier),
+                        arguments: p
+                            .qualified_pattern_opt
+                            .as_ref()
+                            .map_or_else(Vec::new, |a| self.type_arguments(&a.type_arguments)),
+                    },
+                    variant: self.lexeme(&p.variant.identifier),
+                    payload: p
+                        .qualified_pattern_opt0
+                        .as_ref()
+                        .map_or_else(Vec::new, |a| self.payload_pattern(&a.payload_pattern)),
+                }
             }
             PatternAtom::Literal(part) => {
                 super::Pattern::Literal(self.lower_literal(&part.literal))
@@ -1531,7 +1575,7 @@ impl Lowering<'_, '_> {
                     self.lexeme(&p.identifier.identifier),
                     p.named_pattern_opt
                         .as_ref()
-                        .map(|part| Box::new(self.pattern(&part.payload_pattern.pattern))),
+                        .map(|part| self.payload_pattern(&part.payload_pattern)),
                 )
             }
         }
@@ -1540,7 +1584,6 @@ impl Lowering<'_, '_> {
     fn lower_primary(&self, primary: &Primary<'_>) -> Expression {
         match primary {
             Primary::ValueBlock(part) => self.lower_value_block(&part.value_block),
-            Primary::VariantValue(part) => self.variant(&part.variant_value),
             Primary::MatchExpression(node) => {
                 let m = &node.match_expression;
                 Expression::Match(super::Match {
@@ -1665,6 +1708,22 @@ impl Lowering<'_, '_> {
         };
         let type_arguments = types.map_or_else(Vec::new, |t| self.type_arguments(t));
         match body.as_ref() {
+            ValueBody::VariantConstructor(part) => {
+                let p = &part.variant_constructor;
+                Expression::Variant {
+                    owner: TypeName {
+                        name,
+                        arguments: type_arguments,
+                    },
+                    variant: self.lexeme(&p.variant.identifier),
+                    payload: p
+                        .variant_constructor_opt
+                        .iter()
+                        .flat_map(|a| a.variant_arguments.variant_arguments_opt.iter())
+                        .flat_map(|a| self.lower_arguments(&a.arguments))
+                        .collect(),
+                }
+            }
             ValueBody::CallBody(part) => {
                 let (arguments, keywords) = self.call_body(&part.call_body);
                 Expression::Call(Call {

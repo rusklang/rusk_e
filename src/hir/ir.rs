@@ -194,6 +194,11 @@ pub(crate) enum Argument {
 }
 
 pub(crate) enum Pattern {
+    Variant {
+        index: usize,
+        element: Type,
+        inner: Box<Pattern>,
+    },
     Tuple(Vec<(Type, Pattern)>),
     Or(Vec<Pattern>),
     Bind(LocalId),
@@ -209,7 +214,7 @@ impl Pattern {
             Self::Bind(id) => *id == local,
             Self::Tuple(items) => items.iter().any(|(_, item)| item.binds(local)),
             Self::Or(items) => items.iter().any(|item| item.binds(local)),
-            Self::Some(inner) => inner.binds(local),
+            Self::Some(inner) | Self::Variant { inner, .. } => inner.binds(local),
             _ => false,
         }
     }

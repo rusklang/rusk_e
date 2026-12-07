@@ -1,0 +1,6 @@
+enum Choice { A(Int), B, C }
+let count=0;
+fn choose(ref n:Int)->Choice{n+=1;return Choice::A(n);}
+wt match choose(count) {A(n)=>n,B=>(count+=100),C=>(count+=1000),},count;
+let row=[2];let e=Some(row);
+wt match e {Some(x)=>{e=None;x[0]+=1;x[0]} None=>0,},row;

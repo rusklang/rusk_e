@@ -1,0 +1,12 @@
+enum Named<A> { T(A), Empty }
+enum Tag<A> { T, Data(A) }
+fn wrap<T>(x:T)->Named<T>{return Named::<T>::T(x);}
+fn get<T>(x:Named<T>,fallback:T)->T{
+    return match x{Named::T(value)=>value,Named::Empty=>fallback,};
+}
+fn unqualified<T>(x:Named<T>,fallback:T)->T{
+    return match x{T(value)=>value,Empty=>fallback,};
+}
+fn tag<T>()->Tag<T>{return Tag::<T>::T;}
+wt get(wrap(3),0),unqualified(wrap(4),0);
+let t=tag::<Int>();wt match t{Tag::T=>5,Tag::Data(_)=>0,};
