@@ -18,6 +18,13 @@ impl RuntimeError {
             RuntimeError::CharacterOutOfRange(position) => {
                 position.diagnostic(sources, "character out of ASCII range")
             }
+            RuntimeError::Int128Overflow(position) => {
+                position.diagnostic(sources, "Int128 overflow")
+            }
+            RuntimeError::InvalidInt128(position) => position.diagnostic(sources, "invalid Int128"),
+            RuntimeError::Int128OutOfRange(position) => {
+                position.diagnostic(sources, "Int128 out of range")
+            }
             RuntimeError::IntegerOverflow(position) => {
                 position.diagnostic(sources, "integer overflow")
             }

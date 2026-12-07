@@ -1,0 +1,16 @@
+// verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/ALDS1_11_C
+
+in n: Int;
+let graph = Graph(n);
+for row in 0 .. n {
+    in from, degree: Int;
+    for edge in 0 .. degree {
+        in to: Int;
+        graph.add_directed_edge(from - 1, to - 1);
+    }
+}
+let paths = bfs(graph, 0);
+assert(paths.distances() == zero_one_bfs(graph, 0).distances());
+for vertex in 0 .. n {
+    wt vertex + 1, paths.distance(vertex) ?? -1i128;
+}

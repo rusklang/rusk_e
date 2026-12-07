@@ -266,7 +266,7 @@ ContinueKeyword: 'continue' ?= /[^A-Za-z0-9_]/;
 TrueLiteral: 'true' ?= /[^A-Za-z0-9_]/;
 FalseLiteral: 'false' ?= /[^A-Za-z0-9_]/;
 
-IntLiteral: /[0-9]+/;
+IntLiteral: /[0-9]+(?:i128)?/;
 CharLiteral: /'(\\.|[^'\\\r\n])'/;
 StringLiteral: /"(\\.|[^"\\\r\n])*"/;
 Identifier: /[A-Za-z_][A-Za-z0-9_]*/;

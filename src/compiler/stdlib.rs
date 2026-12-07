@@ -27,6 +27,7 @@ macro_rules! module {
 
 const MODULES: &[Module] = &[
     module!("core/objects.rusk"),
+    module!("core/int128.rusk"),
     Module {
         intrinsics: &["__coalesce_test__", "__coalesce_value__", "__unwrap__"],
         ..module!("collections/option.rusk")
@@ -128,6 +129,17 @@ const MODULES: &[Module] = &[
         "graph/general-graph.rusk",
         "graph_check_vertex",
         "graph_adjacency"
+    ),
+    module!(
+        "graph/shortest-path.rusk",
+        "__graph_distance_before__",
+        "__dijkstra_rows__"
+    ),
+    module!(
+        "graph/lca.rusk",
+        "__tree_lift__",
+        "__tree_walk__",
+        "__tree_diameter__"
     ),
     module!("graph/tree.rusk"),
     module!("graph/rooted-tree.rusk"),

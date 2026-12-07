@@ -15,6 +15,19 @@ impl FunctionLowering<'_> {
         match reader {
             Reader::Token => match self.locals[destination.0] {
                 Type::Int => self.read_integer(destination, position),
+                Type::Int128 => {
+                    let token = self.local(Type::Str);
+                    self.read_text(
+                        token,
+                        position,
+                        false,
+                        RuntimeError::InvalidInt128(position),
+                    );
+                    let value = self.parse_decimal(Operand::Local(token), Type::Int128, position);
+                    self.operations
+                        .push(Operation::Assign { destination, value });
+                }
+
                 Type::Char => self.read_char(destination, position),
                 Type::Bool => self.read_bool(destination, position),
                 Type::Str => self.read_string(destination, position, false),

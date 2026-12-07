@@ -51,6 +51,7 @@ pub(crate) enum Type {
         arguments: Rc<[GenericArgument]>,
     },
     Int,
+    Int128,
     Char,
     Bool,
     Str,
@@ -114,7 +115,8 @@ impl Type {
     }
     pub(crate) fn has_builtin_writer(&self) -> bool {
         match self {
-            Self::Function(_)
+            Self::Int128
+            | Self::Function(_)
             | Self::Tuple(_)
             | Self::Record { .. }
             | Self::Option(_)
@@ -182,6 +184,7 @@ impl fmt::Debug for Type {
             }
             Self::Enum(kind) => f.write_str(&kind.name),
             Self::Int => f.write_str("Int"),
+            Self::Int128 => f.write_str("Int128"),
             Self::Char => f.write_str("Char"),
             Self::Bool => f.write_str("Bool"),
             Self::Str => f.write_str("Str"),

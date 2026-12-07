@@ -18,7 +18,7 @@ pub(super) fn resolve(
         return Ok(Reader::Function(signature.id));
     }
     match ty {
-        Type::Int | Type::Bool | Type::Str | Type::Char => Ok(Reader::Token),
+        Type::Int | Type::Int128 | Type::Bool | Type::Str | Type::Char => Ok(Reader::Token),
         Type::Tuple(items) => Ok(Reader::Tuple(
             items
                 .iter()

@@ -70,7 +70,8 @@ pub(super) fn lower(
             let step = step
                 .as_ref()
                 .map(|expr| {
-                    bound(expr, "range step must be Int").map(|value| (value, expr.position()))
+                    bound(expr, "range step must be Int")
+                        .map(|value| (Box::new(value), expr.position()))
                 })
                 .transpose()?;
             (

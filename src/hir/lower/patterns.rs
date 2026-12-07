@@ -201,7 +201,8 @@ fn resolve_with_slots<'ast>(
             Ok(Pattern::Or(alternatives))
         }
         ast::Pattern::Literal(literal) => {
-            let value = lower_expression(literal, bindings, locals, context)?;
+            let value =
+                super::lower_expected(literal, bindings, locals, context, Some(ty.clone()))?;
             if value.ty(locals) != ty {
                 return Err(literal
                     .position()

@@ -52,7 +52,36 @@ def fixtures(group):
             stderr.read_bytes().replace(b"@ROOT@/", os.fsencode(ROOT) + b"/") if stderr.exists() else b"",
         )
 
-    if group.name == "modular_operations":
+    if group.name == "int128_checked":
+        rng = random.Random(128)
+        bound = 2**127
+        rows, output = [], []
+        def shift(a, n):
+            if n < 0:
+                return a >> min(-n, 128)
+            return 0 if n >= 128 else ((a << n) + bound) % (2*bound) - bound
+        for _ in range(450):
+            op = rng.randrange(7)
+            a, b = (rng.randrange(-bound, bound) for _ in range(2))
+            if op < 2:
+                a, b = a//2, b//2
+                result = a+b if op == 0 else a-b
+            elif op == 2:
+                a, b = a >> 65, b >> 62
+                result = a*b
+            elif op in (3, 4):
+                b = b or 1
+                result = a//b if op == 3 else a%b
+            elif op == 5:
+                b = rng.choice([-2**63, -129, -128, -127, -1, 0, 1, 127, 128, 129, 2**63-1])
+                result = f"{shift(a,b)} {shift(a,-b)}"
+            else:
+                result = f"{a&b} {a|b} {a^b}"
+            rows.append(f"{op} {a} {b}")
+            output.append(str(result))
+        data = "\n".join([str(len(rows)), *rows]) + "\n"
+        yield "full-width", data.encode(), 0, ("\n".join(output) + "\n").encode(), b""
+    elif group.name == "modular_operations":
         rng = random.Random(998244353)
         limit = 2**63
         rows, output = ["400"], []
@@ -523,7 +552,7 @@ def compare_regressions(rusk, work, reference_root):
         "coalesce_payloads": "tests/fixtures/runtime/coalesce_protocols.rusk",
     }
     for name in ("function_families", "callback_result", "callback_structures", "callback_boundaries",
-                 "callback_heap", "callback_scan", "callback_errors", "rerooting_states", "record_operators", "counter_mex", "mex_updates", "ordered_set", "modint", "group_potentials", "integer_parameters", "modular_operations", "modular_errors",
+                 "callback_heap", "callback_scan", "callback_errors", "rerooting_states", "record_operators", "counter_mex", "mex_updates", "ordered_set", "modint", "group_potentials", "integer_parameters", "modular_operations", "modular_errors", "int128", "int128_checked", "shortest_paths", "tree_queries",
                  "ordered_dictionary", "ordered_operations", "hash_operations", "hash_collisions", "hash_updates",
                  "mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "io_integer_edge", "read_existing", "block_control",
                  "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "match", "or_patterns", "ordering", "enum_tags", "union_find", "rollback_union_find", "rollback_history_copy", "prime_sieve_api", "graph_api", "graph_input", "graph_input_errors", "graph_partitions", "tree_api", "tree_errors", "tree_input", "tuple_iteration_copy", "tuple_binding_copy", "tuple_assignments", "custom_tuple_readers", "tuple_input_errors", "potential_union_find", "value_arrays", "type_aliases", "ref_migration", "rebind_slots", "ordered_extrema", "integer_extrema_division", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "coalesce_protocols", "coalesce_payloads", "generic_records", "generic_record_tags", "generic_record_layouts", "range_sum_trees", "range_sum_queries", "range_sum_tree_errors", "rectangle_snapshots", "rectangle_updates", "rectangle_errors", "rectangle_fields", "compress_api", "compress_order", "compress_errors", "compress_queries", "deque_api", "deque_operations", "deque_errors", "deque_versions", "contest_tables", "coalesce_hook_error", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "permutation_cursor", "permutation_cursor_state", "permutation_cursor_errors", "permutation_rows", "iterator_protocol", "scalar_math"):

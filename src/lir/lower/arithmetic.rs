@@ -26,6 +26,13 @@ impl FunctionLowering<'_> {
         Operand::Local(destination)
     }
 
+    pub(super) fn integer_cast(&mut self, value: Operand, ty: Type) -> Operand {
+        let destination = self.local(ty);
+        self.operations
+            .push(Operation::IntegerCast { destination, value });
+        Operand::Local(destination)
+    }
+
     pub(super) fn checked_char(&mut self, value: Operand, position: Position) -> Operand {
         let invalid = self.binary(
             BinaryOp::UnsignedGreaterEqual,
@@ -50,23 +57,29 @@ impl FunctionLowering<'_> {
         let reversed_count = self.binary(BinaryOp::Sub, Operand::Int(0), count, Type::Int);
         // The unsigned magnitude includes the wrapping negation of i64::MIN.
         let magnitude = self.select_value(reverse, reversed_count, count);
+        let ty = value.ty(&self.locals);
+        let width = if ty == Type::Int128 { 128 } else { 64 };
         let oversized = self.binary(
             BinaryOp::UnsignedGreaterEqual,
             magnitude,
-            Operand::Int(64),
+            Operand::Int(width),
             Type::Bool,
         );
-        // LLVM shifts are defined only for counts below the bit width.
-        let in_range = self.binary(BinaryOp::BitAnd, magnitude, Operand::Int(63), Type::Int);
-        let left = self.binary(BinaryOp::ShiftLeft, value, in_range, Type::Int);
-        let left = self.select_value(oversized, Operand::Int(0), left);
-        let right_count = self.select_value(oversized, Operand::Int(63), in_range);
-        let right = self.binary(
-            BinaryOp::ArithmeticShiftRight,
-            value,
-            right_count,
-            Type::Int,
-        );
+        let mask = Operand::Int(width - 1);
+        let in_range = self.binary(BinaryOp::BitAnd, magnitude, mask, Type::Int);
+        let right_count = self.select_value(oversized, mask, in_range);
+        let count = |this: &mut Self, n| {
+            if ty == Type::Int128 {
+                this.integer_cast(n, ty)
+            } else {
+                n
+            }
+        };
+        let left_count = count(self, in_range);
+        let right_count = count(self, right_count);
+        let left = self.binary(BinaryOp::ShiftLeft, value, left_count, ty);
+        let left = self.select_value(oversized, Operand::integer(ty, 0), left);
+        let right = self.binary(BinaryOp::ArithmeticShiftRight, value, right_count, ty);
         match direction {
             ShiftDirection::Left => self.select_value(reverse, right, left),
             ShiftDirection::Right => self.select_value(reverse, left, right),
@@ -96,7 +109,12 @@ impl FunctionLowering<'_> {
         right: Operand,
         position: Position,
     ) -> Operand {
-        self.checked_with_error(op, left, right, RuntimeError::IntegerOverflow(position))
+        let error = if left.ty(&self.locals) == Type::Int128 {
+            RuntimeError::Int128Overflow(position)
+        } else {
+            RuntimeError::IntegerOverflow(position)
+        };
+        self.checked_with_error(op, left, right, error)
     }
 
     pub(super) fn checked_with_error(
@@ -106,7 +124,7 @@ impl FunctionLowering<'_> {
         right: Operand,
         error: RuntimeError,
     ) -> Operand {
-        let destination = self.local(Type::Int);
+        let destination = self.local(left.ty(&self.locals));
         let overflow = self.local(Type::Bool);
         self.operations.push(Operation::CheckedBinary {
             destination,
@@ -128,13 +146,14 @@ impl FunctionLowering<'_> {
         let negative = self.binary(BinaryOp::LessThan, exponent, Operand::Int(0), Type::Bool);
         self.fail_if(negative, RuntimeError::NegativeExponent(position));
 
-        let factor = self.local(Type::Int);
+        let ty = base.ty(&self.locals);
+        let factor = self.local(ty);
         let remaining = self.local(Type::Int);
-        let result = self.local(Type::Int);
+        let result = self.local(ty);
         for (destination, value) in [
             (factor, base),
             (remaining, exponent),
-            (result, Operand::Int(1)),
+            (result, Operand::integer(ty, 1)),
         ] {
             self.operations
                 .push(Operation::Assign { destination, value });
@@ -198,35 +217,35 @@ impl FunctionLowering<'_> {
         divisor: Operand,
         position: Position,
     ) -> Operand {
-        let zero = self.binary(BinaryOp::Equal, divisor, Operand::Int(0), Type::Bool);
+        let ty = dividend.ty(&self.locals);
+        let number = |n| Operand::integer(ty, n);
+        let zero = self.binary(BinaryOp::Equal, divisor, number(0), Type::Bool);
         self.fail_if(zero, RuntimeError::DivisionByZero(position));
 
         let negate = self.new_block();
         let divide = self.new_block();
         let adjust = self.new_block();
         let done = self.new_block();
-        let destination = self.local(Type::Int);
-        let minus_one = self.binary(BinaryOp::Equal, divisor, Operand::Int(-1), Type::Bool);
+        let destination = self.local(ty);
+        let minus_one = self.binary(BinaryOp::Equal, divisor, number(-1), Type::Bool);
         self.branch(minus_one, negate, divide);
 
         self.start_block(negate);
         // LLVM signed division and remainder both require guarding INT_MIN / -1.
         let value = match result {
             DivisionResult::Quotient => {
-                self.checked(CheckedOp::Subtract, Operand::Int(0), dividend, position)
+                self.checked(CheckedOp::Subtract, number(0), dividend, position)
             }
-            DivisionResult::Remainder => Operand::Int(0),
+            DivisionResult::Remainder => number(0),
         };
         self.operations
             .push(Operation::Assign { destination, value });
         self.end_block(Terminator::Jump(done));
 
         self.start_block(divide);
-        let remainder = self.binary(BinaryOp::SignedRem, dividend, divisor, Type::Int);
+        let remainder = self.binary(BinaryOp::SignedRem, dividend, divisor, ty);
         let unrounded = match result {
-            DivisionResult::Quotient => {
-                self.binary(BinaryOp::SignedDiv, dividend, divisor, Type::Int)
-            }
+            DivisionResult::Quotient => self.binary(BinaryOp::SignedDiv, dividend, divisor, ty),
             DivisionResult::Remainder => remainder,
         };
         self.operations.push(Operation::Assign {
@@ -234,15 +253,15 @@ impl FunctionLowering<'_> {
             value: unrounded,
         });
         // A nonzero remainder with a different sign from the divisor needs floor correction.
-        let inexact = self.binary(BinaryOp::NotEqual, remainder, Operand::Int(0), Type::Bool);
-        let signs = self.binary(BinaryOp::BitXor, remainder, divisor, Type::Int);
-        let opposite_signs = self.binary(BinaryOp::LessThan, signs, Operand::Int(0), Type::Bool);
+        let inexact = self.binary(BinaryOp::NotEqual, remainder, number(0), Type::Bool);
+        let signs = self.binary(BinaryOp::BitXor, remainder, divisor, ty);
+        let opposite_signs = self.binary(BinaryOp::LessThan, signs, number(0), Type::Bool);
         let needs_adjustment = self.binary(BinaryOp::BoolAnd, inexact, opposite_signs, Type::Bool);
         self.branch(needs_adjustment, adjust, done);
 
         self.start_block(adjust);
         let (op, adjustment) = match result {
-            DivisionResult::Quotient => (BinaryOp::Sub, Operand::Int(1)),
+            DivisionResult::Quotient => (BinaryOp::Sub, number(1)),
             DivisionResult::Remainder => (BinaryOp::Add, divisor),
         };
         self.operations.push(Operation::Binary {

@@ -54,26 +54,26 @@
       ]
     },
     "api-stdlib-71cf3669a78d3e45": {
-      "status": "partial",
-      "note": "整数配列の倍増表を取る tree_ancestor を用意。根を越える場合は -1 を返す。Lca 型と ancestor の Option<Int> 戻り値は未移植。",
+      "status": "equivalent",
+      "note": "倍増表、重み付き距離、祖先と直径の復元を移植。単頂点と負の重みを含む木でも照合。",
       "tests": [
         "tests/cases/tree_queries/main.rusk",
-        "verification/library_checker/jump_on_tree.test.rusk"
+        "verification/aoj/3372.test.rusk"
       ]
     },
     "api-stdlib-daf98cbd45995f77": {
-      "status": "partial",
-      "note": "配列として構築した倍増表と深さを tree_lca に渡すことで最小共通祖先を計算できる。Lca 型とメソッド形式は未対応。",
+      "status": "equivalent",
+      "note": "倍増表、重み付き距離、祖先と直径の復元を移植。単頂点と負の重みを含む木でも照合。",
       "tests": [
         "tests/cases/tree_queries/main.rusk",
-        "verification/library_checker/lca.test.rusk"
+        "verification/aoj/3372.test.rusk"
       ]
     },
     "api-stdlib-80fea79671af4a6d": {
-      "status": "partial",
-      "note": "dijkstra_int が非負重みの隣接リストから距離と直前頂点を計算する。ユーザー側で参照引数の配列を用意する。旧 API の Graph、ShortestPaths、Int128 距離は未対応。",
+      "status": "equivalent",
+      "note": "同じ標準関数と公開フィールドを移植。未到達・経路の復元・64ビットを超える距離を検証。",
       "tests": [
-        "tests/cases/dijkstra/main.rusk",
+        "tests/cases/shortest_paths/main.rusk",
         "verification/library_checker/shortest_path.test.rusk"
       ]
     },
@@ -4523,6 +4523,248 @@
         "tests/cases/modular_errors/main.rusk",
         "examples/atcoder/abc/abc145/abc145_d.rusk"
       ]
+    },
+    "api-stdlib-0946fb99c233046e": {
+      "status": "equivalent",
+      "note": "同じ標準関数と公開フィールドを移植。未到達・経路の復元・64ビットを超える距離を検証。",
+      "tests": [
+        "tests/cases/shortest_paths/main.rusk",
+        "verification/library_checker/shortest_path.test.rusk"
+      ]
+    },
+    "api-stdlib-11bb966542f0ac01": {
+      "status": "equivalent",
+      "note": "符号付き128ビットを値として扱い、十進表記・型変換・演算の境界を固定版、LLVM、提出用 C++20 で照合。",
+      "tests": [
+        "tests/cases/int128/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-1665d8c5d1531ef2": {
+      "status": "equivalent",
+      "note": "同じ標準関数と公開フィールドを移植。未到達・経路の復元・64ビットを超える距離を検証。",
+      "tests": [
+        "tests/cases/shortest_paths/main.rusk",
+        "verification/library_checker/shortest_path.test.rusk"
+      ]
+    },
+    "api-stdlib-185f2a0c6164c102": {
+      "status": "equivalent",
+      "note": "倍増表、重み付き距離、祖先と直径の復元を移植。単頂点と負の重みを含む木でも照合。",
+      "tests": [
+        "tests/cases/tree_queries/main.rusk",
+        "verification/aoj/3372.test.rusk"
+      ]
+    },
+    "api-stdlib-1b77371322eb09a9": {
+      "status": "equivalent",
+      "note": "符号付き128ビットを値として扱い、十進表記・型変換・演算の境界を固定版、LLVM、提出用 C++20 で照合。",
+      "tests": [
+        "tests/cases/int128/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-2e8c63ee0ccf4dc9": {
+      "status": "equivalent",
+      "note": "同じ標準関数と公開フィールドを移植。未到達・経路の復元・64ビットを超える距離を検証。",
+      "tests": [
+        "tests/cases/shortest_paths/main.rusk",
+        "verification/library_checker/shortest_path.test.rusk"
+      ]
+    },
+    "api-stdlib-672195e5d38ac15f": {
+      "status": "equivalent",
+      "note": "倍増表、重み付き距離、祖先と直径の復元を移植。単頂点と負の重みを含む木でも照合。",
+      "tests": [
+        "tests/cases/tree_queries/main.rusk",
+        "verification/aoj/3372.test.rusk"
+      ]
+    },
+    "api-stdlib-6d70b26f68c4f0ab": {
+      "status": "equivalent",
+      "note": "符号付き128ビットを値として扱い、十進表記・型変換・演算の境界を固定版、LLVM、提出用 C++20 で照合。",
+      "tests": [
+        "tests/cases/int128/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-75628c542ba78671": {
+      "status": "equivalent",
+      "note": "同じ標準関数と公開フィールドを移植。未到達・経路の復元・64ビットを超える距離を検証。",
+      "tests": [
+        "tests/cases/shortest_paths/main.rusk",
+        "verification/library_checker/shortest_path.test.rusk"
+      ]
+    },
+    "api-stdlib-76bf6ee9c1840d14": {
+      "status": "equivalent",
+      "note": "同じ標準関数と公開フィールドを移植。未到達・経路の復元・64ビットを超える距離を検証。",
+      "tests": [
+        "tests/cases/shortest_paths/main.rusk",
+        "verification/library_checker/shortest_path.test.rusk"
+      ]
+    },
+    "api-stdlib-846e2d106d1c722b": {
+      "status": "equivalent",
+      "note": "符号付き128ビットを値として扱い、十進表記・型変換・演算の境界を固定版、LLVM、提出用 C++20 で照合。",
+      "tests": [
+        "tests/cases/int128/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-8751d624962de444": {
+      "status": "migration",
+      "note": "倍増表、重み付き距離、祖先と直径の復元を移植。既定の重み付きに対応し、辺数で測る場合は第2位置引数に false を指定する。",
+      "tests": [
+        "tests/cases/tree_queries/main.rusk",
+        "verification/aoj/3372.test.rusk"
+      ]
+    },
+    "api-stdlib-902efd2376588fd1": {
+      "status": "equivalent",
+      "note": "符号付き128ビットを値として扱い、十進表記・型変換・演算の境界を固定版、LLVM、提出用 C++20 で照合。",
+      "tests": [
+        "tests/cases/int128/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-946431afb8541e38": {
+      "status": "equivalent",
+      "note": "同じ標準関数と公開フィールドを移植。未到達・経路の復元・64ビットを超える距離を検証。",
+      "tests": [
+        "tests/cases/shortest_paths/main.rusk",
+        "verification/library_checker/shortest_path.test.rusk"
+      ]
+    },
+    "api-stdlib-a4174e6d4d405357": {
+      "status": "equivalent",
+      "note": "符号付き128ビットを値として扱い、十進表記・型変換・演算の境界を固定版、LLVM、提出用 C++20 で照合。",
+      "tests": [
+        "tests/cases/int128/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-a9f3dd66d524e5f3": {
+      "status": "equivalent",
+      "note": "同じ標準関数と公開フィールドを移植。未到達・経路の復元・64ビットを超える距離を検証。",
+      "tests": [
+        "tests/cases/shortest_paths/main.rusk",
+        "verification/library_checker/shortest_path.test.rusk"
+      ]
+    },
+    "api-stdlib-bae1cb63ee12e301": {
+      "status": "migration",
+      "note": "倍増表、重み付き距離、祖先と直径の復元を移植。既定の重み付きに対応し、辺数で測る場合は第2位置引数に false を指定する。",
+      "tests": [
+        "tests/cases/tree_queries/main.rusk",
+        "verification/aoj/3372.test.rusk"
+      ]
+    },
+    "api-stdlib-be95c985ed35bf51": {
+      "status": "equivalent",
+      "note": "同じ標準関数と公開フィールドを移植。未到達・経路の復元・64ビットを超える距離を検証。",
+      "tests": [
+        "tests/cases/shortest_paths/main.rusk",
+        "verification/library_checker/shortest_path.test.rusk"
+      ]
+    },
+    "api-stdlib-ca557c90b79cb59a": {
+      "status": "equivalent",
+      "note": "符号付き128ビットを値として扱い、十進表記・型変換・演算の境界を固定版、LLVM、提出用 C++20 で照合。",
+      "tests": [
+        "tests/cases/int128/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-d5063bf464489451": {
+      "status": "equivalent",
+      "note": "同じ標準関数と公開フィールドを移植。未到達・経路の復元・64ビットを超える距離を検証。",
+      "tests": [
+        "tests/cases/shortest_paths/main.rusk",
+        "verification/library_checker/shortest_path.test.rusk"
+      ]
+    },
+    "api-stdlib-d5b0aa70a3f22f8a": {
+      "status": "equivalent",
+      "note": "倍増表、重み付き距離、祖先と直径の復元を移植。単頂点と負の重みを含む木でも照合。",
+      "tests": [
+        "tests/cases/tree_queries/main.rusk",
+        "verification/aoj/3372.test.rusk"
+      ]
+    },
+    "api-stdlib-d8cfbb73dc5d8e42": {
+      "status": "equivalent",
+      "note": "倍増表、重み付き距離、祖先と直径の復元を移植。単頂点と負の重みを含む木でも照合。",
+      "tests": [
+        "tests/cases/tree_queries/main.rusk",
+        "verification/aoj/3372.test.rusk"
+      ]
+    },
+    "api-stdlib-df2d32c1f75461df": {
+      "status": "equivalent",
+      "note": "符号付き128ビットを値として扱い、十進表記・型変換・演算の境界を固定版、LLVM、提出用 C++20 で照合。",
+      "tests": [
+        "tests/cases/int128/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-e0a87f9bcb895a8f": {
+      "status": "equivalent",
+      "note": "符号付き128ビットを値として扱い、十進表記・型変換・演算の境界を固定版、LLVM、提出用 C++20 で照合。",
+      "tests": [
+        "tests/cases/int128/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-e5b16ea4e3860fb0": {
+      "status": "equivalent",
+      "note": "同じ標準関数と公開フィールドを移植。未到達・経路の復元・64ビットを超える距離を検証。",
+      "tests": [
+        "tests/cases/shortest_paths/main.rusk",
+        "verification/library_checker/shortest_path.test.rusk"
+      ]
+    },
+    "api-stdlib-e97620cfdb92edb9": {
+      "status": "equivalent",
+      "note": "倍増表、重み付き距離、祖先と直径の復元を移植。単頂点と負の重みを含む木でも照合。",
+      "tests": [
+        "tests/cases/tree_queries/main.rusk",
+        "verification/aoj/3372.test.rusk"
+      ]
+    },
+    "api-stdlib-ebd0da675756b639": {
+      "status": "equivalent",
+      "note": "倍増表、重み付き距離、祖先と直径の復元を移植。単頂点と負の重みを含む木でも照合。",
+      "tests": [
+        "tests/cases/tree_queries/main.rusk",
+        "verification/aoj/3372.test.rusk"
+      ]
+    },
+    "api-stdlib-f322228aedcbd20e": {
+      "status": "equivalent",
+      "note": "倍増表、重み付き距離、祖先と直径の復元を移植。単頂点と負の重みを含む木でも照合。",
+      "tests": [
+        "tests/cases/tree_queries/main.rusk",
+        "verification/aoj/3372.test.rusk"
+      ]
+    },
+    "api-stdlib-fcc193272e845827": {
+      "status": "equivalent",
+      "note": "符号付き128ビットを値として扱い、十進表記・型変換・演算の境界を固定版、LLVM、提出用 C++20 で照合。",
+      "tests": [
+        "tests/cases/int128/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "verification": {
@@ -4634,8 +4876,8 @@
       ]
     },
     "verification/library_checker/shortest_path.test.rusk": {
-      "status": "equivalent",
-      "note": "ε 版で公式チェッカーの全 29 ケースが通過。共有の整数ヒープと Dijkstra 法を使用。",
+      "status": "migration",
+      "note": "ShortestPaths の距離と頂点列を使う解答を移植。公式 checker で両バックエンドを検証。",
       "tests": [
         "verification/library_checker/shortest_path.test.rusk",
         "tests/library_checker.py"
@@ -4763,16 +5005,16 @@
       ]
     },
     "verification/aoj/grl_1_a_standard.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "固定版の公開グラフ API を使う解答を移植。AOJ の公式サンプルを LLVM と単一 C++20 出力で照合。",
       "tests": [
         "verification/aoj/grl_1_a_standard.test.rusk",
         "tests/judge_samples.py"
       ]
     },
     "verification/aoj/grl_5_a.test.rusk": {
-      "status": "partial",
-      "note": "ε に移植し、配布された公式サンプル 2 件を検証。ジャッジの非公開ケースは未検証。",
+      "status": "migration",
+      "note": "固定版の公開グラフ API を使う解答を移植。AOJ の公式サンプルを LLVM と単一 C++20 出力で照合。",
       "tests": [
         "verification/aoj/grl_5_a.test.rusk",
         "tests/judge_samples.py"
@@ -6344,6 +6586,22 @@
         "examples/atcoder/abc/abc145/abc145_d.rusk",
         "tests/judge_samples.py"
       ]
+    },
+    "verification/aoj/3372.test.rusk": {
+      "status": "migration",
+      "note": "固定版の公開グラフ API を使う解答を移植。AOJ の公式サンプルを LLVM と単一 C++20 出力で照合。",
+      "tests": [
+        "verification/aoj/3372.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/alds1_11_c.test.rusk": {
+      "status": "migration",
+      "note": "固定版の公開グラフ API を使う解答を移植。AOJ の公式サンプルを LLVM と単一 C++20 出力で照合。",
+      "tests": [
+        "verification/aoj/alds1_11_c.test.rusk",
+        "tests/judge_samples.py"
+      ]
     }
   },
   "operators": {
@@ -7514,6 +7772,15 @@
       "tests": [
         "tests/cases/record_operators/main.rusk"
       ]
+    },
+    "docs/reference/types.md:35": {
+      "status": "partial",
+      "note": "符号付き128ビット整数のリテラル、算術、ビット演算、十進入出力、型付き配列とパターンを移植。Float との変換は残る。",
+      "tests": [
+        "tests/cases/int128/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "regressions": {
@@ -8269,6 +8536,40 @@
       "tests": [
         "tests/legacy_package.py",
         "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/contest_algorithms.rs::shortest_paths_distinguish_weights_and_restore_reachable_vertices": {
+      "status": "equivalent",
+      "note": "固定版の回帰例を移植し、同じ入力と期待値を旧版・LLVM -O0/-O2・C++20 で照合。",
+      "tests": [
+        "tests/cases/shortest_paths/main.rusk",
+        "verification/library_checker/shortest_path.test.rusk"
+      ]
+    },
+    "tests/contest_algorithms.rs::tree_queries_support_ancestors_weighted_distances_and_diameter_paths": {
+      "status": "equivalent",
+      "note": "固定版の回帰例を移植し、同じ入力と期待値を旧版・LLVM -O0/-O2・C++20 で照合。",
+      "tests": [
+        "tests/cases/tree_queries/main.rusk",
+        "verification/aoj/3372.test.rusk"
+      ]
+    },
+    "tests/numeric.rs::int128_literal_context_patterns_and_decimal_io": {
+      "status": "partial",
+      "note": "整数リテラル・十進表記・範囲検査を検証。Float との変換は残る。",
+      "tests": [
+        "tests/cases/int128/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/numeric.rs::int128_overflow_input_and_narrowing_report_locations": {
+      "status": "partial",
+      "note": "整数リテラル・十進表記・範囲検査を検証。Float との変換は残る。",
+      "tests": [
+        "tests/cases/int128/main.rusk",
+        "tests/cases/int128_checked/main.rusk",
+        "tests/verify.py"
       ]
     }
   }

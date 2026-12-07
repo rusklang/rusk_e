@@ -11,7 +11,7 @@ use std::collections::{HashMap, HashSet};
 #[derive(Clone, Hash, PartialEq, Eq)]
 enum Literal {
     Variant(usize),
-    Int(i64),
+    Int(i128),
     Bool(bool),
     Char(u8),
     Str(Vec<u8>),
@@ -111,7 +111,8 @@ impl Coverage {
             Pattern::Literal(value) => {
                 let literal = match value.as_ref() {
                     Value::Variant { index, .. } => Literal::Variant(*index),
-                    Value::Int(n) => Literal::Int(*n),
+                    Value::Int(n) => Literal::Int((*n).into()),
+                    Value::Int128(n) => Literal::Int(*n),
                     Value::Bool(b) => Literal::Bool(*b),
                     Value::Char(c) => Literal::Char(*c),
                     Value::Str { bytes, .. } => Literal::Str(bytes.clone()),

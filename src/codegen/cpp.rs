@@ -39,6 +39,7 @@ fn type_name(ty: Type) -> String {
     match ty {
         Type::Record(id) => format!("record_box<Record{id}>"),
         Type::Int => "i64".into(),
+        Type::Int128 => "i128".into(),
         Type::Char => "byte".into(),
         Type::Bool => "bool".into(),
         Type::Str => "str".into(),
@@ -123,6 +124,14 @@ fn emit_function(output: &mut String, name: &str, function: &Function, sources: 
 
 fn operand(value: Operand) -> String {
     match value {
+        Operand::Int128(value) => {
+            let bits = value as u128;
+            format!(
+                "from_bits((u128{{{}ULL}} << 64) | u128{{{}ULL}})",
+                bits >> 64,
+                bits as u64
+            )
+        }
         Operand::Int(i64::MIN) => "min_int".into(),
         Operand::Int(value) => format!("i64{{{value}LL}}"),
         Operand::Char(value) => format!("byte{{{value}}}"),
@@ -271,6 +280,15 @@ fn emit_operation(output: &mut String, operation: &Operation, locals: &[Type]) {
                 operand(*right)
             )
         }
+        Operation::IntegerCast {
+            destination: LocalId(dst),
+            value,
+        } => writeln!(
+            output,
+            "    v{dst} = static_cast<{}>({});",
+            type_name(locals[*dst]),
+            operand(*value)
+        ),
         Operation::ZeroExtendToInt {
             destination: LocalId(dst),
             value,

@@ -1,24 +1,5 @@
 // verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/GRL_5_A
-include "../../lib/graph/tree-queries.rusk";
 
 in n: Int;
-let heads = [-1; n];
-let next = [0; 2 * (n - 1)];
-let destinations = [0; next.len()];
-let weights = [0; next.len()];
-for i in 0..(n - 1) {
-    in u: Int, v: Int, weight: Int;
-    let arc = 2 * i;
-    graph_add_arc(heads, next, destinations, arc, u, v);
-    graph_add_arc(heads, next, destinations, arc + 1, v, u);
-    weights[arc] = weight;
-    weights[arc + 1] = weight;
-}
-
-let parents = [0; n];
-let distances = [0; n];
-tree_traverse(heads, next, destinations, weights, 0, parents, distances);
-let start = tree_farthest(distances);
-tree_traverse(heads, next, destinations, weights, start, parents, distances);
-let end = tree_farthest(distances);
-wt distances[end];
+in tree(n, 0, true): Tree;
+wt tree_diameter(tree);

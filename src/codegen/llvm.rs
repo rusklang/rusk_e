@@ -14,6 +14,7 @@ use std::fmt::{Display, Write};
 fn llvm_type(ty: Type) -> &'static str {
     match ty {
         Type::Int => "i64",
+        Type::Int128 => "i128",
         Type::Char => "i8",
         Type::Bool => "i1",
         Type::Vector { .. } | Type::Str | Type::Record(_) => "ptr",
@@ -23,6 +24,7 @@ fn llvm_type(ty: Type) -> &'static str {
 fn sequence_width(ty: Type) -> usize {
     match ty.sequence_element() {
         Some(Type::Int) => 8,
+        Some(Type::Int128) => 16,
         Some(Type::Char | Type::Bool) => 1,
         Some(_) => size_of::<usize>(),
         None => unreachable!("expected a sequence type"),
@@ -51,7 +53,10 @@ pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
         "declare i64 @llvm.cttz.i64(i64, i1 immarg)\n",
         "declare { i64, i1 } @llvm.sadd.with.overflow.i64(i64, i64)\n",
         "declare { i64, i1 } @llvm.ssub.with.overflow.i64(i64, i64)\n",
-        "declare { i64, i1 } @llvm.smul.with.overflow.i64(i64, i64)\n\n",
+        "declare { i64, i1 } @llvm.smul.with.overflow.i64(i64, i64)\n",
+        "declare { i128, i1 } @llvm.sadd.with.overflow.i128(i128, i128)\n",
+        "declare { i128, i1 } @llvm.ssub.with.overflow.i128(i128, i128)\n",
+        "declare { i128, i1 } @llvm.smul.with.overflow.i128(i128, i128)\n\n",
     ));
     records::emit(&mut ir, program);
     let mut errors = RuntimeErrors::new(sources);
@@ -226,6 +231,7 @@ impl FunctionEmitter<'_, '_> {
     fn operand(&mut self, value: Operand, expected: Type) -> String {
         assert_eq!(value.ty(self.locals), expected, "operand type mismatch");
         match value {
+            Operand::Int128(value) => value.to_string(),
             Operand::Int(value) => value.to_string(),
             Operand::Char(value) => value.to_string(),
             Operand::Bool(value) => value.to_string(),
@@ -392,28 +398,36 @@ impl FunctionEmitter<'_, '_> {
                     return;
                 }
                 let (instruction, input_type, output_type) = match op {
-                    BinaryOp::Add => ("add", Type::Int, Type::Int),
-                    BinaryOp::Sub => ("sub", Type::Int, Type::Int),
-                    BinaryOp::UnsignedDiv => ("udiv", Type::Int, Type::Int),
-                    BinaryOp::UnsignedRem => ("urem", Type::Int, Type::Int),
-                    BinaryOp::SignedDiv => ("sdiv", Type::Int, Type::Int),
-                    BinaryOp::SignedRem => ("srem", Type::Int, Type::Int),
-                    BinaryOp::LessThan if ty == Type::Int => ("icmp slt", ty, Type::Bool),
+                    BinaryOp::Add => ("add", ty, ty),
+                    BinaryOp::Sub => ("sub", ty, ty),
+                    BinaryOp::UnsignedDiv => ("udiv", ty, ty),
+                    BinaryOp::UnsignedRem => ("urem", ty, ty),
+                    BinaryOp::SignedDiv => ("sdiv", ty, ty),
+                    BinaryOp::SignedRem => ("srem", ty, ty),
+                    BinaryOp::LessThan if matches!(ty, Type::Int | Type::Int128) => {
+                        ("icmp slt", ty, Type::Bool)
+                    }
                     BinaryOp::LessThan => ("icmp ult", ty, Type::Bool),
-                    BinaryOp::LessEqual if ty == Type::Int => ("icmp sle", ty, Type::Bool),
+                    BinaryOp::LessEqual if matches!(ty, Type::Int | Type::Int128) => {
+                        ("icmp sle", ty, Type::Bool)
+                    }
                     BinaryOp::LessEqual => ("icmp ule", ty, Type::Bool),
-                    BinaryOp::GreaterThan if ty == Type::Int => ("icmp sgt", ty, Type::Bool),
+                    BinaryOp::GreaterThan if matches!(ty, Type::Int | Type::Int128) => {
+                        ("icmp sgt", ty, Type::Bool)
+                    }
                     BinaryOp::GreaterThan => ("icmp ugt", ty, Type::Bool),
-                    BinaryOp::GreaterEqual if ty == Type::Int => ("icmp sge", ty, Type::Bool),
+                    BinaryOp::GreaterEqual if matches!(ty, Type::Int | Type::Int128) => {
+                        ("icmp sge", ty, Type::Bool)
+                    }
                     BinaryOp::GreaterEqual => ("icmp uge", ty, Type::Bool),
-                    BinaryOp::UnsignedGreaterEqual => ("icmp uge", Type::Int, Type::Bool),
+                    BinaryOp::UnsignedGreaterEqual => ("icmp uge", ty, Type::Bool),
                     BinaryOp::Equal => ("icmp eq", ty, Type::Bool),
                     BinaryOp::NotEqual => ("icmp ne", ty, Type::Bool),
-                    BinaryOp::BitAnd => ("and", Type::Int, Type::Int),
-                    BinaryOp::BitOr => ("or", Type::Int, Type::Int),
-                    BinaryOp::ShiftLeft => ("shl", Type::Int, Type::Int),
-                    BinaryOp::ArithmeticShiftRight => ("ashr", Type::Int, Type::Int),
-                    BinaryOp::BitXor => ("xor", Type::Int, Type::Int),
+                    BinaryOp::BitAnd => ("and", ty, ty),
+                    BinaryOp::BitOr => ("or", ty, ty),
+                    BinaryOp::ShiftLeft => ("shl", ty, ty),
+                    BinaryOp::ArithmeticShiftRight => ("ashr", ty, ty),
+                    BinaryOp::BitXor => ("xor", ty, ty),
                     BinaryOp::BoolOr => ("or", Type::Bool, Type::Bool),
                     BinaryOp::BoolAnd => ("and", Type::Bool, Type::Bool),
                 };
@@ -447,20 +461,39 @@ impl FunctionEmitter<'_, '_> {
                 left,
                 right,
             } => {
+                let ty = left.ty(self.locals);
+                let width = llvm_type(ty);
                 let intrinsic = match op {
-                    CheckedOp::Add => "llvm.sadd.with.overflow.i64",
-                    CheckedOp::Subtract => "llvm.ssub.with.overflow.i64",
-                    CheckedOp::Multiply => "llvm.smul.with.overflow.i64",
+                    CheckedOp::Add => "llvm.sadd.with.overflow",
+                    CheckedOp::Subtract => "llvm.ssub.with.overflow",
+                    CheckedOp::Multiply => "llvm.smul.with.overflow",
                 };
-                let left = self.operand(left, Type::Int);
-                let right = self.operand(right, Type::Int);
+                let left = self.operand(left, ty);
+                let right = self.operand(right, ty);
                 let pair = self.temporary(format_args!(
-                    "call {{ i64, i1 }} @{intrinsic}(i64 {left}, i64 {right})"
+                    "call {{ {width}, i1 }} @{intrinsic}.{width}({width} {left}, {width} {right})"
                 ));
-                let value = self.temporary(format_args!("extractvalue {{ i64, i1 }} {pair}, 0"));
-                self.store(destination, Type::Int, &value);
-                let flag = self.temporary(format_args!("extractvalue {{ i64, i1 }} {pair}, 1"));
+                let value =
+                    self.temporary(format_args!("extractvalue {{ {width}, i1 }} {pair}, 0"));
+                self.store(destination, ty, &value);
+                let flag = self.temporary(format_args!("extractvalue {{ {width}, i1 }} {pair}, 1"));
                 self.store(overflow, Type::Bool, &flag);
+            }
+            Operation::IntegerCast { destination, value } => {
+                let from = value.ty(self.locals);
+                let to = self.locals[destination.0];
+                let instruction = match (from, to) {
+                    (Type::Int, Type::Int128) => "sext",
+                    (Type::Int128, Type::Int) => "trunc",
+                    _ => unreachable!("invalid integer width conversion"),
+                };
+                let number = self.operand(value, from);
+                let result = self.temporary(format_args!(
+                    "{instruction} {} {number} to {}",
+                    llvm_type(from),
+                    llvm_type(to)
+                ));
+                self.store(destination, to, &result);
             }
             Operation::ZeroExtendToInt { destination, value } => {
                 let ty = value.ty(self.locals);
@@ -608,21 +641,16 @@ impl FunctionEmitter<'_, '_> {
                 value,
                 failed,
             } => {
-                let (slot, ty) = self.path_slot(vector);
-                let width = sequence_width(ty);
+                let (slot, _) = self.path_slot(vector);
                 let element = value.ty(self.locals);
                 let value = self.operand(value, element);
                 let status = if element.owned() {
                     let (levels, leaf, callback) = records::clone_layout(element);
                     self.temporary(format_args!("call i1 @rusk.vec.push.child(ptr {slot}, ptr {value}, i64 {levels}, i64 {leaf}, ptr {callback})"))
                 } else {
-                    let value = if element != Type::Int {
-                        self.temporary(format_args!("zext {} {value} to i64", llvm_type(element)))
-                    } else {
-                        value
-                    };
+                    let ty = llvm_type(element);
                     self.temporary(format_args!(
-                        "call i1 @rusk.vec.push(ptr {slot}, i64 {value}, i64 {width})"
+                        "call i1 @rusk.vec.push.{ty}(ptr {slot}, {ty} {value})"
                     ))
                 };
                 self.store(failed, Type::Bool, &status);

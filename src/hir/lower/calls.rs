@@ -26,7 +26,11 @@ pub(super) fn known_argument_type(
 ) -> Option<Type> {
     use ast::Expression::*;
     match argument {
-        Int(_) => Some(Type::Int),
+        Int(token) => Some(if token.text.ends_with("i128") {
+            Type::Int128
+        } else {
+            Type::Int
+        }),
         Bool { .. } | Compare { .. } => Some(Type::Bool),
         Str(_) => Some(Type::Str),
         Char(_) => Some(Type::Char),
@@ -57,9 +61,37 @@ pub(super) fn argument_hints(
         .iter()
         .map(|arg| known_argument_type(arg, bindings, locals))
         .collect();
-    let hints = parameter_hints(name, &known, explicit, expected, context, |i, hint| {
-        accepts_hint(&arguments[i], hint, bindings)
-    });
+    let infer = |known: &[Option<Type>]| {
+        parameter_hints(
+            name,
+            known,
+            explicit,
+            expected.clone(),
+            context,
+            |i, hint| accepts_hint(&arguments[i], hint, bindings),
+        )
+    };
+    let mut hints = infer(&known);
+    // An unsuffixed literal defaults to Int, but a unique Int128 parameter
+    // provides a context before parsing even a literal outside the Int range.
+    if arguments.iter().zip(&hints).any(|(arg, hint)| {
+        hint.is_none()
+            && matches!(arg, ast::Expression::Int(token) if !token.text.ends_with("i128"))
+    }) {
+        let relaxed: Vec<_> = arguments
+            .iter()
+            .zip(&known)
+            .map(|(arg, ty)| match arg {
+                ast::Expression::Int(token) if !token.text.ends_with("i128") => None,
+                _ => ty.clone(),
+            })
+            .collect();
+        for (hint, contextual) in hints.iter_mut().zip(infer(&relaxed)) {
+            if hint.is_none() {
+                *hint = contextual;
+            }
+        }
+    }
     (known, hints)
 }
 
@@ -555,6 +587,7 @@ pub(super) fn lower_call(
         .and_then(super::generics::TypeBinding::parameter)
     {
         Some(Type::Int) => "Int",
+        Some(Type::Int128) => "Int128",
         Some(Type::Char) => "Char",
         Some(Type::Bool) => "Bool",
         Some(Type::Str) => "Str",
@@ -680,6 +713,7 @@ pub(super) fn lower_call(
         ("read_line", _) => {
             return Err(error(sources, name, "'read_line' expects no arguments"));
         }
+        ("Int128", []) => return Ok(ResolvedCall::BuiltinValue(Value::Int128(0))),
         ("Int", []) => return Ok(ResolvedCall::BuiltinValue(Value::Int(0))),
         ("Bool", []) => return Ok(ResolvedCall::BuiltinValue(Value::Bool(false))),
         ("Char", []) => return Ok(ResolvedCall::BuiltinValue(Value::Char(0))),
@@ -689,7 +723,7 @@ pub(super) fn lower_call(
                 position: name.position,
             }));
         }
-        ("Int" | "Char" | "Bool" | "Str", [_]) => {
+        ("Int128" | "Int" | "Char" | "Bool" | "Str", [_]) => {
             let mut value = lowered.next().expect("arity checked");
             if builtin == "Str" {
                 value.infer_vector_type(Type::vector_of(Type::Char));
@@ -726,9 +760,12 @@ pub(super) fn lower_call(
                         context,
                     )?));
                 }
+                "Int128" if matches!(source, Type::Int128 | Type::Int | Type::Bool | Type::Str) => {
+                    Type::Int128
+                }
                 "Int" if !source.is_vector() => Type::Int,
                 "Str" if !source.is_vector() || source == Type::vector_of(Type::Char) => Type::Str,
-                "Char" if !source.is_vector() => Type::Char,
+                "Char" if !source.is_vector() && source != Type::Int128 => Type::Char,
                 _ => {
                     return Err(error(
                         sources,
@@ -761,7 +798,7 @@ pub(super) fn lower_call(
             };
             return Ok(ResolvedCall::BuiltinValue(converted));
         }
-        ("Int" | "Char" | "Bool" | "Str", _) => {
+        ("Int128" | "Int" | "Char" | "Bool" | "Str", _) => {
             return Err(error(
                 sources,
                 name,

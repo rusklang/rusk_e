@@ -1,27 +1,12 @@
-include "../../../lib/graph/tree-queries.rusk";
-
-let heads = [-1; 6];
-let next = [0; 5];
-let destinations = [0; 5];
-graph_add_arc(heads, next, destinations, 0, 0, 1);
-graph_add_arc(heads, next, destinations, 1, 0, 2);
-graph_add_arc(heads, next, destinations, 2, 1, 3);
-graph_add_arc(heads, next, destinations, 3, 1, 4);
-graph_add_arc(heads, next, destinations, 4, 4, 5);
-let parents = [0; 6];
-let depth = [0; 6];
-let weights = [];
-let order = tree_traverse(heads, next, destinations, weights, 0, parents, depth);
-wt order;
-wt tree_farthest(depth);
-wt parents;
-wt depth;
-
-let table = tree_ancestor_table(parents);
-wt tree_lca(table, depth, 3, 5), tree_lca(table, depth, 5, 2), tree_lca(table, depth, 5, 5);
-wt tree_ancestor(table, depth, 5, 0), tree_ancestor(table, depth, 5, 3);
-wt tree_ancestor(table, depth, 5, 4), tree_ancestor(table, depth, 0, -1);
-for steps in 0..5 {
-    wt tree_jump(table, depth, 3, 5, steps);
-}
-wt tree_jump(table, depth, 5, 2, 4), tree_jump(table, depth, 5, 2, 5);
+let tree = Tree(Graph(5, [(1,0,4),(1,2,3),(3,1,2),(3,4,7)]));
+let queries = Lca(tree, 0);
+let unweighted = Lca(RootedTree(tree, 0));
+wt queries.lca(2,4), queries.ancestor(4,2)?!, queries.ancestor(4,0)?!, queries.ancestor(4,4).is_none();
+wt queries.distance(2,4), queries.distance(0,4), unweighted.distance(2,4);
+let (length, vertices) = tree_diameter_path(tree);
+wt length, vertices, tree_diameter(tree, false);
+let single = Tree(Graph(1));
+let (single_length, single_vertices) = tree_diameter_path(single);
+wt Lca(single,0).ancestor(0,0)?!, single_length, single_vertices;
+let negative = Tree(Graph(3,[(0,1,-4),(1,2,7)]));
+wt Lca(negative,0).distance(0,2), tree_diameter(negative,false);

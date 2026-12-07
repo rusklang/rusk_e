@@ -1,0 +1,19 @@
+fn identity(x:Int128)->Int128 {return x;}
+fn from_literal()->Int128 {return +123;}
+in a,b:Int128;
+let pair:(Int128,Int)=(3,4);
+let v:Vec<Int128>=[1,-2,3];
+wt a,b,identity(18446744073709551616),from_literal(),pair,v;
+wt match a { -170141183460469231731687303715884105728 => 1, _ => 0, };
+wt match 1i128 { 1i128 => 2, _ => 0, };
+wt Int128(Str(a)) == a, Int128(true), !0i128;
+fn select(x:Int)->Int {return 1;}
+fn select(x:Int128)->Int {return 2;}
+wt select(1),select(1i128);
+wt (1i128 << 100) >> 80, (-1i128 >> 128), (1i128 << -1), ~0i128, 3i128 ** 10;
+wt a % -1i128, -7i128 / 3i128, 7i128 % -3i128;
+let numbers = [a];
+numbers.push_back(b); numbers.push_back(1i128);
+let other = copy(numbers);
+numbers[0] = 0i128;
+wt numbers, other;

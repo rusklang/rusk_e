@@ -15,15 +15,25 @@ pub(crate) struct FunctionId(pub(crate) usize);
 #[derive(Clone, Copy)]
 pub(crate) enum Operand {
     Int(i64),
+    Int128(i128),
     Char(u8),
     Bool(bool),
     Local(LocalId),
 }
 
 impl Operand {
+    pub(crate) fn integer(ty: Type, n: i64) -> Self {
+        match ty {
+            Type::Int => Self::Int(n),
+            Type::Int128 => Self::Int128(i128::from(n)),
+            _ => unreachable!("expected signed integer type"),
+        }
+    }
+
     pub(crate) fn ty(self, locals: &[Type]) -> Type {
         match self {
             Self::Int(_) => Type::Int,
+            Self::Int128(_) => Type::Int128,
             Self::Char(_) => Type::Char,
             Self::Bool(_) => Type::Bool,
             Self::Local(LocalId(index)) => locals[index],
@@ -154,6 +164,10 @@ pub(crate) enum Operation {
         destination: LocalId,
         value: Operand,
     },
+    IntegerCast {
+        destination: LocalId,
+        value: Operand,
+    },
     TruncateToChar {
         destination: LocalId,
         value: Operand,
@@ -221,6 +235,9 @@ pub(crate) enum RuntimeError {
     AbsentOption(Position),
     InvalidRangeStep(Position),
     IntegerOverflow(Position),
+    Int128Overflow(Position),
+    InvalidInt128(Position),
+    Int128OutOfRange(Position),
     CharacterOutOfRange(Position),
     InvalidStringToChar(Position),
     DivisionByZero(Position),

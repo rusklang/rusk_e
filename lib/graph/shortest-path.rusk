@@ -1,0 +1,171 @@
+//! 一般グラフの幅優先探索と最短経路の復元です。
+
+/// 1始点からの最短距離と経路を保持します。
+struct ShortestPaths {
+    /// 距離の内部表です。直接変更しないでください。
+    lengths: Vec<Int128>;
+    /// 経路復元用の内部表です。直接変更しないでください。
+    predecessors: IntArray;
+}
+
+/// targetまでの距離を返します。到達不能ならNoneです。
+fn distance(paths: ShortestPaths, target: Int) -> Option<Int128> {
+    assert(0 <= target && target < paths.lengths.len());
+    if paths.lengths[target] < 0i128 {
+        return None::<Int128>();
+    }
+    return Some(copy(paths.lengths[target]));
+}
+
+/// 全頂点への距離を、頂点番号順の独立した配列で返します。
+fn distances(paths: ShortestPaths) -> Vec<Option<Int128>> {
+    let result: Vec<Option<Int128>> = [];
+    for target in 0 .. paths.lengths.len() {
+        result.push_back(paths.distance(target));
+    }
+    return result;
+}
+
+/// 始点からtargetへの最短経路を頂点列で返します。到達不能ならNoneです。
+fn path(paths: ShortestPaths, target: Int) -> Option<Vec<Int>> {
+    assert(0 <= target && target < paths.lengths.len());
+    if paths.lengths[target] < 0i128 {
+        return None::<Vec<Int>>();
+    }
+    let vertices: Vec<Int> = [];
+    let current = target;
+    while current >= 0 {
+        vertices.push_back(copy(current));
+        current = paths.predecessors.get(current);
+    }
+    vertices.reverse_range(0, vertices.len());
+    return Some(vertices);
+}
+
+/// 重みを無視して辺数を最小化します。時間・領域はそれぞれO(V+E)・O(V)です。
+fn bfs(graph: Graph, source: Int) -> ShortestPaths {
+    let n = graph.len();
+    assert(0 <= source && source < n);
+    let lengths = [-1i128; n];
+    let parents = IntArray(n, -1);
+    let queue = IntArray();
+    lengths[source] = 0i128;
+    queue.push_back(source);
+    let head = 0;
+    while head < queue.len() {
+        let vertex = queue.get(head);
+        head += 1;
+        for (to, _) in graph.adjacency[vertex] {
+            if lengths[to] < 0i128 {
+                lengths[to] = lengths[vertex] + 1i128;
+                parents.set(to, vertex);
+                queue.push_back(to);
+            }
+        }
+    }
+    return ShortestPaths {
+        lengths: lengths,
+        predecessors: parents
+    };
+}
+
+/// 全辺の重みが0か1のグラフをO(V+E)時間で探索します。それ以外の重みは実行時エラーです。
+fn zero_one_bfs(graph: Graph, source: Int) -> ShortestPaths {
+    let n = graph.len();
+    assert(0 <= source && source < n);
+    for edge in 0 .. graph.edge_count() {
+        let weight = graph.registered_edges[4 * edge + 2];
+        assert(weight == 0 || weight == 1);
+    }
+    let lengths = [-1i128; n];
+    let parents = IntArray(n, -1);
+    let queue = Deque::<(Int128, Int)>();
+    lengths[source] = 0i128;
+    queue.push_back((0i128, copy(source)));
+    while !queue.is_empty() {
+        let (length, vertex) = queue.pop_front();
+        if length == lengths[vertex] {
+            for (to, weight) in graph.adjacency[vertex] {
+                let candidate = length + Int128(weight);
+                if lengths[to] < 0i128 || candidate < lengths[to] {
+                    lengths[to] = candidate;
+                    parents.set(to, vertex);
+                    if weight == 0 {
+                        queue.push_front((candidate, to));
+                    } else {
+                        queue.push_back((candidate, to));
+                    }
+                }
+            }
+        }
+    }
+    return ShortestPaths {
+        lengths: lengths,
+        predecessors: parents
+    };
+}
+
+/// 非負重みのグラフで、Dijkstra法により距離と経路復元用の情報を求めます。
+fn shortest_path_dijkstra(graph: Graph, source: Int) -> ShortestPaths {
+    assert(0 <= source && source < graph.len());
+    assert(!graph.has_negative_weight);
+    return __dijkstra_rows__(graph.adjacency, source, true);
+}
+
+fn __graph_distance_before__(a: (Int128, Int), b: (Int128, Int)) -> Bool {
+    return a[0] < b[0];
+}
+
+/// 非負重みの有向グラフで始点からの距離を返します。到達不能な頂点の値はNoneです。
+fn dijkstra(n: Int, edges: Vec<(Int, Int, Int)>, source: Int) -> Vec<Option<Int128>> {
+    assert(0 <= source && source < n);
+    let rows: Vec<Vec<(Int, Int)>> = [[]; n];
+    for (from, to, weight) in edges {
+        assert(0 <= from && from < n);
+        assert(0 <= to && to < n);
+        assert(weight >= 0);
+        rows[from].push_back((copy(to), copy(weight)));
+    }
+    return __dijkstra_rows__(rows, source, false).distances();
+}
+
+/// グラフの隣接リストを使い、非負重みに対する始点からの距離を返します。
+fn dijkstra(graph: Graph, source: Int) -> Vec<Option<Int128>> {
+    assert(0 <= source && source < graph.len());
+    assert(!graph.has_negative_weight);
+    return __dijkstra_rows__(graph.adjacency, source, false).distances();
+}
+
+fn __dijkstra_rows__(rows: Vec<Vec<(Int, Int)>>, source: Int, restore: Bool) -> ShortestPaths {
+    let n = rows.len();
+    let distances = [-1i128; n];
+    let parents = IntArray(
+        if restore {
+            n
+        } else {
+            0
+        },
+        -1
+    );
+    distances[source] = 0i128;
+    let queue = PriorityQueue([(0i128, copy(source))], __graph_distance_before__);
+    while !queue.is_empty() {
+        let (length, vertex) = queue.pop();
+        if length == distances[vertex] {
+            for (to, weight) in rows[vertex] {
+                let candidate = length + Int128(weight);
+                if distances[to] < 0i128 || candidate < distances[to] {
+                    distances[to] = candidate;
+                    if restore {
+                        parents.set(to, vertex);
+                    }
+                    queue.push((candidate, to));
+                }
+            }
+        }
+    }
+    return ShortestPaths {
+        lengths: distances,
+        predecessors: parents
+    };
+}

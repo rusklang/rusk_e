@@ -5,8 +5,34 @@ use crate::{
 };
 
 impl FunctionLowering<'_> {
-    pub(super) fn parse_decimal(&mut self, text: Operand, position: Position) -> Operand {
-        let invalid = || RuntimeError::InvalidOrOutOfRangeConversion(position);
+    pub(super) fn parse_decimal(
+        &mut self,
+        text: Operand,
+        width: Type,
+        position: Position,
+    ) -> Operand {
+        let wide = width == Type::Int128;
+        let invalid = || {
+            if wide {
+                RuntimeError::InvalidInt128(position)
+            } else {
+                RuntimeError::InvalidOrOutOfRangeConversion(position)
+            }
+        };
+        let out_of_range = || {
+            if wide {
+                RuntimeError::Int128OutOfRange(position)
+            } else {
+                RuntimeError::InvalidOrOutOfRangeConversion(position)
+            }
+        };
+        let bad_prefix_error = || {
+            if wide {
+                RuntimeError::InvalidInt128(position)
+            } else {
+                RuntimeError::InvalidIntegerConversion(position)
+            }
+        };
         let length = self.vector_length(text);
         let empty = self.binary(BinaryOp::Equal, length, Operand::Int(0), Type::Bool);
         self.fail_if(empty, invalid());
@@ -18,16 +44,22 @@ impl FunctionLowering<'_> {
         let digits = self.binary(BinaryOp::Sub, length, start, Type::Int);
         let no_digits = self.binary(BinaryOp::Equal, digits, Operand::Int(0), Type::Bool);
         let lone_plus = self.binary(BinaryOp::BoolAnd, plus, no_digits, Type::Bool);
-        self.fail_if(lone_plus, RuntimeError::InvalidIntegerConversion(position));
+        self.fail_if(lone_plus, bad_prefix_error());
         self.fail_if(no_digits, invalid());
 
         // Accumulating a negative number also represents the magnitude of Int::MIN.
-        let accumulator = self.local(Type::Int);
+        let accumulator = self.local(width);
         self.operations.push(Operation::Assign {
             destination: accumulator,
-            value: Operand::Int(0),
+            value: Operand::integer(width, 0),
         });
         let number = Operand::Local(accumulator);
+        let (minimum, negative_maximum) = if wide {
+            (Operand::Int128(i128::MIN), Operand::Int128(-i128::MAX))
+        } else {
+            (Operand::Int(i64::MIN), Operand::Int(-i64::MAX))
+        };
+        let limit = self.select_value(negative, minimum, negative_maximum);
         self.vector_each(digits, |this, i| {
             let index = this.binary(BinaryOp::Add, start, i, Type::Int);
             let ch = this.vector_load(text, index);
@@ -43,21 +75,28 @@ impl FunctionLowering<'_> {
             let first = this.binary(BinaryOp::Equal, i, Operand::Int(0), Type::Bool);
             let after_plus = this.binary(BinaryOp::BoolAnd, plus, first, Type::Bool);
             let bad_prefix = this.binary(BinaryOp::BoolAnd, after_plus, bad, Type::Bool);
-            this.fail_if(bad_prefix, RuntimeError::InvalidIntegerConversion(position));
+            this.fail_if(bad_prefix, bad_prefix_error());
             this.fail_if(bad, invalid());
-            let shifted =
-                this.checked_with_error(CheckedOp::Multiply, number, Operand::Int(10), invalid());
-            let next = this.checked_with_error(CheckedOp::Subtract, shifted, digit, invalid());
+            let digit = if wide {
+                this.integer_cast(digit, width)
+            } else {
+                digit
+            };
+            let shifted = this.checked_with_error(
+                CheckedOp::Multiply,
+                number,
+                Operand::integer(width, 10),
+                out_of_range(),
+            );
+            let next = this.checked_with_error(CheckedOp::Subtract, shifted, digit, out_of_range());
+            let too_large = this.binary(BinaryOp::LessThan, next, limit, Type::Bool);
+            this.fail_if(too_large, out_of_range());
             this.operations.push(Operation::Assign {
                 destination: accumulator,
                 value: next,
             });
         });
-        let min = self.binary(BinaryOp::Equal, number, Operand::Int(i64::MIN), Type::Bool);
-        let positive = self.binary(BinaryOp::Equal, negative, Operand::Bool(false), Type::Bool);
-        let too_large = self.binary(BinaryOp::BoolAnd, positive, min, Type::Bool);
-        self.fail_if(too_large, invalid());
-        let magnitude = self.binary(BinaryOp::Sub, Operand::Int(0), number, Type::Int);
+        let magnitude = self.binary(BinaryOp::Sub, Operand::integer(width, 0), number, width);
         self.select_value(negative, number, magnitude)
     }
 

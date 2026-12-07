@@ -9,6 +9,7 @@ pub(crate) enum BitCount {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum Scalar {
     Int,
+    Int128,
     Char,
     Bool,
     Str,
@@ -18,6 +19,7 @@ pub(crate) enum Scalar {
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum Type {
     Int,
+    Int128,
     Char,
     Bool,
     Str,
@@ -30,6 +32,7 @@ impl Type {
         let base = match element {
             Self::Record(id) => Scalar::Record(id),
             Self::Int => Scalar::Int,
+            Self::Int128 => Scalar::Int128,
             Self::Char => Scalar::Char,
             Self::Bool => Scalar::Bool,
             Self::Str => Scalar::Str,
@@ -62,6 +65,7 @@ impl Type {
             Self::Vector { base, depth: 1 } => Some(match base {
                 Scalar::Record(id) => Self::Record(id),
                 Scalar::Int => Self::Int,
+                Scalar::Int128 => Self::Int128,
                 Scalar::Char => Self::Char,
                 Scalar::Bool => Self::Bool,
                 Scalar::Str => Self::Str,
@@ -91,6 +95,7 @@ impl fmt::Debug for Type {
             }
             Self::Record(id) => write!(f, "record{id}"),
             Self::Int => f.write_str("Int"),
+            Self::Int128 => f.write_str("Int128"),
             Self::Bool => f.write_str("Bool"),
             Self::Char => f.write_str("Char"),
             Self::Str => f.write_str("Str"),

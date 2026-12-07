@@ -46,6 +46,36 @@ inline std::tuple<i64, bool> checked_mul(i64 a, i64 b) {
     return {from_bits(bits(a) * bits(b)), divisor != 0 && magnitude(a) > limit / divisor};
 }
 
+#ifdef __SIZEOF_INT128__
+using i128 = __int128_t;
+using u128 = __uint128_t;
+
+constexpr i128 from_bits(u128 bits) { return std::bit_cast<i128>(bits); }
+constexpr u128 bits(i128 n) { return static_cast<u128>(n); }
+constexpr i128 add(i128 a, i128 b) { return from_bits(bits(a) + bits(b)); }
+constexpr i128 sub(i128 a, i128 b) { return from_bits(bits(a) - bits(b)); }
+inline i128 signed_div(i128 a, i128 b) { return a / b; }
+inline i128 signed_rem(i128 a, i128 b) { return a % b; }
+inline i128 shift_left(i128 a, i128 count) { return from_bits(bits(a) << count); }
+inline i128 shift_right(i128 a, i128 count) { return a >> count; }
+
+inline std::tuple<i128, bool> checked_add(i128 a, i128 b) {
+    i128 result;
+    bool overflow = __builtin_add_overflow(a, b, &result);
+    return {result, overflow};
+}
+inline std::tuple<i128, bool> checked_sub(i128 a, i128 b) {
+    i128 result;
+    bool overflow = __builtin_sub_overflow(a, b, &result);
+    return {result, overflow};
+}
+inline std::tuple<i128, bool> checked_mul(i128 a, i128 b) {
+    i128 result;
+    bool overflow = __builtin_mul_overflow(a, b, &result);
+    return {result, overflow};
+}
+#endif
+
 constexpr auto max_element_bytes = std::numeric_limits<std::ptrdiff_t>::max() - 16;
 
 template <typename Sequence>

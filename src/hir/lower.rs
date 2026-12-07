@@ -269,7 +269,22 @@ fn lower_block<'ast>(
                     bindings,
                     locals,
                     context,
-                    compound.is_none().then_some(expected.clone()),
+                    if compound.is_none()
+                        || (expected == Type::Int128
+                            && !matches!(
+                                compound,
+                                Some((
+                                    ast::IntegerOp::Power
+                                        | ast::IntegerOp::ShiftLeft
+                                        | ast::IntegerOp::ShiftRight,
+                                    _
+                                ))
+                            ))
+                    {
+                        Some(expected.clone())
+                    } else {
+                        None
+                    },
                 )?;
                 value.infer_vector_type(expected.clone());
                 let actual = value.ty(locals);
@@ -396,7 +411,22 @@ fn lower_block<'ast>(
                     bindings,
                     locals,
                     context,
-                    compound.is_none().then_some(element.clone()),
+                    if compound.is_none()
+                        || (element == Type::Int128
+                            && !matches!(
+                                compound,
+                                Some((
+                                    ast::IntegerOp::Power
+                                        | ast::IntegerOp::ShiftLeft
+                                        | ast::IntegerOp::ShiftRight,
+                                    _
+                                ))
+                            ))
+                    {
+                        Some(element.clone())
+                    } else {
+                        None
+                    },
                 )?;
                 value.infer_vector_type(element.clone());
                 let actual = value.ty(locals);
@@ -727,6 +757,7 @@ fn truth(
             }
             Type::Bool => return Ok(value),
             Type::Int => Value::Int(0),
+            Type::Int128 => Value::Int128(0),
             Type::Char => Value::Char(0),
             Type::Vector(_) | Type::ValueArray(_) | Type::Option(_) | Type::Str => {
                 return Ok(Value::Compare {
@@ -761,6 +792,35 @@ fn lower_integer_op(op: ast::IntegerOp) -> IntegerOp {
         ast::IntegerOp::Power => IntegerOp::Power,
         ast::IntegerOp::Minimum => IntegerOp::Minimum,
         ast::IntegerOp::Maximum => IntegerOp::Maximum,
+    }
+}
+
+fn integer_literal(
+    token: &ast::Lexeme,
+    minus: Option<&ast::Lexeme>,
+    expected: Option<&Type>,
+    sources: &SourceFiles,
+) -> Result<Value, String> {
+    let suffix = token.text.strip_suffix("i128");
+    let digits = suffix.unwrap_or(&token.text);
+    let sign = if minus.is_some() { "-" } else { "" };
+    let text = format!("{sign}{digits}");
+    if suffix.is_some() || expected == Some(&Type::Int128) {
+        text.parse().map(Value::Int128).map_err(|_| {
+            error(
+                sources,
+                minus.unwrap_or(token),
+                "Int128 literal out of range",
+            )
+        })
+    } else {
+        text.parse().map(Value::Int).map_err(|_| {
+            error(
+                sources,
+                minus.unwrap_or(token),
+                "integer literal out of range for Int",
+            )
+        })
     }
 }
 
@@ -871,11 +931,7 @@ fn lower_expected(
                 index,
             })
         }
-        ast::Expression::Int(token) => token
-            .text
-            .parse::<i64>()
-            .map(Value::Int)
-            .map_err(|_| error(sources, token, "integer literal out of range for Int")),
+        ast::Expression::Int(token) => integer_literal(token, None, expected.as_ref(), sources),
         ast::Expression::Char(token) => decode_char(&token.text)
             .map(Value::Char)
             .map_err(|message| error(sources, token, message)),
@@ -1122,8 +1178,9 @@ fn lower_expected(
         }
         ast::Expression::Positive { operator, operand }
         | ast::Expression::BitNot { operator, operand } => {
-            let value = lower_expression(operand, bindings, locals, context)?;
-            if value.ty(locals) != Type::Int {
+            let value = lower_expected(operand, bindings, locals, context, expected.clone())?;
+            let ty = value.ty(locals);
+            if !matches!(ty, Type::Int | Type::Int128) {
                 let hook = if matches!(expression, ast::Expression::Positive { .. }) {
                     "__pos__"
                 } else {
@@ -1143,23 +1200,25 @@ fn lower_expected(
                 return Ok(value);
             }
             Ok(Value::Binary {
-                result: Type::Int,
+                result: ty.clone(),
                 op: IntegerOp::BitXor,
                 position: operator.position,
                 left: Box::new(value),
-                right: Box::new(Value::Int(-1)),
+                right: Box::new(if ty == Type::Int128 {
+                    Value::Int128(-1)
+                } else {
+                    Value::Int(-1)
+                }),
             })
         }
         ast::Expression::Negate { operator, operand } => {
             if let ast::Expression::Int(token) = operand.as_ref() {
                 // Parse the sign together with the digits so Int::MIN is representable.
-                return format!("-{}", token.text)
-                    .parse::<i64>()
-                    .map(Value::Int)
-                    .map_err(|_| error(sources, operator, "integer literal out of range for Int"));
+                return integer_literal(token, Some(operator), expected.as_ref(), sources);
             }
             let value = lower_expression(operand, bindings, locals, context)?;
-            if value.ty(locals) != Type::Int {
+            let ty = value.ty(locals);
+            if !matches!(ty, Type::Int | Type::Int128) {
                 return calls::operator_hook(
                     ("__neg__", operator.position),
                     [operand.as_ref()],
@@ -1171,10 +1230,14 @@ fn lower_expected(
                 );
             }
             Ok(Value::Binary {
-                result: Type::Int,
+                result: ty.clone(),
                 op: IntegerOp::Subtract,
                 position: operator.position,
-                left: Box::new(Value::Int(0)),
+                left: Box::new(if ty == Type::Int128 {
+                    Value::Int128(0)
+                } else {
+                    Value::Int(0)
+                }),
                 right: Box::new(value),
             })
         }

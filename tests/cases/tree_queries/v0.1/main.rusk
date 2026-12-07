@@ -1,0 +1,12 @@
+let tree := Tree(Graph(5, [(1,0,4),(1,2,3),(3,1,2),(3,4,7)]));
+let queries := Lca(tree, 0);
+let unweighted := Lca(RootedTree(tree, 0));
+wt queries.lca(2,4), queries.ancestor(4,2)?!, queries.ancestor(4,0)?!, queries.ancestor(4,4).is_none();
+wt queries.distance(2,4), queries.distance(0,4), unweighted.distance(2,4);
+let (length, vertices) := tree_diameter_path(tree);
+wt length, vertices, tree_diameter(tree, weighted: false);
+let single := Tree(Graph(1));
+let (single_length, single_vertices) := tree_diameter_path(single);
+wt Lca(single,0).ancestor(0,0)?!, single_length, single_vertices;
+let negative := Tree(Graph(3,[(0,1,-4),(1,2,7)]));
+wt Lca(negative,0).distance(0,2), tree_diameter(negative,weighted:false);

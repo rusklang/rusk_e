@@ -34,8 +34,8 @@ check_ascii:
   br i1 %ascii, label %append, label %invalid
 
 append:
-  %wide = zext i32 %byte to i64
-  %push_failed = call i1 @rusk.vec.push(ptr %slot, i64 %wide, i64 1)
+  %character = trunc i32 %byte to i8
+  %push_failed = call i1 @rusk.vec.push.i8(ptr %slot, i8 %character)
   br i1 %push_failed, label %allocation_error, label %read_next
 
 read_next:

@@ -1,0 +1,13 @@
+in q: Int;
+rep q {
+    in op: Int, a, b: Int128;
+    if op == 0 { wt a + b; }
+    if op == 1 { wt a - b; }
+    if op == 2 { wt a * b; }
+    if op == 3 { wt a / b; }
+    if op == 4 { wt a % b; }
+    if op == 5 { wt a << Int(b), a >> Int(b); }
+    if op == 6 { wt a & b, a | b, a ^ b; }
+    if op == 7 { wt Int(a); }
+    if op == 8 { wt a ** Int(b); }
+}

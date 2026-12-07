@@ -10,7 +10,12 @@ impl Function {
                 !has_references
                     && !matches!(
                         self.locals[i],
-                        Type::Function(_) | Type::Int | Type::Char | Type::Bool | Type::Enum(_)
+                        Type::Function(_)
+                            | Type::Int
+                            | Type::Int128
+                            | Type::Char
+                            | Type::Bool
+                            | Type::Enum(_)
                     )
                     && !writes(&self.statements, LocalId(i))
             })

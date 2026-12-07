@@ -1,0 +1,22 @@
+//! 符号付き128ビット整数の十進変換と入出力です。
+fn Str(x: Int128) -> Str {
+    let negative = x < 0i128;
+    if x > 0i128 { x = -x; }
+    let digits = "";
+    loop {
+        digits.push_back('0' + Int(-(x % -10i128)));
+        x = -(x / -10i128);
+        if x == 0i128 { break; }
+    }
+    let result = if negative { "-" } else { "" };
+    rrep i, digits.len() { result.push_back(digits[i]); }
+    return result;
+}
+fn __write__(x: Int128) { __write__(Str(x)); }
+fn __cmp__(a: Int128, b: Int128) -> Ordering {
+    if a < b { return Ordering::Less; }
+    if a > b { return Ordering::Greater; }
+    return Ordering::Equal;
+}
+
+fn abs(x: Int128) -> Int128 { return if x < 0i128 { -x } else { x }; }

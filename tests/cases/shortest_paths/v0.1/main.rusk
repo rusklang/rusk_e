@@ -1,0 +1,13 @@
+let graph := Graph(6, [(0,1,1),(0,2,0),(2,1,0),(1,3,1),(2,3,1),(3,4,0),(2,4,1),(2,0,0)], directed: true);
+let unweighted := bfs(graph, 0);
+let binary := zero_one_bfs(graph, 0);
+let weighted := shortest_path_dijkstra(graph, 0);
+wt unweighted.path(1)?!, unweighted.distance(4)?!;
+wt binary.path(1)?!, binary.distance(4)?!;
+wt binary.path(0)?!, binary.path(5).is_none(), binary.distance(5).is_none();
+wt weighted.distances() == binary.distances(), weighted.distances() == dijkstra(graph, 0);
+let detached := binary.path(1)?!;
+detached[0] = 5;
+wt binary.path(1)?!;
+let long := Graph(3, [(0,1,9223372036854775807),(1,2,9223372036854775807)]);
+wt shortest_path_dijkstra(long, 0).distance(2)?!;

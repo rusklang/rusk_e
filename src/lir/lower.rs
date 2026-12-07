@@ -489,6 +489,7 @@ impl FunctionLowering<'_> {
                 });
                 Operand::Local(destination)
             }
+            hir::Value::Int128(n) => Operand::Int128(*n),
             hir::Value::Int(value) => Operand::Int(*value),
             hir::Value::CountBits(op, value) => {
                 let value = self.value(value);
@@ -650,7 +651,20 @@ impl FunctionLowering<'_> {
                         });
                         text
                     }
-                    (Type::Str, Type::Int) => self.parse_decimal(value, *position),
+                    (Type::Int128, Type::Int) => {
+                        let narrow = self.integer_cast(value, Type::Int);
+                        let restored = self.integer_cast(narrow, Type::Int128);
+                        let invalid = self.binary(BinaryOp::NotEqual, value, restored, Type::Bool);
+                        self.fail_if(invalid, RuntimeError::IntegerOverflow(*position));
+                        narrow
+                    }
+                    (Type::Int | Type::Bool, Type::Int128) => {
+                        let number = self.extend_to_int(value);
+                        self.integer_cast(number, Type::Int128)
+                    }
+                    (Type::Str, width @ (Type::Int | Type::Int128)) => {
+                        self.parse_decimal(value, width, *position)
+                    }
                     (Type::Int, Type::Str) => self.format_decimal(value, *position),
                     (Type::Char, Type::Str) => self.single_character_string(value, *position),
                     (_, Type::Char) => {
@@ -737,9 +751,15 @@ impl FunctionLowering<'_> {
             hir::IntegerOp::Remainder => {
                 self.divide(DivisionResult::Remainder, left, right, position)
             }
-            hir::IntegerOp::BitAnd => self.binary(BinaryOp::BitAnd, left, right, Type::Int),
-            hir::IntegerOp::BitOr => self.binary(BinaryOp::BitOr, left, right, Type::Int),
-            hir::IntegerOp::BitXor => self.binary(BinaryOp::BitXor, left, right, Type::Int),
+            hir::IntegerOp::BitAnd => {
+                self.binary(BinaryOp::BitAnd, left, right, left.ty(&self.locals))
+            }
+            hir::IntegerOp::BitOr => {
+                self.binary(BinaryOp::BitOr, left, right, left.ty(&self.locals))
+            }
+            hir::IntegerOp::BitXor => {
+                self.binary(BinaryOp::BitXor, left, right, left.ty(&self.locals))
+            }
             hir::IntegerOp::ShiftLeft => self.shift(ShiftDirection::Left, left, right),
             hir::IntegerOp::ShiftRight => self.shift(ShiftDirection::Right, left, right),
             hir::IntegerOp::Power => self.power(left, right, position),
@@ -774,6 +794,7 @@ impl FunctionLowering<'_> {
 
     fn write(&mut self, value: Operand) {
         match value {
+            Operand::Int128(value) => self.write_text(&value.to_string()),
             Operand::Int(value) => self.write_text(&value.to_string()),
             Operand::Char(value) => self
                 .operations
@@ -785,7 +806,7 @@ impl FunctionLowering<'_> {
                     .operations
                     .push(Operation::Write(CharOperand::Local(local))),
                 Type::Bool => self.write_bool(value),
-                Type::Record(_) => unreachable!("aggregate writer resolved in HIR"),
+                Type::Int128 | Type::Record(_) => unreachable!("custom writer resolved in HIR"),
                 Type::Vector { .. } => self.write_vector(value),
                 Type::Str => self.write_string(value),
             },

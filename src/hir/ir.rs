@@ -159,7 +159,7 @@ pub(crate) enum ForSource {
     Range {
         start: Value,
         end: Value,
-        step: Option<(Value, Position)>,
+        step: Option<(Box<Value>, Position)>,
         reverse: bool,
     },
     Sequence(Value),
@@ -260,6 +260,7 @@ pub(crate) enum Value {
         index: usize,
     },
     Int(i64),
+    Int128(i128),
     Str {
         bytes: Vec<u8>,
         position: Position,
@@ -367,6 +368,21 @@ impl IntegerOp {
                 Some(a)
             }
             (Self::Add, a, b) if a == b && a.sequence_element().is_some() => Some(a),
+            (
+                Self::Add
+                | Self::Subtract
+                | Self::Multiply
+                | Self::Divide
+                | Self::Remainder
+                | Self::BitAnd
+                | Self::BitOr
+                | Self::BitXor,
+                Type::Int128,
+                Type::Int128,
+            ) => Some(Type::Int128),
+            (Self::ShiftLeft | Self::ShiftRight | Self::Power, Type::Int128, Type::Int) => {
+                Some(Type::Int128)
+            }
             (_, Type::Int, Type::Int) => Some(Type::Int),
             (Self::Add | Self::Subtract, Type::Char, Type::Int) => Some(Type::Char),
             (Self::Subtract, Type::Char, Type::Char) => Some(Type::Int),
@@ -552,6 +568,7 @@ impl Value {
             | Self::Function(_)
             | Self::Variant { .. }
             | Self::Local(_)
+            | Self::Int128(_)
             | Self::Int(_)
             | Self::Char(_)
             | Self::Bool(_)
@@ -570,6 +587,7 @@ impl Value {
             Self::Record { ty, .. } | Self::Field { ty, .. } => ty.clone(),
             Self::Function(id) => Type::Function(*id),
             Self::Variant { kind, .. } => Type::Enum(kind.clone()),
+            Self::Int128(_) => Type::Int128,
             Self::Int(_) | Self::Length(_) | Self::CountBits(_, _) => Type::Int,
             Self::Pop { vector, .. } => vector
                 .ty
