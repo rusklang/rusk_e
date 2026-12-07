@@ -26,7 +26,9 @@ fn __read__(n: Int, padding: Int, weighted: Bool) -> Tree {
     return Tree(graph);
 }
 fn __read__(n: Int, padding: Int) -> Tree { return __read__(n, padding, false); }
-fn __read__(n: Int) -> Tree { return __read__(n, -1, false); }
+fn __read__(n: Int, *, padding: Int = -1, weighted: Bool = false) -> Tree {
+    return __read__(n, padding, weighted);
+}
 
 fn len(ref tree: Tree) -> Int { return tree.graph.adjacency.len(); }
 fn neighbors(ref tree: Tree, vertex: Int) -> Vec<(Int, Int)> {

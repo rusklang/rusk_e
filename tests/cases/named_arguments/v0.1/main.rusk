@@ -1,0 +1,20 @@
+fn score(trace: Vec<Int>, value: Int, *,
+         a: Int = stamp(trace, value), b: Int,
+         c: Int = stamp(trace, a + b), d: Int) -> Int {
+    return a + b + c + d;
+}
+fn stamp(trace: Vec<Int>, value: Int) -> Int {
+    trace.push_back(value);
+    return value;
+}
+let trace: Vec<Int> := [];
+wt score(trace, stamp(trace, 1), d: stamp(trace, 2), b: stamp(trace, 3));
+wt trace;
+trace.clear();
+wt trace.score(stamp(trace, 1), c: stamp(trace, 9), b: stamp(trace, 3),
+               a: stamp(trace, 5), d: stamp(trace, 2));
+wt trace;
+fn clip(values: Vec<Int>, *, end: Int = values.len()) -> Int { return end; }
+fn source(trace: Vec<Int>) -> Vec<Int> { trace.push_back(0); return [1, 2]; }
+trace.clear();
+wt clip(source(trace)), trace;

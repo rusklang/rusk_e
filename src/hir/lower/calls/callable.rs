@@ -6,6 +6,7 @@ use std::rc::Rc;
 
 pub(super) struct Site<'a> {
     pub(super) name: &'a ast::Lexeme,
+    pub(super) keywords: &'a [ast::Lexeme],
     pub(super) arguments: &'a [ast::Expression],
     pub(super) explicit: &'a [crate::hir::types::GenericArgument],
     pub(super) expected: Option<Type>,
@@ -33,6 +34,7 @@ impl Callee {
         context: &Lowering<'_, '_>,
     ) -> Result<ResolvedCall, String> {
         let Site {
+            keywords,
             name,
             arguments,
             explicit,
@@ -41,7 +43,7 @@ impl Callee {
         let hints = match &self {
             Self::Family(id) => {
                 argument_hints(
-                    context.signatures.family_name(*id),
+                    (context.signatures.family_name(*id), keywords),
                     arguments,
                     bindings,
                     locals,
@@ -52,6 +54,13 @@ impl Callee {
                 .1
             }
             Self::Closure(signature) => {
+                if let Some(key) = keywords.first() {
+                    return Err(error(
+                        context.sources,
+                        key,
+                        "lambda does not take named arguments",
+                    ));
+                }
                 if !explicit.is_empty() {
                     return Err(error(
                         context.sources,
@@ -90,18 +99,25 @@ impl Callee {
                     .iter()
                     .map(|v| ArgumentType::from_value(v, locals))
                     .collect();
-                resolve_at(family, Some(name), &types, explicit, expected, context)?.ok_or_else(
-                    || {
-                        error(
-                            context.sources,
-                            name,
-                            format!(
-                                "no matching overload of '{}' for callback '{}'",
-                                family.text, name.text
-                            ),
-                        )
-                    },
+                resolve_at(
+                    family,
+                    Some(name),
+                    keywords,
+                    &types,
+                    explicit,
+                    expected,
+                    context,
                 )?
+                .ok_or_else(|| {
+                    error(
+                        context.sources,
+                        name,
+                        format!(
+                            "no matching overload of '{}' for callback '{}'",
+                            family.text, name.text
+                        ),
+                    )
+                })?
             }
             Self::Closure(signature) => signature,
         };

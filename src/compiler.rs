@@ -1323,6 +1323,42 @@ mod tests {
     }
 
     #[test]
+    fn checks_named_parameter_defaults_and_refs() {
+        let path = Path::new("example.rusk");
+        for (source, reason) in [
+            (
+                "fn f(*, a:Int=b, b:Int=0) {} f(a:4);",
+                "undefined variable 'b'",
+            ),
+            (
+                "fn f(*, a:Int=\"wrong\") {}",
+                "invalid default argument type",
+            ),
+            (
+                "fn f(x:Int=1) {}",
+                "only named parameters can have a default",
+            ),
+            ("fn f(*) {}", "expected a named parameter after '*'"),
+            (
+                "fn f(*, a:Int, *, b:Int) {}",
+                "duplicate named parameter marker",
+            ),
+            ("fn f(*, ref a:Int) {} f(a:1);", "must be a variable"),
+            (
+                "fn f(*, ref a:Int, ref b:Int) {} let x=1; f(b:x,a:x);",
+                "passed by ref more than once",
+            ),
+            (
+                "fn f<T>(x:T, *, other:T=unknown)->T{return other;} wt f(1);",
+                "undefined variable 'unknown'",
+            ),
+        ] {
+            let diagnostic = transpile(source, path).unwrap_err();
+            assert!(diagnostic.contains(reason), "{diagnostic}");
+        }
+    }
+
+    #[test]
     fn diagnoses_invalid_reference_arguments() {
         let path = Path::new("example.rusk");
         let declaration = "fn f(ref x: Int, ref y: Int, z: Int) -> Int { return x + y + z; }";

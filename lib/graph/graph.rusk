@@ -50,8 +50,8 @@ fn __read__(n: Int, m: Int, padding: Int, weighted: Bool) -> Graph {
 fn __read__(n: Int, m: Int, padding: Int) -> Graph {
     return __read__(n, m, padding, false, false);
 }
-fn __read__(n: Int, m: Int) -> Graph {
-    return __read__(n, m, -1, false, false);
+fn __read__(n: Int, m: Int, *, padding: Int = -1, weighted: Bool = false, directed: Bool = false) -> Graph {
+    return __read__(n, m, padding, weighted, directed);
 }
 
 /// 頂点数を返します。

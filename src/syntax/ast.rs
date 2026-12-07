@@ -175,12 +175,15 @@ pub(crate) enum ForSource {
 }
 
 pub(crate) struct TypedBinding {
+    pub(crate) named: bool,
+    pub(crate) default: Option<Expression>,
     pub(crate) by_ref: bool,
     pub(crate) name: Lexeme,
     pub(crate) ty: TypeName,
 }
 
 pub(crate) struct InputBinding {
+    pub(crate) keywords: Vec<Lexeme>,
     pub(crate) name: Lexeme,
     pub(crate) ty: Option<TypeName>,
     pub(crate) lengths: Vec<Expression>,
@@ -192,6 +195,7 @@ pub(crate) struct TypeName {
 }
 
 pub(crate) struct Call {
+    pub(crate) keywords: Vec<Lexeme>,
     pub(crate) method: bool,
     pub(crate) name: Lexeme,
     pub(crate) type_arguments: Vec<TypeName>,

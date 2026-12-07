@@ -1,0 +1,11 @@
+let seq = [1, 1, 2];
+wt seq.longest_increasing_subsequence(), seq.longest_increasing_subsequence(strict: false);
+wt seq.longest_increasing_subsequence_lengths(strict: false), seq.longest_increasing_subsequence_restore(strict: false);
+wt seq.enumerate(start: -1).to_vec(), seq.enumerate().to_vec();
+in g(3, 2, directed: true, weighted: true): Graph;
+wt g.edges();
+rd g(2, 1, padding: 0);
+wt g.edges();
+in tree(3, weighted: true): Tree;
+wt tree.tree_diameter(), tree.tree_diameter(weighted: false);
+wt tree.tree_diameter_path(weighted: false);

@@ -240,6 +240,8 @@ wt a;
 
 関数はトップレベルで定義し、引数の型と、戻り値がある場合はその型にはスカラー型・配列型・型パラメータを指定します。関数の宣言順にかかわらず呼び出せ、再帰も使えます。同名関数は引数の個数と型で選び、メソッド形式では受け手を第1引数に含めます。戻り型や `ref` の有無だけが違う宣言は呼び出すと曖昧になります。複数の配列型に合う `[]` を渡す場合は、型を明示した変数を使います。関数のローカル変数と仮引数は関数内で有効です。
 
+関数宣言の `*` より後は名前付き専用引数です。たとえば `fn width(v: Vec<Int>, *, left: Int = 0, right: Int = v.len()) -> Int { return right - left; }` に対して、`width([1, 2, 3], left: 1)` は `2` を返します。位置引数と名前付き引数の式は呼び出しに書いた順に1回ずつ評価し、次に省略された既定値を宣言順に評価します。既定値は宣言上それより前の引数を参照できます。既定値のない名前付き引数は必須です。メソッド形式、関数値、ジェネリック関数、`in` と `rd` の読取引数でも同じ規則を使います。
+
 `fn identity<T>(x: T) -> T { return x; }` のように型パラメータを宣言できます。`identity("abc")` は引数から `T = Str` を推論し、`identity::<Vec<Int>>([])` は型を明示します。戻り値だけに現れる型も、代入先などの期待型から推論できます。同名の候補が複数あれば、型パラメータを含む仮引数の個数が最少のものを選びます。同数ならコンパイルエラーです。ジェネリック関数でも通常の引数はコピー渡しで、呼び出し元を更新する仮引数には `ref` を付けます。
 
 関数名を変数に代入したり、関数に渡したりできます。オーバーロードや型パラメーターは呼び出した場所の引数型・期待型で解決します。型付きの式ラムダは `(x: Int) => x + offset` と書けます。外側の変数はラムダ作成時の値をコピーするので、あとで `offset` を更新しても、このラムダの結果は変わりません。呼び出し元の変数を更新する場合はラムダの仮引数に `ref` を付けます。
@@ -439,13 +441,13 @@ RUSK_LEGACY=/path/to/rusk-0.1.1 target/release/rusk --compat=0.1 compile main.ru
 
 標準の `Graph(n)` は頂点番号が 0 から始まるグラフを作ります。`g.add_edge(u, v)` は重み 1 の無向辺を、`g.add_directed_edge(u, v, w)` は重み付き有向辺を追加します。`g.neighbors(u)` と `g.edges()` は追加順のコピーを返します。グラフを変数に束縛すると、`topological_sort(g)` は閉路があれば `None`、`strongly_connected_components(g)` は縮約グラフのトポロジカル順で成分を返します。
 
-`in g(n, m): Graph;` は 1 始まりの無向辺を m 本読みます。0 始まりの重み付き有向辺は `in g(n, m, 0, true, true): Graph;` と書きます。末尾の位置引数は順に頂点番号に加える値、重みの有無、有向辺かどうかです。`rd g(...);` でグラフ全体を読み直せます。
+`in g(n, m): Graph;` は 1 始まりの無向辺を m 本読みます。0 始まりの重み付き有向辺は `in g(n, m, directed: true, padding: 0, weighted: true): Graph;` と書けます。末尾の位置引数は順に頂点番号に加える値、重みの有無、有向辺かどうかです。`rd g(...);` でグラフ全体を読み直せます。
 
 `Tree(g)` は無向グラフのコピーを作り、頂点が1個以上で辺が木を成すことを検査します。`in roads(n): Tree;` は1始まりの辺を n−1 本読みます。0始まりの重み付き入力は `in roads(n, 0, true): Tree;` です。`let t = RootedTree(roads, root);` と書くと、`t.parent(v)` は根で `None`、`t.depth(v)` は根からの辺数を返します。`t.children(v)`、`t.preorder()`、`t.postorder()` は入力辺の順序に従う独立した配列を返します。
 
 `bfs(g, s)` は辺数、`zero_one_bfs(g, s)` は重みが 0・1 の辺、`shortest_path_dijkstra(g, s)` は非負の重みを使って最短経路を求めます。無向グラフの `minimum_spanning_forest(g)` は最小全域森の合計重みと、採用した辺の入力順の添字列を返します。重みが等しい場合は添字の小さい辺を優先します。最短経路の結果の `.distance(v)` は `Option<Int128>`、`.path(v)` は始点からの頂点列を格納した `Option<Vec<Int>>` です。到達できない頂点ではどちらも `None` になります。
 
-`let table = Lca(tree, root);` で倍増表を作ると、`table.lca(u, v)`、`table.ancestor(v, steps)`、`table.distance(u, v)` を O(log n) で求められます。距離は負の辺も含めて `Int128` で計算します。`tree_diameter_path(tree)` は非負の辺の重みで測った直径と頂点列を返します。辺数で測るには第2引数に `false` を渡します。
+`let table = Lca(tree, root);` で倍増表を作ると、`table.lca(u, v)`、`table.ancestor(v, steps)`、`table.distance(u, v)` を O(log n) で求められます。距離は負の辺も含めて `Int128` で計算します。`tree_diameter_path(tree)` は非負の辺の重みで測った直径と頂点列を返します。辺数で測るには `tree_diameter_path(tree, weighted: false)` と書けます。
 
 標準の `let sieve = PrimeSieve(limit);` は上限を含む最小素因数表を `IntArray` に格納します。`sieve.is_prime(n)` は定数時間で判定し、`sieve.factorize(72)` は `[(2, 3), (3, 2)]`、`sieve.divisors(12)` は `[1, 2, 3, 4, 6, 12]` を返します。3つの問い合わせは篩を `ref` で受け取るため、先に変数に束縛します。
 
@@ -471,7 +473,7 @@ RUSK_LEGACY=/path/to/rusk-0.1.1 target/release/rusk --compat=0.1 compile main.ru
 
 独自型を `for` で走査するには、走査元を受け取ってカーソルを返す `__iter__`、カーソルを受け取って `Bool` を返す `__iter_has_next__`、次の要素を返す `__iter_next__` を定義します。ループは最初に `__iter__` を 1 回呼び、返されたカーソルを保持します。位置を進める仮引数には `ref` を付けます。`for row in it` は順列カーソルのコピーを走査し、`__iter_next__(it)` は指定したカーソルを進めます。
 
-`lib/dp/longest-increasing-subsequence.rusk` は、比較できる要素の配列に対して `longest_increasing_subsequence(values, strict)` で全体の最長長、`longest_increasing_subsequence_lengths(values, strict)` で各位置を末尾とする最長長、`longest_increasing_subsequence_restore(values, strict)` で最長部分列の添字を返します。第2引数を省くか `true` を渡すと狭義単調増加、`false` を渡すと非減少です。
+`lib/dp/longest-increasing-subsequence.rusk` は、比較できる要素の配列に対して `longest_increasing_subsequence(values, strict)` で全体の最長長、`longest_increasing_subsequence_lengths(values, strict)` で各位置を末尾とする最長長、`longest_increasing_subsequence_restore(values, strict)` で最長部分列の添字を返します。引数を省くか `strict: true` を渡すと狭義単調増加、`strict: false` を渡すと非減少です。
 
 `lib/graph/tree-queries.rusk` は整数配列の隣接リストで、根付き木の探索、最小共通祖先、祖先や経路上の頂点への移動を提供します。経路の範囲を外れる移動は `-1` を返します。`lib/graph/dijkstra.rusk` の `dijkstra_int` は、同じ隣接リストで非負の辺重みを扱い、距離と直前の頂点を参照引数に書き込みます。到達不能な頂点は `-1` です。距離の加算が `Int` の範囲を超えると実行時エラーになります。
 

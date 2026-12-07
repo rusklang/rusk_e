@@ -1,0 +1,17 @@
+fn choose(*, left: Int) -> Int { return left + 1; }
+fn choose(*, right: Int) -> Int { return right + 2; }
+fn apply<T, F>(value: T, *, callback: F) -> T { return callback(value); }
+fn select<T>(x: T, *, other: T = x) -> T { return other; }
+fn replace(*, dest: Int, value: Int = dest + 1) { dest = value; }
+let use := choose;
+wt choose(left: 4), use(right: 4);
+wt apply(4, callback: (x: Int) => x + 3), 4.select(), select("a", other: "b");
+let a := 8;
+replace(dest: a); wt a;
+replace(value: 5, dest: a); wt a;
+fn with_return(*, nums: Vec<Str> = [], x: Int = { return 3; 2 }) -> Int {
+    return nums.len() + x + 1;
+}
+fn concrete(*, x: Int = 8) -> Int { return x; }
+fn concrete<T>(*, x: T) -> T { return x; }
+wt with_return(), with_return(nums: ["a"], x: 6), concrete(), concrete(x: 4);

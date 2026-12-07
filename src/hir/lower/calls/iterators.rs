@@ -6,6 +6,7 @@ use crate::hir::lower::generics::Declaration;
 pub(super) fn infer(
     decl: &Declaration<'_>,
     values: &[ArgumentType],
+    order: &[usize],
     expected: Option<Type>,
     site: &ast::Lexeme,
     context: &Lowering<'_, '_>,
@@ -28,7 +29,6 @@ pub(super) fn infer(
         _ => return Ok(None),
     };
     if decl.function.origin != ast::FunctionOrigin::Library
-        || values.len() != decl.parameters.len()
         || decl.function.type_parameters.len() < 3
     {
         return Ok(None);
@@ -59,6 +59,7 @@ pub(super) fn infer(
                 Some(Callee::Family(id)) => resolve_at(
                     context.signatures.family_name(id),
                     Some(site),
+                    &[],
                     &[parameter],
                     &[],
                     None,
@@ -88,7 +89,7 @@ pub(super) fn infer(
         .into_iter()
         .map(GenericArgument::Type)
         .collect::<Vec<_>>();
-    Ok(decl.infer(values, &args, expected))
+    Ok(decl.infer(values, order, &args, expected))
 }
 
 fn iteration_types(
@@ -104,6 +105,7 @@ fn iteration_types(
         resolve_at(
             &name,
             Some(site),
+            &[],
             &[ArgumentType::known(argument)],
             &[],
             None,

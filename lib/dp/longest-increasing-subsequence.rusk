@@ -25,8 +25,8 @@ fn lis_tails<T>(ref values: Vec<T>, strict: Bool, ref ends: Vec<Int>, ref parent
     return tails;
 }
 
-fn longest_increasing_subsequence<T>(values: Vec<T>) -> Int {
-    return longest_increasing_subsequence(values, true);
+fn longest_increasing_subsequence<T>(values: Vec<T>, *, strict: Bool = true) -> Int {
+    return longest_increasing_subsequence(values, strict);
 }
 
 fn longest_increasing_subsequence<T>(values: Vec<T>, strict: Bool) -> Int {
@@ -36,8 +36,8 @@ fn longest_increasing_subsequence<T>(values: Vec<T>, strict: Bool) -> Int {
     return tails.len();
 }
 
-fn longest_increasing_subsequence_lengths<T>(values: Vec<T>) -> Vec<Int> {
-    return longest_increasing_subsequence_lengths(values, true);
+fn longest_increasing_subsequence_lengths<T>(values: Vec<T>, *, strict: Bool = true) -> Vec<Int> {
+    return longest_increasing_subsequence_lengths(values, strict);
 }
 
 fn longest_increasing_subsequence_lengths<T>(values: Vec<T>, strict: Bool) -> Vec<Int> {
@@ -47,8 +47,8 @@ fn longest_increasing_subsequence_lengths<T>(values: Vec<T>, strict: Bool) -> Ve
     return ends;
 }
 
-fn longest_increasing_subsequence_restore<T>(values: Vec<T>) -> Vec<Int> {
-    return longest_increasing_subsequence_restore(values, true);
+fn longest_increasing_subsequence_restore<T>(values: Vec<T>, *, strict: Bool = true) -> Vec<Int> {
+    return longest_increasing_subsequence_restore(values, strict);
 }
 
 fn longest_increasing_subsequence_restore<T>(values: Vec<T>, strict: Bool) -> Vec<Int> {

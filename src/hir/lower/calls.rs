@@ -53,7 +53,7 @@ pub(super) fn known_argument_type(
 }
 
 pub(super) fn argument_hints(
-    name: &ast::Lexeme,
+    (name, keywords): (&ast::Lexeme, &[ast::Lexeme]),
     arguments: &[ast::Expression],
     bindings: &HashMap<&str, LocalId>,
     locals: &[Type],
@@ -67,7 +67,7 @@ pub(super) fn argument_hints(
         .collect();
     let infer = |known: &[Option<Type>]| {
         parameter_hints(
-            name,
+            (name, keywords),
             known,
             explicit,
             expected.clone(),
@@ -110,7 +110,7 @@ fn accepts_hint(
 }
 
 fn parameter_hints(
-    name: &ast::Lexeme,
+    (name, keywords): (&ast::Lexeme, &[ast::Lexeme]),
     known: &[Option<Type>],
     explicit: &[GenericArgument],
     expected: Option<Type>,
@@ -122,7 +122,7 @@ fn parameter_hints(
         .named(name)
         // Option supplies its own contextual payload hint after user candidates.
         .filter(|d| d.function.origin != ast::FunctionOrigin::Intrinsic)
-        .filter_map(|d| d.argument_hints(known, explicit, expected.clone()))
+        .filter_map(|d| d.argument_hints(known, keywords, explicit, expected.clone()))
         .filter(|hints| hints.iter().enumerate().all(|(i, h)| accepts(i, h)));
     let mut hints = candidates.next().unwrap_or_else(|| vec![None; known.len()]);
     for other in candidates {
@@ -308,9 +308,14 @@ pub(super) fn index_hook<const N: usize>(
     let ty = receiver.ty(locals);
     let mut known = expressions.map(|expr| known_argument_type(expr, bindings, locals));
     known[0] = Some(ty);
-    let hints = parameter_hints(&name, &known, &[], expected.clone(), context, |i, hint| {
-        i == 0 || accepts_hint(expressions[i], hint, bindings)
-    });
+    let hints = parameter_hints(
+        (&name, &[]),
+        &known,
+        &[],
+        expected.clone(),
+        context,
+        |i, hint| i == 0 || accepts_hint(expressions[i], hint, bindings),
+    );
     let mut values = vec![receiver];
     for (expr, hint) in expressions.iter().zip(hints).skip(1) {
         values.push(lower_expected(expr, bindings, locals, context, hint)?);
@@ -379,6 +384,7 @@ pub(super) fn lower_call(
         return callee.invoke(
             super::lambdas::local(id, context),
             callable::Site {
+                keywords: &expression.keywords,
                 name,
                 arguments,
                 explicit: &explicit,
@@ -390,7 +396,7 @@ pub(super) fn lower_call(
         );
     }
     let (known, mut hints) = argument_hints(
-        name,
+        (name, &expression.keywords),
         arguments,
         bindings,
         locals,
@@ -466,6 +472,7 @@ pub(super) fn lower_call(
             return callee.invoke(
                 receiver,
                 callable::Site {
+                    keywords: &expression.keywords,
                     name,
                     arguments: &arguments[1..],
                     explicit: &explicit,
@@ -503,6 +510,7 @@ pub(super) fn lower_call(
     if let Some(signature) = resolve_at(
         name,
         Some(name),
+        &expression.keywords,
         &types,
         &explicit,
         expected.clone(),
@@ -526,6 +534,7 @@ pub(super) fn lower_call(
         if let Some(signature) = resolve_at(
             &constructor,
             Some(name),
+            &expression.keywords,
             &types,
             &[],
             Some(ty.clone()),
@@ -534,6 +543,16 @@ pub(super) fn lower_call(
         {
             return bind_call(expression, &signature, values, locals, context);
         }
+    }
+    if !expression.keywords.is_empty() {
+        return Err(error(
+            sources,
+            name,
+            format!(
+                "no matching overload of '{}' for named arguments",
+                name.text
+            ),
+        ));
     }
     if name.text == "__read__"
         && values.is_empty()
@@ -1035,10 +1054,23 @@ pub(super) fn lower_call(
         .next()
         .ok_or_else(|| error(sources, name, format!("undefined function '{}'", name.text)))?;
     if first.concrete() && declarations.next().is_none() {
-        // Preserve precise arity and argument diagnostics for a single declaration.
-        let signature = context
-            .signatures
-            .instantiate(first, vec![], name.position, sources)?;
+        // Keep the positional diagnostic for existing callers. A keyword-only
+        // parameter can never be supplied by an extra positional argument.
+        let order = match first.argument_order(arguments.len(), &[]) {
+            Ok(order) => order,
+            Err(_) if first.function.parameters.iter().any(|p| p.named) => {
+                return Err(error(
+                    sources,
+                    name,
+                    format!("no matching overload of '{}'", name.text),
+                ));
+            }
+            Err(_) => (0..first.parameters.len()).collect(),
+        };
+        let signature =
+            context
+                .signatures
+                .instantiate(first, vec![], order, name.position, sources)?;
         return bind_call(expression, &signature, lowered.collect(), locals, context);
     }
     let types = lowered
@@ -1117,12 +1149,13 @@ pub(super) fn resolve_overload(
     expected: Option<Type>,
     context: &Lowering<'_, '_>,
 ) -> Result<Option<std::rc::Rc<Signature>>, String> {
-    resolve_at(name, None, values, explicit, expected, context)
+    resolve_at(name, None, &[], values, explicit, expected, context)
 }
 
-fn resolve_at(
+pub(super) fn resolve_at(
     name: &ast::Lexeme,
     call_site: Option<&ast::Lexeme>,
+    keywords: &[ast::Lexeme],
     values: &[ArgumentType],
     explicit: &[GenericArgument],
     expected: Option<Type>,
@@ -1132,23 +1165,51 @@ fn resolve_at(
         call_site.is_some() && matches!(name.text.as_str(), "__bool__" | "__not__");
     let site = call_site.unwrap_or(name);
     let sources = context.sources;
-    let mut matches = context
-        .signatures
-        .named(name)
-        .filter_map(|decl| {
-            decl.infer(values, explicit, expected.clone())
-                .map(|types| (decl, types))
-        })
-        .collect::<Vec<_>>();
+    let mut matches = Vec::new();
+    let mut shape_error = None;
+    let mut accepted_shape = false;
+    let mut shapes = Vec::new();
+    for decl in context.signatures.named(name) {
+        match decl.argument_order(values.len(), keywords) {
+            Ok(order) => {
+                accepted_shape = true;
+                if let Some(types) = decl.infer(values, &order, explicit, expected.clone()) {
+                    matches.push((decl, types, order));
+                } else {
+                    shapes.push((decl, order));
+                }
+            }
+            Err(super::generics::ArgumentShapeError::Missing(i)) => {
+                shape_error.get_or_insert((&decl.function.parameters[i].name, false));
+            }
+            Err(super::generics::ArgumentShapeError::Unknown(i)) => {
+                shape_error.get_or_insert((&keywords[i], true));
+            }
+            Err(super::generics::ArgumentShapeError::Arity) => {}
+        }
+    }
+    if !accepted_shape && let Some((parameter, unknown)) = shape_error {
+        let (kind, pos) = if unknown {
+            ("unknown", parameter.position)
+        } else {
+            ("missing required", site.position)
+        };
+        return Err(pos.diagnostic(
+            sources,
+            format!("{kind} named argument '{}'", parameter.text),
+        ));
+    }
     if matches.is_empty() && explicit.is_empty() {
-        for decl in context.signatures.named(name) {
-            if let Some(types) = iterators::infer(decl, values, expected.clone(), site, context)? {
-                matches.push((decl, types));
+        for (decl, order) in shapes {
+            if let Some(types) =
+                iterators::infer(decl, values, &order, expected.clone(), site, context)?
+            {
+                matches.push((decl, types, order));
             }
         }
     }
     if name.text == "map" {
-        matches.retain(|(decl, types)| {
+        matches.retain(|(decl, types, _)| {
             decl.function.origin != ast::FunctionOrigin::Library
                 || !matches!(types.last(), Some(GenericArgument::Type(Type::Unit)))
         });
@@ -1157,7 +1218,7 @@ fn resolve_at(
     if name.text == "__read__"
         && let Some(expected) = &expected
     {
-        matches.retain(|(decl, types)| {
+        matches.retain(|(decl, types, _)| {
             let types: Vec<_> = types.iter().cloned().map(Some).collect();
             decl.result
                 .as_ref()
@@ -1165,35 +1226,36 @@ fn resolve_at(
                 .as_ref()
                 == Some(expected)
         });
-        if matches.iter().any(|(decl, _)| decl.concrete()) {
-            matches.retain(|(decl, _)| decl.concrete());
+        if matches.iter().any(|(decl, _, _)| decl.concrete()) {
+            matches.retain(|(decl, _, _)| decl.concrete());
         }
     }
     if matches
         .iter()
-        .any(|(d, _)| d.function.origin != ast::FunctionOrigin::Derived)
+        .any(|(d, _, _)| d.function.origin != ast::FunctionOrigin::Derived)
     {
-        matches.retain(|(d, _)| d.function.origin != ast::FunctionOrigin::Derived);
+        matches.retain(|(d, _, _)| d.function.origin != ast::FunctionOrigin::Derived);
     }
-    if let Some(rank) = matches.iter().map(|(d, _)| d.rank).min() {
-        matches.retain(|(d, _)| d.rank == rank);
+    if let Some(rank) = matches.iter().map(|(d, _, _)| d.rank).min() {
+        matches.retain(|(d, _, _)| d.rank == rank);
         if matches.len() > 1 {
-            let kind = if matches.iter().all(|(d, _)| !d.concrete()) {
+            let kind = if matches.iter().all(|(d, _, _)| !d.concrete()) {
                 "ambiguous generic call"
             } else {
                 "ambiguous call"
             };
             return Err(error(sources, site, format!("{kind} to '{}'", name.text)));
         }
-        let (decl, types) = matches.pop().unwrap();
+        let (decl, types, order) = matches.pop().unwrap();
         // Inline standard operations at operator sites. Direct calls and callbacks
         // to a truth hook can use its ordinary Rusk function body.
         if decl.function.origin == ast::FunctionOrigin::Intrinsic && !use_intrinsic_body {
             return Ok(None);
         }
-        let signature = context
-            .signatures
-            .instantiate(decl, types, site.position, sources)?;
+        let signature =
+            context
+                .signatures
+                .instantiate(decl, types, order, site.position, sources)?;
         return Ok(Some(signature));
     }
 

@@ -27,7 +27,7 @@ pub(super) fn lower(
         }
     });
     let (_, hints) = calls::argument_hints(
-        &name("__coalesce_value__"),
+        (&name("__coalesce_value__"), &[]),
         std::slice::from_ref(operand),
         bindings,
         locals,

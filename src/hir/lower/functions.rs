@@ -1,3 +1,5 @@
+mod defaults;
+
 use super::generics::{Declaration, TypeBinding, TypeBindings};
 use super::{Lowering, ReturnContext, check_new_binding, error, lower_block};
 use crate::hir::types::GenericArgument;
@@ -25,14 +27,22 @@ enum Pending {
         signature: Rc<Signature>,
         declaration: usize,
         types: Vec<GenericArgument>,
+        order: Vec<usize>,
         trace: Option<Rc<Instantiation>>,
     },
-    Lambda(Function),
+    Ready(Function),
+}
+
+#[derive(Clone, Hash, PartialEq, Eq)]
+struct InstanceKey {
+    declaration: usize,
+    types: Vec<GenericArgument>,
 }
 
 #[derive(Default)]
 struct Instances {
-    ids: HashMap<(usize, Vec<GenericArgument>), Rc<Signature>>,
+    ids: HashMap<InstanceKey, HashMap<Vec<usize>, Rc<Signature>>>,
+    defaults: HashMap<(InstanceKey, usize), FunctionId>,
     lambdas: HashMap<usize, Rc<Signature>>,
     queue: Vec<Option<Pending>>,
     generic_count: usize,
@@ -75,7 +85,7 @@ impl Signatures<'_> {
             result: body.result.clone(),
         });
         instances.lambdas.insert(record, signature);
-        instances.queue.push(Some(Pending::Lambda(body)));
+        instances.queue.push(Some(Pending::Ready(body)));
     }
 
     pub(super) fn lambda(&self, ty: &Type) -> Option<Rc<Signature>> {
@@ -89,6 +99,7 @@ impl Signatures<'_> {
         &self,
         decl: &Declaration<'_>,
         types: Vec<GenericArgument>,
+        order: Vec<usize>,
         site: Position,
         sources: &SourceFiles,
     ) -> Result<Rc<Signature>, String> {
@@ -100,11 +111,14 @@ impl Signatures<'_> {
         {
             return Err(site.diagnostic(sources, "generic function specialization limit exceeded"));
         }
-        let key = (decl.index, types);
-        if let Some(signature) = instances.ids.get(&key) {
+        let key = InstanceKey {
+            declaration: decl.index,
+            types,
+        };
+        if let Some(signature) = instances.ids.get(&key).and_then(|abi| abi.get(&order)) {
             return Ok(Rc::clone(signature));
         }
-        if !decl.concrete() {
+        if !decl.concrete() && !instances.ids.contains_key(&key) {
             // Same bound as rusk_c. Reusing an existing specialization does not consume it.
             if instances.generic_count >= 256 {
                 return Err(
@@ -114,12 +128,12 @@ impl Signatures<'_> {
             instances.generic_count += 1;
         }
         let id = FunctionId(instances.queue.len());
-        let bindings: Vec<_> = key.1.iter().cloned().map(Some).collect();
+        let bindings: Vec<_> = key.types.iter().cloned().map(Some).collect();
         let signature = Rc::new(Signature {
             id,
-            parameters: decl
-                .parameters
+            parameters: order
                 .iter()
+                .map(|&i| &decl.parameters[i])
                 .map(|(p, r)| (p.substitute(&bindings).unwrap(), *r))
                 .collect(),
             result: decl
@@ -140,10 +154,15 @@ impl Signatures<'_> {
         instances.queue.push(Some(Pending::Named {
             signature: signature.clone(),
             declaration: decl.index,
-            types: key.1.clone(),
+            types: key.types.clone(),
+            order: order.clone(),
             trace,
         }));
-        instances.ids.insert(key, signature.clone());
+        instances
+            .ids
+            .entry(key)
+            .or_default()
+            .insert(order, signature.clone());
         Ok(signature)
     }
 }
@@ -176,7 +195,13 @@ pub(super) fn collect_signatures<'ast>(
     }
     for decl in &signatures.declarations {
         if decl.concrete() && decl.function.origin == ast::FunctionOrigin::User {
-            signatures.instantiate(decl, vec![], decl.function.name.position, sources)?;
+            signatures.instantiate(
+                decl,
+                vec![],
+                (0..decl.parameters.len()).collect(),
+                decl.function.name.position,
+                sources,
+            )?;
         }
     }
     Ok(signatures)
@@ -198,14 +223,15 @@ pub(super) fn lower_functions<'ast>(
             .queue
             .get_mut(lowered.len())
             .and_then(Option::take);
-        let (signature, declaration, type_arguments, trace) = match pending {
+        let (signature, declaration, type_arguments, order, trace) = match pending {
             Some(Pending::Named {
                 signature,
                 declaration,
                 types,
+                order,
                 trace,
-            }) => (signature, declaration, types, trace),
-            Some(Pending::Lambda(body)) => {
+            }) => (signature, declaration, types, order, trace),
+            Some(Pending::Ready(body)) => {
                 lowered.push(body);
                 continue;
             }
@@ -246,19 +272,61 @@ pub(super) fn lower_functions<'ast>(
             result: ReturnContext::Function(signature.result.clone()),
             loop_labels: &[],
         };
-        let mut locals = signature
+        let mut locals: Vec<_> = signature
             .parameters
             .iter()
             .map(|(t, _)| t.clone())
             .collect();
         let mut bindings = HashMap::new();
-        for (index, param) in function.parameters.iter().enumerate() {
-            check_new_binding(&param.name, &bindings, sources)?;
-            bindings.insert(param.name.text.as_str(), LocalId(index));
-        }
+        let mut initializers = Vec::new();
         signatures.instances.borrow_mut().active_trace = trace.clone();
-        let body = lower_block(&function.body, &mut bindings, &mut locals, &context).and_then(
-            |mut statements| {
+        let mut slots = vec![None; function.parameters.len()];
+        for (slot, &parameter) in order.iter().enumerate() {
+            slots[parameter] = Some(LocalId(slot));
+        }
+        let key = InstanceKey {
+            declaration,
+            types: type_arguments,
+        };
+        let eager =
+            function.type_parameters.is_empty() && function.origin == ast::FunctionOrigin::User;
+        for (i, param) in function.parameters.iter().enumerate() {
+            check_new_binding(&param.name, &bindings, sources)?;
+            let mut slot = slots[i];
+            if let Some(default) = &param.default
+                && (slot.is_none() || eager)
+            {
+                let ty = super::generics::resolve_type(&param.ty, context.types, sources)?;
+                let evaluator = defaults::evaluator(&key, i, function, default, &ty, &context)?;
+                if slot.is_none() {
+                    let destination = LocalId(locals.len());
+                    locals.push(ty.clone());
+                    let call = crate::hir::Call {
+                        function: evaluator,
+                        receiver: None,
+                        position: default.position(),
+                        arguments: slots[..i]
+                            .iter()
+                            .map(|id| crate::hir::Argument::Ref(id.expect("earlier parameter")))
+                            .collect(),
+                    };
+                    initializers.push(crate::hir::Statement::Assign {
+                        destination,
+                        value: crate::hir::Value::Call { call, result: ty },
+                    });
+                    slot = Some(destination);
+                    slots[i] = slot;
+                }
+            }
+            bindings.insert(
+                param.name.text.as_str(),
+                slot.expect("missing required parameter"),
+            );
+        }
+        let body =
+            lower_block(&function.body, &mut bindings, &mut locals, &context).and_then(|body| {
+                let mut statements = initializers;
+                statements.extend(body);
                 if signature.result.is_some() && flow(&statements).next {
                     if signature.result == Some(Type::Unit) {
                         statements
@@ -275,8 +343,7 @@ pub(super) fn lower_functions<'ast>(
                     ));
                 }
                 Ok(statements)
-            },
-        );
+            });
         let statements = body.map_err(|mut message| {
             let mut next = trace.as_deref();
             while let Some(frame) = next {

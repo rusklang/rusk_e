@@ -11,7 +11,7 @@ Item: FunctionDeclaration | Include | Statement;
 Include: IncludeKeyword StringLiteral ';';
 
 FunctionDeclaration
-    : FnKeyword Identifier@name [ TypeParameters ] '(' [ Bindings ] ')'
+    : FnKeyword Identifier@name [ TypeParameters ] '(' [ FunctionParameters ] ')'
       [ FunctionResult ] Block@body
     ;
 TypeParameters: '<' GenericParameter { ',' GenericParameter } RightAngle;
@@ -23,6 +23,11 @@ VariantPath: Identifier@owner VariantScope Identifier@variant;
 VariantValue: VariantPath [ '(' ')' ];
 ListComma: ',';
 FunctionResult: TypeArrow TypeName;
+FunctionParameters: ParameterSlot { ListComma ParameterSlot };
+ParameterSlot: Star | ParameterValue;
+Star: '*';
+ParameterValue: TypedBinding [ ParameterDefault ];
+ParameterDefault: '=' Expression;
 Bindings: TypedBinding { ',' TypedBinding };
 TypedBinding: [ RefKeyword ] Identifier@name TypeColon TypeName@ty;
 TypeColon: ':';
@@ -92,7 +97,7 @@ InputBindings: InputBinding { ',' InputBinding };
 InputBinding: InputTarget { ',' InputTarget } TypeColon TypeName@ty;
 ReadInto: ReadKeyword InputTarget { ',' InputTarget } ';';
 InputTarget: Identifier@name [ InputLength ];
-InputLength: '(' Arguments ')';
+InputLength: '(' CallItems ')';
 Output: OutputKeyword [ Arguments ] ';';
 ReturnStatement: ReturnKeyword [ Expression ] ';';
 CallStatement: Identifier CallArguments ';';
@@ -252,7 +257,10 @@ NamedValue: Identifier [ NamedTail ];
 NamedTail: TypeArguments ValueBody | ValueBody;
 ValueBody: RecordValue | CallBody;
 CallArguments: [ TypeArguments ] CallBody;
-CallBody: '(' [ Arguments ] ')';
+CallBody: '(' [ CallItems ] ')';
+CallItems: CallItem { ListComma CallItem };
+CallItem: [ ArgumentLabel ] Expression;
+ArgumentLabel: Identifier TypeColon;
 Arguments: Expression { ',' Expression };
 
 // Keywords must end at an identifier boundary.

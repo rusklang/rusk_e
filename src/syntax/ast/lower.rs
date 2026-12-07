@@ -36,7 +36,7 @@ pub(crate) fn lower(cst: &Cst<'_>, file: SourceId, sources: &SourceFiles) -> Res
 struct Lowering<'tree, 'source> {
     cst: &'tree Cst<'source>,
     file: SourceId,
-    expression_error: std::cell::Cell<Option<(Position, &'static str)>>,
+    expression_error: std::cell::RefCell<Option<(Position, String)>>,
     tuple_arities: std::cell::RefCell<std::collections::BTreeSet<usize>>,
 }
 
@@ -58,7 +58,7 @@ impl Lowering<'_, '_> {
                 }
             })
             .collect();
-        if let Some((pos, message)) = self.expression_error.get() {
+        if let Some((pos, message)) = self.expression_error.take() {
             return Err(pos.diagnostic(sources, message));
         }
         Ok(File {
@@ -131,11 +131,62 @@ impl Lowering<'_, '_> {
         (Some(name), source)
     }
 
+    fn syntax_error(&self, pos: Position, message: impl Into<String>) {
+        self.expression_error
+            .borrow_mut()
+            .get_or_insert_with(|| (pos, message.into()));
+    }
+
+    fn parameters(
+        &self,
+        list: &crate::syntax::parser::rusk_grammar_trait::FunctionParameters<'_>,
+    ) -> Vec<TypedBinding> {
+        use crate::syntax::parser::rusk_grammar_trait::ParameterSlot;
+        let mut parameters = Vec::new();
+        let mut marker = None;
+        for slot in iter::once(list.parameter_slot.as_ref()).chain(
+            list.function_parameters_list
+                .iter()
+                .map(|item| item.parameter_slot.as_ref()),
+        ) {
+            match slot {
+                ParameterSlot::Star(part) => {
+                    let pos = self.position(&part.star.star);
+                    if marker.replace(pos).is_some() {
+                        self.syntax_error(pos, "duplicate named parameter marker");
+                    }
+                }
+                ParameterSlot::ParameterValue(part) => {
+                    let part = &part.parameter_value;
+                    let mut binding = self.binding(&part.typed_binding);
+                    binding.named = marker.is_some();
+                    binding.default = part
+                        .parameter_value_opt
+                        .as_ref()
+                        .map(|p| self.lower_expression(&p.parameter_default.expression));
+                    if !binding.named && binding.default.is_some() {
+                        self.syntax_error(
+                            binding.name.position,
+                            "only named parameters can have a default",
+                        );
+                    }
+                    parameters.push(binding);
+                }
+            }
+        }
+        if let Some(pos) = marker
+            && !parameters.last().is_some_and(|p| p.named)
+        {
+            self.syntax_error(pos, "expected a named parameter after '*'");
+        }
+        parameters
+    }
+
     fn lower_function(&self, function: &FunctionDeclaration<'_>) -> Function {
         let parameters = function
             .function_declaration_opt0
             .as_ref()
-            .map_or_else(Vec::new, |part| self.lower_bindings(&part.bindings));
+            .map_or_else(Vec::new, |part| self.parameters(&part.function_parameters));
         Function {
             origin: super::FunctionOrigin::User,
             name: self.lexeme(&function.name.identifier),
@@ -316,11 +367,13 @@ impl Lowering<'_, '_> {
             CstStatement::CallStatement(statement) => {
                 let call = &statement.call_statement;
                 let name = self.lexeme(&call.identifier.identifier);
+                let (arguments, keywords) = self.call_body(&call.call_arguments.call_body);
                 Statement::Call(Call {
+                    keywords,
                     method: false,
                     name,
                     type_arguments: self.lower_type_arguments(&call.call_arguments),
-                    arguments: self.lower_call_arguments(&call.call_arguments),
+                    arguments,
                 })
             }
             CstStatement::BlockStatement(statement) => {
@@ -707,12 +760,21 @@ impl Lowering<'_, '_> {
                     .iter()
                     .map(|item| item.typed_binding.as_ref()),
             )
-            .map(|binding| TypedBinding {
-                by_ref: binding.typed_binding_opt.is_some(),
-                name: self.lexeme(&binding.name.identifier),
-                ty: self.lower_type_name(&binding.ty),
-            })
+            .map(|binding| self.binding(binding))
             .collect()
+    }
+
+    fn binding(
+        &self,
+        binding: &crate::syntax::parser::rusk_grammar_trait::TypedBinding<'_>,
+    ) -> TypedBinding {
+        TypedBinding {
+            by_ref: binding.typed_binding_opt.is_some(),
+            name: self.lexeme(&binding.name.identifier),
+            ty: self.lower_type_name(&binding.ty),
+            named: false,
+            default: None,
+        }
     }
 
     fn lower_type_name(&self, name: &CstTypeName<'_>) -> TypeName {
@@ -792,15 +854,17 @@ impl Lowering<'_, '_> {
     }
 
     fn lower_input_target(&self, target: &InputTarget<'_>, ty: Option<TypeName>) -> InputBinding {
+        let (lengths, keywords) = target
+            .input_target_opt
+            .as_ref()
+            .map_or_else(Default::default, |p| {
+                self.call_items(&p.input_length.call_items)
+            });
         InputBinding {
             name: self.lexeme(&target.name.identifier),
             ty,
-            lengths: target
-                .input_target_opt
-                .as_ref()
-                .map_or_else(Vec::new, |part| {
-                    self.lower_arguments(&part.input_length.arguments)
-                }),
+            lengths,
+            keywords,
         }
     }
 
@@ -963,11 +1027,11 @@ impl Lowering<'_, '_> {
                     (_, AssignmentOperator::Equ(token)) => self.position(&token.equ),
                     _ => unreachable!("compound operators carry their position"),
                 };
-                if !allowed && self.expression_error.get().is_none() {
-                    self.expression_error.set(Some((
+                if !allowed {
+                    self.syntax_error(
                         position,
                         "put parentheses around an assignment used as a value",
-                    )));
+                    );
                 }
                 let rhs = self.assignment_expression(&tail.expression, true);
                 let assignment = if compound.is_none() && matches!(value, Expression::Tuple { .. })
@@ -991,10 +1055,7 @@ impl Lowering<'_, '_> {
                 match assignment {
                     Ok(result) => result,
                     Err(pos) => {
-                        if self.expression_error.get().is_none() {
-                            self.expression_error
-                                .set(Some((pos, "invalid assignment target")));
-                        }
+                        self.syntax_error(pos, "invalid assignment target");
                         Expression::Unit(pos)
                     }
                 }
@@ -1019,6 +1080,7 @@ impl Lowering<'_, '_> {
         if let Some(tail) = &expression.logical_expression_opt {
             let position = self.position(&tail.range_end.range_dots.range_dots);
             left = Expression::Call(Call {
+                keywords: Vec::new(),
                 name: Lexeme {
                     text: "__range__".into(),
                     position,
@@ -1182,6 +1244,7 @@ impl Lowering<'_, '_> {
         };
         let tail = &tail.three_way_tail;
         Expression::ThreeWay(Call {
+            keywords: Vec::new(),
             method: false,
             name: Lexeme {
                 text: "__cmp__".into(),
@@ -1346,6 +1409,7 @@ impl Lowering<'_, '_> {
                     name: self.lexeme(&part.field.identifier.identifier),
                 },
                 PostfixPart::Unwrap(part) => Expression::Call(super::Call {
+                    keywords: Vec::new(),
                     method: false,
                     name: Lexeme {
                         text: "__unwrap__".into(),
@@ -1587,12 +1651,16 @@ impl Lowering<'_, '_> {
         };
         let type_arguments = types.map_or_else(Vec::new, |t| self.type_arguments(t));
         match body.as_ref() {
-            ValueBody::CallBody(part) => Expression::Call(Call {
-                method: false,
-                name,
-                type_arguments,
-                arguments: self.call_body(&part.call_body),
-            }),
+            ValueBody::CallBody(part) => {
+                let (arguments, keywords) = self.call_body(&part.call_body);
+                Expression::Call(Call {
+                    keywords,
+                    method: false,
+                    name,
+                    type_arguments,
+                    arguments,
+                })
+            }
             ValueBody::RecordValue(item) => {
                 let record = &item.record_value;
                 Expression::Record {
@@ -1618,9 +1686,10 @@ impl Lowering<'_, '_> {
     }
 
     fn lower_method_call(&self, receiver: Expression, method: &MethodCall<'_>) -> Call {
-        let mut arguments = self.lower_call_arguments(&method.call_arguments);
+        let (mut arguments, keywords) = self.call_body(&method.call_arguments.call_body);
         arguments.insert(0, receiver);
         Call {
+            keywords,
             method: true,
             name: self.lexeme(&method.identifier.identifier),
             type_arguments: self.lower_type_arguments(&method.call_arguments),
@@ -1646,14 +1715,40 @@ impl Lowering<'_, '_> {
             .collect()
     }
 
-    fn lower_call_arguments(&self, arguments: &CallArguments<'_>) -> Vec<Expression> {
-        self.call_body(&arguments.call_body)
-    }
-
-    fn call_body(&self, body: &CallBody<'_>) -> Vec<Expression> {
+    fn call_body(&self, body: &CallBody<'_>) -> (Vec<Expression>, Vec<Lexeme>) {
         body.call_body_opt
             .as_ref()
-            .map_or_else(Vec::new, |part| self.lower_arguments(&part.arguments))
+            .map_or_else(Default::default, |part| self.call_items(&part.call_items))
+    }
+
+    fn call_items(
+        &self,
+        items: &crate::syntax::parser::rusk_grammar_trait::CallItems<'_>,
+    ) -> (Vec<Expression>, Vec<Lexeme>) {
+        let mut keywords: Vec<Lexeme> = Vec::new();
+        let mut arguments = Vec::new();
+        for item in iter::once(items.call_item.as_ref())
+            .chain(items.call_items_list.iter().map(|p| p.call_item.as_ref()))
+        {
+            let value = self.lower_expression(&item.expression);
+            if let Some(label) = &item.call_item_opt {
+                let key = self.lexeme(&label.argument_label.identifier.identifier);
+                if keywords.iter().any(|k| k.text == key.text) {
+                    self.syntax_error(
+                        key.position,
+                        format!("duplicate named argument '{}'", key.text),
+                    );
+                }
+                keywords.push(key);
+            } else if !keywords.is_empty() {
+                self.syntax_error(
+                    value.position(),
+                    "positional argument follows a named argument",
+                );
+            }
+            arguments.push(value);
+        }
+        (arguments, keywords)
     }
 
     fn lower_arguments(&self, arguments: &Arguments<'_>) -> Vec<Expression> {

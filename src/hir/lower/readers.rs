@@ -58,7 +58,7 @@ pub(super) fn lower_input(
         position,
     };
     let (_, hints) = super::calls::argument_hints(
-        &name,
+        (&name, &input.keywords),
         &input.lengths,
         bindings,
         locals,
@@ -76,7 +76,15 @@ pub(super) fn lower_input(
         .iter()
         .map(|v| super::generics::ArgumentType::from_value(v, locals))
         .collect::<Vec<_>>();
-    if let Some(signature) = resolve_overload(&name, &types, &[], Some(ty.clone()), context)? {
+    if let Some(signature) = super::calls::resolve_at(
+        &name,
+        Some(&name),
+        &input.keywords,
+        &types,
+        &[],
+        Some(ty.clone()),
+        context,
+    )? {
         let call = super::calls::bind_arguments(
             &name,
             input.lengths.iter(),
@@ -89,6 +97,13 @@ pub(super) fn lower_input(
             call,
             result: ty.clone(),
         }));
+    }
+    if let Some(key) = input.keywords.first() {
+        return Err(super::error(
+            sources,
+            key,
+            format!("no input reader matches named argument '{}'", key.text),
+        ));
     }
     let item = ty
         .input_element()

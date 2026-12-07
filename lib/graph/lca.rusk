@@ -174,5 +174,5 @@ fn tree_diameter_path(tree: Tree, weighted: Bool) -> (Int128, Vec<Int>) {
 }
 
 
-fn tree_diameter(tree: Tree) -> Int128 { return tree_diameter(tree, true); }
-fn tree_diameter_path(tree: Tree) -> (Int128, Vec<Int>) { return tree_diameter_path(tree, true); }
+fn tree_diameter(tree: Tree, *, weighted: Bool = true) -> Int128 { return tree_diameter(tree, weighted); }
+fn tree_diameter_path(tree: Tree, *, weighted: Bool = true) -> (Int128, Vec<Int>) { return tree_diameter_path(tree, weighted); }

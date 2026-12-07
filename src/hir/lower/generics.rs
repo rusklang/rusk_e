@@ -407,6 +407,12 @@ impl ArgumentType {
     }
 }
 
+pub(super) enum ArgumentShapeError {
+    Arity,
+    Unknown(usize),
+    Missing(usize),
+}
+
 pub(super) struct Declaration<'ast> {
     pub(super) function: &'ast ast::Function,
     pub(super) index: usize,
@@ -464,6 +470,32 @@ impl<'ast> Declaration<'ast> {
         })
     }
 
+    pub(super) fn argument_order(
+        &self,
+        count: usize,
+        keywords: &[ast::Lexeme],
+    ) -> Result<Vec<usize>, ArgumentShapeError> {
+        let params = &self.function.parameters;
+        let positional = params.iter().take_while(|p| !p.named).count();
+        if count.checked_sub(keywords.len()) != Some(positional) {
+            return Err(ArgumentShapeError::Arity);
+        }
+        let mut order: Vec<_> = (0..positional).collect();
+        for (i, keyword) in keywords.iter().enumerate() {
+            let index = params[positional..]
+                .iter()
+                .position(|param| param.name.text == keyword.text)
+                .ok_or(ArgumentShapeError::Unknown(i))?;
+            order.push(positional + index);
+        }
+        for (i, p) in params.iter().enumerate().skip(positional) {
+            if p.default.is_none() && !order[positional..].contains(&i) {
+                return Err(ArgumentShapeError::Missing(i));
+            }
+        }
+        Ok(order)
+    }
+
     pub(super) fn returns_option(&self) -> bool {
         match &self.result {
             Some(Pattern::Concrete(ty)) => ty.option_element().is_some(),
@@ -499,12 +531,11 @@ impl<'ast> Declaration<'ast> {
     pub(super) fn argument_hints(
         &self,
         known: &[Option<Type>],
+        keywords: &[ast::Lexeme],
         explicit: &[GenericArgument],
         expected: Option<Type>,
     ) -> Option<Vec<Option<Type>>> {
-        if self.parameters.len() != known.len() {
-            return None;
-        }
+        let order = self.argument_order(known.len(), keywords).ok()?;
         let mut types = self.initial_types(explicit)?;
         let result_directed = matches!(
             self.function.name.text.as_str(),
@@ -522,7 +553,8 @@ impl<'ast> Declaration<'ast> {
                 return None;
             }
         }
-        for ((pattern, _), actual) in self.parameters.iter().zip(known) {
+        for (&i, actual) in order.iter().zip(known) {
+            let pattern = &self.parameters[i].0;
             if let Some(ty) = actual.clone()
                 && (!pattern.infer(ty.clone(), &mut types)
                     || pattern.substitute(&types) != Some(ty))
@@ -531,9 +563,9 @@ impl<'ast> Declaration<'ast> {
             }
         }
         Some(
-            self.parameters
+            order
                 .iter()
-                .map(|(p, _)| p.substitute(&types))
+                .map(|&i| self.parameters[i].0.substitute(&types))
                 .collect(),
         )
     }
@@ -541,14 +573,14 @@ impl<'ast> Declaration<'ast> {
     pub(super) fn infer(
         &self,
         values: &[ArgumentType],
+        order: &[usize],
         explicit: &[GenericArgument],
         expected: Option<Type>,
     ) -> Option<Vec<GenericArgument>> {
-        if values.len() != self.parameters.len() {
-            return None;
-        }
+        debug_assert_eq!(values.len(), order.len());
         let mut types = self.initial_types(explicit)?;
-        for ((pattern, _), value) in self.parameters.iter().zip(values) {
+        for (&i, value) in order.iter().zip(values) {
+            let pattern = &self.parameters[i].0;
             if value.inferable_depth.is_none() && !pattern.infer(value.ty.clone(), &mut types) {
                 return None;
             }
@@ -561,7 +593,8 @@ impl<'ast> Declaration<'ast> {
         // Empty literals contribute only their minimum number of Vec layers.
         // Merge all of those bounds before applying the default element type.
         let mut depths: Vec<Option<usize>> = vec![None; types.len()];
-        for ((pattern, _), value) in self.parameters.iter().zip(values) {
+        for (&i, value) in order.iter().zip(values) {
+            let pattern = &self.parameters[i].0;
             if let Pattern::Parameter { index, layers } = pattern
                 && types[*index].is_none()
             {
@@ -576,7 +609,8 @@ impl<'ast> Declaration<'ast> {
                 ));
             }
         }
-        for ((pattern, _), value) in self.parameters.iter().zip(values) {
+        for (&i, value) in order.iter().zip(values) {
+            let pattern = &self.parameters[i].0;
             let ty = pattern.substitute(&types)?;
             if ty != value.ty
                 && !value

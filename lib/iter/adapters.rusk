@@ -45,7 +45,9 @@ fn __iter_next__<I, F, T>(ref it: Filtered<I, F, T>) -> T {
 fn enumerate<S, I, T>(source: S, start: Int) -> Enumerated<I, T> {
     return Enumerated::<I, T> {source: __iter__(source), index: start, overflow: false, ready: false, finished: false};
 }
-fn enumerate<S, I, T>(source: S) -> Enumerated<I, T> { return enumerate::<S, I, T>(source, 0); }
+fn enumerate<S, I, T>(source: S, *, start: Int = 0) -> Enumerated<I, T> {
+    return enumerate::<S, I, T>(source, start);
+}
 fn __iter__<I, T>(it: Enumerated<I, T>) -> Enumerated<I, T> { return it; }
 fn __copy__<I, T>(it: Enumerated<I, T>) -> Enumerated<I, T> { return it; }
 fn __iter_has_next__<I, T>(ref it: Enumerated<I, T>) -> Bool {

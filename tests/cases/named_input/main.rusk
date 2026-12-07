@@ -1,0 +1,18 @@
+struct Packet { fields: (Int, Int, Int, Int, Int); }
+fn trace(value: Int) -> Int {
+    wt value;
+    return value;
+}
+fn __read__(count: Int, *, first: Int = trace(4), second: Int = trace(5), third: Int = trace(6)) -> Packet {
+    in value: Int;
+    return Packet { fields: (count, first, second, third, value) };
+}
+in packet(trace(1), third: trace(3), first: trace(2)): Packet;
+wt packet.fields;
+rd packet(trace(8), second: trace(7));
+wt packet.fields;
+
+in weighted(2, 1, weighted: true): Graph;
+wt weighted.neighbors(1);
+in directed(2, 1, directed: true, padding: 0): Graph;
+wt directed.neighbors(0), directed.neighbors(1).len();

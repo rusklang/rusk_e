@@ -27,30 +27,33 @@
       ]
     },
     "api-stdlib-65f043e3c64524cf": {
-      "status": "partial",
-      "note": "比較可能な配列の要素型で利用できる。既定値 true と型引数の明示に対応。旧版で名前付きの strict: false は第2位置引数の false で指定する。",
+      "status": "equivalent",
+      "note": "比較可能な要素の配列、明示型引数、strict の既定値 true と名前指定 false を照合。",
       "tests": [
         "tests/cases/longest_increasing_subsequence/main.rusk",
         "verification/library_checker/longest_increasing_subsequence.test.rusk",
-        "tests/cases/standard_functions/main.rusk"
+        "tests/cases/standard_functions/main.rusk",
+        "tests/cases/named_standard_arguments/main.rusk"
       ]
     },
     "api-stdlib-8e89230511950304": {
-      "status": "partial",
-      "note": "比較可能な配列の要素型で利用できる。既定値 true と型引数の明示に対応。旧版で名前付きの strict: false は第2位置引数の false で指定する。",
+      "status": "equivalent",
+      "note": "比較可能な要素の配列、明示型引数、strict の既定値 true と名前指定 false を照合。",
       "tests": [
         "tests/cases/longest_increasing_subsequence/main.rusk",
         "verification/library_checker/longest_increasing_subsequence.test.rusk",
-        "tests/cases/standard_functions/main.rusk"
+        "tests/cases/standard_functions/main.rusk",
+        "tests/cases/named_standard_arguments/main.rusk"
       ]
     },
     "api-stdlib-d2a11cb68bd03c97": {
-      "status": "partial",
-      "note": "比較可能な配列の要素型で利用できる。既定値 true と型引数の明示に対応。旧版で名前付きの strict: false は第2位置引数の false で指定する。",
+      "status": "equivalent",
+      "note": "比較可能な要素の配列、明示型引数、strict の既定値 true と名前指定 false を照合。",
       "tests": [
         "tests/cases/longest_increasing_subsequence/main.rusk",
         "verification/library_checker/longest_increasing_subsequence.test.rusk",
-        "tests/cases/standard_functions/main.rusk"
+        "tests/cases/standard_functions/main.rusk",
+        "tests/cases/named_standard_arguments/main.rusk"
       ]
     },
     "api-stdlib-71cf3669a78d3e45": {
@@ -1720,10 +1723,11 @@
     },
     "api-stdlib-4ca725a810764a18": {
       "status": "partial",
-      "note": "位置引数で頂点数・辺数・頂点番号の補正・重み・方向を指定できる。名前付き引数とエラーの報告位置に差がある。",
+      "note": "位置引数・名前付き引数で頂点番号の補正、重み、方向を選べる。異常入力の詳細はエラーケースで照合する。",
       "tests": [
         "tests/cases/graph_input/main.rusk",
-        "tests/cases/graph_input_errors/main.rusk"
+        "tests/cases/graph_input_errors/main.rusk",
+        "tests/cases/named_input/main.rusk"
       ]
     },
     "api-stdlib-4fa940392c6284d2": {
@@ -1757,10 +1761,11 @@
     },
     "api-stdlib-788ab805fe0b4dce": {
       "status": "partial",
-      "note": "位置引数で頂点数・辺数・頂点番号の補正・重み・方向を指定できる。名前付き引数とエラーの報告位置に差がある。",
+      "note": "位置引数・名前付き引数で頂点番号の補正、重み、方向を選べる。異常入力の詳細はエラーケースで照合する。",
       "tests": [
         "tests/cases/graph_input/main.rusk",
-        "tests/cases/graph_input_errors/main.rusk"
+        "tests/cases/graph_input_errors/main.rusk",
+        "tests/cases/named_input/main.rusk"
       ]
     },
     "api-stdlib-8270924033e75315": {
@@ -1787,10 +1792,11 @@
     },
     "api-stdlib-abeb7593a9e17f51": {
       "status": "partial",
-      "note": "位置引数で頂点数・辺数・頂点番号の補正・重み・方向を指定できる。名前付き引数とエラーの報告位置に差がある。",
+      "note": "位置引数・名前付き引数で頂点番号の補正、重み、方向を選べる。異常入力の詳細はエラーケースで照合する。",
       "tests": [
         "tests/cases/graph_input/main.rusk",
-        "tests/cases/graph_input_errors/main.rusk"
+        "tests/cases/graph_input_errors/main.rusk",
+        "tests/cases/named_input/main.rusk"
       ]
     },
     "api-stdlib-b00fa79ca90987db": {
@@ -1831,10 +1837,11 @@
     },
     "api-stdlib-d325c8a2817d5023": {
       "status": "partial",
-      "note": "位置引数で頂点数・辺数・頂点番号の補正・重み・方向を指定できる。名前付き引数とエラーの報告位置に差がある。",
+      "note": "位置引数・名前付き引数で頂点番号の補正、重み、方向を選べる。異常入力の詳細はエラーケースで照合する。",
       "tests": [
         "tests/cases/graph_input/main.rusk",
-        "tests/cases/graph_input_errors/main.rusk"
+        "tests/cases/graph_input_errors/main.rusk",
+        "tests/cases/named_input/main.rusk"
       ]
     },
     "api-stdlib-d86bf68b6c14eff0": {
@@ -1951,7 +1958,7 @@
     },
     "api-stdlib-a96514b7de737d3d": {
       "status": "partial",
-      "note": "n−1 本だけ読み、重みと番号補正に対応。名前付きの省略指定は位置引数に移す。",
+      "note": "n−1 本を読み、重み・頂点番号の補正を名前指定できる。",
       "tests": [
         "tests/cases/tree_input/main.rusk",
         "tests/cases/tree_errors/main.rusk"
@@ -4614,10 +4621,11 @@
     },
     "api-stdlib-8751d624962de444": {
       "status": "migration",
-      "note": "倍増表、重み付き距離、祖先と直径の復元を移植。既定の重み付きに対応し、辺数で測る場合は第2位置引数に false を指定する。",
+      "note": "倍増表、重み付き距離、祖先と直径の復元を移植。既定の重み付きに対応し、辺数で測る場合はweighted: false または第2位置引数に false を指定する。",
       "tests": [
         "tests/cases/tree_queries/main.rusk",
-        "verification/aoj/3372.test.rusk"
+        "verification/aoj/3372.test.rusk",
+        "tests/cases/named_standard_arguments/main.rusk"
       ]
     },
     "api-stdlib-902efd2376588fd1": {
@@ -4656,10 +4664,11 @@
     },
     "api-stdlib-bae1cb63ee12e301": {
       "status": "migration",
-      "note": "倍増表、重み付き距離、祖先と直径の復元を移植。既定の重み付きに対応し、辺数で測る場合は第2位置引数に false を指定する。",
+      "note": "倍増表、重み付き距離、祖先と直径の復元を移植。既定の重み付きに対応し、辺数で測る場合はweighted: false または第2位置引数に false を指定する。",
       "tests": [
         "tests/cases/tree_queries/main.rusk",
-        "verification/aoj/3372.test.rusk"
+        "verification/aoj/3372.test.rusk",
+        "tests/cases/named_standard_arguments/main.rusk"
       ]
     },
     "api-stdlib-be95c985ed35bf51": {
@@ -8093,7 +8102,7 @@
     },
     "api-stdlib-0449480c13860c1d": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8122,7 +8131,7 @@
     },
     "api-stdlib-2098b1fe3db1b543": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8133,7 +8142,7 @@
     },
     "api-stdlib-223c9c907a60c0d4": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8162,7 +8171,7 @@
     },
     "api-stdlib-284fedb0d08a47f5": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8173,7 +8182,7 @@
     },
     "api-stdlib-2c43896a3c5b2ecb": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8184,7 +8193,7 @@
     },
     "api-stdlib-2d385f198d7437c4": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8195,7 +8204,7 @@
     },
     "api-stdlib-37dff3050e04ab95": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8206,7 +8215,7 @@
     },
     "api-stdlib-380302a4da4dba8e": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8226,7 +8235,7 @@
     },
     "api-stdlib-3a5b6e2d3dd56e89": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8255,7 +8264,7 @@
     },
     "api-stdlib-3db9d81e252c4efa": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8284,7 +8293,7 @@
     },
     "api-stdlib-434dff306b1d0eeb": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8295,7 +8304,7 @@
     },
     "api-stdlib-4797688faa18c5fd": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8315,7 +8324,7 @@
     },
     "api-stdlib-4ad26a7e5412b114": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8326,7 +8335,7 @@
     },
     "api-stdlib-502b8e6cd72004a2": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8337,7 +8346,7 @@
     },
     "api-stdlib-57bbb5ff915adef6": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8357,7 +8366,7 @@
     },
     "api-stdlib-5e3bf9fa40fb05f1": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8368,7 +8377,7 @@
     },
     "api-stdlib-62a2e10a0e5da493": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8379,7 +8388,7 @@
     },
     "api-stdlib-642ea46f0e046764": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8390,7 +8399,7 @@
     },
     "api-stdlib-67a8a40bba458d9d": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8401,7 +8410,7 @@
     },
     "api-stdlib-69adba0542b473c0": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8430,7 +8439,7 @@
     },
     "api-stdlib-7a7276bf0b3a7f94": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8441,7 +8450,7 @@
     },
     "api-stdlib-7c46a0c399b4a78c": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8461,7 +8470,7 @@
     },
     "api-stdlib-860fe7acd91a9a84": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8490,7 +8499,7 @@
     },
     "api-stdlib-96429a12a093aa8f": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8501,7 +8510,7 @@
     },
     "api-stdlib-9b91cd13fcfc789c": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8512,7 +8521,7 @@
     },
     "api-stdlib-a82d077a99e82858": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8523,7 +8532,7 @@
     },
     "api-stdlib-a88813a608408291": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8534,7 +8543,7 @@
     },
     "api-stdlib-abb51914cef41d7c": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8545,7 +8554,7 @@
     },
     "api-stdlib-adeb71aeb8557126": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8556,7 +8565,7 @@
     },
     "api-stdlib-b76f4a47b7f94799": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8567,7 +8576,7 @@
     },
     "api-stdlib-bde0e07a9df24fba": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8587,7 +8596,7 @@
     },
     "api-stdlib-c6e52f11e0ce43c3": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8598,7 +8607,7 @@
     },
     "api-stdlib-c82d061a224417bd": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8609,18 +8618,19 @@
     },
     "api-stdlib-c8a059c3f3f80951": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
         "tests/cases/iterator_errors/main.rusk",
         "tests/cases/iterator_states/main.rusk",
-        "tests/cases/stepped_adapters/main.rusk"
+        "tests/cases/stepped_adapters/main.rusk",
+        "tests/cases/named_enumerate/main.rusk"
       ]
     },
     "api-stdlib-c93929504792f27a": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8631,7 +8641,7 @@
     },
     "api-stdlib-cd4c02c3861c97ce": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8642,7 +8652,7 @@
     },
     "api-stdlib-d67d407c62719cd6": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8653,7 +8663,7 @@
     },
     "api-stdlib-dc2b21739e24d49c": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8664,7 +8674,7 @@
     },
     "api-stdlib-dfddc707177d116c": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8684,7 +8694,7 @@
     },
     "api-stdlib-f8f24c2d97140397": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8704,7 +8714,7 @@
     },
     "api-stdlib-fb7b9345ce2e34fe": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -8715,7 +8725,7 @@
     },
     "api-stdlib-fe48586eabbc9157": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -11491,7 +11501,7 @@
     },
     "f(...)": {
       "status": "partial",
-      "note": "通常呼び出しとメソッド形式を検証。0.2 では値渡しが既定で、参照渡しは仮引数に ref を指定する。 引数型・個数から同名の具体関数を選び、曖昧な呼び出しを診断する。 名前付き関数のオーバーロードと型引数を呼び出し時に解決する。構造体の関数フィールドも呼び出せる。",
+      "note": "通常呼び出しとメソッド形式を検証。0.2 では値渡しが既定で、参照渡しは仮引数に ref を指定する。 引数型・個数から同名の具体関数を選び、曖昧な呼び出しを診断する。 名前付き関数のオーバーロードと型引数を呼び出し時に解決する。構造体の関数フィールドも呼び出せる。 名前付き引数・既定値の評価順と名前による候補選択を照合。",
       "tests": [
         "tests/cases/functions/main.rusk",
         "tests/cases/ref_arguments/main.rusk",
@@ -11499,7 +11509,8 @@
         "tests/cases/overload_ref/main.rusk",
         "tests/cases/function_families/main.rusk",
         "tests/cases/callback_result/main.rusk",
-        "tests/cases/callback_capture/main.rusk"
+        "tests/cases/callback_capture/main.rusk",
+        "tests/cases/named_arguments/main.rusk"
       ]
     },
     "??": {
@@ -11974,9 +11985,10 @@
     },
     "docs/library/algorithms.md:231": {
       "status": "partial",
-      "note": "グラフの構築、追加、列挙を移植した。名前付き引数には未対応。",
+      "note": "グラフの構築、追加、列挙と名前付き入力を照合。",
       "tests": [
-        "tests/cases/graph_api/main.rusk"
+        "tests/cases/graph_api/main.rusk",
+        "tests/cases/graph_input_rebinding/main.rusk"
       ]
     },
     "docs/library/algorithms.md:275": {
@@ -11989,10 +12001,11 @@
     },
     "docs/library/input-output.md:54": {
       "status": "partial",
-      "note": "位置引数の in と rd に対応。名前付き引数と入力エラーの報告位置に差がある。",
+      "note": "名前付き・位置引数による in と rd、独自 reader の明示引数と既定値の評価順を照合。",
       "tests": [
         "tests/cases/graph_input/main.rusk",
-        "tests/cases/graph_input_errors/main.rusk"
+        "tests/cases/graph_input_errors/main.rusk",
+        "tests/cases/named_input/main.rusk"
       ]
     },
     "docs/library/algorithms.md:375": {
@@ -12343,6 +12356,16 @@
         "tests/cases/truth_operators/main.rusk",
         "tests/cases/truth_input/main.rusk",
         "tests/cases/operator_examples/main.rusk"
+      ]
+    },
+    "docs/reference/functions.md:24": {
+      "status": "partial",
+      "note": "トップレベルの通常・汎用関数、関数値、メソッド、入力で名前と既定値を照合。ローカル関数の捕捉と C++ extern の既定値は旧版互換経路。",
+      "tests": [
+        "tests/cases/named_arguments/main.rusk",
+        "tests/cases/named_overloads/main.rusk",
+        "tests/cases/named_input/main.rusk",
+        "tests/verify.py"
       ]
     }
   },
@@ -12780,10 +12803,10 @@
       ]
     },
     "tests/buffered_io.rs::graph_input_supports_edge_formats_and_rebinding": {
-      "status": "partial",
-      "note": "重み、方向、頂点番号の補正、既存変数への再入力を照合する。旧版の名前付き引数と最短路問い合わせは未対応。",
+      "status": "migration",
+      "note": "旧テストの全入出力、名前付きの再入力、最短路、元のグラフの保持を照合。0.2 はコピーを使う。",
       "tests": [
-        "tests/cases/graph_input/main.rusk"
+        "tests/cases/graph_input_rebinding/main.rusk"
       ]
     },
     "tests/standard_expansion.rs::graph_algorithms_cover_disconnected_vertices_cycles_and_wide_weights": {
@@ -12802,7 +12825,7 @@
     },
     "tests/buffered_io.rs::tree_input_reads_exactly_one_less_edge_than_vertices": {
       "status": "migration",
-      "note": "固定版の入力と出力で、単一頂点がトークンを消費しないこと、重み、後続の整数、再入力前のコピーを照合。名前付き設定を位置引数に移した。",
+      "note": "旧テストの全入出力で、単一頂点、重み、後続の整数、再入力前のコピーを照合。",
       "tests": [
         "tests/cases/tree_input/main.rusk"
       ]
@@ -13303,7 +13326,7 @@
     },
     "tests/iteration_adapters.rs::adapters_share_values_and_copy_positions": {
       "status": "migration",
-      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は start: または第2位置引数で指定。",
       "tests": [
         "tests/cases/iterator_adapters/main.rusk",
         "tests/cases/iterator_callbacks/main.rusk",
@@ -13423,6 +13446,48 @@
       "note": "整数列と Bool の型付き入力、代入式を含む &&・||、整数と文字列の否定を元の入出力で照合。",
       "tests": [
         "tests/cases/truth_input/main.rusk"
+      ]
+    },
+    "tests/callables.rs::named_arguments_evaluate_explicit_values_before_defaults": {
+      "status": "migration",
+      "note": "実引数を記述順、既定値を宣言順に1度ずつ評価する。呼び出し元の履歴配列更新を ref で明示する。",
+      "tests": [
+        "tests/cases/named_arguments/main.rusk"
+      ]
+    },
+    "tests/callables.rs::named_call_diagnostics_report_argument_shape_and_ambiguity": {
+      "status": "equivalent",
+      "note": "必須名、未知名、重複、位置引数順序、個数、候補の曖昧さを両処理系で照合。",
+      "tests": [
+        "tests/verify.py"
+      ]
+    },
+    "tests/callables.rs::named_defaults_use_definition_captures_and_callback_types": {
+      "status": "partial",
+      "note": "関数値、名前で分かれる候補、汎用コールバックと以前の引数を参照する既定値に対応。ローカル関数の捕捉と旧版の extern は互換経路。",
+      "tests": [
+        "tests/cases/named_overloads/main.rusk"
+      ]
+    },
+    "tests/buffered_io.rs::input_names_can_select_defaults_in_any_order": {
+      "status": "equivalent",
+      "note": "独自 reader と Graph の名前指定を元テストのソース・入力・出力で照合。",
+      "tests": [
+        "tests/cases/named_input/main.rusk"
+      ]
+    },
+    "tests/buffered_io.rs::input_names_use_normal_argument_diagnostics": {
+      "status": "migration",
+      "note": "未知名、重複、位置引数順序の全3件を両処理系で診断。0.2 の再入力先は初期化して宣言。",
+      "tests": [
+        "tests/verify.py"
+      ]
+    },
+    "tests/iteration_adapters.rs::enumerate_accepts_default_named_and_legacy_starts": {
+      "status": "migration",
+      "note": "関数値とメソッドの開始位置、既定値と位置指定を照合。旧版の C++ テンプレートを同じ型の Rusk 関数に移植。",
+      "tests": [
+        "tests/cases/named_enumerate/main.rusk"
       ]
     }
   }

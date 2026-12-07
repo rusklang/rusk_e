@@ -1,0 +1,12 @@
+readonly let values := [3, 4];
+wt enumerate(values).to_vec();
+wt enumerate(values, start: 1).to_vec();
+wt values.enumerate(start: 1).to_vec();
+wt values.enumerate(1).to_vec();
+let iter := enumerate;
+wt iter(values).to_vec();
+wt iter(values, start: 2).to_vec();
+extern fn native_index<T>(source: Vec<T>) -> Enumerated<Iter<Vec<T>>, T> {
+    code: "Obj<@{Enumerated<Iter<Vec<T>>,T>}> @{fn}(Obj<@{Vec<T>}> source, Loc loc) { return @{call enumerate(Vec<T>)->Enumerated<Iter<Vec<T>>,T>}(source, loc); }",
+}
+wt native_index([4, 5]).to_vec();
