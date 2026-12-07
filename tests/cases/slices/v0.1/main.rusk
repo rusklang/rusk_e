@@ -1,0 +1,13 @@
+let source:=[1,2,3,4];let view:=slice(source,1,3);let readonly_view:=readonly_slice(view);
+source[1]=8;wt view.to_vec(),readonly_view.copy_to_vec();view[1]:=9;wt source;
+let detached=view;source[1]=7;wt detached.to_vec(),view.to_vec();
+let it:=__iter__(view);__iter_next__(it);let independent=it;wt __iter_next__(it),__iter_next__(independent);
+let packed:=IntArray([3,4,5]);let part:=slice(packed,1,3);part[0]:=6;wt packed,part.to_vec();
+let q:=Deque([1,2,3]);let qview:=slice(q,1,3);qview[0]=7;wt q.to_vec();
+let a:=Array::<Int,2>([1,2]);wt slice(a).to_vec();
+let nested = slice(view, 1, 2); wt nested.start, nested.length, nested.get(-1);
+let empty = slice(view, 2, 2); wt empty.is_empty(), readonly_slice(empty).len();
+let read = readonly_slice([5, 6, 7]); wt read[-1];
+let as_read = readonly_slice(IntArray([4])); wt as_read.get(0);
+let deque_read = readonly_slice(Deque([3])); wt deque_read.to_vec();
+let arr_read = readonly_slice(Array::<Int, 2>([8, 1])); wt arr_read.copy_to_vec();

@@ -1,0 +1,8 @@
+in op: Int;
+let source = [1, 2];
+let view = slice(source, 0, 1);
+if op == 0 { wt view.get(-2); }
+if op == 1 { wt slice(view, 0, 2).len(); }
+if op == 2 { view[1] = 4; }
+if op == 3 { wt slice(source, 2, 1).len(); }
+if op == 4 { source.push_back(3); wt view.len(), source; }

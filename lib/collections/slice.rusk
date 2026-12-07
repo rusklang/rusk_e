@@ -1,0 +1,96 @@
+//! 所有元の値をコピーして半開区間を保持します。
+struct Slice<S, T> { owner: S; start: Int; length: Int; }
+struct ReadonlySlice<S, T> { view: Slice<S, T>; }
+struct SliceIter<S, T> { view: Slice<S, T>; index: Int; }
+
+fn make_slice<S, T>(owner: S, left: Int, right: Int) -> Slice<S, T> {
+    assert(0 <= left && left <= right && right <= owner.len());
+    return Slice::<S, T> {owner: owner, start: left, length: right - left};
+}
+fn len<S, T>(view: Slice<S, T>) -> Int {
+    assert(0 <= view.start && view.start <= view.owner.len());
+    assert(0 <= view.length && view.length <= view.owner.len() - view.start);
+    return view.length;
+}
+fn is_empty<S, T>(view: Slice<S, T>) -> Bool { return view.len() == 0; }
+fn slice_index<S, T>(view: Slice<S, T>, index: Int) -> Int {
+    let length = view.len();
+    let i = if index < 0 { index + length } else { index };
+    assert(0 <= i && i < length);
+    return view.start + i;
+}
+fn get<S, T>(view: Slice<S, T>, index: Int) -> T {
+    return view.owner[slice_index(view, index)];
+}
+fn __getitem__<S, T>(view: Slice<S, T>, index: Int) -> T { return view.get(index); }
+fn slice_store<T>(ref owner: Vec<T>, i: Int, value: T) { owner[i] = value; }
+fn slice_store<T>(ref owner: Deque<T>, i: Int, value: T) { owner.set(i, value); }
+fn slice_store<T, N: Int>(ref owner: Array<T, N>, i: Int, value: T) { owner.set(i, value); }
+fn slice_store<T>(ref owner: ValueArray<T>, i: Int, value: T) { owner.set(i, value); }
+fn __setitem__<S, T>(ref view: Slice<S, T>, index: Int, value: T) -> T {
+    let i = slice_index(view, index);
+    slice_store(view.owner, i, value);
+    return value;
+}
+fn slice<S, T>(view: Slice<S, T>, left: Int, right: Int) -> Slice<S, T> {
+    assert(0 <= left && left <= right && right <= view.len());
+    return make_slice::<S, T>(view.owner, view.start + left, view.start + right);
+}
+fn readonly_slice<S, T>(view: Slice<S, T>) -> ReadonlySlice<S, T> {
+    return ReadonlySlice::<S, T> {view: view};
+}
+fn len<S, T>(view: ReadonlySlice<S, T>) -> Int { return view.view.len(); }
+fn is_empty<S, T>(view: ReadonlySlice<S, T>) -> Bool { return view.view.is_empty(); }
+fn get<S, T>(view: ReadonlySlice<S, T>, index: Int) -> T { return view.view.get(index); }
+fn __getitem__<S, T>(view: ReadonlySlice<S, T>, index: Int) -> T { return view.get(index); }
+fn slice<S, T>(view: ReadonlySlice<S, T>, left: Int, right: Int) -> ReadonlySlice<S, T> {
+    return readonly_slice(slice(view.view, left, right));
+}
+fn readonly_slice<S, T>(view: ReadonlySlice<S, T>) -> ReadonlySlice<S, T> { return view; }
+
+fn copy_to_vec<S, T>(view: Slice<S, T>) -> Vec<T> {
+    let result: Vec<T> = [];
+    let size = view.len();
+    for i in 0 .. size { result.push_back(view.owner[view.start + i]); }
+    return result;
+}
+fn copy_to_vec<S, T>(view: ReadonlySlice<S, T>) -> Vec<T> { return view.view.copy_to_vec(); }
+fn to_vec<S, T>(view: Slice<S, T>) -> Vec<T> { return view.copy_to_vec(); }
+fn to_vec<S, T>(view: ReadonlySlice<S, T>) -> Vec<T> { return view.copy_to_vec(); }
+
+fn __iter__<S, T>(view: Slice<S, T>) -> SliceIter<S, T> {
+    return SliceIter::<S, T> {view: view, index: 0};
+}
+fn __iter__<S, T>(view: ReadonlySlice<S, T>) -> SliceIter<S, T> { return __iter__(view.view); }
+fn __iter__<S, T>(it: SliceIter<S, T>) -> SliceIter<S, T> { return it; }
+fn __iter_has_next__<S, T>(it: SliceIter<S, T>) -> Bool { return it.index < it.view.len(); }
+fn __iter_next__<S, T>(ref it: SliceIter<S, T>) -> T {
+    __require__(it.index < it.view.len(), "iterator exhausted");
+    let i = it.index;
+    it.index += 1;
+    return it.view[i];
+}
+
+fn slice<T>(owner: Vec<T>, left: Int, right: Int) -> Slice<Vec<T>, T> {
+    return make_slice::<Vec<T>, T>(owner, left, right);
+}
+fn slice<T>(owner: Vec<T>) -> Slice<Vec<T>, T> { return slice(owner, 0, owner.len()); }
+fn readonly_slice<T>(owner: Vec<T>) -> ReadonlySlice<Vec<T>, T> { return readonly_slice(slice(owner)); }
+
+fn slice(owner: IntArray, left: Int, right: Int) -> Slice<IntArray, Int> {
+    return make_slice::<IntArray, Int>(owner, left, right);
+}
+fn slice(owner: IntArray) -> Slice<IntArray, Int> { return slice(owner, 0, owner.len()); }
+fn readonly_slice(owner: IntArray) -> ReadonlySlice<IntArray, Int> { return readonly_slice(slice(owner)); }
+
+fn slice<T>(owner: Deque<T>, left: Int, right: Int) -> Slice<Deque<T>, T> {
+    return make_slice::<Deque<T>, T>(owner, left, right);
+}
+fn slice<T>(owner: Deque<T>) -> Slice<Deque<T>, T> { return slice(owner, 0, owner.len()); }
+fn readonly_slice<T>(owner: Deque<T>) -> ReadonlySlice<Deque<T>, T> { return readonly_slice(slice(owner)); }
+
+fn slice<T, N: Int>(owner: Array<T, N>, left: Int, right: Int) -> Slice<Array<T, N>, T> {
+    return make_slice::<Array<T, N>, T>(owner, left, right);
+}
+fn slice<T, N: Int>(owner: Array<T, N>) -> Slice<Array<T, N>, T> { return slice(owner, 0, owner.len()); }
+fn readonly_slice<T, N: Int>(owner: Array<T, N>) -> ReadonlySlice<Array<T, N>, T> { return readonly_slice(slice(owner)); }

@@ -82,6 +82,15 @@ const MODULES: &[Module] = &[
     module!("core/ordering.rusk", "ordering_rank", "compare_values"),
     module!("collections/value-array.rusk"),
     Module {
+        opaque: &["ReadonlySlice"],
+        ..module!(
+            "collections/slice.rusk",
+            "make_slice",
+            "slice_index",
+            "slice_store"
+        )
+    },
+    Module {
         opaque: &["BitVec", "Bits", "BitVecIter", "BitsIter"],
         ..module!(
             "data_structures/bit-vector.rusk",

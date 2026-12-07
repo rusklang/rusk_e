@@ -1457,6 +1457,19 @@ mod tests {
             ),
             ("wt IntArray([1]).get(false);", "expected Int index"),
             ("in a(2): ValueArray<Str>;", "no input reader"),
+            ("let s = readonly_slice([1]); s[0] = 5;", "__setitem__"),
+            (
+                "let s = readonly_slice([[1]]); s[0][0] = 5;",
+                "indexed assignment requires",
+            ),
+            (
+                "let s = readonly_slice([1]); s.view.owner[0] = 5;",
+                "fields of 'ReadonlySlice' are private",
+            ),
+            (
+                "let s = slice(readonly_slice([1]), 0, 1); s[0] = 5;",
+                "__setitem__",
+            ),
             ("wt ValueArray([false]);", "no output writer"),
         ] {
             let error = transpile(source, Path::new("example.rusk")).unwrap_err();

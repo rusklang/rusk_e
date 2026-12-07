@@ -2761,10 +2761,11 @@
     },
     "api-stdlib-f3bfa8dad306f9af": {
       "status": "migration",
-      "note": "要素の更新と両端での構造変更を区別し、clear・__assign__ は版を一つ進める。走査は 0.2 のコピー規則に従う。",
+      "note": "0.2 は所有元をコピーするため、元コレクションの構造変更による無効化と Slice.version を廃止。0.1 の共有ビューと世代検査は互換モードで使用できる。",
       "tests": [
-        "lib/data_structures/deque.rusk",
-        "tests/cases/deque_versions/main.rusk"
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
       ]
     },
     "api-stdlib-00f5658424c17771": {
@@ -7354,6 +7355,384 @@
         "tests/cases/multiset/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "api-stdlib-02f2636f3b13cfea": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-12779d9467cc13f1": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-1aca53d2f641f98a": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-21ae8d616a44d986": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-31ee341c746bbf48": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-34f42f83f9491936": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-3d23bf57a723a73c": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-3df3a60611dc71fb": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-4373dd73156d3d53": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-4a8d5abf8a545fe4": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-4ef6475bb604523c": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-56e7e8d3d459fb9d": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-608b0015f0bfd39a": {
+      "status": "equivalent",
+      "note": "同じ基本型名を使い、整数・ASCII文字・ASCII文字列・真偽値の構築と入出力を旧版と照合。",
+      "tests": [
+        "tests/cases/scalar_constructors/main.rusk",
+        "tests/cases/scalar_vectors/main.rusk",
+        "tests/cases/mixed_input/main.rusk"
+      ]
+    },
+    "api-stdlib-69d4fd455ea08f7c": {
+      "status": "migration",
+      "note": "0.2 は所有元をコピーするため、元コレクションの構造変更による無効化と Slice.version を廃止。0.1 の共有ビューと世代検査は互換モードで使用できる。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-6f032a77c172df9d": {
+      "status": "migration",
+      "note": "0.2 は所有元をコピーするため、元コレクションの構造変更による無効化と Slice.version を廃止。0.1 の共有ビューと世代検査は互換モードで使用できる。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-7549e3de6a6f8bcc": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-784e8a0d9a5e430b": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-7a5bad7fe38c5de1": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-7f2da32c737b9950": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-85687bcc40004fdf": {
+      "status": "migration",
+      "note": "0.2 は所有元をコピーするため、元コレクションの構造変更による無効化と Slice.version を廃止。0.1 の共有ビューと世代検査は互換モードで使用できる。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-8c4b8255299db2f1": {
+      "status": "equivalent",
+      "note": "同じ基本型名を使い、整数・ASCII文字・ASCII文字列・真偽値の構築と入出力を旧版と照合。",
+      "tests": [
+        "tests/cases/scalar_constructors/main.rusk",
+        "tests/cases/scalar_vectors/main.rusk",
+        "tests/cases/mixed_input/main.rusk"
+      ]
+    },
+    "api-stdlib-9673b21bebd1d796": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-9b3dd1c5dbb34681": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-a2f5eeafa6657ce0": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-a3933fdc50db7daa": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-ac420ac9489e7d13": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-ae248651484c2664": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-ae9873928b9086ea": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-aeef2f6faab0bae4": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-b4b8577e797aa168": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-b5d0ca114e369d04": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-bb284cdd9c941cd2": {
+      "status": "equivalent",
+      "note": "同じ基本型名を使い、整数・ASCII文字・ASCII文字列・真偽値の構築と入出力を旧版と照合。",
+      "tests": [
+        "tests/cases/scalar_constructors/main.rusk",
+        "tests/cases/scalar_vectors/main.rusk",
+        "tests/cases/mixed_input/main.rusk"
+      ]
+    },
+    "api-stdlib-c0faa3a40a7eb556": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-c2912f7e5e7750ef": {
+      "status": "equivalent",
+      "note": "同じ基本型名を使い、整数・ASCII文字・ASCII文字列・真偽値の構築と入出力を旧版と照合。",
+      "tests": [
+        "tests/cases/scalar_constructors/main.rusk",
+        "tests/cases/scalar_vectors/main.rusk",
+        "tests/cases/mixed_input/main.rusk"
+      ]
+    },
+    "api-stdlib-c68df349f5b98eb7": {
+      "status": "migration",
+      "note": "0.2 は所有元をコピーするため、元コレクションの構造変更による無効化と Slice.version を廃止。0.1 の共有ビューと世代検査は互換モードで使用できる。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-ca394e501f4ca369": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-cfd68a7f30c14d34": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-d565a5eda87b0f21": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-dc6b79a7bb4ad74f": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-dd3bde2403100ed8": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-e5951080f660f83e": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
+    },
+    "api-stdlib-f56a9482a5068b25": {
+      "status": "migration",
+      "note": "スライスは所有元のコピーを保持し、元の配列・部分スライス・イテレータを独立に更新できる。読み取り専用の戻り値は不透明な ReadonlySlice。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
+      ]
     }
   },
   "verification": {
@@ -9190,6 +9569,14 @@
       "tests": [
         "verification/aoj/alds1_11_c.test.rusk",
         "tests/judge_samples.py"
+      ]
+    },
+    "tests/fixtures/library/containers_and_sequences.rusk": {
+      "status": "migration",
+      "note": "固定版のコンテナ総合例を移植。固定長配列はスライス作成時にコピーされる。標準出力の違いはこの一行のみ。",
+      "tests": [
+        "tests/cases/container_sequences/main.rusk",
+        "tests/cases/container_sequences/v0.1/default.out"
       ]
     }
   },
@@ -11305,6 +11692,23 @@
       "note": "旧版と終了コード・エラー種別・それ以前の標準出力が一致。診断は旧版と同じ利用者のメソッド呼び出し位置を示す。",
       "tests": [
         "tests/cases/segment_tree_errors/main.rusk"
+      ]
+    },
+    "tests/standard_expansion.rs::standard_library_example": {
+      "status": "migration",
+      "note": "固定版のコンテナ総合例を移植。固定長配列はスライス作成時にコピーされる。標準出力の違いはこの一行のみ。",
+      "tests": [
+        "tests/cases/container_sequences/main.rusk",
+        "tests/cases/container_sequences/v0.1/default.out"
+      ]
+    },
+    "tests/standard_expansion.rs::slices_share_updates_copy_the_owner_and_keep_iterator_positions_independent": {
+      "status": "migration",
+      "note": "元テストの Vec・IntArray・Deque・Array と独立したカーソルを移植。0.1共有、0.2コピーの結果を別々に検証。",
+      "tests": [
+        "tests/cases/slices/main.rusk",
+        "tests/cases/slice_errors/main.rusk",
+        "src/compiler.rs"
       ]
     }
   }
