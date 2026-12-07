@@ -10990,6 +10990,219 @@
         "tests/cases/hash_collection_iterators/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "tests/fixtures/library/ordered_reentry.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "比較関数から順序付きコンテナに再入した場合の診断を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/library/hash_reentry.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "ハッシュ操作の再入、反復中の更新、キーの取り出し時の更新を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/fold_return_abi.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "fold の値返却とオブジェクト返却の Unit の解放順序を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/lazy_copy_lifetime.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "外部トークンを持つ遅延カーソルのコピーと解放回数を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/lazy_copy_sharing.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "独自 C++ カーソルのコピー後の共有位置を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/hash_copy_invalidation.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "C++ コピー中に元の辞書を更新した場合の失敗位置と出力を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/hash_assignment_lifetime.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "C++ のコピー処理による再入時の辞書の更新・寿命を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/hash_collection_copies.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "ハッシュコンテナの値コピー、キー所有権と Unit オブジェクトの寿命を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/dictionary_unit_values.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "辞書に保存した Unit と取得した Obj の同一性を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/tuple_comparison_lifetime.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "要素比較コールバックでのタプル所有者の更新と比較後の解放を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/tuple_output_lifetime.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "要素出力中に所有元を更新した場合の C++ トークンの寿命を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/dimensions_input.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "独自 reader が入力寸法を変更する場合の行スナップショットと解放回数を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/product_input.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "C++ のフィールド参照で組み立てる複合 reader と外部型の読取を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/rooted_copy_lifetime.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "コピー中の所有元を変更した場合のフィールドと解放時の観測値を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/aggregate_assignment.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "代入途中と Unit 解放時に C++ の監視関数が観測する値と順序を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/aggregate_fields.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "外部型のフィールド反復、型ごとのコピー、Unit の同一性を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/native_reference_cleanup.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "C++ の参照と Unit 返却方式ごとの引数・戻り値の解放順序を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/vector_native_copy.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "外部のコピー手続きと要素の C++ オブジェクトの寿命を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/structured_input_unit.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "Unit reader から返す C++ オブジェクトの複合値内での寿命を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/unit_return_abi.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "Unit の旧オブジェクト返却形式と C++ で保持する値の寿命を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/fixtures/runtime/extern_callback_lifetime.rusk": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "C++ 側に保持したコールバックと捕捉した文字の所有期間を旧版の原文で検査。",
+      "tests": [
+        "tests/legacy_sanitizers.py",
+        "compatibility/0.1.1/package-sanitizers.json"
+      ]
+    },
+    "tests/extern_generics.rs": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "固定版の全51件を配布済みファイルの互換 CLI で実行。",
+      "tests": [
+        "tests/legacy_package.py"
+      ]
+    },
+    "tests/extern_callbacks.rs": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "固定版の全7件を配布済みファイルの互換 CLI で実行。",
+      "tests": [
+        "tests/legacy_package.py"
+      ]
+    },
+    "tests/native_captures.rs": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "固定版の全9件を配布済みファイルの互換 CLI で実行。",
+      "tests": [
+        "tests/legacy_package.py"
+      ]
     }
   },
   "operators": {
@@ -13601,6 +13814,510 @@
       "note": "整数と真偽の値引数を区別し、転送・推論と実行結果を照合。列挙型 Flag は構造体と Option で移植。",
       "tests": [
         "tests/cases/boolean_type_arguments/main.rusk"
+      ]
+    },
+    "tests/extern_callbacks.rs::callback_signature_mismatches_and_invalid_markers_fail_before_output": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "C++ が呼ぶ関数値の変換、環境または診断を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_callbacks.rs::callbacks_can_infer_other_callback_types_without_marker_order_dependence": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "C++ が呼ぶ関数値の変換、環境または診断を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_callbacks.rs::callbacks_do_not_grant_native_effects_or_erase_capture_restrictions": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "C++ が呼ぶ関数値の変換、環境または診断を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_callbacks.rs::externally_held_callbacks_keep_captured_character_owners_alive": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "C++ が呼ぶ関数値の変換、環境または診断を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_callbacks.rs::failures_inside_callbacks_preserve_prior_output_and_source_locations": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "C++ が呼ぶ関数値の変換、環境または診断を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_callbacks.rs::native_callbacks_infer_signatures_and_preserve_capture_sharing_and_copying": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "C++ が呼ぶ関数値の変換、環境または診断を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::aggregate_unit_fields_keep_shared_aliases_and_detach_on_copy": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::distinct_logical_types_are_not_unified_by_native_representation": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::documented_extern_examples_run": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::externs_share_generic_resolution_and_leave_cpp_text_unchanged": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::generic_native_types_and_functions_preserve_abi_and_sharing": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::instantiated_callable_references_check_signatures_and_limit_expanding_recursion": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::invalid_and_expensive_native_type_patterns_fail_before_cpp_output": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::invalid_native_arguments_are_rejected_in_unused_declarations": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::invalid_native_fields_are_diagnosed_before_cpp_even_when_unused": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::invalid_native_generics_report_rusk_source_locations": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::invalid_native_return_abis_are_checked_before_use": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::invalid_native_type_conditions_are_checked_even_in_unused_branches": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::invalid_native_variants_and_payload_scopes_fail_before_cpp": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_arguments_keep_logical_types_original_indices_and_callback_inference": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_arguments_share_structural_depth_and_work_limits": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_callable_dependencies_support_forward_and_mutually_recursive_bodies": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_callable_references_do_not_grant_trusted_effects": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_callable_references_use_rusk_resolution_copy_and_explicit_arguments": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_field_expansions_have_depth_and_work_limits": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_field_scopes_nest_and_do_not_leak_between_expansions": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_fields_resolve_logical_operations_and_keep_stored_unit_objects": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_nonunit_references_check_logical_types_when_instantiated": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_reference_results_are_observed_after_argument_cleanup": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_tuple_field_expansion_is_a_structural_requirement": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_type_conditions_select_logical_patterns_and_keep_binders_lexical": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_type_families_reject_overrides_in_both_declaration_orders": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_type_function_reference_dependencies_are_bounded_and_located": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_type_function_references_reject_declaration_cycles_and_invalid_body_forms": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_type_function_references_use_logical_signatures_and_forward_declarations": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_type_patterns_bind_nested_arguments_and_preserve_disjoint_concrete_types": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_type_patterns_reject_finite_overlap_in_both_orders": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_type_references_expand_after_all_declarations_are_registered": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_value_references_preserve_calls_cleanup_and_scalar_identity": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_value_references_reject_aggregate_results": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_variant_scopes_support_nested_enums_and_constant_payload_indices": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_variants_copy_payloads_using_logical_operations_under_an_unrelated_name": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::native_variants_share_the_structural_expansion_work_limit": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::object_unit_calls_keep_the_returned_token_until_its_stored_owner_is_released": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::object_unit_returns_preserve_cleanup_and_opaque_holder_retention": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::owned_references_keep_aliases_fresh_copies_and_both_unit_abis": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::qualified_native_names_support_calls_value_references_and_unit_bridges": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::rooted_native_references_preserve_rusk_results_aliases_and_unit_abis": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::unit_references_support_normal_and_object_return_abis_and_recursive_definitions": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::unit_value_references_preserve_calls_cleanup_assignment_and_recursion": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/extern_generics.rs::unused_native_declarations_check_symbolic_types_and_reference_syntax": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "旧 C++ テンプレートの具体化・型検査・生成結果を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/native_captures.rs::native_capture_example_preserves_copies_and_character_owner_lifetimes": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "C++ 呼び出しに渡る捕捉環境の寿命、引数契約、スタック復元を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/native_captures.rs::native_environment_requirements_are_checked_at_the_source_call": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "C++ 呼び出しに渡る捕捉環境の寿命、引数契約、スタック復元を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/native_captures.rs::native_references_pass_capture_arguments_for_every_return_abi": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "C++ 呼び出しに渡る捕捉環境の寿命、引数契約、スタック復元を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/native_captures.rs::native_type_function_references_use_the_environment_of_each_operation": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "C++ 呼び出しに渡る捕捉環境の寿命、引数契約、スタック復元を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
+      ]
+    },
+    "tests/native_captures.rs::nested_native_calls_restore_the_callers_capture_environment": {
+      "status": "migration",
+      "route": "compat=0.1",
+      "note": "C++ 呼び出しに渡る捕捉環境の寿命、引数契約、スタック復元を固定版の同名テストで照合。",
+      "tests": [
+        "tests/legacy_package.py",
+        "compatibility/0.1.1/package-regressions.json"
       ]
     }
   }

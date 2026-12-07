@@ -1,0 +1,174 @@
+{
+  "candidate_sha256": "d91f5f486df275df6b82d0d76df93015c35998b496bd0600cd25735bacb33f9b",
+  "compilers": {
+    "rusk": {
+      "revision": "f6c9ff0ceeb9fba5cb522593f4e37f853610a2be",
+      "version": "rusk-epsilon 0.1.0",
+      "source_url": "https://github.com/rusklang/rusk_e",
+      "sha256": "e707fff7ae93cc827943a95a31184d87f3bbec1742da39224c46f0af92db8370"
+    },
+    "rusk-0.1": {
+      "revision": "053343c923d511be2cb94cc07d18a0c5c71cb151",
+      "version": "rusk 0.1.1",
+      "source_url": "https://github.com/rusklang/rusk",
+      "sha256": "4d9834924e4df63e6fd316e08ef59ae55f48701f98c9a0a323e7f5d2b5bca311"
+    }
+  },
+  "passed_cases": 104,
+  "fixtures": {
+    "tests/fixtures/functions/copied_recursion.rusk": [
+      14
+    ],
+    "tests/fixtures/functions/function_families.rusk": [
+      15
+    ],
+    "tests/fixtures/functions/local_generics.rusk": [
+      18
+    ],
+    "tests/fixtures/functions/local_types.rusk": [
+      17
+    ],
+    "tests/fixtures/functions/native_captures.rusk": [
+      16
+    ],
+    "tests/fixtures/language/control_flow.rusk": [
+      75
+    ],
+    "tests/fixtures/language/features.rusk": [
+      104
+    ],
+    "tests/fixtures/library/algorithms_and_structures.rusk": [
+      1
+    ],
+    "tests/fixtures/library/containers_and_sequences.rusk": [
+      3
+    ],
+    "tests/fixtures/library/graph_copy.rusk": [
+      12
+    ],
+    "tests/fixtures/library/hash_reentry.rusk": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "tests/fixtures/library/numeric_operators.rusk": [
+      23
+    ],
+    "tests/fixtures/library/ordered_reentry.rusk": [
+      2
+    ],
+    "tests/fixtures/library/shared_copy_assignment.rusk": [
+      11
+    ],
+    "tests/fixtures/runtime/aggregate_assignment.rusk": [
+      53
+    ],
+    "tests/fixtures/runtime/aggregate_fields.rusk": [
+      55
+    ],
+    "tests/fixtures/runtime/coalesce_protocols.rusk": [
+      30
+    ],
+    "tests/fixtures/runtime/dictionary_unit_values.rusk": [
+      46
+    ],
+    "tests/fixtures/runtime/dimensions_input.rusk": [
+      50
+    ],
+    "tests/fixtures/runtime/enum_copy_lifetime.rusk": [
+      57
+    ],
+    "tests/fixtures/runtime/enum_fields.rusk": [
+      54
+    ],
+    "tests/fixtures/runtime/extern_callback_lifetime.rusk": [
+      66
+    ],
+    "tests/fixtures/runtime/fold_return_abi.rusk": [
+      27
+    ],
+    "tests/fixtures/runtime/hash_assignment_lifetime.rusk": [
+      40,
+      41
+    ],
+    "tests/fixtures/runtime/hash_collection_copies.rusk": [
+      42
+    ],
+    "tests/fixtures/runtime/hash_collection_iterators.rusk": [
+      44
+    ],
+    "tests/fixtures/runtime/hash_collection_operations.rusk": [
+      45
+    ],
+    "tests/fixtures/runtime/hash_copy_invalidation.rusk": [
+      38,
+      39
+    ],
+    "tests/fixtures/runtime/hash_key_policies.rusk": [
+      36
+    ],
+    "tests/fixtures/runtime/iterator_shared_owners.rusk": [
+      34
+    ],
+    "tests/fixtures/runtime/iterator_state_copies.rusk": [
+      43
+    ],
+    "tests/fixtures/runtime/key_sort_lifetime.rusk": [
+      65
+    ],
+    "tests/fixtures/runtime/lazy_assignment_retention.rusk": [
+      28
+    ],
+    "tests/fixtures/runtime/lazy_copy_lifetime.rusk": [
+      32
+    ],
+    "tests/fixtures/runtime/lazy_copy_sharing.rusk": [
+      33
+    ],
+    "tests/fixtures/runtime/lazy_iterators.rusk": [
+      35
+    ],
+    "tests/fixtures/runtime/native_reference_cleanup.rusk": [
+      56
+    ],
+    "tests/fixtures/runtime/option_operations.rusk": [
+      58
+    ],
+    "tests/fixtures/runtime/product_input.rusk": [
+      51
+    ],
+    "tests/fixtures/runtime/rooted_copy_lifetime.rusk": [
+      52
+    ],
+    "tests/fixtures/runtime/structured_input_unit.rusk": [
+      61
+    ],
+    "tests/fixtures/runtime/tuple_comparison_lifetime.rusk": [
+      47
+    ],
+    "tests/fixtures/runtime/tuple_comparisons.rusk": [
+      48
+    ],
+    "tests/fixtures/runtime/tuple_output_lifetime.rusk": [
+      49
+    ],
+    "tests/fixtures/runtime/unit_return_abi.rusk": [
+      64
+    ],
+    "tests/fixtures/runtime/vector_comparison_lifetime.rusk": [
+      63
+    ],
+    "tests/fixtures/runtime/vector_native_copy.rusk": [
+      59
+    ],
+    "tests/fixtures/runtime/vector_ordering_lifetime.rusk": [
+      62
+    ],
+    "tests/fixtures/runtime/vector_output_lifetime.rusk": [
+      60
+    ]
+  }
+}

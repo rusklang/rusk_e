@@ -159,6 +159,19 @@ def print_counts(label, keys, evidence):
     print(f"{label}: {len(keys)} ({output})")
 
 
+def packaged_fixtures():
+    snapshot = json.loads((INVENTORY / "package-sanitizers.json").read_text())
+    if snapshot["compilers"]["rusk-0.1"]["revision"] != REVISION:
+        raise ValueError("sanitizer evidence uses a different reference compiler")
+    with (INVENTORY / "verification.tsv").open() as table:
+        fixtures = {row["source"] for row in csv.DictReader(table, delimiter="\t") if row["group"] == "fixture"}
+    covered = snapshot["fixtures"]
+    if set(covered) != fixtures or any(not ids or any(n < 1 or n > snapshot["passed_cases"] for n in ids)
+                                      for ids in covered.values()):
+        raise ValueError("packaged sanitizer evidence does not cover the pinned fixture inventory")
+    return covered
+
+
 def report():
     tables = {
         "stdlib": read_keys("stdlib.tsv", "id"),
@@ -168,6 +181,7 @@ def report():
         "regressions": read_keys("regression-cases.tsv", "case"),
     }
     evidence = json.loads(EVIDENCE.read_text())
+    fixtures = packaged_fixtures()
     for section, entries in evidence.items():
         if section not in tables:
             raise RuntimeError(f"unknown evidence section {section}")
@@ -176,6 +190,12 @@ def report():
                 raise RuntimeError(f"{section}/{key}: unknown inventory item")
             if record.get("status") not in STATUS or not record.get("note"):
                 raise RuntimeError(f"{section}/{key}: invalid status or missing note")
+            route = record.get("route")
+            if route is not None:
+                if route != "compat=0.1" or record["status"] != "migration":
+                    raise RuntimeError(f"{section}/{key}: invalid compatibility route")
+                if key.startswith("tests/fixtures/") and key not in fixtures:
+                    raise RuntimeError(f"missing packaged fixture evidence for {key}")
             paths = record.get("tests", [])
             if not paths or not all((ROOT / path).is_file() for path in paths):
                 raise RuntimeError(f"{section}/{key}: missing test evidence")
@@ -190,6 +210,9 @@ def report():
     for section, keys in tables.items():
         entries = evidence.get(section, {})
         print_counts(section, keys, entries)
+        routed = sum(record.get("route") == "compat=0.1" for record in entries.values())
+        if routed:
+            print(f"  {section}/explicit-compat=0.1: {routed} (included in migration)")
         if section == "stdlib":
             filename, key, group = "stdlib.tsv", "id", "visibility"
         elif section == "regressions":
