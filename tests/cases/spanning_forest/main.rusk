@@ -1,0 +1,15 @@
+let maximum = 9223372036854775807;
+let distance = dijkstra(5, [(0,1,maximum),(1,2,maximum),(0,3,10),(0,3,0),(3,3,0)], 0);
+wt distance[0].unwrap(), distance[1].unwrap(), distance[2].unwrap(), distance[3].unwrap(), distance[4].is_none();
+let order = topological_sort(5,[(0,2),(0,2),(1,2),(2,3)]).unwrap();
+wt order[0],order[1],order[2],order[3],order[4];
+wt topological_sort(1,[(0,0)]).is_none(),topological_sort(0,[]).unwrap().len();
+let scc = strongly_connected_components(5,[(0,1),(1,0),(1,2),(2,3),(3,2),(3,4)]);
+wt scc.len(),scc[0][0],scc[0][1],scc[1][0],scc[1][1],scc[2][0];
+wt strongly_connected_components(0,[]).len();
+let (weight, used) = minimum_spanning_forest(5,[(0,0,-9),(0,1,-2),(0,1,-2),(1,2,5),(0,2,7),(3,4,-1)]);
+wt weight,used[0],used[1],used[2];
+let (zero,nothing) = minimum_spanning_forest(0,[]);
+wt zero,nothing.len();
+let heavy = Graph(3, [(0,1,maximum),(1,2,maximum)]);
+wt minimum_spanning_forest(heavy);

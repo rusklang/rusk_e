@@ -153,7 +153,7 @@ const MODULES: &[Module] = &[
         "permutation_sift",
         "advance_permutation"
     ),
-    module!("math/number-theory.rusk"),
+    module!("math/number-theory.rusk", "__extended_gcd__"),
     module!("math/prime-sieve.rusk"),
     module!("dp/longest-increasing-subsequence.rusk", "lis_tails"),
     module!("string/z-algorithm.rusk"),

@@ -1,7 +1,7 @@
 // Merge adjacent sorted runs. Taking from the right counts one inversion
 // for each remaining value on the left only when it is strictly smaller.
-fn int_merge_sort<T>(ref values: Vec<T>, ref scratch: Vec<T>, lo: Int, hi: Int, count: Bool) -> Int {
-    if hi - lo < 2 { return 0; }
+fn int_merge_sort<T>(ref values: Vec<T>, ref scratch: Vec<T>, lo: Int, hi: Int, count: Bool) -> Int128 {
+    if hi - lo < 2 { return 0i128; }
     let mid = lo + (hi - lo) / 2;
     let inversions = int_merge_sort(values, scratch, lo, mid, count);
     inversions += int_merge_sort(values, scratch, mid, hi, count);
@@ -16,7 +16,7 @@ fn int_merge_sort<T>(ref values: Vec<T>, ref scratch: Vec<T>, lo: Int, hi: Int, 
         } else {
             scratch[index] = values[right];
             right += 1;
-            if count { inversions += mid - left; }
+            if count { inversions += Int128(mid - left); }
         }
     }
     for index in lo..hi { values[index] = scratch[index]; }
@@ -34,7 +34,7 @@ fn sorted<T>(values: Vec<T>) -> Vec<T> {
     return values;
 }
 
-fn inversion_number<T>(values: Vec<T>) -> Int {
+fn inversion_number<T>(values: Vec<T>) -> Int128 {
     let n = values.len();
     let scratch = values;
     return int_merge_sort(values, scratch, 0, n, true);

@@ -163,12 +163,11 @@
       ]
     },
     "api-stdlib-44f16d7c78a943d4": {
-      "status": "partial",
-      "note": "標準関数として inversion_number をスカラーまたは入れ子配列の要素型で利用できる。結果は Int。旧版は Int128。",
+      "status": "equivalent",
+      "note": "マージソートで転倒数を Int128 に累積し、入力を保持する。重複値と文字列でも固定版と一致。",
       "tests": [
-        "tests/cases/int_order/main.rusk",
         "tests/cases/generic_order/main.rusk",
-        "tests/cases/standard_functions/main.rusk"
+        "verification/aoj/alds1_5_d.test.rusk"
       ]
     },
     "api-stdlib-526d25ce509eaea6": {
@@ -4765,6 +4764,41 @@
         "tests/cases/int128_checked/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "api-stdlib-27436da57d0c5f8a": {
+      "status": "equivalent",
+      "note": "Int128 の中間演算で係数と合同式を計算。負数、空列、不整合、Int の最小値を固定版と照合。",
+      "tests": [
+        "tests/cases/congruences/main.rusk"
+      ]
+    },
+    "api-stdlib-ca20ec7ea75e1cce": {
+      "status": "equivalent",
+      "note": "Int128 の中間演算で係数と合同式を計算。負数、空列、不整合、Int の最小値を固定版と照合。",
+      "tests": [
+        "tests/cases/congruences/main.rusk"
+      ]
+    },
+    "api-stdlib-d2539cebb08e23c3": {
+      "status": "equivalent",
+      "note": "Int128 の中間演算で係数と合同式を計算。負数、空列、不整合、Int の最小値を固定版と照合。",
+      "tests": [
+        "tests/cases/congruences/main.rusk"
+      ]
+    },
+    "api-stdlib-ed7ac2713a24aa7d": {
+      "status": "equivalent",
+      "note": "Kruskal 法で重みと採用順の入力辺添字を返す。非連結、同重辺、自己ループ、64ビットを超える総和、Graph 引数を照合。",
+      "tests": [
+        "tests/cases/spanning_forest/main.rusk"
+      ]
+    },
+    "api-stdlib-f09f337599c13937": {
+      "status": "equivalent",
+      "note": "Kruskal 法で重みと採用順の入力辺添字を返す。非連結、同重辺、自己ループ、64ビットを超える総和、Graph 引数を照合。",
+      "tests": [
+        "tests/cases/spanning_forest/main.rusk"
+      ]
     }
   },
   "verification": {
@@ -8220,11 +8254,10 @@
       ]
     },
     "tests/standard_expansion.rs::graph_algorithms_cover_disconnected_vertices_cycles_and_wide_weights": {
-      "status": "partial",
-      "note": "独立頂点、多重辺、自己ループ、閉路と成分順に対応。Int128 を用いる重み付きアルゴリズムは未対応。",
+      "status": "equivalent",
+      "note": "元の回帰ソース全体を移植。固定版、LLVM -O0/-O2、C++20 で同じ期待出力を確認。",
       "tests": [
-        "tests/cases/graph_partitions/main.rusk",
-        "tests/cases/graph_api/main.rusk"
+        "tests/cases/spanning_forest/main.rusk"
       ]
     },
     "tests/standard_expansion.rs::graph_keeps_edge_directions_and_returns_independent_snapshots": {
@@ -8570,6 +8603,13 @@
         "tests/cases/int128/main.rusk",
         "tests/cases/int128_checked/main.rusk",
         "tests/verify.py"
+      ]
+    },
+    "tests/standard_expansion.rs::number_theory_combines_congruences_and_handles_int_boundaries": {
+      "status": "equivalent",
+      "note": "元の回帰ソース全体を移植。固定版、LLVM -O0/-O2、C++20 で同じ期待出力を確認。",
+      "tests": [
+        "tests/cases/congruences/main.rusk"
       ]
     }
   }

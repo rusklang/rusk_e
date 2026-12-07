@@ -1,0 +1,14 @@
+let smallest = -9223372036854775807 - 1;
+let (g,x,y) = extended_gcd(smallest, 0);
+wt g, Int128(smallest)*x, y;
+let (d,u,v) = extended_gcd(-15, 21);
+wt d, -15i128*u+21i128*v;
+let (zero,_,_) = extended_gcd(0,0);
+wt zero;
+let compatible = crt([(-2,6),(4,8),(0,1)]);
+let (r,m) = compatible.unwrap();
+wt r,m,crt([(3,4),(4,6)]).is_none();
+let empty: Vec<(Int,Int)> = [];
+let (r0,m0) = crt(empty).unwrap();
+wt r0,m0;
+wt isqrt(0),isqrt(1),isqrt(15),isqrt(16),isqrt(9223372036854775807);

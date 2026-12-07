@@ -151,3 +151,13 @@ fn topological_sort(ref graph: Graph) -> Option<Vec<Int>> {
 fn strongly_connected_components(ref graph: Graph) -> Vec<Vec<Int>> {
     return strongly_connected_components(graph.len(), graph_endpoints(graph));
 }
+
+fn minimum_spanning_forest(graph: Graph) -> (Int128, Vec<Int>) {
+    let weighted: Vec<(Int, Int, Int)> = [];
+    for i in 0 .. graph.edge_count() {
+        let (from, to, weight, directed) = graph_edge_at(graph, i);
+        assert(!directed);
+        weighted.push_back((from, to, weight));
+    }
+    return minimum_spanning_forest(graph.len(), weighted);
+}

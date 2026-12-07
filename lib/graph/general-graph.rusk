@@ -98,3 +98,27 @@ fn strongly_connected_components(n: Int, edges: Vec<(Int, Int)>) -> Vec<Vec<Int>
     }
     return components;
 }
+
+/// 無向グラフの最小全域森を作り、合計重みと採用した入力辺の添字を返します。
+fn minimum_spanning_forest(n: Int, edges: Vec<(Int, Int, Int)>) -> (Int128, Vec<Int>) {
+    assert(n >= 0);
+    let order: Vec<(Int, Int)> = [];
+    for index in 0 .. edges.len() {
+        let (from, to, weight) = edges[index];
+        graph_check_vertex(n, from);
+        graph_check_vertex(n, to);
+        order.push_back((weight, index));
+    }
+    sort(order);
+    let uf = UnionFind(n);
+    let total = 0i128;
+    let selected: Vec<Int> = [];
+    for (weight, index) in order {
+        let (from, to, _) = edges[index];
+        if uf.unite(from, to) {
+            total += Int128(weight);
+            selected.push_back(index);
+        }
+    }
+    return (total, selected);
+}
