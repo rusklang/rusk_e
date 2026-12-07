@@ -742,6 +742,7 @@ pub(super) fn lower_call(
                 position: name.position,
             }));
         }
+        ("Float", []) => return Ok(ResolvedCall::BuiltinValue(Value::Float(0.0))),
         ("Int128", []) => return Ok(ResolvedCall::BuiltinValue(Value::Int128(0))),
         ("Int", []) => return Ok(ResolvedCall::BuiltinValue(Value::Int(0))),
         ("Bool", []) => return Ok(ResolvedCall::BuiltinValue(Value::Bool(false))),
@@ -789,6 +790,7 @@ pub(super) fn lower_call(
                         context,
                     )?));
                 }
+                "Float" if matches!(source, Type::Int | Type::Int128 | Type::Float) => Type::Float,
                 "Int128"
                     if matches!(
                         source,
