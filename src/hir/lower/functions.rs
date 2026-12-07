@@ -14,12 +14,18 @@ pub(super) struct Signature {
     pub(super) result: Option<Type>,
 }
 
+struct Instantiation {
+    name: String,
+    site: Position,
+    caller: Option<Rc<Instantiation>>,
+}
+
 enum Pending {
     Named {
         signature: Rc<Signature>,
         declaration: usize,
         types: Vec<GenericArgument>,
-        site: Position,
+        trace: Option<Rc<Instantiation>>,
     },
     Lambda(Function),
 }
@@ -30,6 +36,7 @@ struct Instances {
     lambdas: HashMap<usize, Rc<Signature>>,
     queue: Vec<Option<Pending>>,
     generic_count: usize,
+    active_trace: Option<Rc<Instantiation>>,
 }
 
 #[derive(Default)]
@@ -120,11 +127,21 @@ impl Signatures<'_> {
                 .as_ref()
                 .map(|p| p.substitute(&bindings).unwrap()),
         });
+        let caller = instances.active_trace.clone();
+        let trace = if decl.concrete() {
+            caller
+        } else {
+            Some(Rc::new(Instantiation {
+                name: decl.function.name.text.clone(),
+                site,
+                caller,
+            }))
+        };
         instances.queue.push(Some(Pending::Named {
             signature: signature.clone(),
             declaration: decl.index,
             types: key.1.clone(),
-            site,
+            trace,
         }));
         instances.ids.insert(key, signature.clone());
         Ok(signature)
@@ -181,13 +198,13 @@ pub(super) fn lower_functions<'ast>(
             .queue
             .get_mut(lowered.len())
             .and_then(Option::take);
-        let (signature, declaration, type_arguments, site) = match pending {
+        let (signature, declaration, type_arguments, trace) = match pending {
             Some(Pending::Named {
                 signature,
                 declaration,
                 types,
-                site,
-            }) => (signature, declaration, types, site),
+                trace,
+            }) => (signature, declaration, types, trace),
             Some(Pending::Lambda(body)) => {
                 lowered.push(body);
                 continue;
@@ -239,6 +256,7 @@ pub(super) fn lower_functions<'ast>(
             check_new_binding(&param.name, &bindings, sources)?;
             bindings.insert(param.name.text.as_str(), LocalId(index));
         }
+        signatures.instances.borrow_mut().active_trace = trace.clone();
         let body = lower_block(&function.body, &mut bindings, &mut locals, &context).and_then(
             |mut statements| {
                 if signature.result.is_some() && flow(&statements).next {
@@ -259,19 +277,18 @@ pub(super) fn lower_functions<'ast>(
                 Ok(statements)
             },
         );
-        let statements = body.map_err(|e| {
-            if type_arguments.is_empty() {
-                e
-            } else {
-                format!(
-                    "{}\n{}",
-                    e,
-                    site.diagnostic(
-                        sources,
-                        format!("while instantiating '{}'", function.name.text)
-                    )
-                )
+        let statements = body.map_err(|mut message| {
+            let mut next = trace.as_deref();
+            while let Some(frame) = next {
+                message.push('\n');
+                message.push_str(
+                    &frame
+                        .site
+                        .diagnostic(sources, format!("while instantiating '{}'", frame.name)),
+                );
+                next = frame.caller.as_deref();
             }
+            message
         })?;
         lowered.push(Function {
             track_caller: sources.is_library(function.name.position.file),

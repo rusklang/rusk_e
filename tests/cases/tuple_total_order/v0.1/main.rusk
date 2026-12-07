@@ -1,0 +1,44 @@
+struct Ranked {
+    rank: Int;
+    name: Str;
+}
+
+fn __cmp__(a: Ranked, b: Ranked) -> Ordering {
+    return a.rank <=> b.rank;
+}
+
+let a := Ranked {
+    rank: 3,
+    name: "a"
+};
+let b := Ranked {
+    rank: 1,
+    name: "b"
+};
+let c := Ranked {
+    rank: 3,
+    name: "c"
+};
+wt is_greater(a <=> b), b < a, a <= c;
+let values := [a, b, c];
+sort(values);
+wt values[0].name, values[1].name, values[2].name;
+
+let positive_nan := Float("nan");
+let floats := [positive_nan, 0.0, -0.0, -positive_nan, Float("inf"), Float("-inf")];
+sort_by_comp(floats, total_less);
+wt floats;
+wt partial_cmp(positive_nan, 1.0).is_none(), is_less(total_cmp(-0.0, 0.0));
+wt false < true, is_less(false <=> true), (3 <=> 3) == Ordering::Equal;
+wt 1 <=> 2, 2 <=> 2, 3 <=> 2;
+wt is_less((1, [2, 3]) <=> (1, [2, 4])), is_greater([1, 2] <=> [1]);
+wt (1.0, 2) < (2.0, 1), is_equal(partial_cmp(-0.0, 0.0)?!);
+let nested := [[2], [1, 2], [1]];
+sort(nested);
+for value in nested { wt value; }
+struct Key { rank:Int; }
+fn __lt__(a:Key,b:Key)->Bool { return a.rank>b.rank; }
+fn __cmp__(a:Key,b:Key)->Ordering { wr a.rank; return a.rank <=> b.rank; }
+let l=(Key{rank:3},Key{rank:1});let r=(Key{rank:3},Key{rank:2});
+let relation=l<r;let order=l<=>r;wt relation,order; wt (l,1)<=>(r,0);
+wt (Key{rank:9},Key{rank:99})<=>(Key{rank:1},Key{rank:2});

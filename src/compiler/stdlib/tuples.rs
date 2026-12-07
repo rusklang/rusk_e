@@ -37,7 +37,28 @@ pub(super) fn declarations(arity: usize) -> String {
         )
         .unwrap();
     }
-    writeln!(code,"fn __cmp__<{params}>({pair}) -> Ordering {{ if a < b {{ return Ordering::Less; }} if b < a {{ return Ordering::Greater; }} return Ordering::Equal; }}").unwrap();
+    writeln!(code, "fn __cmp__<{params}>({pair}) -> Ordering {{").unwrap();
+    for i in 0..arity {
+        writeln!(code, "let x{i} = a[{i}]; let y{i} = b[{i}];").unwrap();
+        writeln!(
+            code,
+            "let order{i} = x{i} <=> y{i}; if !is_equal(order{i}) {{ return order{i}; }}"
+        )
+        .unwrap();
+    }
+    code.push_str("return Ordering::Equal; }\n");
+    writeln!(code, "fn __hash__<{params}>(a: ({params})) -> Int {{").unwrap();
+    // Include the field order and hash each value through its own overload.
+    code.push_str("let state = 0;\n");
+    for i in 0..arity {
+        writeln!(code, "let x{i} = a[{i}];").unwrap();
+        writeln!(
+            code,
+            "state = ((state << 9) | ((state >> 55) & 511)) ^ __hash__(x{i});"
+        )
+        .unwrap();
+    }
+    code.push_str("return state; }\n");
     let fields = (0..arity)
         .map(|i| format!("a[{i}]"))
         .collect::<Vec<_>>()

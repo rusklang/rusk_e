@@ -1,0 +1,12 @@
+struct Key { rank: Int; visits: Vec<Int>; }
+fn __cmp__(a: Key, b: Key) -> Ordering { a.visits[0] += 1; return a.rank <=> b.rank; }
+fn __lt__(a: Key, b: Key) -> Bool { a.visits[0] += 100; return a.rank > b.rank; }
+let a := Key { rank: 1, visits: [0] };
+let b := Key { rank: 2, visits: [0] };
+let c := Key { rank: 3, visits: [0] };
+wt a < b, a <= b, a > b, a >= b, a.visits[0], b.visits[0];
+wt a <= b <= c, a.visits[0], b.visits[0], c.visits[0];
+wt c <= b <= a, b.visits[0], c.visits[0];
+let values := [b, a];
+sort(values);
+wt values[0].rank, values[1].rank;

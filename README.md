@@ -181,7 +181,7 @@ wt a.x, b.x; // 2 7
 
 値を持たない列挙型は `enum State { Off, Ready, Done }` と宣言します。`State::Ready` で値を作り、`match state { Off => 0, Ready => 1, Done => 2, }` で分岐できます。コンパイラーは未処理の variant と到達不能な分岐を検査します。別のブロックで宣言した同名の列挙型は独立した型です。代入・引数渡しでは値をコピーし、呼び出し元を更新する関数は `ref` 引数を取ります。
 
-`a <=> b` は三方比較です。結果の型は `Ordering` で、値は `Ordering::Less`、`Ordering::Equal`、`Ordering::Greater` のいずれかです。`wt 2 <=> 3;` は `Less` と改行を出力します。`Int`・`Char`・`Bool`・`Str`・`Ordering` と、比較可能な要素を持つ `Vec<T>` に対応します。配列は先頭から辞書順に比較します。`1 + 2 <=> 3 == Ordering::Equal` は真です。`a <=> b <=> c` はコンパイルエラーになります。
+`a <=> b` は三方比較です。結果の型は `Ordering` で、値は `Ordering::Less`、`Ordering::Equal`、`Ordering::Greater` のいずれかです。`wt 2 <=> 3;` は `Less` と改行を出力します。`Int`・`Int128`・`Char`・`Bool`・`Str`・`Ordering` と、全順序を持つ要素からなる配列・タプルに対応します。配列・タプルは先頭から順に各要素の `<=>` を一度ずつ呼び、最初に差が付いたところで比較を終えます。タプルに `Float` が含まれる場合は、`total_cmp` で比較規則を明示できます。`1 + 2 <=> 3 == Ordering::Equal` は真です。`a <=> b <=> c` はコンパイルエラーになります。
 
 独自の列挙型には `fn __cmp__(a: State, b: State) -> Ordering` で三方比較、`fn __write__(s: State)` で出力を定義できます。`wt` が区切りと改行を挿入するので、出力関数は `wr` か `__write__` で値だけを書きます。
 

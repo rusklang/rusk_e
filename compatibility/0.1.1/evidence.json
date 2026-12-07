@@ -10498,11 +10498,14 @@
     },
     "tests/ordering.rs": {
       "status": "partial",
-      "note": "三方比較・標準 Ordering・配列の辞書順・ソート・専用関数・診断を移植。Float・タプル・外部関数のケースは未移植。",
+      "note": "全順序・部分順序、9件のエラー、専用関数と比較の副作用を照合。旧版の extern を経由する呼び出しは互換経路で扱う。",
       "tests": [
         "tests/cases/ordering/main.rusk",
         "tests/cases/comparator_evaluation/main.rusk",
-        "src/compiler.rs"
+        "src/compiler.rs",
+        "tests/cases/tuple_total_order/main.rusk",
+        "tests/cases/order_hook_counts/main.rusk",
+        "tests/verify.py"
       ]
     },
     "verification/aoj/alds1_2_c.test.rusk": {
@@ -10784,6 +10787,13 @@
       "note": "遅延・永続セグメント木、巻き戻し Union-Find、グラフ、接尾辞配列、数論を組み合わせた旧版の検証ソースを移植し、全出力を照合。",
       "tests": [
         "tests/cases/algorithms_and_structures/main.rusk"
+      ]
+    },
+    "tests/fixtures/runtime/tuple_comparisons.rusk": {
+      "status": "migration",
+      "note": "固定版のファイル全体を移植。通常のコピー引数を使い、6つの比較、Bool 配列、タプルの整列と入れ子タプルをキーにした辞書を照合。",
+      "tests": [
+        "tests/cases/tuple_field_order/main.rusk"
       ]
     }
   },
@@ -11177,8 +11187,8 @@
       ]
     },
     "==": {
-      "status": "partial",
-      "note": "対応する専用関数を優先し、比較連鎖は各項を一度評価する。タプル・浮動小数などの比較は未対応。",
+      "status": "migration",
+      "note": "標準の数値・文字列・タプル・配列と専用フックの比較を検証。連鎖は短絡し各項を一度評価。0.2 の評価済みの値はコピーで、旧版で後続オペランドが共有先を書き換える用法は ref で観測点を明示する。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
@@ -11187,12 +11197,16 @@
         "tests/cases/vector_type_inference/main.rusk",
         "tests/cases/nested_vectors/main.rusk",
         "tests/cases/ordering/main.rusk",
-        "tests/cases/comparator_evaluation/main.rusk"
+        "tests/cases/comparator_evaluation/main.rusk",
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/tuple_field_order/main.rusk",
+        "tests/cases/tuple_total_order/main.rusk",
+        "tests/cases/order_hook_counts/main.rusk"
       ]
     },
     "!=": {
-      "status": "partial",
-      "note": "対応する専用関数を優先し、比較連鎖は各項を一度評価する。タプル・浮動小数などの比較は未対応。",
+      "status": "migration",
+      "note": "標準の数値・文字列・タプル・配列と専用フックの比較を検証。連鎖は短絡し各項を一度評価。0.2 の評価済みの値はコピーで、旧版で後続オペランドが共有先を書き換える用法は ref で観測点を明示する。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
@@ -11201,12 +11215,16 @@
         "tests/cases/vector_type_inference/main.rusk",
         "tests/cases/nested_vectors/main.rusk",
         "tests/cases/ordering/main.rusk",
-        "tests/cases/comparator_evaluation/main.rusk"
+        "tests/cases/comparator_evaluation/main.rusk",
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/tuple_field_order/main.rusk",
+        "tests/cases/tuple_total_order/main.rusk",
+        "tests/cases/order_hook_counts/main.rusk"
       ]
     },
     "<": {
-      "status": "partial",
-      "note": "対応する専用関数を優先し、比較連鎖は各項を一度評価する。独自型で専用関数がない場合は同じ向きで __cmp__ を一度呼ぶ。タプル・浮動小数などの比較は未対応。",
+      "status": "migration",
+      "note": "標準の数値・文字列・タプル・配列と専用フックの比較を検証。連鎖は短絡し各項を一度評価。0.2 の評価済みの値はコピーで、旧版で後続オペランドが共有先を書き換える用法は ref で観測点を明示する。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
@@ -11215,12 +11233,16 @@
         "tests/cases/vector_type_inference/main.rusk",
         "tests/cases/nested_vectors/main.rusk",
         "tests/cases/ordering/main.rusk",
-        "tests/cases/comparator_evaluation/main.rusk"
+        "tests/cases/comparator_evaluation/main.rusk",
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/tuple_field_order/main.rusk",
+        "tests/cases/tuple_total_order/main.rusk",
+        "tests/cases/order_hook_counts/main.rusk"
       ]
     },
     "<=": {
-      "status": "partial",
-      "note": "対応する専用関数を優先し、比較連鎖は各項を一度評価する。独自型で専用関数がない場合は同じ向きで __cmp__ を一度呼ぶ。タプル・浮動小数などの比較は未対応。",
+      "status": "migration",
+      "note": "標準の数値・文字列・タプル・配列と専用フックの比較を検証。連鎖は短絡し各項を一度評価。0.2 の評価済みの値はコピーで、旧版で後続オペランドが共有先を書き換える用法は ref で観測点を明示する。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
@@ -11229,12 +11251,16 @@
         "tests/cases/vector_type_inference/main.rusk",
         "tests/cases/nested_vectors/main.rusk",
         "tests/cases/ordering/main.rusk",
-        "tests/cases/comparator_evaluation/main.rusk"
+        "tests/cases/comparator_evaluation/main.rusk",
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/tuple_field_order/main.rusk",
+        "tests/cases/tuple_total_order/main.rusk",
+        "tests/cases/order_hook_counts/main.rusk"
       ]
     },
     ">": {
-      "status": "partial",
-      "note": "対応する専用関数を優先し、比較連鎖は各項を一度評価する。独自型で専用関数がない場合は同じ向きで __cmp__ を一度呼ぶ。タプル・浮動小数などの比較は未対応。",
+      "status": "migration",
+      "note": "標準の数値・文字列・タプル・配列と専用フックの比較を検証。連鎖は短絡し各項を一度評価。0.2 の評価済みの値はコピーで、旧版で後続オペランドが共有先を書き換える用法は ref で観測点を明示する。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
@@ -11243,12 +11269,16 @@
         "tests/cases/vector_type_inference/main.rusk",
         "tests/cases/nested_vectors/main.rusk",
         "tests/cases/ordering/main.rusk",
-        "tests/cases/comparator_evaluation/main.rusk"
+        "tests/cases/comparator_evaluation/main.rusk",
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/tuple_field_order/main.rusk",
+        "tests/cases/tuple_total_order/main.rusk",
+        "tests/cases/order_hook_counts/main.rusk"
       ]
     },
     ">=": {
-      "status": "partial",
-      "note": "対応する専用関数を優先し、比較連鎖は各項を一度評価する。独自型で専用関数がない場合は同じ向きで __cmp__ を一度呼ぶ。タプル・浮動小数などの比較は未対応。",
+      "status": "migration",
+      "note": "標準の数値・文字列・タプル・配列と専用フックの比較を検証。連鎖は短絡し各項を一度評価。0.2 の評価済みの値はコピーで、旧版で後続オペランドが共有先を書き換える用法は ref で観測点を明示する。",
       "tests": [
         "tests/cases/comparisons/main.rusk",
         "tests/cases/comparison_effects/main.rusk",
@@ -11257,7 +11287,11 @@
         "tests/cases/vector_type_inference/main.rusk",
         "tests/cases/nested_vectors/main.rusk",
         "tests/cases/ordering/main.rusk",
-        "tests/cases/comparator_evaluation/main.rusk"
+        "tests/cases/comparator_evaluation/main.rusk",
+        "tests/cases/float_values/main.rusk",
+        "tests/cases/tuple_field_order/main.rusk",
+        "tests/cases/tuple_total_order/main.rusk",
+        "tests/cases/order_hook_counts/main.rusk"
       ]
     },
     "!": {
@@ -11387,12 +11421,17 @@
       ]
     },
     "a <=> b": {
-      "status": "partial",
-      "note": "Int・Char・Bool・Str・Ordering と Vec および利用者定義の __cmp__ に対応。タプル、Int128 などは未対応。",
+      "status": "migration",
+      "note": "Int128・標準スカラー・入れ子配列／タプルの各要素の三方比較、専用比較との優先順位、Float の部分順序と明示した全順序を照合。副作用を持つ引数には ref を明示。",
       "tests": [
         "tests/cases/ordering/main.rusk",
         "tests/cases/comparator_evaluation/main.rusk",
-        "src/compiler.rs"
+        "src/compiler.rs",
+        "tests/cases/tuple_total_order/main.rusk",
+        "tests/cases/order_hook_counts/main.rusk",
+        "tests/cases/int128/main.rusk",
+        "tests/cases/float_values/main.rusk",
+        "tests/verify.py"
       ]
     },
     "a.field": {
@@ -11750,13 +11789,18 @@
       ]
     },
     "docs/reference/operators.md:72": {
-      "status": "partial",
+      "status": "migration",
       "tests": [
         "tests/cases/ordering/main.rusk",
         "tests/cases/comparator_evaluation/main.rusk",
-        "src/compiler.rs"
+        "src/compiler.rs",
+        "tests/cases/tuple_total_order/main.rusk",
+        "tests/cases/order_hook_counts/main.rusk",
+        "tests/cases/int128/main.rusk",
+        "tests/cases/float_values/main.rusk",
+        "tests/verify.py"
       ],
-      "note": "標準 Ordering・専用関数優先・方向を保存する三方比較・配列のソートに対応。Float・Int128・タプルは未対応。"
+      "note": "Int128・標準スカラー・入れ子配列／タプルの各要素の三方比較、専用比較との優先順位、Float の部分順序と明示した全順序を照合。副作用を持つ引数には ref を明示。"
     },
     "docs/reference/operators.md:216": {
       "status": "migration",
@@ -12466,26 +12510,30 @@
       ]
     },
     "tests/ordering.rs::total_and_partial_orders_drive_stable_sorting": {
-      "status": "partial",
-      "note": "整数の三方比較、Bool、配列の辞書順、Ordering のソートを検証。タプルと浮動小数の部分順序は未対応。",
+      "status": "equivalent",
+      "note": "元テストの公開例と全式を移植。タプル・配列の全順序、浮動小数の部分順序、符号付きゼロと NaN の全順序ソート、等順位の安定性を比較。",
       "tests": [
-        "tests/cases/ordering/main.rusk"
+        "tests/cases/ordering/main.rusk",
+        "tests/cases/tuple_total_order/main.rusk"
       ]
     },
     "tests/ordering.rs::missing_invalid_and_ambiguous_ordering_is_diagnosed": {
-      "status": "partial",
-      "note": "連鎖禁止、専用関数と三方比較の戻り型、曖昧なジェネリック、不正な ref を診断する。旧版の Float やタプルのケースは未移植。",
+      "status": "equivalent",
+      "note": "旧版の9件を固定版ソースから抽出し、両処理系の終了コード・原因・利用者のソース位置・生成物がないことを検証。",
       "tests": [
-        "src/compiler.rs"
+        "src/compiler.rs",
+        "tests/verify.py",
+        "src/syntax/parser.rs"
       ]
     },
     "tests/ordering.rs::fallback_uses_a_single_same_direction_comparison_and_honors_dedicated_hooks": {
-      "status": "partial",
+      "status": "migration",
       "tests": [
         "tests/cases/ordering/main.rusk",
-        "tests/cases/comparator_evaluation/main.rusk"
+        "tests/cases/comparator_evaluation/main.rusk",
+        "tests/cases/order_hook_counts/main.rusk"
       ],
-      "note": "独自 enum で専用関数の優先、関数の呼び出し順・回数、短絡、ソートで三方比較を使うことを確認。旧版の構造体・オブジェクト共有は未移植。"
+      "note": "元の構造体・専用関数・副作用を伴う三方比較を移植。更新する左辺には ref を明示し、短絡と呼び出し回数を比較。"
     },
     "tests/includes.rs::union_find_library_uses_structs_and_deep_copy": {
       "status": "equivalent",
@@ -13229,6 +13277,13 @@
       "tests": [
         "tests/cases/minmax_evaluation/main.rusk",
         "tests/cases/minmax_evaluation/v0.1/main.rusk"
+      ]
+    },
+    "tests/library_migration.rs::tuple_comparisons_use_logical_fields_and_preserve_boolean_sequence_order": {
+      "status": "migration",
+      "note": "固定版のファイル全体を移植。通常のコピー引数を使い、6つの比較、Bool 配列、タプルの整列と入れ子タプルをキーにした辞書を照合。",
+      "tests": [
+        "tests/cases/tuple_field_order/main.rusk"
       ]
     }
   }

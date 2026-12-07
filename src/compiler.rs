@@ -370,7 +370,7 @@ mod tests {
         assert!(
             transpile("wt if true { 1 };", path)
                 .unwrap_err()
-                .starts_with("example.rusk: syntax error:")
+                .contains(": syntax error:")
         );
     }
 
@@ -1338,10 +1338,7 @@ mod tests {
         ] {
             let source = format!("{declaration} let a = 1; wt g(ref a);");
             let diagnostic = transpile(&source, path).unwrap_err();
-            assert!(
-                diagnostic.starts_with("example.rusk: syntax error:"),
-                "{diagnostic}"
-            );
+            assert!(diagnostic.contains(": syntax error:"), "{diagnostic}");
         }
     }
 
@@ -1382,6 +1379,11 @@ mod tests {
     #[test]
     fn checks_total_order_and_output_hooks() {
         for (source, message) in [
+            ("wt (1.0,2) <=> (2.0,1);", "no matching overload"),
+            (
+                "let xs:Vec<Float>=[];sort(xs);",
+                "order.rusk:1:22: while instantiating 'sort'",
+            ),
             ("wt 1 <=> 2 <=> 3;", "syntax error"),
             ("wt Some(1) <=> Some(2);", "no matching overload"),
             (
@@ -1688,7 +1690,7 @@ mod tests {
         let path = Path::new("example.rusk");
         for source in ["wt '';", "wt 'ab';", "wt '\n';", "wt 'a;"] {
             let error = transpile(source, path).unwrap_err();
-            assert!(error.starts_with("example.rusk: syntax error:"), "{error}");
+            assert!(error.contains(": syntax error:"), "{error}");
         }
         assert_eq!(
             transpile("\nwt 'あ';", path).unwrap_err(),
@@ -1713,7 +1715,7 @@ mod tests {
             "rrep i, 0, 1, 2, 3 {}",
         ] {
             let error = transpile(source, path).unwrap_err();
-            assert!(error.starts_with("example.rusk: syntax error:"), "{error}");
+            assert!(error.contains(": syntax error:"), "{error}");
         }
         let error = transpile("\nwt 9223372036854775808;", path).unwrap_err();
         assert_eq!(

@@ -1,5 +1,5 @@
 use self::{rusk_grammar::RuskGrammar, rusk_grammar_trait::Rusk};
-use parol_runtime::ToSpan;
+use parol_runtime::{ParolError, ParserError, ToSpan};
 use std::path::Path;
 
 include!(concat!(env!("OUT_DIR"), "/parol_modules.rs"));
@@ -41,8 +41,36 @@ pub(crate) fn parse_cst<'source>(
     path: &Path,
 ) -> Result<Cst<'source>, String> {
     let mut grammar = RuskGrammar::default();
-    rusk_parser::parse(source, path, &mut grammar)
-        .map_err(|error| format!("{}: syntax error: {error}", path.display()))?;
+    rusk_parser::parse(source, path, &mut grammar).map_err(|error| {
+        if let ParolError::ParserError(ParserError::SyntaxErrors { entries }) = &error
+            && let Some(first) = entries.first()
+        {
+            let location = first
+                .unexpected_tokens
+                .last()
+                .map_or(first.error_location.as_ref(), |unexpected| {
+                    &unexpected.token
+                });
+            let text = source.get(location.range()).unwrap_or_default();
+            let (line, column, detail) = if location.start_line > 0 && !text.is_empty() {
+                (
+                    location.start_line,
+                    location.start_column,
+                    format!("unexpected {text:?}"),
+                )
+            } else {
+                let line = 1 + source.bytes().filter(|b| *b == b'\n').count() as u32;
+                let tail = source.rsplit('\n').next().unwrap_or_default();
+                (
+                    line,
+                    1 + tail.chars().count() as u32,
+                    "unexpected end of input".into(),
+                )
+            };
+            return format!("{}:{line}:{column}: syntax error: {detail}", path.display());
+        }
+        format!("{}: syntax error: {error}", path.display())
+    })?;
     let root = grammar.root.expect("a successful parse produces a root");
     Ok(Cst { root, source })
 }
@@ -51,6 +79,20 @@ pub(crate) fn parse_cst<'source>(
 mod tests {
     use super::*;
     use rusk_grammar_trait::{Item, Primary, Statement, Unary};
+
+    #[test]
+    fn locates_the_unexpected_token_or_end_of_input() {
+        for (source, expected) in [
+            (
+                "wt 1;\nwt 1 <=> 2 <=> 3;",
+                "2:12: syntax error: unexpected \"<=>\"",
+            ),
+            ("wt 1 +\n", "2:1: syntax error: unexpected end of input"),
+        ] {
+            let diagnostic = parse_cst(source, Path::new("example.rusk")).err().unwrap();
+            assert_eq!(diagnostic, format!("example.rusk:{expected}"));
+        }
+    }
 
     #[test]
     fn preserves_punctuation_and_trivia_in_source_ranges() {
