@@ -1,0 +1,13 @@
+fn keep(x: Int) -> Bool { return x % 3 != 0; }
+fn square(x: Int) -> Int { return x * x; }
+in lo, hi, step, start, q: Int;
+let it = (lo..hi).step_by(step).filter(keep).map(square).enumerate(start);
+let saved = it;
+rep q {
+    in op: Int;
+    if op == 0 { wt __iter_has_next__(it); }
+    if op == 1 { if __iter_has_next__(it) { wt __iter_next__(it); } else { wt "empty"; } }
+    if op == 2 { saved = it; }
+    if op == 3 { it = saved; }
+    if op == 4 { wt copy(it).to_vec(); }
+}

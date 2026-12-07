@@ -1,0 +1,76 @@
+// 走査元のコピーと位置を保持するため、利用者側の更新とは独立して進みます。
+struct Iter<S> { source: S; pos: Int; end: Int; }
+struct ValueArrayIter<T> { source: ValueArray<T>; pos: Int; end: Int; }
+type IntArrayIter = ValueArrayIter<Int>;
+struct ReverseVecIter<T> { source: Vec<T>; pos: Int; }
+struct ReverseStrIter { source: Str; pos: Int; }
+
+fn __next_index__<C>(ref it: C) -> Int {
+    __require__(it.pos < it.end, "iterator exhausted");
+    let index = it.pos;
+    it.pos += 1;
+    return index;
+}
+fn __prev_index__<C>(ref it: C) -> Int {
+    __require__(it.pos > 0, "iterator exhausted");
+    it.pos -= 1;
+    return it.pos;
+}
+
+fn __iter__<T>(v: Vec<T>) -> Iter<Vec<T>> { return Iter::<Vec<T>> {source: v, pos: 0, end: v.len()}; }
+fn __iter__(v: Str) -> Iter<Str> { return Iter::<Str> {source: v, pos: 0, end: v.len()}; }
+fn __iter__<K, V>(d: Dict<K, V>) -> Iter<Dict<K, V>> {
+    return Iter::<Dict<K, V>> {source: d, pos: 0, end: d.len()};
+}
+fn __iter__<K>(s: Set<K>) -> Iter<Set<K>> {
+    return Iter::<Set<K>> {source: s, pos: 0, end: s.len()};
+}
+fn __iter__<S>(it: Iter<S>) -> Iter<S> { return it; }
+fn __copy__<S>(it: Iter<S>) -> Iter<S> { return it; }
+fn __iter_has_next__<S>(ref it: Iter<S>) -> Bool { return it.pos < it.end; }
+fn __iter_next__<T>(ref it: Iter<Vec<T>>) -> T {
+    let i = __next_index__(it);
+    return it.source[i];
+}
+fn __iter_next__(ref it: Iter<Str>) -> Char {
+    let i = __next_index__(it);
+    return it.source[i];
+}
+fn __iter_next__<K, V>(ref it: Iter<Dict<K, V>>) -> (K, V) {
+    let i = __next_index__(it);
+    return __iter_item__(it.source, i);
+}
+fn __iter_next__<K>(ref it: Iter<Set<K>>) -> K {
+    let i = __next_index__(it);
+    return __iter_item__(it.source, i);
+}
+
+fn __iter__<T>(a: ValueArray<T>) -> ValueArrayIter<T> {
+    return ValueArrayIter::<T> {source: a, pos: 0, end: a.len()};
+}
+fn __iter__<T>(it: ValueArrayIter<T>) -> ValueArrayIter<T> { return it; }
+fn __copy__<T>(it: ValueArrayIter<T>) -> ValueArrayIter<T> { return it; }
+fn __iter_has_next__<T>(ref it: ValueArrayIter<T>) -> Bool { return it.pos < it.end; }
+fn __iter_next__<T>(ref it: ValueArrayIter<T>) -> T {
+    let i = __next_index__(it);
+    return it.source[i];
+}
+
+fn reversed<T>(v: Vec<T>) -> ReverseVecIter<T> { return ReverseVecIter::<T> {source: v, pos: v.len()}; }
+fn reversed(v: Str) -> ReverseStrIter { return ReverseStrIter {source: v, pos: v.len()}; }
+fn __iter__<T>(it: ReverseVecIter<T>) -> ReverseVecIter<T> { return it; }
+fn __iter__(it: ReverseStrIter) -> ReverseStrIter { return it; }
+fn __copy__<T>(it: ReverseVecIter<T>) -> ReverseVecIter<T> { return it; }
+fn __copy__(it: ReverseStrIter) -> ReverseStrIter { return it; }
+fn __iter_has_next__<T>(ref it: ReverseVecIter<T>) -> Bool { return it.pos > 0; }
+fn __iter_has_next__(ref it: ReverseStrIter) -> Bool { return it.pos > 0; }
+fn __iter_next__<T>(ref it: ReverseVecIter<T>) -> T {
+    let i = __prev_index__(it);
+    return it.source[i];
+}
+fn __iter_next__(ref it: ReverseStrIter) -> Char {
+    let i = __prev_index__(it);
+    return it.source[i];
+}
+
+fn __assign__<T>(ref target: ValueArrayIter<T>, other: ValueArrayIter<T>) { target = other; }

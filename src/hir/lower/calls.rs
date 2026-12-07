@@ -1,5 +1,6 @@
 use crate::hir::types::GenericArgument;
 mod callable;
+mod iterators;
 use super::functions::Signature;
 use super::generics::ArgumentType;
 use super::{Lowering, error, lower_expected, require_type, truth};
@@ -1032,6 +1033,13 @@ fn resolve_at(
                 .map(|types| (decl, types))
         })
         .collect::<Vec<_>>();
+    if matches.is_empty() && explicit.is_empty() {
+        for decl in context.signatures.named(name) {
+            if let Some(types) = iterators::infer(decl, values, expected.clone(), site, context)? {
+                matches.push((decl, types));
+            }
+        }
+    }
     // Input reader overloads are selected by the requested result.
     if name.text == "__read__"
         && let Some(expected) = &expected

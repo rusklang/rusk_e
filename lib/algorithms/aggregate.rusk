@@ -46,3 +46,55 @@ fn max_by_comp<T, F>(values: Vec<T>, before: F) -> Option<T> {
     if let Some(i) = extreme_index(values, true, before) { return Some(values[i]); }
     return None;
 }
+
+fn sum<S, I, T>(source: S, initial: T) -> T {
+    let total = initial;
+    for value in source { total = total + value; }
+    return total;
+}
+fn sum<S, I, T>(source: S) -> T { return sum::<S, I, T>(source, T()); }
+
+// Keep the first minimum/maximum and its position while consuming the cursor once.
+fn selected_item<I, T, F>(ref it: I, before: F, largest: Bool) -> Option<(Int, T)> {
+    if !__iter_has_next__(it) { return None; }
+    let best: T = __iter_next__(it);
+    let position = 0;
+    let index = 0;
+    while __iter_has_next__(it) {
+        index += 1;
+        let item: T = __iter_next__(it);
+        if if largest { before(best, item) } else { before(item, best) } {
+            position = index;
+            best = item;
+        }
+    }
+    return Some((position, best));
+}
+
+fn min_by_comp<S, I, T, F>(source: S, before: F) -> Option<T> {
+    let cursor: I = __iter__(source);
+    if let Some(pair) = selected_item::<I, T, F>(cursor, before, false) { return Some(pair[1]); }
+    return None;
+}
+fn min<S, I, T>(source: S) -> Option<T> { return min_by_comp(source, __total_less__); }
+
+fn max_by_comp<S, I, T, F>(source: S, before: F) -> Option<T> {
+    let cursor: I = __iter__(source);
+    if let Some(pair) = selected_item::<I, T, F>(cursor, before, true) { return Some(pair[1]); }
+    return None;
+}
+fn max<S, I, T>(source: S) -> Option<T> { return max_by_comp(source, __total_less__); }
+
+fn argmin_by_comp<S, I, T, F>(source: S, before: F) -> Option<Int> {
+    let cursor: I = __iter__(source);
+    if let Some(pair) = selected_item::<I, T, F>(cursor, before, false) { return Some(pair[0]); }
+    return None;
+}
+fn argmin<S, I, T>(source: S) -> Option<Int> { return argmin_by_comp(source, __total_less__); }
+
+fn argmax_by_comp<S, I, T, F>(source: S, before: F) -> Option<Int> {
+    let cursor: I = __iter__(source);
+    if let Some(pair) = selected_item::<I, T, F>(cursor, before, true) { return Some(pair[0]); }
+    return None;
+}
+fn argmax<S, I, T>(source: S) -> Option<Int> { return argmax_by_comp(source, __total_less__); }

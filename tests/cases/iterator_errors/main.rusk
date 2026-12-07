@@ -1,0 +1,6 @@
+in mode: Int;
+if mode == 0 { let it = enumerate([5, 6], 9223372036854775807); wt __iter_next__(it); wt __iter_next__(it); }
+if mode == 1 { let it = zip(1..3, 3..3); wt __iter_next__(it); }
+if mode == 2 { let it = [2, 4].filter((x: Int) => x < 0); wt __iter_next__(it); }
+if mode == 3 { let it = "".reversed(); wt __iter_next__(it); }
+if mode == 4 { let it = (4..3).map((x: Int) => x + 1); wt __iter_next__(it); }

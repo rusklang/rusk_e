@@ -137,13 +137,12 @@ fn keys<K>(s: Set<K>) -> Vec<K> {
 }
 fn values<K>(s: Set<K>) -> Vec<K> { return s.keys(); }
 
-struct HashIter<T> { items: Vec<T>; pos: Int; }
-fn __iter__<K, V>(d: Dict<K, V>) -> HashIter<(K, V)> {
-    let items: Vec<(K, V)> = [];
-    for i in 0 .. d.len() { items.push_back((d.entries[i].key, d.entries[i].value)); }
-    return HashIter::<(K, V)> {items: items, pos: 0};
+fn __iter_item__<K, V>(ref d: Dict<K, V>, i: Int) -> (K, V) {
+    return (d.entries[i].key, d.entries[i].value);
 }
-fn __iter__<K>(s: Set<K>) -> HashIter<K> { return HashIter::<K> {items: s.keys(), pos: 0}; }
+fn __iter_item__<K>(ref s: Set<K>, i: Int) -> K { return s.entries[i].key; }
+
+struct HashIter<T> { items: Vec<T>; pos: Int; }
 fn __iter__<T>(it: HashIter<T>) -> HashIter<T> { return it; }
 fn __iter_has_next__<T>(it: HashIter<T>) -> Bool { return it.pos < it.items.len(); }
 fn __iter_next__<T>(ref it: HashIter<T>) -> T {

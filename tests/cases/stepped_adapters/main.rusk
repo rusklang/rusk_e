@@ -1,0 +1,19 @@
+
+let step=3;
+let range:SteppedRange=(2..10).step_by(step);
+step=4;
+let detached=range;
+wt range.to_vec(),detached.reversed().to_vec();
+wt range.enumerate().to_vec();
+let cursor=range.reversed();
+wt __iter_next__(cursor);
+let copied=cursor;
+wt cursor.to_vec();
+wt copied.to_vec();
+wt (2..2).step_by(1).to_vec().len(),(3..0).step_by(2).reversed().to_vec().len();
+wt step_by((-2..2),1).to_vec(),(2..10).step_by(50).to_vec();
+let wide=(-9223372036854775808..9223372036854775807).step_by(9223372036854775807);
+wt wide.to_vec();
+wt wide.reversed().to_vec();
+wt (9223372036854775806..9223372036854775807).step_by(9223372036854775807).to_vec();
+wt (-9223372036854775808..-9223372036854775807).step_by(9223372036854775807).reversed().to_vec();

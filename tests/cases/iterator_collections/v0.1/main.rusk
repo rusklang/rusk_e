@@ -1,0 +1,17 @@
+let d := Dict::<Int, Str>();
+d.set(2, "b");
+let dictionary: Iter<Dict<Int, Str>> := __iter__(d);
+wt __iter_next__(dictionary), __iter_has_next__(dictionary);
+let s := Set::<Int>();
+s.insert(7);
+let keys: Iter<Set<Int>> := __iter__(s);
+wt __iter_next__(keys), __iter_has_next__(keys);
+let packed: ValueArrayIter<Bool> := __iter__(ValueArray([false, true]));
+let fresh := __iter__(ValueArray([false, true]));
+wt __iter_next__(packed);
+packed := fresh;
+wt __iter_next__(packed), __iter_next__(packed);
+let values := ["a", "b"];
+let it := values.reversed();
+// 旧版の逆順カーソルは元配列の要素を共有する。
+wt it.to_vec();

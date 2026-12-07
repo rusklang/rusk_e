@@ -1,0 +1,100 @@
+/// 走査の進行に合わせて値を計算・選別します。
+struct Mapped<I, F, T, R> { source: I; callback: F; finished: Bool; }
+struct Filtered<I, F, T> { source: I; callback: F; cached: Option<T>; finished: Bool; }
+struct Enumerated<I, T> { source: I; index: Int; overflow: Bool; ready: Bool; finished: Bool; }
+struct Zipped<I, J, A, B> { left: I; right: J; ready: Bool; finished: Bool; }
+
+fn map<S, F, I, T, R>(source: S, callback: F) -> Mapped<I, F, T, R> {
+    return Mapped::<I, F, T, R> {source: __iter__(source), callback: callback, finished: false};
+}
+fn __iter__<I, F, T, R>(it: Mapped<I, F, T, R>) -> Mapped<I, F, T, R> { return it; }
+fn __copy__<I, F, T, R>(it: Mapped<I, F, T, R>) -> Mapped<I, F, T, R> { return it; }
+fn __iter_has_next__<I, F, T, R>(ref it: Mapped<I, F, T, R>) -> Bool {
+    if it.finished { return false; }
+    it.finished = !__iter_has_next__(it.source);
+    return !it.finished;
+}
+fn __iter_next__<I, F, T, R>(ref it: Mapped<I, F, T, R>) -> R {
+    __require__(__iter_has_next__(it), "iterator exhausted");
+    let value: T = __iter_next__(it.source);
+    return it.callback(value);
+}
+
+fn filter<S, F, I, T>(source: S, callback: F) -> Filtered<I, F, T> {
+    return Filtered::<I, F, T> {source: __iter__(source), callback: callback, cached: None, finished: false};
+}
+fn __iter__<I, F, T>(it: Filtered<I, F, T>) -> Filtered<I, F, T> { return it; }
+fn __copy__<I, F, T>(it: Filtered<I, F, T>) -> Filtered<I, F, T> { return it; }
+fn __iter_has_next__<I, F, T>(ref it: Filtered<I, F, T>) -> Bool {
+    if it.cached.is_some() { return true; }
+    if it.finished { return false; }
+    while __iter_has_next__(it.source) {
+        let value: T = __iter_next__(it.source);
+        if it.callback(value) { it.cached = Some(value); return true; }
+    }
+    it.finished = true;
+    return false;
+}
+fn __iter_next__<I, F, T>(ref it: Filtered<I, F, T>) -> T {
+    __require__(__iter_has_next__(it), "iterator exhausted");
+    let value = it.cached?!;
+    it.cached = None;
+    return value;
+}
+
+fn enumerate<S, I, T>(source: S, start: Int) -> Enumerated<I, T> {
+    return Enumerated::<I, T> {source: __iter__(source), index: start, overflow: false, ready: false, finished: false};
+}
+fn enumerate<S, I, T>(source: S) -> Enumerated<I, T> { return enumerate::<S, I, T>(source, 0); }
+fn __iter__<I, T>(it: Enumerated<I, T>) -> Enumerated<I, T> { return it; }
+fn __copy__<I, T>(it: Enumerated<I, T>) -> Enumerated<I, T> { return it; }
+fn __iter_has_next__<I, T>(ref it: Enumerated<I, T>) -> Bool {
+    if !it.ready && !it.finished {
+        it.ready = __iter_has_next__(it.source);
+        it.finished = !it.ready;
+    }
+    return it.ready;
+}
+fn __iter_next__<I, T>(ref it: Enumerated<I, T>) -> (Int, T) {
+    __require__(__iter_has_next__(it), "iterator exhausted");
+    __require__(!it.overflow, "enumerate index overflow");
+    let i = it.index;
+    if i == 9223372036854775807 { it.overflow = true; } else { it.index += 1; }
+    it.ready = false;
+    return (i, __iter_next__(it.source));
+}
+
+fn zip<S, U, I, J, A, B>(left: S, right: U) -> Zipped<I, J, A, B> {
+    return Zipped::<I, J, A, B> {left: __iter__(left), right: __iter__(right), ready: false, finished: false};
+}
+fn __iter__<I, J, A, B>(it: Zipped<I, J, A, B>) -> Zipped<I, J, A, B> { return it; }
+fn __copy__<I, J, A, B>(it: Zipped<I, J, A, B>) -> Zipped<I, J, A, B> { return it; }
+fn __iter_has_next__<I, J, A, B>(ref it: Zipped<I, J, A, B>) -> Bool {
+    if !it.ready && !it.finished {
+        let left = __iter_has_next__(it.left);
+        let right = __iter_has_next__(it.right);
+        __require__(left == right, "zip inputs have different lengths");
+        it.ready = left;
+        it.finished = !it.ready;
+    }
+    return it.ready;
+}
+fn __iter_next__<I, J, A, B>(ref it: Zipped<I, J, A, B>) -> (A, B) {
+    __require__(__iter_has_next__(it), "iterator exhausted");
+    let a = __iter_next__(it.left);
+    let b = __iter_next__(it.right);
+    it.ready = false;
+    return (a, b);
+}
+
+fn to_vec<S, I, T>(source: S) -> Vec<T> {
+    let values: Vec<T> = [];
+    for item in source { values.push(item); }
+    return values;
+}
+
+fn __assign__<I, F, T, R>(ref target: Mapped<I, F, T, R>, other: Mapped<I, F, T, R>) { target = other; }
+fn __assign__<I, F, T>(ref target: Filtered<I, F, T>, other: Filtered<I, F, T>) { target = other; }
+fn __enumerate__<S, I, T>(source: S, start: Int) -> Enumerated<I, T> {
+    return enumerate::<S, I, T>(source, start);
+}

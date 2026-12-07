@@ -384,7 +384,7 @@ impl Pattern {
 }
 
 pub(super) struct ArgumentType {
-    ty: Type,
+    pub(super) ty: Type,
     inferable_depth: Option<usize>,
 }
 

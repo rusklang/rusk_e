@@ -676,21 +676,21 @@
       ]
     },
     "api-stdlib-6cf82f183fe4f864": {
-      "status": "partial",
-      "note": "Vec の要素型の初期値から加算する。Vec<Str> に対応。ε は要素型が配列の場合にも空配列から加算できる。任意のイテレーターは未対応。",
+      "status": "migration",
+      "note": "利用者定義の反復プロトコルと遅延アダプタに対応。和・極値・最初の同順位の位置・空列を検査。0.2 の結果・初期値・走査位置はコピー。",
       "tests": [
-        "tests/cases/standard_functions/main.rusk",
-        "tests/cases/standard_sum/main.rusk",
-        "tests/verify.py"
+        "tests/cases/callback_order/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/option_aggregate/main.rusk"
       ]
     },
     "api-stdlib-42572ba52d114a86": {
-      "status": "partial",
-      "note": "初期値から Vec の要素を加算する。整数、文字列、入れ子配列を旧版と照合。任意のイテレーターは未対応。",
+      "status": "migration",
+      "note": "利用者定義の反復プロトコルと遅延アダプタに対応。和・極値・最初の同順位の位置・空列を検査。0.2 の結果・初期値・走査位置はコピー。",
       "tests": [
-        "tests/cases/standard_functions/main.rusk",
-        "tests/cases/standard_sum/main.rusk",
-        "tests/verify.py"
+        "tests/cases/callback_order/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/option_aggregate/main.rusk"
       ]
     },
     "api-stdlib-04405b76442e5358": {
@@ -948,39 +948,39 @@
       ]
     },
     "api-stdlib-1b18014b697e5a4b": {
-      "status": "partial",
-      "note": "配列で空、同値、最初の極値を検証。0.2 は要素をコピーする。汎用の利用者定義イテレータは未移植。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
+      "status": "migration",
+      "note": "利用者定義の反復プロトコルと遅延アダプタに対応。和・極値・最初の同順位の位置・空列を検査。0.2 の結果・初期値・走査位置はコピー。",
       "tests": [
-        "tests/cases/option_aggregate/main.rusk",
-        "examples/atcoder/awc/awc0209/awc0209_b.rusk",
-        "tests/cases/ordering/main.rusk"
+        "tests/cases/callback_order/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/option_aggregate/main.rusk"
       ]
     },
     "api-stdlib-2a861880fd037108": {
-      "status": "partial",
-      "note": "配列で空、同値、最初の極値を検証。0.2 は要素をコピーする。汎用の利用者定義イテレータは未移植。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
+      "status": "migration",
+      "note": "利用者定義の反復プロトコルと遅延アダプタに対応。和・極値・最初の同順位の位置・空列を検査。0.2 の結果・初期値・走査位置はコピー。",
       "tests": [
-        "tests/cases/option_aggregate/main.rusk",
-        "examples/atcoder/awc/awc0209/awc0209_b.rusk",
-        "tests/cases/ordering/main.rusk"
+        "tests/cases/callback_order/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/option_aggregate/main.rusk"
       ]
     },
     "api-stdlib-6544610ce32823f6": {
-      "status": "partial",
-      "note": "配列で空、同値、最初の極値を検証。0.2 は要素をコピーする。汎用の利用者定義イテレータは未移植。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
+      "status": "migration",
+      "note": "利用者定義の反復プロトコルと遅延アダプタに対応。和・極値・最初の同順位の位置・空列を検査。0.2 の結果・初期値・走査位置はコピー。",
       "tests": [
-        "tests/cases/option_aggregate/main.rusk",
-        "examples/atcoder/awc/awc0209/awc0209_b.rusk",
-        "tests/cases/ordering/main.rusk"
+        "tests/cases/callback_order/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/option_aggregate/main.rusk"
       ]
     },
     "api-stdlib-774b0e0fdb46fc29": {
-      "status": "partial",
-      "note": "配列で空、同値、最初の極値を検証。0.2 は要素をコピーする。汎用の利用者定義イテレータは未移植。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
+      "status": "migration",
+      "note": "利用者定義の反復プロトコルと遅延アダプタに対応。和・極値・最初の同順位の位置・空列を検査。0.2 の結果・初期値・走査位置はコピー。",
       "tests": [
-        "tests/cases/option_aggregate/main.rusk",
-        "examples/atcoder/awc/awc0209/awc0209_b.rusk",
-        "tests/cases/ordering/main.rusk"
+        "tests/cases/callback_order/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/option_aggregate/main.rusk"
       ]
     },
     "api-stdlib-e3460d2c17cbb0b0": {
@@ -3282,13 +3282,12 @@
       ]
     },
     "api-stdlib-0ba27162608953eb": {
-      "status": "partial",
-      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
       "tests": [
-        "tests/cases/hash_operations/main.rusk",
-        "tests/cases/hash_collisions/main.rusk",
-        "tests/cases/hash_updates/main.rusk",
-        "tests/verify.py"
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
       ]
     },
     "api-stdlib-0c299827c75be803": {
@@ -3302,13 +3301,12 @@
       ]
     },
     "api-stdlib-143149f4e60b2d31": {
-      "status": "partial",
-      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
       "tests": [
-        "tests/cases/hash_operations/main.rusk",
-        "tests/cases/hash_collisions/main.rusk",
-        "tests/cases/hash_updates/main.rusk",
-        "tests/verify.py"
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
       ]
     },
     "api-stdlib-29e42a5558a91d8f": {
@@ -3353,13 +3351,12 @@
       ]
     },
     "api-stdlib-439f4e1a81e4d507": {
-      "status": "partial",
-      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
       "tests": [
-        "tests/cases/hash_operations/main.rusk",
-        "tests/cases/hash_collisions/main.rusk",
-        "tests/cases/hash_updates/main.rusk",
-        "tests/verify.py"
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
       ]
     },
     "api-stdlib-49c7e109677ee8f9": {
@@ -3424,13 +3421,12 @@
       ]
     },
     "api-stdlib-61848a505987007f": {
-      "status": "partial",
-      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
       "tests": [
-        "tests/cases/hash_operations/main.rusk",
-        "tests/cases/hash_collisions/main.rusk",
-        "tests/cases/hash_updates/main.rusk",
-        "tests/verify.py"
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
       ]
     },
     "api-stdlib-6cc358d113663122": {
@@ -3484,13 +3480,12 @@
       ]
     },
     "api-stdlib-97fb8751c35f3745": {
-      "status": "partial",
-      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
       "tests": [
-        "tests/cases/hash_operations/main.rusk",
-        "tests/cases/hash_collisions/main.rusk",
-        "tests/cases/hash_updates/main.rusk",
-        "tests/verify.py"
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
       ]
     },
     "api-stdlib-a005df1c5489af61": {
@@ -3617,13 +3612,12 @@
       ]
     },
     "api-stdlib-e85066b428cd39ad": {
-      "status": "partial",
-      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
       "tests": [
-        "tests/cases/hash_operations/main.rusk",
-        "tests/cases/hash_collisions/main.rusk",
-        "tests/cases/hash_updates/main.rusk",
-        "tests/verify.py"
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
       ]
     },
     "api-stdlib-f0c04ec48aaa2f88": {
@@ -3648,23 +3642,21 @@
       ]
     },
     "api-stdlib-f32ad2e8dc0f53e3": {
-      "status": "partial",
-      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
       "tests": [
-        "tests/cases/hash_operations/main.rusk",
-        "tests/cases/hash_collisions/main.rusk",
-        "tests/cases/hash_updates/main.rusk",
-        "tests/verify.py"
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
       ]
     },
     "api-stdlib-f8addb891b33f6f3": {
-      "status": "partial",
-      "note": "衝突連鎖を使うハッシュ辞書・集合を実装。格納と取得はコピー、走査はスナップショット。通常の整数・文字列、配列、独自の等値比較とハッシュを持つキーで検証。 旧版の共有値と再入のガードは互換経路で扱う。",
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
       "tests": [
-        "tests/cases/hash_operations/main.rusk",
-        "tests/cases/hash_collisions/main.rusk",
-        "tests/cases/hash_updates/main.rusk",
-        "tests/verify.py"
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
       ]
     },
     "api-stdlib-014326feac8bc136": {
@@ -7812,31 +7804,39 @@
       ]
     },
     "api-stdlib-216367a5541ceac3": {
-      "status": "partial",
-      "note": "Vec の空入力・最初の同順位・逆順比較で要素または添字を返す。要素はコピー。一般の反復可能な値への拡張が残る。",
+      "status": "migration",
+      "note": "利用者定義の反復プロトコルと遅延アダプタに対応。和・極値・最初の同順位の位置・空列を検査。0.2 の結果・初期値・走査位置はコピー。",
       "tests": [
-        "tests/cases/callback_order/main.rusk"
+        "tests/cases/callback_order/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/option_aggregate/main.rusk"
       ]
     },
     "api-stdlib-5de1281108864080": {
-      "status": "partial",
-      "note": "Vec の空入力・最初の同順位・逆順比較で要素または添字を返す。要素はコピー。一般の反復可能な値への拡張が残る。",
+      "status": "migration",
+      "note": "利用者定義の反復プロトコルと遅延アダプタに対応。和・極値・最初の同順位の位置・空列を検査。0.2 の結果・初期値・走査位置はコピー。",
       "tests": [
-        "tests/cases/callback_order/main.rusk"
+        "tests/cases/callback_order/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/option_aggregate/main.rusk"
       ]
     },
     "api-stdlib-600b15dc0cf9a80d": {
-      "status": "partial",
-      "note": "Vec の空入力・最初の同順位・逆順比較で要素または添字を返す。要素はコピー。一般の反復可能な値への拡張が残る。",
+      "status": "migration",
+      "note": "利用者定義の反復プロトコルと遅延アダプタに対応。和・極値・最初の同順位の位置・空列を検査。0.2 の結果・初期値・走査位置はコピー。",
       "tests": [
-        "tests/cases/callback_order/main.rusk"
+        "tests/cases/callback_order/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/option_aggregate/main.rusk"
       ]
     },
     "api-stdlib-accca97e60865b8a": {
-      "status": "partial",
-      "note": "Vec の空入力・最初の同順位・逆順比較で要素または添字を返す。要素はコピー。一般の反復可能な値への拡張が残る。",
+      "status": "migration",
+      "note": "利用者定義の反復プロトコルと遅延アダプタに対応。和・極値・最初の同順位の位置・空列を検査。0.2 の結果・初期値・走査位置はコピー。",
       "tests": [
-        "tests/cases/callback_order/main.rusk"
+        "tests/cases/callback_order/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/option_aggregate/main.rusk"
       ]
     },
     "api-stdlib-129402cf03a1bb74": {
@@ -8074,6 +8074,648 @@
         "tests/cases/range_values/main.rusk",
         "tests/cases/range_errors/main.rusk",
         "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-02efe84ab3b793cc": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-0449480c13860c1d": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-0472f27cc69e3adf": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-0e6b64faf397ef46": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-2098b1fe3db1b543": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-223c9c907a60c0d4": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-255355c96788f44d": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-271b4c444c71effb": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-284fedb0d08a47f5": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-2c43896a3c5b2ecb": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-2d385f198d7437c4": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-37dff3050e04ab95": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-380302a4da4dba8e": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-38e756292e25f551": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-3a5b6e2d3dd56e89": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-3a7abe82dcb76202": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-3b3388941364de31": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-3db9d81e252c4efa": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-3edd2486dbd28392": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-421e84b6b87761ff": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-434dff306b1d0eeb": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-4797688faa18c5fd": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-48928efa14a640fe": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-4ad26a7e5412b114": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-502b8e6cd72004a2": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-57bbb5ff915adef6": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-5914342e01115430": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-5e3bf9fa40fb05f1": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-62a2e10a0e5da493": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-642ea46f0e046764": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-67a8a40bba458d9d": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-69adba0542b473c0": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-73d5f5c9cbdbb0f8": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-76027883f0f10025": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-7a7276bf0b3a7f94": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-7c46a0c399b4a78c": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-8556e7bbf165051e": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-860fe7acd91a9a84": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-8a166dcf0393053f": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-92e652f7dfc87f85": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-96429a12a093aa8f": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-9b91cd13fcfc789c": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-a82d077a99e82858": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-a88813a608408291": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-abb51914cef41d7c": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-adeb71aeb8557126": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-b76f4a47b7f94799": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-bde0e07a9df24fba": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-c1d5b10098b7a590": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-c6e52f11e0ce43c3": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-c82d061a224417bd": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-c8a059c3f3f80951": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-c93929504792f27a": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-cd4c02c3861c97ce": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-d67d407c62719cd6": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-dc2b21739e24d49c": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-dfddc707177d116c": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-e84d0d3720256d56": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-f8f24c2d97140397": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-f981cdbee97a1be8": {
+      "status": "migration",
+      "note": "配列・ハッシュ集合・辞書・文字列を所有する走査状態。コピー後は個別に進み、走査開始後の元配列の変更から独立。IntArrayIter は ValueArrayIter<Int> の別名。",
+      "tests": [
+        "tests/cases/iterator_collections/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-fb7b9345ce2e34fe": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "api-stdlib-fe48586eabbc9157": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
       ]
     }
   },
@@ -12104,12 +12746,29 @@
       ]
     },
     "tests/iteration_adapters.rs::stepped_ranges_compose_and_keep_independent_positions": {
-      "status": "partial",
-      "note": "境界・逆順・コピーしたカーソルの独立性を照合。enumerate との合成は別途移植。",
+      "status": "equivalent",
+      "note": "刻み付き区間を逆順・番号付け・ベクター化する旧回帰プログラムを移植。Int の両端を含む結果を照合。",
       "tests": [
-        "tests/cases/range_values/main.rusk",
-        "tests/cases/range_errors/main.rusk",
-        "tests/cases/rep_bounds/main.rusk"
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "tests/iteration_adapters.rs::adapters_share_values_and_copy_positions": {
+      "status": "migration",
+      "note": "走査元をコピーして遅延評価し、既に確認した要素と位置を保持する。zip は両側を順に検査して長さの不一致を診断。enumerate の開始位置は第2引数で指定。",
+      "tests": [
+        "tests/cases/iterator_adapters/main.rusk",
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk",
+        "tests/cases/iterator_states/main.rusk",
+        "tests/cases/stepped_adapters/main.rusk"
+      ]
+    },
+    "tests/iteration_adapters.rs::zip_checks_left_then_right_and_caches_readiness": {
+      "status": "equivalent",
+      "note": "左右の確認順と確認結果の保持を、各フックが出力する順序で照合した。",
+      "tests": [
+        "tests/cases/iterator_callbacks/main.rusk",
+        "tests/cases/iterator_errors/main.rusk"
       ]
     }
   }

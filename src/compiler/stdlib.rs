@@ -91,6 +91,14 @@ const MODULES: &[Module] = &[
         ],
         ..module!("iter/range.rusk")
     },
+    Module {
+        opaque: &["Iter", "ValueArrayIter", "ReverseVecIter", "ReverseStrIter"],
+        ..module!("iter/sequences.rusk", "__next_index__", "__prev_index__")
+    },
+    Module {
+        opaque: &["Enumerated", "Zipped", "Filtered", "Mapped"],
+        ..module!("iter/adapters.rusk")
+    },
     module!("collections/value-array.rusk"),
     Module {
         opaque: &["ReadonlySlice"],
@@ -197,7 +205,12 @@ const MODULES: &[Module] = &[
         "__lazy_segtree_set__"
     ),
     module!("data_structures/rollback-unionfind.rusk"),
-    module!("algorithms/aggregate.rusk", "sum_values", "extreme_index"),
+    module!(
+        "algorithms/aggregate.rusk",
+        "sum_values",
+        "extreme_index",
+        "selected_item"
+    ),
     module!(
         "data_structures/priority-queue.rusk",
         "__priority_queue_sift_down__"
