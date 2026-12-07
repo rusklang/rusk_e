@@ -1,0 +1,111 @@
+//! 同値なキーも挿入した順序と値を保つ順序付き多重集合です。
+struct MultiSetBucket { head: Int; tail: Int; count: Int; }
+struct MultiSetSlot<K> { key: Option<K>; next: Int; }
+struct MultiSet<K> {
+    groups: OrderedDict<K, MultiSetBucket>;
+    slots: Vec<MultiSetSlot<K>>;
+    free_head: Int;
+    size: Int;
+}
+
+fn MultiSet<K>() -> MultiSet<K> {
+    return MultiSet::<K> {groups: OrderedDict::<K, MultiSetBucket>(), slots: [], free_head: -1, size: 0};
+}
+fn len<K>(s: MultiSet<K>) -> Int { return s.size; }
+fn is_empty<K>(s: MultiSet<K>) -> Bool { return s.size == 0; }
+fn contains<K>(s: MultiSet<K>, key: K) -> Bool { return s.groups.contains(key); }
+fn count<K>(s: MultiSet<K>, key: K) -> Int {
+    if let Some(group) = s.groups.get(key) { return group.count; }
+    return 0;
+}
+fn clear<K>(ref s: MultiSet<K>) { s = MultiSet::<K>(); }
+
+fn insert<K>(ref s: MultiSet<K>, key: K) {
+    let slot = MultiSetSlot::<K> {key: Some(key), next: -1};
+    let index = s.free_head;
+    if index < 0 {
+        index = s.slots.len();
+        s.slots.push_back(slot);
+    } else {
+        s.free_head = s.slots[index].next;
+        s.slots[index] = slot;
+    }
+    if let Some(group) = s.groups.get(key) {
+        s.slots[group.tail].next = index;
+        group.tail = index;
+        group.count += 1;
+        s.groups.set(key, group);
+    } else {
+        s.groups.set(key, MultiSetBucket {head: index, tail: index, count: 1});
+    }
+    s.size += 1;
+}
+
+fn multiset_release<K>(ref s: MultiSet<K>, index: Int) -> Int {
+    let next = s.slots[index].next;
+    s.slots[index] = MultiSetSlot::<K> {key: None::<K>(), next: s.free_head};
+    s.free_head = index;
+    return next;
+}
+fn erase_one<K>(ref s: MultiSet<K>, key: K) -> Bool {
+    if let Some(group) = s.groups.get(key) {
+        group.head = multiset_release(s, group.head);
+        group.count -= 1;
+        if group.count == 0 { s.groups.erase(key); }
+        else { s.groups.set(key, group); }
+        s.size -= 1;
+        return true;
+    }
+    return false;
+}
+fn erase_all<K>(ref s: MultiSet<K>, key: K) -> Int {
+    if let Some(group) = s.groups.get(key) {
+        let i = group.head;
+        while i >= 0 { i = multiset_release(s, i); }
+        s.groups.erase(key);
+        s.size -= group.count;
+        return group.count;
+    }
+    return 0;
+}
+
+fn multiset_bound_value<K>(s: MultiSet<K>, bound: Option<K>, last: Bool) -> Option<K> {
+    if let Some(key) = bound {
+        let group = s.groups.get(key) ?!;
+        return s.slots[if last { group.tail } else { group.head }].key;
+    }
+    return None::<K>();
+}
+fn lower_bound<K>(s: MultiSet<K>, key: K) -> Option<K> {
+    return multiset_bound_value(s, s.groups.lower_bound(key), false);
+}
+fn upper_bound<K>(s: MultiSet<K>, key: K) -> Option<K> {
+    return multiset_bound_value(s, s.groups.upper_bound(key), false);
+}
+fn first<K>(s: MultiSet<K>) -> Option<K> { return multiset_bound_value(s, s.groups.first(), false); }
+fn last<K>(s: MultiSet<K>) -> Option<K> { return multiset_bound_value(s, s.groups.last(), true); }
+
+fn keys<K>(s: MultiSet<K>) -> Vec<K> {
+    let result: Vec<K> = [];
+    for (_, group) in s.groups {
+        let i = group.head;
+        while i >= 0 {
+            result.push_back(s.slots[i].key ?!);
+            i = s.slots[i].next;
+        }
+    }
+    return result;
+}
+fn to_vec<K>(s: MultiSet<K>) -> Vec<K> { return s.keys(); }
+struct MultiSetIter<K> { values: Vec<K>; index: Int; }
+fn __iter__<K>(s: MultiSet<K>) -> MultiSetIter<K> {
+    return MultiSetIter::<K> {values: s.keys(), index: 0};
+}
+fn __iter__<K>(it: MultiSetIter<K>) -> MultiSetIter<K> { return it; }
+fn __iter_has_next__<K>(it: MultiSetIter<K>) -> Bool { return it.index < it.values.len(); }
+fn __iter_next__<K>(ref it: MultiSetIter<K>) -> K {
+    __require__(it.index < it.values.len(), "iterator exhausted");
+    let index = it.index;
+    it.index += 1;
+    return it.values[index];
+}

@@ -73,6 +73,34 @@ def fixtures(group):
             rows.append(f"{x!r} {digits}")
             expected.append(f"{sign}{shortest} {x:.{digits}f} Yes")
         yield "binary64", ("\n".join([str(len(rows)), *rows]) + "\n").encode(), 0, ("\n".join(expected) + "\n").encode(), b""
+    elif group.name == "multiset":
+        rng = random.Random(717)
+        values, operations = [], []
+        expected = ["2 a y", "Yes b x", "bxy", "2 0 1", "bz", "abxy", "Yes Yes Yes"]
+        for _ in range(1600):
+            op = rng.choice((0, 0, 0, 1, 2, 3, 4, 5, 6))
+            key = rng.randrange(-8, 9)
+            operations.append(f"{op} {key}")
+            left, right = bisect_left(values, key), bisect_right(values, key)
+            if op == 0:
+                values.insert(right, key)
+            elif op == 1:
+                expected.append("Yes" if right > left else "No")
+                if right > left:
+                    values.pop(left)
+            elif op == 2:
+                expected.append(str(right - left))
+                del values[left:right]
+            elif op == 3:
+                expected.append(f"{right - left} {'Yes' if right > left else 'No'}")
+            elif op == 4:
+                expected.append(f"{values[left] if left < len(values) else 999} {values[right] if right < len(values) else 999}")
+            elif op == 5:
+                expected.append(f"{values[0] if values else 999} {values[-1] if values else 999} {len(values)}")
+            else:
+                expected.append(" ".join(map(str, values)))
+        rows = [str(len(operations)), *operations]
+        yield "duplicate-keys", ("\n".join(rows) + "\n").encode(), 0, ("\n".join(expected) + "\n").encode(), b""
     elif group.name == "lazy_range_updates":
         rng = random.Random(286)
         n, q = 83, 2000
@@ -607,7 +635,7 @@ def compare_regressions(rusk, work, reference_root):
         "coalesce_payloads": "tests/fixtures/runtime/coalesce_protocols.rusk",
     }
     for name in ("function_families", "callback_result", "callback_structures", "callback_boundaries",
-                 "callback_heap", "callback_scan", "callback_errors", "rerooting_states", "record_operators", "counter_mex", "mex_updates", "ordered_set", "modint", "group_potentials", "integer_parameters", "modular_operations", "modular_errors", "int128", "int128_checked", "shortest_paths", "tree_queries", "congruences", "spanning_forest", "lazy_segment_tree", "packed_segment_tree", "lazy_range_updates", "segment_tree_errors", "fixed_array", "packed_bits", "sequence_errors", "bigint_arithmetic", "bigint_values", "bigint_io", "scalar_conversions", "bigint_errors", "float_values", "caller_locations", "float_tokens", "float_decimal", "float_errors", "wide_values",
+                 "callback_heap", "callback_scan", "callback_errors", "rerooting_states", "record_operators", "counter_mex", "mex_updates", "ordered_set", "multiset", "modint", "group_potentials", "integer_parameters", "modular_operations", "modular_errors", "int128", "int128_checked", "shortest_paths", "tree_queries", "congruences", "spanning_forest", "lazy_segment_tree", "packed_segment_tree", "lazy_range_updates", "segment_tree_errors", "fixed_array", "packed_bits", "sequence_errors", "bigint_arithmetic", "bigint_values", "bigint_io", "scalar_conversions", "bigint_errors", "float_values", "caller_locations", "float_tokens", "float_decimal", "float_errors", "wide_values",
                  "ordered_dictionary", "ordered_operations", "hash_operations", "hash_collisions", "hash_updates",
                  "mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "io_integer_edge", "read_existing", "block_control",
                  "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "match", "or_patterns", "ordering", "enum_tags", "union_find", "rollback_union_find", "rollback_history_copy", "prime_sieve_api", "graph_api", "graph_input", "graph_input_errors", "graph_partitions", "tree_api", "tree_errors", "tree_input", "tuple_iteration_copy", "tuple_binding_copy", "tuple_assignments", "custom_tuple_readers", "tuple_input_errors", "potential_union_find", "value_arrays", "type_aliases", "ref_migration", "rebind_slots", "ordered_extrema", "integer_extrema_division", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "coalesce_protocols", "coalesce_payloads", "generic_records", "generic_record_tags", "generic_record_layouts", "range_sum_trees", "range_sum_queries", "range_sum_tree_errors", "rectangle_snapshots", "rectangle_updates", "rectangle_errors", "rectangle_fields", "compress_api", "compress_order", "compress_errors", "compress_queries", "deque_api", "deque_operations", "deque_errors", "deque_versions", "contest_tables", "coalesce_hook_error", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "permutation_cursor", "permutation_cursor_state", "permutation_cursor_errors", "permutation_rows", "iterator_protocol", "scalar_math"):

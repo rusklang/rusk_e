@@ -7170,6 +7170,190 @@
         "tests/cases/lazy_segment_tree/main.rusk",
         "tests/cases/segment_tree_errors/main.rusk"
       ]
+    },
+    "api-stdlib-0f0d35abc11eb933": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-156e9807eb223dee": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-1a8213f8bffccabc": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-217a4d8a2f6440fa": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-29ca9191d6af6b5e": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-320b780f44095bbf": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-3eee04c0d17a665c": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-44a7a6e18ed4d29e": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-54814524ae8e179b": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-6f73a4ee1229f966": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-79abb919b290df93": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-80b2eb3e31fbdff0": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-83aca6a02d64049c": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-86f66c5716ee59dd": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-9e956566124f7773": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-ad7a2d877da39423": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-ae4d69232015d1d8": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-cf7ef46c7bd4f4f5": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-d9466085b3463d4e": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-f2d9e77437222e6d": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-f5d266449ede7d1b": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-f69ce0f2e933576d": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "api-stdlib-ff61119b2f473567": {
+      "status": "migration",
+      "note": "同値なキーを挿入順で格納し、要素数・個数・境界・一個または全個の削除を扱う。走査と取り出したキーは0.2のコピー仕様。異なる付加情報を持つ同値キーを含めて検証。",
+      "tests": [
+        "tests/cases/multiset/main.rusk",
+        "tests/verify.py"
+      ]
     }
   },
   "verification": {

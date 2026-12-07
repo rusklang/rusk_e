@@ -151,6 +151,8 @@ wt a.x, b.x; // 2 7
 
 座標圧縮は `let c = Compress([40, 10, 40]);` と書きます。`c.ids([40, 10, 40])` は `[1, 0, 1]`、`c[0]` は `10` を返します。番号は `sort` と同じ全順序で決まり、`bisect_left(x)` と `bisect_right(x)` はそれぞれ x 未満・x 以下の登録値の個数を返します。`id(x)` に未登録の値を渡した場合や、負の番号・範囲外の番号で逆引きした場合は実行時エラーです。構築後に入力や逆引きした値を書き換えても、表は変わりません。
 
+同じキーを複数格納するには `MultiSet::<T>()` を使います。`len()` は重複を含む要素数、`count(key)` はそのキーの個数です。`erase_one(key)` は削除できたかを返し、`erase_all(key)` は削除した個数を返します。比較で同順位になる要素は挿入順に走査できます。
+
 区間和には `FenwickTree(values, zero)` と `SumSegTree(values, zero)` を使えます。`fw.apply(i, delta)` は一点加算、`seg.set(i, value)` は一点更新です。どちらも `prod(left, right)` で半開区間の集計を返します。`SumSegTree` は結合順を保つため、文字列の連結も扱えます。独自の構造体では加算を `__add__`、Fenwick 木で使う減算を `__sub__` で定義します。木のコピーを更新しても、元の木には影響しません。
 
 `SegTree(values, identity, operation)` は結合的な演算を受け取り、半開区間の集計と `max_right`・`min_left` による境界探索に使えます。`PriorityQueue(values, compare)` は `compare(a, b)` が真のとき `a` を優先します。例えば整数の最小値から取り出すには `PriorityQueue(values, (a: Int, b: Int) => a < b)` と書きます。

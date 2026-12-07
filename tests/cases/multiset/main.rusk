@@ -1,0 +1,36 @@
+struct Ticket { priority: Int; label: Str; }
+fn __cmp__(a: Ticket, b: Ticket) -> Ordering { return a.priority <=> b.priority; }
+fn ticket(n: Int, label: Str) -> Ticket { return Ticket {priority: n, label: label}; }
+
+let tags = MultiSet::<Ticket>();
+tags.insert(ticket(2, "x"));
+tags.insert(ticket(1, "a"));
+tags.insert(ticket(2, "y"));
+tags.insert(ticket(1, "b"));
+let saved = tags;
+wt tags.count(ticket(2, "")), tags.first()?!.label, tags.last()?!.label;
+let erased = tags.erase_one(ticket(1, ""));
+wt erased, tags.lower_bound(ticket(1, ""))?!.label, tags.upper_bound(ticket(1, ""))?!.label;
+for item in tags { wr item.label; }
+wt "";
+wt tags.erase_all(ticket(2, "")), tags.erase_all(ticket(2, "")), tags.len();
+tags.insert(ticket(2, "z"));
+for item in tags.keys() { wr item.label; }
+wt "";
+for item in saved { wr item.label; }
+wt "";
+tags.clear();
+wt tags.is_empty(), tags.first().is_none(), tags.last().is_none();
+
+in count: Int;
+let items = MultiSet::<Int>();
+rep count {
+    in op, key: Int;
+    if op == 0 { items.insert(key); }
+    if op == 1 { wt items.erase_one(key); }
+    if op == 2 { wt items.erase_all(key); }
+    if op == 3 { wt items.count(key), items.contains(key); }
+    if op == 4 { wt items.lower_bound(key) ?? 999, items.upper_bound(key) ?? 999; }
+    if op == 5 { wt items.first() ?? 999, items.last() ?? 999, items.len(); }
+    if op == 6 { wt items.to_vec(); }
+}

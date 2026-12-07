@@ -130,6 +130,14 @@ const MODULES: &[Module] = &[
         opaque: &["OrderedSet", "OrderedSetIter"],
         ..module!("data_structures/ordered-set.rusk")
     },
+    Module {
+        opaque: &["MultiSet", "MultiSetIter", "MultiSetBucket", "MultiSetSlot"],
+        ..module!(
+            "data_structures/multiset.rusk",
+            "multiset_release",
+            "multiset_bound_value"
+        )
+    },
     module!("data_structures/mex-update.rusk"),
     module!("data_structures/counter.rusk"),
     module!("data_structures/fenwick-tree.rusk"),
