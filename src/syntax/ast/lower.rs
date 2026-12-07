@@ -118,7 +118,7 @@ impl Lowering<'_, '_> {
                     .rep_end
                     .rep_end_opt
                     .as_ref()
-                    .map(|part| self.lower_expression(&part.rep_step.expression)),
+                    .map(|part| Box::new(self.lower_expression(&part.rep_step.expression))),
                 reverse,
             },
         };
@@ -415,6 +415,7 @@ impl Lowering<'_, '_> {
                 let call = &statement.call_statement;
                 let name = self.lexeme(&call.identifier.identifier);
                 Statement::Call(Call {
+                    method: false,
                     name,
                     type_arguments: self.lower_type_arguments(&call.call_arguments),
                     arguments: self.lower_call_arguments(&call.call_arguments),
@@ -788,8 +789,22 @@ impl Lowering<'_, '_> {
     }
 
     fn lower_expression(&self, expression: &CstExpression<'_>) -> Expression {
+        let expression = match expression {
+            CstExpression::Lambda(part) => {
+                let lambda = &part.lambda;
+                return Expression::Lambda {
+                    position: self.position(&lambda.l_paren),
+                    parameters: lambda
+                        .lambda_opt
+                        .as_ref()
+                        .map_or_else(Vec::new, |part| self.lower_bindings(&part.bindings)),
+                    body: Box::new(self.lower_expression(&lambda.expression)),
+                };
+            }
+            CstExpression::LogicalExpression(part) => &part.logical_expression,
+        };
         let mut left = self.lower_and(&expression.logical_and);
-        for tail in &expression.expression_list {
+        for tail in &expression.logical_expression_list {
             let tail = &tail.disjunction;
             let position = self.position(&tail.or_or);
             left = logical_if(
@@ -802,7 +817,7 @@ impl Lowering<'_, '_> {
                 self.lower_and(&tail.logical_and),
             );
         }
-        if let Some(tail) = &expression.expression_opt {
+        if let Some(tail) = &expression.logical_expression_opt {
             let tail = &tail.coalescing;
             return Expression::Coalesce {
                 position: self.position(&tail.coalesce_operator.coalesce_operator),
@@ -946,6 +961,7 @@ impl Lowering<'_, '_> {
         };
         let tail = &tail.three_way_tail;
         Expression::ThreeWay(Call {
+            method: false,
             name: Lexeme {
                 text: "__cmp__".into(),
                 position: self.position(&tail.spaceship.spaceship),
@@ -1118,6 +1134,7 @@ impl Lowering<'_, '_> {
                     name: self.lexeme(&part.field.identifier.identifier),
                 },
                 PostfixPart::Unwrap(part) => Expression::Call(super::Call {
+                    method: false,
                     name: Lexeme {
                         text: "__unwrap__".into(),
                         position: self.position(&part.unwrap.unwrap),
@@ -1355,6 +1372,7 @@ impl Lowering<'_, '_> {
         let type_arguments = types.map_or_else(Vec::new, |t| self.type_arguments(t));
         match body.as_ref() {
             ValueBody::CallBody(part) => Expression::Call(Call {
+                method: false,
                 name,
                 type_arguments,
                 arguments: self.call_body(&part.call_body),
@@ -1387,6 +1405,7 @@ impl Lowering<'_, '_> {
         let mut arguments = self.lower_call_arguments(&method.call_arguments);
         arguments.insert(0, receiver);
         Call {
+            method: true,
             name: self.lexeme(&method.identifier.identifier),
             type_arguments: self.lower_type_arguments(&method.call_arguments),
             arguments,

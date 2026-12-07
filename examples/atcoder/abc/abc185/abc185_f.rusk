@@ -1,0 +1,13 @@
+// F - Range Xor Query
+// https://atcoder.jp/contests/abc185/tasks/abc185_f
+in n, q: Int, values(n): Vec<Int>;
+let ranges = SegTree(values, 0, (a: Int, b: Int) => a ^ b);
+rep q {
+    in kind, x, y: Int;
+    let left = x - 1;
+    if kind == 1 {
+        ranges.set(left, ranges.get(left) ^ y);
+    } else {
+        wt ranges.prod(left, y);
+    }
+}

@@ -1,0 +1,20 @@
+// F - Distance Sums 2
+// https://atcoder.jp/contests/abc220/tasks/abc220_f
+// 連結部分に含まれる頂点数と、現在の頂点からの距離和を持つ。
+fn merge(a: (Int, Int), b: (Int, Int)) -> (Int, Int) {
+    return (a[0] + b[0], a[1] + b[1]);
+}
+
+fn along_edge(value: (Int, Int), weight: Int, _edge: Int) -> (Int, Int) {
+    return (value[0], value[1] + value[0] * weight);
+}
+
+fn add_vertex(value: (Int, Int), _vertex: Int) -> (Int, Int) {
+    return (value[0] + 1, value[1]);
+}
+
+in n: Int, roads(n): Tree;
+let sums = rerooting_dp(roads, (0, 0), (0, 0), merge, along_edge, add_vertex);
+for (_, distance_sum) in sums {
+    wt distance_sum;
+}

@@ -1,0 +1,12 @@
+struct Item{priority:Int;name:Str;}
+let item=Item{priority:2,name:"b"};let items:Vec<Item>=[];
+let queue=PriorityQueue(items,(a:Item,b:Item)=>a.priority<b.priority);
+queue.push(item);item.priority=0;queue.push(Item{priority:1,name:"a"});
+let first=queue.top();first.priority=99;wt queue.pop().name,queue.pop().name;
+let words=SegTree(["a","b","c","d"],"",(a:Str,b:Str)=>a+b);
+wt words.prod(1,4),words.max_right(0,(s:Str)=>s.len()<=2),words.min_left(4,(s:Str)=>s.len()<=2);
+assert(words.max_right(0,(s:Str)=>!s.contains("ab"))==1);
+assert(words.min_left(4,(s:Str)=>!s.contains("cd"))==3);
+let detached=words;words.set(1,"X");wt words.prod(0,4),detached.prod(0,4);
+let empty:Vec<Int>=[];let seg=SegTree(empty,0,(a:Int,b:Int)=>a+b);
+wt seg.prod(0,0),seg.max_right(0,(x:Int)=>true),seg.min_left(0,(x:Int)=>true);

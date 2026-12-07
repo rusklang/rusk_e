@@ -1,0 +1,105 @@
+//! 頂点と辺の状態を演算で指定する全方位木DPです。
+
+fn __rerooting_dp__<E, V, Merge, Along, AtVertex>(
+    tree: Tree,
+    identity: E,
+    initial: V,
+    merge: Merge,
+    along: Along,
+    at_vertex: AtVertex,
+    restore: Bool
+) -> (Vec<V>, Vec<(Int, Int, V, V)>) {
+    let n = tree.len();
+    let rooted = RootedTree(tree, 0);
+    let rows: Vec<Vec<(Int, Int, Int)>> = [[]; n];
+    let graph = tree.graph;
+    let edges = graph.edges();
+    for id in 0 .. edges.len() {
+        let (from, to, weight, _) = edges[id];
+        rows[from].push_back((to, weight, copy(id)));
+        rows[to].push_back((from, weight, copy(id)));
+    }
+    let down = [initial; n];
+    for vertex in rooted.exit_order {
+        let merged = identity;
+        for (to, weight, id) in rows[vertex] {
+            if to != rooted.parents[vertex] {
+                merged = merge(merged, along(down[to], weight, id));
+            }
+        }
+        down[vertex] = at_vertex(merged, vertex);
+    }
+
+    let up = [identity; n];
+    let values = [initial; n];
+    let sides: Vec<(Int, Int, V, V)> = if restore {
+        [(0, 0, initial, initial); n - 1]
+    } else {
+        []
+    };
+    for vertex in rooted.entry_order {
+        let row = rows[vertex];
+        let degree = row.len();
+        let contributions: Vec<E> = [];
+        for (to, weight, id) in row {
+            let state = if to == rooted.parents[vertex] {
+                copy(up[vertex])
+            } else {
+                along(down[to], weight, id)
+            };
+            contributions.push_back(state);
+        }
+        let suffix = [identity; degree + 1];
+        let index = degree;
+        while index > 0 {
+            index -= 1;
+            suffix[index] = merge(contributions[index], suffix[index + 1]);
+        }
+        values[vertex] = at_vertex(suffix[0], vertex);
+        let prefix = identity;
+        for i in 0 .. degree {
+            let (to, weight, id) = row[i];
+            if to != rooted.parents[vertex] {
+                let side = at_vertex(merge(prefix, suffix[i + 1]), vertex);
+                up[to] = along(side, weight, id);
+                if restore {
+                    let (from, _, _, _) = edges[id];
+                    sides[id] = if from == vertex {
+                        (vertex, to, side, down[to])
+                    } else {
+                        (to, vertex, down[to], side)
+                    };
+                }
+            }
+            prefix = merge(prefix, contributions[i]);
+        }
+    }
+    return (values, sides);
+}
+
+/// 全頂点を根としたDP値をO(N)回の演算で返します。mergeは結合的で、identityはその単位元です。
+/// alongは(頂点のDP値, 辺の重み, 追加順の辺番号)、at_vertexは(合成した辺の状態, 頂点番号)を受け取ります。
+/// 隣接辺は追加順に合成します。各関数は引数を変更せず、独立した値を返してください。
+fn rerooting_dp<E, V, Merge, Along, AtVertex>(
+    tree: Tree,
+    identity: E,
+    initial: V,
+    merge: Merge,
+    along: Along,
+    at_vertex: AtVertex
+) -> Vec<V> {
+    let (values, _) = __rerooting_dp__(tree, identity, initial, merge, along, at_vertex, false);
+    return values;
+}
+
+/// 全根のDP値と、各辺を切断した両側の(from,to,from側の値,to側の値)を辺の追加順で返します。
+fn rerooting_dp_with_edges<E, V, Merge, Along, AtVertex>(
+    tree: Tree,
+    identity: E,
+    initial: V,
+    merge: Merge,
+    along: Along,
+    at_vertex: AtVertex
+) -> (Vec<V>, Vec<(Int, Int, V, V)>) {
+    return __rerooting_dp__(tree, identity, initial, merge, along, at_vertex, true);
+}

@@ -166,7 +166,7 @@ pub(crate) enum ForSource {
     Range {
         start: Expression,
         end: Expression,
-        step: Option<Expression>,
+        step: Option<Box<Expression>>,
         reverse: bool,
     },
 }
@@ -189,12 +189,18 @@ pub(crate) struct TypeName {
 }
 
 pub(crate) struct Call {
+    pub(crate) method: bool,
     pub(crate) name: Lexeme,
     pub(crate) type_arguments: Vec<TypeName>,
     pub(crate) arguments: Vec<Expression>,
 }
 
 pub(crate) enum Expression {
+    Lambda {
+        position: Position,
+        parameters: Vec<TypedBinding>,
+        body: Box<Expression>,
+    },
     Match(Match<Expression>),
     Tuple {
         position: Position,
@@ -279,7 +285,8 @@ impl Expression {
             Self::Int(token) | Self::Char(token) | Self::Str(token) | Self::Name(token) => {
                 token.position
             }
-            Self::Bool { position, .. }
+            Self::Lambda { position, .. }
+            | Self::Bool { position, .. }
             | Self::Tuple { position, .. }
             | Self::Vector { position, .. }
             | Self::RepeatVector { position, .. }

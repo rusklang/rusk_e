@@ -81,6 +81,43 @@ def fixtures(group):
             output.append(f"{len(queue)} {'No' if queue else 'Yes'}")
         data = "\n".join([str(len(operations)), *operations]) + "\n"
         yield "ring-operations", data.encode(), 0, ("\n".join(output) + "\n").encode(), b""
+    elif group.name == "callback_heap":
+        data, output, values, seed = ["250"], [], [], 7
+        for _ in range(250):
+            seed = (seed * 6364136223846793005 + 1) % (1 << 64)
+            if not values or seed % 3:
+                value = (seed >> 32) % 1000
+                values.append(value)
+                data.append(f"0 {value}")
+            else:
+                value = min(values)
+                values.remove(value)
+                data.append("1 0")
+                output.append(f"{value} {value}")
+        output.extend(map(str, sorted(values)))
+        yield "sorted-multiset", ("\n".join(data) + "\n").encode(), 0, ("\n".join(output) + "\n").encode(), b""
+    elif group.name == "callback_boundaries":
+        values = [0] * 23
+        data, output, seed = ["180"], [], 314159265
+        for step in range(180):
+            seed = (seed * 6364136223846793005 + 1) % (1 << 64)
+            position, value = seed % 23, (seed >> 16) % 11
+            bound, limit = (seed >> 32) % 24, (seed >> 40) % 70
+            values[position] = value
+            left = right = bound
+            total = 0
+            while right < len(values) and total + values[right] <= limit:
+                total += values[right]
+                right += 1
+            total = 0
+            while left and total + values[left - 1] <= limit:
+                left -= 1
+                total += values[left]
+            data.append(f"{position} {value} {bound} {limit}")
+            output.append(f"{right} {left}")
+            if step % 15 == 0:
+                output.append(str(sum(values)))
+        yield "random-updates", ("\n".join(data) + "\n").encode(), 0, ("\n".join(output) + "\n").encode(), b""
     elif group.name == "permutation_rows":
         arrays = [xs for n in range(5) for xs in product((-1, 0, 1), repeat=n)]
         data, output = [str(len(arrays))], []
@@ -417,7 +454,9 @@ def compare_regressions(rusk, work, reference_root):
         "block_control": "tests/fixtures/language/control_flow.rusk",
         "coalesce_payloads": "tests/fixtures/runtime/coalesce_protocols.rusk",
     }
-    for name in ("mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "io_integer_edge", "read_existing", "block_control",
+    for name in ("function_families", "callback_result", "callback_structures", "callback_boundaries",
+                 "callback_heap", "callback_scan", "callback_errors", "rerooting_states",
+                 "mixed_input", "token_then_line", "io_token_boundary", "io_integer_boundary", "io_integer_edge", "read_existing", "block_control",
                  "sequence_iteration", "sequence_iteration_mutation", "boolean_input", "scalar_vectors", "scalar_constructors", "nested_vectors", "nested_order", "grouped_input", "contains", "do_while", "suffix_array", "lcp_errors", "rep_control", "option_aggregate", "option_find", "match", "or_patterns", "ordering", "enum_tags", "union_find", "rollback_union_find", "rollback_history_copy", "prime_sieve_api", "graph_api", "graph_input", "graph_input_errors", "graph_partitions", "tree_api", "tree_errors", "tree_input", "tuple_iteration_copy", "tuple_binding_copy", "tuple_assignments", "custom_tuple_readers", "tuple_input_errors", "potential_union_find", "value_arrays", "type_aliases", "ref_migration", "rebind_slots", "ordered_extrema", "integer_extrema_division", "let_else", "pattern_scope_migration", "explicit_copy", "string_literal_bytes", "option_guards", "option_patterns", "option_values", "coalesce_protocols", "coalesce_payloads", "generic_records", "generic_record_tags", "generic_record_layouts", "range_sum_trees", "range_sum_queries", "range_sum_tree_errors", "rectangle_snapshots", "rectangle_updates", "rectangle_errors", "rectangle_fields", "compress_api", "compress_order", "compress_errors", "compress_queries", "deque_api", "deque_operations", "deque_errors", "deque_versions", "contest_tables", "coalesce_hook_error", "option_input", "option_unwrap_error", "labeled_loops", "rep_bounds", "rep_step_error", "standard_functions", "standard_algorithms", "algorithm_preconditions", "standard_sum", "selection", "selection_errors", "numeric_sequences", "overloads", "generic_functions", "generic_order", "permutation", "permutation_cursor", "permutation_cursor_state", "permutation_cursor_errors", "permutation_rows", "iterator_protocol", "scalar_math"):
         group = CASES / name
         source = group / "main.rusk"

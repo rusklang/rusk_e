@@ -11,15 +11,23 @@ pub(super) struct Signature {
     pub(super) id: FunctionId,
     pub(super) parameters: Vec<(Type, bool)>,
     pub(super) result: Option<Type>,
-    declaration: usize,
-    types: Vec<Type>,
-    site: Position,
+}
+
+enum Pending {
+    Named {
+        signature: Rc<Signature>,
+        declaration: usize,
+        types: Vec<Type>,
+        site: Position,
+    },
+    Lambda(Function),
 }
 
 #[derive(Default)]
 struct Instances {
-    ids: HashMap<(usize, Vec<Type>), FunctionId>,
-    queue: Vec<Rc<Signature>>,
+    ids: HashMap<(usize, Vec<Type>), Rc<Signature>>,
+    lambdas: HashMap<usize, Rc<Signature>>,
+    queue: Vec<Option<Pending>>,
     generic_count: usize,
 }
 
@@ -42,6 +50,33 @@ impl Signatures<'_> {
             .map(|&i| &self.declarations[i])
     }
 
+    pub(super) fn family_name(&self, id: usize) -> &ast::Lexeme {
+        &self.declarations[id].function.name
+    }
+
+    pub(super) fn register_lambda(
+        &self,
+        record: usize,
+        parameters: Vec<(Type, bool)>,
+        body: Function,
+    ) {
+        let mut instances = self.instances.borrow_mut();
+        let signature = Rc::new(Signature {
+            id: FunctionId(instances.queue.len()),
+            parameters,
+            result: body.result.clone(),
+        });
+        instances.lambdas.insert(record, signature);
+        instances.queue.push(Some(Pending::Lambda(body)));
+    }
+
+    pub(super) fn lambda(&self, ty: &Type) -> Option<Rc<Signature>> {
+        let Type::Record { definition, .. } = ty else {
+            return None;
+        };
+        self.instances.borrow().lambdas.get(&definition.id).cloned()
+    }
+
     pub(super) fn instantiate(
         &self,
         decl: &Declaration<'_>,
@@ -54,8 +89,8 @@ impl Signatures<'_> {
             return Err(site.diagnostic(sources, "generic function specialization limit exceeded"));
         }
         let key = (decl.index, types);
-        if let Some(id) = instances.ids.get(&key) {
-            return Ok(Rc::clone(&instances.queue[id.0]));
+        if let Some(signature) = instances.ids.get(&key) {
+            return Ok(Rc::clone(signature));
         }
         if !decl.concrete() {
             // Same bound as rusk_c. Reusing an existing specialization does not consume it.
@@ -70,9 +105,6 @@ impl Signatures<'_> {
         let bindings: Vec<_> = key.1.iter().cloned().map(Some).collect();
         let signature = Rc::new(Signature {
             id,
-            declaration: decl.index,
-            site,
-            types: key.1.clone(),
             parameters: decl
                 .parameters
                 .iter()
@@ -83,8 +115,13 @@ impl Signatures<'_> {
                 .as_ref()
                 .map(|p| p.substitute(&bindings).unwrap()),
         });
-        instances.ids.insert(key, id);
-        instances.queue.push(Rc::clone(&signature));
+        instances.queue.push(Some(Pending::Named {
+            signature: signature.clone(),
+            declaration: decl.index,
+            types: key.1.clone(),
+            site,
+        }));
+        instances.ids.insert(key, signature.clone());
         Ok(signature)
     }
 }
@@ -133,16 +170,26 @@ pub(super) fn lower_functions<'ast>(
     let mut lowered = Vec::new();
     // Lowering a body may register new instances, including forward or mutual calls.
     loop {
-        let Some(signature) = signatures
+        let pending = signatures
             .instances
-            .borrow()
+            .borrow_mut()
             .queue
-            .get(lowered.len())
-            .cloned()
-        else {
-            break;
+            .get_mut(lowered.len())
+            .and_then(Option::take);
+        let (signature, declaration, type_arguments, site) = match pending {
+            Some(Pending::Named {
+                signature,
+                declaration,
+                types,
+                site,
+            }) => (signature, declaration, types, site),
+            Some(Pending::Lambda(body)) => {
+                lowered.push(body);
+                continue;
+            }
+            None => break,
         };
-        let function = signatures.declarations[signature.declaration].function;
+        let function = signatures.declarations[declaration].function;
         let mut types = if function.origin == ast::FunctionOrigin::User {
             user_types
         } else {
@@ -153,10 +200,11 @@ pub(super) fn lower_functions<'ast>(
             function
                 .type_parameters
                 .iter()
-                .zip(&signature.types)
+                .zip(&type_arguments)
                 .map(|(p, t)| (p.text.as_str(), TypeBinding::Parameter(t.clone()))),
         );
         let context = Lowering {
+            captures: None,
             records,
             sources,
             signatures,
@@ -194,13 +242,13 @@ pub(super) fn lower_functions<'ast>(
             },
         );
         let statements = body.map_err(|e| {
-            if signature.types.is_empty() {
+            if type_arguments.is_empty() {
                 e
             } else {
                 format!(
                     "{}\n{}",
                     e,
-                    signature.site.diagnostic(
+                    site.diagnostic(
                         sources,
                         format!("while instantiating '{}'", function.name.text)
                     )

@@ -1,0 +1,7 @@
+in count:Int;
+let seg:=SegTree([0;23],0,(a:Int,b:Int)=>a+b);let limit:=0;let predicate:=(x:Int)=>x<=limit;
+for step in 0..count {
+    in position,value,bound,next_limit:Int;limit=next_limit;seg.set(position,value);
+    wt seg.max_right(bound,predicate),seg.min_left(bound,predicate);
+    if step%15==0 {wt seg.prod(0,23);}
+}

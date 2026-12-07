@@ -425,6 +425,9 @@ impl FunctionLowering<'_> {
     }
 
     fn call(&mut self, call: &hir::Call, destination: Option<LocalId>) {
+        if let Some(receiver) = &call.receiver {
+            self.value(receiver);
+        }
         let arguments = call
             .arguments
             .iter()
@@ -525,6 +528,7 @@ impl FunctionLowering<'_> {
                 self.read_string(destination, *position, true);
                 Operand::Local(destination)
             }
+            hir::Value::Function(_) => Operand::Bool(false),
             hir::Value::Variant { index, .. } => Operand::Int(*index as i64),
             hir::Value::Char(value) => Operand::Char(*value),
             hir::Value::Str { bytes, position } => self.string_literal(bytes, *position),

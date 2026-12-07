@@ -6,6 +6,7 @@ use calls::{ResolvedCall, lower_call};
 mod functions;
 mod generics;
 mod iteration;
+mod lambdas;
 mod matches;
 mod patterns;
 mod readers;
@@ -34,6 +35,7 @@ pub(crate) fn lower(ast: &ast::Program, sources: &SourceFiles) -> Result<Program
         type_declarations::scope(&library, ast.type_declarations.iter(), &records, sources)?;
     let signatures = collect_signatures(&ast.functions, &types, &library, sources)?;
     let context = Lowering {
+        captures: None,
         sources,
         records: &records,
         signatures: &signatures,
@@ -57,6 +59,7 @@ pub(crate) fn lower(ast: &ast::Program, sources: &SourceFiles) -> Result<Program
 
 #[derive(Clone)]
 struct Lowering<'context, 'ast> {
+    captures: Option<&'context lambdas::Captures>,
     records: &'context records::Records,
     sources: &'context SourceFiles,
     signatures: &'context Signatures<'ast>,
@@ -644,6 +647,9 @@ fn truth(
         Value::Int(value) => return Ok(Value::Bool(value != 0)),
         Value::Char(value) => return Ok(Value::Bool(value != 0)),
         _ => match value.ty(locals) {
+            Type::Function(_) => {
+                return Err(position.diagnostic(sources, "no truth conversion for function"));
+            }
             Type::Tuple(_) => {
                 return Err(position.diagnostic(sources, "no truth conversion for tuple"));
             }
@@ -736,6 +742,11 @@ fn lower_expected(
         ast::Expression::Match(m) => {
             matches::lower_match_value(m, bindings, locals, context, expected)
         }
+        ast::Expression::Lambda {
+            position,
+            parameters,
+            body,
+        } => lambdas::lower(*position, parameters, body, bindings, locals, context),
         ast::Expression::Tuple { elements, .. } => {
             let expected_fields = match &expected {
                 Some(Type::Tuple(items)) => Some(items),
@@ -833,7 +844,14 @@ fn lower_expected(
         } => coalescing::lower(
             *position, option, fallback, bindings, locals, context, expected,
         ),
-        ast::Expression::Name(name) => resolve(name, bindings, sources).map(Value::Local),
+        ast::Expression::Name(name) => {
+            if !bindings.contains_key(name.text.as_str())
+                && let Some(declaration) = context.signatures.named(name).next()
+            {
+                return Ok(Value::Function(declaration.index));
+            }
+            resolve(name, bindings, sources).map(|id| lambdas::local(id, context))
+        }
         ast::Expression::Vector { position, elements } => {
             let mut values = Vec::with_capacity(elements.len());
             for element in elements {

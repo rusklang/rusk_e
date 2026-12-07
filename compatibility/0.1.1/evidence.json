@@ -2757,6 +2757,302 @@
         "lib/data_structures/deque.rusk",
         "tests/cases/deque_versions/main.rusk"
       ]
+    },
+    "api-stdlib-00f5658424c17771": {
+      "status": "partial",
+      "note": "型付きの関数や式ラムダで反復可能な列を走査する。all/any は短絡し、fold/scan は空列でも初期値を扱う。外側の値はラムダ作成時にコピーする。",
+      "tests": [
+        "lib/algorithms/sequence.rusk",
+        "tests/cases/callback_capture/main.rusk",
+        "tests/cases/callback_scan/main.rusk"
+      ]
+    },
+    "api-stdlib-037bc4288e19246e": {
+      "status": "migration",
+      "note": "比較関数付き二分ヒープを移植。構造体を格納でき、push/pop は ref でキューを更新し、取得した要素は独立した値になる。",
+      "tests": [
+        "lib/data_structures/priority-queue.rusk",
+        "tests/cases/callback_heap/main.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-0521aa28d3d8815a": {
+      "status": "partial",
+      "note": "型付きの関数や式ラムダで反復可能な列を走査する。all/any は短絡し、fold/scan は空列でも初期値を扱う。外側の値はラムダ作成時にコピーする。",
+      "tests": [
+        "lib/algorithms/sequence.rusk",
+        "tests/cases/callback_capture/main.rusk",
+        "tests/cases/callback_scan/main.rusk"
+      ]
+    },
+    "api-stdlib-09cab80f8e15f1ad": {
+      "status": "migration",
+      "note": "構築、取得、更新、半開区間集計と両方向の境界探索を移植。コピーは独立し、set は ref で更新する。文字列連結と更新後の探索を検証。",
+      "tests": [
+        "lib/data_structures/segtree.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_boundaries/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-0e95550342d53544": {
+      "status": "migration",
+      "note": "比較関数付き二分ヒープを移植。構造体を格納でき、push/pop は ref でキューを更新し、取得した要素は独立した値になる。",
+      "tests": [
+        "lib/data_structures/priority-queue.rusk",
+        "tests/cases/callback_heap/main.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-100a40f0f14fd6ad": {
+      "status": "migration",
+      "note": "比較関数付き二分ヒープを移植。構造体を格納でき、push/pop は ref でキューを更新し、取得した要素は独立した値になる。",
+      "tests": [
+        "lib/data_structures/priority-queue.rusk",
+        "tests/cases/callback_heap/main.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-1346c23a472c7227": {
+      "status": "migration",
+      "note": "構築、取得、更新、半開区間集計と両方向の境界探索を移植。コピーは独立し、set は ref で更新する。文字列連結と更新後の探索を検証。",
+      "tests": [
+        "lib/data_structures/segtree.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_boundaries/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-21ba9b6d9bdb605d": {
+      "status": "migration",
+      "note": "比較関数付き二分ヒープを移植。構造体を格納でき、push/pop は ref でキューを更新し、取得した要素は独立した値になる。",
+      "tests": [
+        "lib/data_structures/priority-queue.rusk",
+        "tests/cases/callback_heap/main.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-2cdda30d23b5eabe": {
+      "status": "migration",
+      "note": "構築、取得、更新、半開区間集計と両方向の境界探索を移植。コピーは独立し、set は ref で更新する。文字列連結と更新後の探索を検証。",
+      "tests": [
+        "lib/data_structures/segtree.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_boundaries/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-4253ee357636be3d": {
+      "status": "migration",
+      "note": "比較関数付き二分ヒープを移植。構造体を格納でき、push/pop は ref でキューを更新し、取得した要素は独立した値になる。",
+      "tests": [
+        "lib/data_structures/priority-queue.rusk",
+        "tests/cases/callback_heap/main.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-4a17a1e01a84b215": {
+      "status": "migration",
+      "note": "比較関数付き二分ヒープを移植。構造体を格納でき、push/pop は ref でキューを更新し、取得した要素は独立した値になる。",
+      "tests": [
+        "lib/data_structures/priority-queue.rusk",
+        "tests/cases/callback_heap/main.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-4c417cf520bd4912": {
+      "status": "migration",
+      "note": "構築、取得、更新、半開区間集計と両方向の境界探索を移植。コピーは独立し、set は ref で更新する。文字列連結と更新後の探索を検証。",
+      "tests": [
+        "lib/data_structures/segtree.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_boundaries/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-4d3037688350613d": {
+      "status": "migration",
+      "note": "構築、取得、更新、半開区間集計と両方向の境界探索を移植。コピーは独立し、set は ref で更新する。文字列連結と更新後の探索を検証。",
+      "tests": [
+        "lib/data_structures/segtree.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_boundaries/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-515455b7f5d8dc30": {
+      "status": "partial",
+      "note": "first_true の空区間・該当なし・符号付き Int 全域・不正区間を検証。外側の値は述語作成時にコピーする。",
+      "tests": [
+        "lib/algorithms/search.rusk",
+        "tests/cases/callback_scan/main.rusk",
+        "tests/cases/callback_capture/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-5a12345443201dcc": {
+      "status": "migration",
+      "note": "比較関数付き二分ヒープを移植。構造体を格納でき、push/pop は ref でキューを更新し、取得した要素は独立した値になる。",
+      "tests": [
+        "lib/data_structures/priority-queue.rusk",
+        "tests/cases/callback_heap/main.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-7ba8b30d26f8aecd": {
+      "status": "partial",
+      "note": "型付きの関数や式ラムダで反復可能な列を走査する。all/any は短絡し、fold/scan は空列でも初期値を扱う。外側の値はラムダ作成時にコピーする。",
+      "tests": [
+        "lib/algorithms/sequence.rusk",
+        "tests/cases/callback_capture/main.rusk",
+        "tests/cases/callback_scan/main.rusk"
+      ]
+    },
+    "api-stdlib-8510a83f6123232f": {
+      "status": "migration",
+      "note": "構築、取得、更新、半開区間集計と両方向の境界探索を移植。コピーは独立し、set は ref で更新する。文字列連結と更新後の探索を検証。",
+      "tests": [
+        "lib/data_structures/segtree.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_boundaries/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-8bbfd53c785bbb2d": {
+      "status": "migration",
+      "note": "構築、取得、更新、半開区間集計と両方向の境界探索を移植。コピーは独立し、set は ref で更新する。文字列連結と更新後の探索を検証。",
+      "tests": [
+        "lib/data_structures/segtree.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_boundaries/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-901c586c4d8dd734": {
+      "status": "migration",
+      "note": "比較関数付き二分ヒープを移植。構造体を格納でき、push/pop は ref でキューを更新し、取得した要素は独立した値になる。",
+      "tests": [
+        "lib/data_structures/priority-queue.rusk",
+        "tests/cases/callback_heap/main.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-96ccdd0821118d0f": {
+      "status": "partial",
+      "note": "辺の追加順、重み、追加番号を使った全方位 DP と切断両側の復元を移植。構造体とタプルで異なる状態型を検証。旧回帰の Int128 は ε ではまだ Int で検証している。",
+      "tests": [
+        "lib/graph/rerooting-dp.rusk",
+        "tests/cases/rerooting_states/main.rusk",
+        "verification/aoj/1595.test.rusk",
+        "examples/atcoder/abc/abc220/abc220_f.rusk"
+      ]
+    },
+    "api-stdlib-97e07a7d90662419": {
+      "status": "migration",
+      "note": "構築、取得、更新、半開区間集計と両方向の境界探索を移植。コピーは独立し、set は ref で更新する。文字列連結と更新後の探索を検証。",
+      "tests": [
+        "lib/data_structures/segtree.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_boundaries/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-bffe6302824abce7": {
+      "status": "partial",
+      "note": "型付きの関数や式ラムダで反復可能な列を走査する。all/any は短絡し、fold/scan は空列でも初期値を扱う。外側の値はラムダ作成時にコピーする。",
+      "tests": [
+        "lib/algorithms/sequence.rusk",
+        "tests/cases/callback_capture/main.rusk",
+        "tests/cases/callback_scan/main.rusk"
+      ]
+    },
+    "api-stdlib-d0556fc8d36e8647": {
+      "status": "partial",
+      "note": "辺の追加順、重み、追加番号を使った全方位 DP と切断両側の復元を移植。構造体とタプルで異なる状態型を検証。旧回帰の Int128 は ε ではまだ Int で検証している。",
+      "tests": [
+        "lib/graph/rerooting-dp.rusk",
+        "tests/cases/rerooting_states/main.rusk",
+        "verification/aoj/1595.test.rusk",
+        "examples/atcoder/abc/abc220/abc220_f.rusk"
+      ]
+    },
+    "api-stdlib-d508b5af26d2320d": {
+      "status": "partial",
+      "note": "辺の追加順、重み、追加番号を使った全方位 DP と切断両側の復元を移植。構造体とタプルで異なる状態型を検証。旧回帰の Int128 は ε ではまだ Int で検証している。",
+      "tests": [
+        "lib/graph/rerooting-dp.rusk",
+        "tests/cases/rerooting_states/main.rusk",
+        "verification/aoj/1595.test.rusk",
+        "examples/atcoder/abc/abc220/abc220_f.rusk"
+      ]
+    },
+    "api-stdlib-d73a9c8b066dd29e": {
+      "status": "migration",
+      "note": "比較関数付き二分ヒープを移植。構造体を格納でき、push/pop は ref でキューを更新し、取得した要素は独立した値になる。",
+      "tests": [
+        "lib/data_structures/priority-queue.rusk",
+        "tests/cases/callback_heap/main.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-dc4138c170d2f912": {
+      "status": "migration",
+      "note": "比較関数付き二分ヒープを移植。構造体を格納でき、push/pop は ref でキューを更新し、取得した要素は独立した値になる。",
+      "tests": [
+        "lib/data_structures/priority-queue.rusk",
+        "tests/cases/callback_heap/main.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-e1b57ad18ce50065": {
+      "status": "migration",
+      "note": "構築、取得、更新、半開区間集計と両方向の境界探索を移植。コピーは独立し、set は ref で更新する。文字列連結と更新後の探索を検証。",
+      "tests": [
+        "lib/data_structures/segtree.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_boundaries/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-f15c0d22a6f378e5": {
+      "status": "migration",
+      "note": "構築、取得、更新、半開区間集計と両方向の境界探索を移植。コピーは独立し、set は ref で更新する。文字列連結と更新後の探索を検証。",
+      "tests": [
+        "lib/data_structures/segtree.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_boundaries/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-f2e65015bf8530c6": {
+      "status": "migration",
+      "note": "構築、取得、更新、半開区間集計と両方向の境界探索を移植。コピーは独立し、set は ref で更新する。文字列連結と更新後の探索を検証。",
+      "tests": [
+        "lib/data_structures/segtree.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_boundaries/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-fad7ae7c33717460": {
+      "status": "migration",
+      "note": "構築、取得、更新、半開区間集計と両方向の境界探索を移植。コピーは独立し、set は ref で更新する。文字列連結と更新後の探索を検証。",
+      "tests": [
+        "lib/data_structures/segtree.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_boundaries/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
     }
   },
   "verification": {
@@ -4431,6 +4727,70 @@
         "lib/data_structures/deque.rusk",
         "tests/judge_samples.py"
       ]
+    },
+    "verification/aoj/1595.test.rusk": {
+      "status": "migration",
+      "note": "旧版の解法をコピー/ref 仕様で移植し、公式 2 サンプルを LLVM と提出用 C++20 で検証。",
+      "tests": [
+        "verification/aoj/1595.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/dsl_3_a.test.rusk": {
+      "status": "migration",
+      "note": "旧版の解法をコピー/ref 仕様で移植し、公式 3 サンプルを LLVM と提出用 C++20 で検証。",
+      "tests": [
+        "verification/aoj/dsl_3_a.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/dsl_3_a_min_left.test.rusk": {
+      "status": "migration",
+      "note": "旧版の解法をコピー/ref 仕様で移植し、公式 3 サンプルを LLVM と提出用 C++20 で検証。",
+      "tests": [
+        "verification/aoj/dsl_3_a_min_left.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/grl_1_a.test.rusk": {
+      "status": "migration",
+      "note": "旧版の解法をコピー/ref 仕様で移植し、公式 2 サンプルを LLVM と提出用 C++20 で検証。",
+      "tests": [
+        "verification/aoj/grl_1_a.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "verification/aoj/itp1_4_d_fold.test.rusk": {
+      "status": "migration",
+      "note": "旧版の解法をコピー/ref 仕様で移植し、公式 1 サンプルを LLVM と提出用 C++20 で検証。",
+      "tests": [
+        "verification/aoj/itp1_4_d_fold.test.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc185/abc185_f.rusk": {
+      "status": "migration",
+      "note": "旧版の解法をコピー/ref 仕様で移植し、公式 2 サンプルを LLVM と提出用 C++20 で検証。",
+      "tests": [
+        "examples/atcoder/abc/abc185/abc185_f.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc217/abc217_e.rusk": {
+      "status": "migration",
+      "note": "旧版の解法をコピー/ref 仕様で移植し、公式 2 サンプルを LLVM と提出用 C++20 で検証。",
+      "tests": [
+        "examples/atcoder/abc/abc217/abc217_e.rusk",
+        "tests/judge_samples.py"
+      ]
+    },
+    "examples/atcoder/abc/abc220/abc220_f.rusk": {
+      "status": "migration",
+      "note": "旧版の解法をコピー/ref 仕様で移植し、公式 3 サンプルを LLVM と提出用 C++20 で検証。",
+      "tests": [
+        "examples/atcoder/abc/abc220/abc220_f.rusk",
+        "tests/judge_samples.py"
+      ]
     }
   },
   "operators": {
@@ -4849,12 +5209,15 @@
     },
     "f(...)": {
       "status": "partial",
-      "note": "通常呼び出しとメソッド形式を検証。0.2 では値渡しが既定で、参照渡しは仮引数に ref を指定する。 引数型・個数から同名の具体関数を選び、曖昧な呼び出しを診断する。",
+      "note": "通常呼び出しとメソッド形式を検証。0.2 では値渡しが既定で、参照渡しは仮引数に ref を指定する。 引数型・個数から同名の具体関数を選び、曖昧な呼び出しを診断する。 名前付き関数のオーバーロードと型引数を呼び出し時に解決する。構造体の関数フィールドも呼び出せる。",
       "tests": [
         "tests/cases/functions/main.rusk",
         "tests/cases/ref_arguments/main.rusk",
         "tests/cases/overloads/main.rusk",
-        "tests/cases/overload_ref/main.rusk"
+        "tests/cases/overload_ref/main.rusk",
+        "tests/cases/function_families/main.rusk",
+        "tests/cases/callback_result/main.rusk",
+        "tests/cases/callback_capture/main.rusk"
       ]
     },
     "??": {
@@ -5446,6 +5809,90 @@
         "tests/cases/deque_api/main.rusk",
         "tests/cases/deque_operations/main.rusk",
         "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "docs/library/algorithms.md:148": {
+      "status": "migration",
+      "note": "比較関数付き二分ヒープを移植。構造体を格納でき、push/pop は ref でキューを更新し、取得した要素は独立した値になる。",
+      "tests": [
+        "tests/cases/callback_heap/main.rusk",
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "docs/library/algorithms.md:182": {
+      "status": "migration",
+      "note": "構築、取得、更新、半開区間集計と両方向の境界探索を移植。コピーは独立し、set は ref で更新する。文字列連結と更新後の探索を検証。",
+      "tests": [
+        "tests/cases/callback_structures/main.rusk",
+        "tests/cases/callback_boundaries/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "docs/library/algorithms.md:114": {
+      "status": "partial",
+      "note": "first_true の空区間・該当なし・符号付き Int 全域・不正区間を検証。外側の値は述語作成時にコピーする。",
+      "tests": [
+        "tests/cases/callback_scan/main.rusk",
+        "tests/cases/callback_capture/main.rusk",
+        "tests/cases/callback_errors/main.rusk"
+      ]
+    },
+    "docs/library/algorithms.md:5": {
+      "status": "partial",
+      "note": "型付きの関数や式ラムダで反復可能な列を走査する。all/any は短絡し、fold/scan は空列でも初期値を扱う。外側の値はラムダ作成時にコピーする。",
+      "tests": [
+        "tests/cases/callback_capture/main.rusk",
+        "tests/cases/callback_scan/main.rusk"
+      ]
+    },
+    "docs/library/algorithms.md:431": {
+      "status": "partial",
+      "note": "辺の追加順、重み、追加番号を使った全方位 DP と切断両側の復元を移植。構造体とタプルで異なる状態型を検証。旧回帰の Int128 は ε ではまだ Int で検証している。",
+      "tests": [
+        "tests/cases/rerooting_states/main.rusk",
+        "verification/aoj/1595.test.rusk",
+        "examples/atcoder/abc/abc220/abc220_f.rusk"
+      ]
+    },
+    "docs/reference/closures.md:5": {
+      "status": "partial",
+      "note": "型注釈付きの式ラムダと入れ子のラムダに対応。捕捉する変数は作成時のコピーとし、共有状態の更新には明示的な ref 仮引数を使う。",
+      "tests": [
+        "tests/cases/callback_capture/main.rusk",
+        "tests/cases/function_families/main.rusk"
+      ]
+    },
+    "docs/reference/functions.md:112": {
+      "status": "partial",
+      "note": "型注釈付きの式ラムダと入れ子のラムダに対応。捕捉する変数は作成時のコピーとし、共有状態の更新には明示的な ref 仮引数を使う。",
+      "tests": [
+        "tests/cases/callback_capture/main.rusk",
+        "tests/cases/function_families/main.rusk"
+      ]
+    },
+    "docs/reference/closures.md:73": {
+      "status": "partial",
+      "note": "型注釈付きの式ラムダと入れ子のラムダに対応。捕捉する変数は作成時のコピーとし、共有状態の更新には明示的な ref 仮引数を使う。",
+      "tests": [
+        "tests/cases/callback_capture/main.rusk",
+        "tests/cases/function_families/main.rusk"
+      ]
+    },
+    "docs/reference/closures.md:107": {
+      "status": "partial",
+      "note": "型注釈付きの式ラムダと入れ子のラムダに対応。捕捉する変数は作成時のコピーとし、共有状態の更新には明示的な ref 仮引数を使う。",
+      "tests": [
+        "tests/cases/callback_capture/main.rusk",
+        "tests/cases/function_families/main.rusk"
+      ]
+    },
+    "docs/reference/functions.md:130": {
+      "status": "partial",
+      "note": "型注釈付きの式ラムダと入れ子のラムダに対応。捕捉する変数は作成時のコピーとし、共有状態の更新には明示的な ref 仮引数を使う。",
+      "tests": [
+        "tests/cases/callback_capture/main.rusk",
+        "tests/cases/function_families/main.rusk"
       ]
     }
   },
@@ -6056,6 +6503,70 @@
         "tests/cases/deque_api/main.rusk",
         "tests/cases/deque_operations/main.rusk",
         "tests/cases/deque_errors/main.rusk"
+      ]
+    },
+    "tests/function_families.rs::generic_and_overloaded_families_can_be_aliased_and_passed_through_rusk_generics": {
+      "status": "equivalent",
+      "note": "名前付きの汎用関数と同名の関数を変数に保存し、汎用関数経由で二つの型に具体化する。",
+      "tests": [
+        "tests/cases/function_families/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/function_families.rs::context_result_types_complete_return_only_generic_parameters": {
+      "status": "partial",
+      "note": "戻り値だけに現れる型変数を代入先から決める経路を検証。",
+      "tests": [
+        "tests/cases/callback_result/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/heaps_and_segment_trees.rs::heap_matches_a_sorted_multiset": {
+      "status": "equivalent",
+      "note": "旧版と同じ乱数列で 250 操作後に残りをすべて取り出し、ソート済み多重集合と比較。",
+      "tests": [
+        "tests/cases/callback_heap/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/heaps_and_segment_trees.rs::heap_and_segment_tree_support_structs_and_noncommutative_operations": {
+      "status": "migration",
+      "note": "構造体の独立性、非可換な文字列結合、空区間と両端の探索を検証。",
+      "tests": [
+        "tests/cases/callback_structures/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/heaps_and_segment_trees.rs::segment_tree_boundaries_match_naive_scans_after_random_updates": {
+      "status": "migration",
+      "note": "旧版と同じ 180 更新の各境界を逐次走査と照合。探索条件を更新後に作り、現在のしきい値をコピーする。",
+      "tests": [
+        "tests/cases/callback_boundaries/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/heaps_and_segment_trees.rs::empty_pops_and_invalid_search_conditions_fail": {
+      "status": "partial",
+      "note": "空ヒープの top/pop、単位元を満たさない両方向の探索を検証。",
+      "tests": [
+        "tests/cases/callback_errors/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/higher_order.rs::folding_scanning_and_search_handle_empty_ranges_and_boundaries": {
+      "status": "migration",
+      "note": "空列と整数端の探索を含む旧版の出力と照合。累積状態への代入式は加算結果を返す式に移行。",
+      "tests": [
+        "tests/cases/callback_scan/main.rusk",
+        "tests/verify.py"
+      ]
+    },
+    "tests/contest_algorithms.rs::rerooting_supports_distinct_edge_states_and_cut_directions": {
+      "status": "partial",
+      "note": "辺の追加順、重み、追加番号を使った全方位 DP と切断両側の復元を移植。構造体とタプルで異なる状態型を検証。旧回帰の Int128 は ε ではまだ Int で検証している。",
+      "tests": [
+        "tests/cases/rerooting_states/main.rusk",
+        "tests/verify.py"
       ]
     }
   }

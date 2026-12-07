@@ -147,6 +147,10 @@ wt a.x, b.x; // 2 7
 
 区間和には `FenwickTree(values, zero)` と `SumSegTree(values, zero)` を使えます。`fw.apply(i, delta)` は一点加算、`seg.set(i, value)` は一点更新です。どちらも `prod(left, right)` で半開区間の集計を返します。`SumSegTree` は結合順を保つため、文字列の連結も扱えます。独自の構造体では加算を `__add__`、Fenwick 木で使う減算を `__sub__` で定義します。木のコピーを更新しても、元の木には影響しません。
 
+`SegTree(values, identity, operation)` は結合的な演算を受け取り、半開区間の集計と `max_right`・`min_left` による境界探索に使えます。`PriorityQueue(values, compare)` は `compare(a, b)` が真のとき `a` を優先します。例えば整数の最小値から取り出すには `PriorityQueue(values, (a: Int, b: Int) => a < b)` と書きます。
+
+`rerooting_dp(tree, identity, initial, merge, along, at_vertex)` は、すべての頂点を根とした DP の値を返します。辺の状態を追加順で合成し、頂点の状態と辺の状態に別の型を使えます。`rerooting_dp_with_edges` は各辺を切った両側の値も返します。
+
 `Deque::<T>()` は空の両端キューを作り、`Deque(values)` は配列の要素をコピーします。`push_front`・`push_back` は償却 O(1)、`pop_front`・`pop_back`、添字での読み書きは O(1) です。負の添字は末尾から数えます。`front()` と `back()` は要素のコピーを返し、たとえば先頭の更新には `q[0] = value;` を使います。`for x in q` は走査開始時点の要素を順に返します。
 
 二次元では `PrefixSum2D(grid).prod(top, left, bottom, right)` で半開区間の長方形の和を求めます。`Imos2D(height, width)` に `add(top, left, bottom, right, value)` で長方形への加算を登録し、`build()` でその時点の盤面を独立した二次元配列として取得できます。整数以外の型では、どちらのコンストラクターにも最後の引数に加算の単位元を渡します。
@@ -201,6 +205,15 @@ wt a;
 関数はトップレベルで定義し、引数の型と、戻り値がある場合はその型にはスカラー型・配列型・型パラメータを指定します。関数の宣言順にかかわらず呼び出せ、再帰も使えます。同名関数は引数の個数と型で選び、メソッド形式では受け手を第1引数に含めます。戻り型や `ref` の有無だけが違う宣言は呼び出すと曖昧になります。複数の配列型に合う `[]` を渡す場合は、型を明示した変数を使います。関数のローカル変数と仮引数は関数内で有効です。
 
 `fn identity<T>(x: T) -> T { return x; }` のように型パラメータを宣言できます。`identity("abc")` は引数から `T = Str` を推論し、`identity::<Vec<Int>>([])` は型を明示します。戻り値だけに現れる型も、代入先などの期待型から推論できます。同名の候補が複数あれば、型パラメータを含む仮引数の個数が最少のものを選びます。同数ならコンパイルエラーです。ジェネリック関数でも通常の引数はコピー渡しで、呼び出し元を更新する仮引数には `ref` を付けます。
+
+関数名を変数に代入したり、関数に渡したりできます。オーバーロードや型パラメーターは呼び出した場所の引数型・期待型で解決します。型付きの式ラムダは `(x: Int) => x + offset` と書けます。外側の変数はラムダ作成時の値をコピーするので、あとで `offset` を更新しても、このラムダの結果は変わりません。呼び出し元の変数を更新する場合はラムダの仮引数に `ref` を付けます。
+
+```rusk
+let minimum = 3;
+let accepts = (x: Int) => x >= minimum;
+wt any([1, 4], accepts);                         // Yes
+wt fold([1, 2, 3], 0, (a: Int, b: Int) => a + b); // 6
+```
 
 ```rusk
 fn increment(x: Int) -> Int {

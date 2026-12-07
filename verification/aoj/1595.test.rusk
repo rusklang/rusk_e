@@ -1,0 +1,15 @@
+// verification-helper: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/1595
+
+in n: Int;
+in tree(n): Tree;
+let farthest = rerooting_dp(
+    tree,
+    0,
+    0,
+    (a: Int, b: Int) => max(a, b),
+    (distance: Int, weight: Int, id: Int) => distance + weight,
+    (distance: Int, vertex: Int) => distance
+);
+for distance in farthest {
+    wt 2 * (n - 1) - distance;
+}

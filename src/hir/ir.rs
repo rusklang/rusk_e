@@ -159,8 +159,16 @@ pub(crate) enum ForSource {
 }
 
 pub(crate) struct Call {
+    pub(crate) receiver: Option<Box<Value>>,
     pub(crate) function: FunctionId,
     pub(crate) arguments: Vec<Argument>,
+}
+
+impl Call {
+    pub(crate) fn may_write(&self, local: LocalId) -> bool {
+        self.receiver.as_ref().is_some_and(|v| v.may_write(local))
+            || self.arguments.iter().any(|a| a.may_write(local))
+    }
 }
 
 pub(crate) enum Argument {
@@ -191,6 +199,7 @@ impl Pattern {
 }
 
 pub(crate) enum Value {
+    Function(usize),
     Match {
         branches: Match<Value>,
         result: Type,
@@ -449,7 +458,7 @@ impl Value {
 
     pub(crate) fn may_write(&self, local: LocalId) -> bool {
         match self {
-            Self::Call { call, .. } => call.arguments.iter().any(|arg| arg.may_write(local)),
+            Self::Call { call, .. } => call.may_write(local),
             Self::Compare {
                 op,
                 left,
@@ -510,6 +519,7 @@ impl Value {
             Self::Read { .. }
             | Self::TryRead { .. }
             | Self::ReadLine(_)
+            | Self::Function(_)
             | Self::Variant { .. }
             | Self::Local(_)
             | Self::Int(_)
@@ -528,6 +538,7 @@ impl Value {
             Self::Unwrap { element, .. } => element.clone(),
             Self::WithLocal { body, .. } => body.ty(locals),
             Self::Record { ty, .. } | Self::Field { ty, .. } => ty.clone(),
+            Self::Function(id) => Type::Function(*id),
             Self::Variant { kind, .. } => Type::Enum(kind.clone()),
             Self::Int(_) | Self::Length(_) | Self::CountBits(_, _) => Type::Int,
             Self::Pop { vector, .. } => vector

@@ -1,0 +1,33 @@
+/// 全要素が条件を満たすかを調べ、偽になった時点で走査を終えます。
+fn all<S, F>(source: S, predicate: F) -> Bool {
+    for item in source {
+        let matched: Bool = predicate(item);
+        if !matched { return false; }
+    }
+    return true;
+}
+
+/// 条件を満たす要素が見つかった時点で走査を終えます。
+fn any<S, F>(source: S, predicate: F) -> Bool {
+    for item in source {
+        let matched: Bool = predicate(item);
+        if matched { return true; }
+    }
+    return false;
+}
+
+fn fold<S, A, F>(source: S, seed: A, callback: F) -> A {
+    let accumulator = seed;
+    for item in source { accumulator = callback(accumulator, item); }
+    return accumulator;
+}
+
+fn scan<S, A, F>(source: S, seed: A, callback: F) -> Vec<A> {
+    let accumulator = seed;
+    let results = [accumulator];
+    for item in source {
+        accumulator = callback(accumulator, item);
+        results.push_back(accumulator);
+    }
+    return results;
+}

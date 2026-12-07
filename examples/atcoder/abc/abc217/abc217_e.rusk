@@ -1,0 +1,23 @@
+// E - Sorting Queries
+// https://atcoder.jp/contests/abc217/tasks/abc217_e
+in q: Int;
+let pending = Deque::<Int>();
+let empty: Vec<Int> = [];
+let sorted = PriorityQueue(empty, (a: Int, b: Int) => a < b);
+rep q {
+    in kind: Int;
+    if kind == 1 {
+        in x: Int;
+        pending.push_back(x);
+    } else if kind == 2 {
+        if sorted.is_empty() {
+            wt pending.pop_front();
+        } else {
+            wt sorted.pop();
+        }
+    } else {
+        while !pending.is_empty() {
+            sorted.push(pending.pop_front());
+        }
+    }
+}

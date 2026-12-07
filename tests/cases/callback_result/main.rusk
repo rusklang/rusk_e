@@ -1,0 +1,5 @@
+fn zero<T>()->T{return T();}
+let construct=zero;
+let number:Int=construct();
+let text:Str=construct();
+wt number,text.len();

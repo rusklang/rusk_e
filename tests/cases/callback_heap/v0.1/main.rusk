@@ -1,0 +1,8 @@
+in operations: Int;
+let empty: Vec<Int> := [];
+let queue := PriorityQueue(empty, (a: Int, b: Int) => a < b);
+rep operations {
+    in opcode, value: Int;
+    if opcode == 0 { queue.push(value); } else { wt queue.top(), queue.pop(); }
+}
+while !queue.is_empty() { wt queue.pop(); }

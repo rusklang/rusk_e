@@ -1,0 +1,80 @@
+// compare(a,b) means a has higher priority. Values are copied on insertion.
+/// 比較関数で優先順位を定める二分ヒープです。
+struct PriorityQueue<T, F> {
+    /// 内部の要素配列。直接変更しないでください。
+    values: Vec<T>;
+    /// 高い優先度かを判定する比較関数です。
+    compare: F;
+}
+/// ヒープ内の指定位置から下向きに順序を復元する内部操作です。
+fn __priority_queue_sift_down__<T, F>(ref queue: PriorityQueue<T, F>, position: Int) {
+    let index = position;
+    while 2 * index + 1 < queue.values.len() {
+        let child = 2 * index + 1;
+        if child + 1 < queue.values.len() && queue.compare(
+            queue.values[child + 1],
+            queue.values[child]
+        ) {
+            child += 1;
+        }
+        if !queue.compare(queue.values[child], queue.values[index]) {
+            break;
+        }
+        let held = queue.values[index];
+        queue.values[index] = queue.values[child];
+        queue.values[child] = held;
+        index = child;
+    }
+}
+/// compare(a,b)がaの高優先度を表すヒープを構築し、入力要素をコピーします。
+fn PriorityQueue<T, F>(values: Vec<T>, compare: F) -> PriorityQueue<T, F> {
+    let queue = PriorityQueue::<T, F> {
+        values: copy(values),
+        compare: compare
+    };
+    let index = values.len() / 2 - 1;
+    while index >= 0 {
+        queue.__priority_queue_sift_down__(index);
+        index -= 1;
+    }
+    return queue;
+}
+/// 格納された要素数を返します。
+fn len<T, F>(queue: PriorityQueue<T, F>) -> Int {
+    return queue.values.len();
+}
+/// 要素がないか返します。
+fn is_empty<T, F>(queue: PriorityQueue<T, F>) -> Bool {
+    return queue.values.len() == 0;
+}
+/// 値をコピーしてヒープへ追加します。
+fn push<T, F>(ref queue: PriorityQueue<T, F>, value: T) {
+    queue.values.push_back(copy(value));
+    let index = queue.values.len() - 1;
+    while index > 0 {
+        let parent = (index - 1) / 2;
+        if !queue.compare(queue.values[index], queue.values[parent]) {
+            break;
+        }
+        let held = queue.values[index];
+        queue.values[index] = queue.values[parent];
+        queue.values[parent] = held;
+        index = parent;
+    }
+}
+/// 最高優先度の要素のコピーを返します。空の場合は失敗します。
+fn top<T, F>(queue: PriorityQueue<T, F>) -> T {
+    assert(!queue.is_empty());
+    return copy(queue.values[0]);
+}
+/// 最高優先度の要素を取り出します。空の場合は失敗します。
+fn pop<T, F>(ref queue: PriorityQueue<T, F>) -> T {
+    assert(!queue.is_empty());
+    let answer = queue.values[0];
+    let last = queue.values.pop_back();
+    if !queue.is_empty() {
+        queue.values[0] = last;
+        queue.__priority_queue_sift_down__(0);
+    }
+    return answer;
+}

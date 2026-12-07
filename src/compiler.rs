@@ -876,6 +876,43 @@ mod tests {
     }
 
     #[test]
+    fn checks_lambda_parameters_and_captured_storage() {
+        let path = Path::new("example.rusk");
+        for (source, message) in [
+            ("let f=(a:Int,a:Int)=>a;", "duplicate variable 'a'"),
+            (
+                "let f=(x:Int)=>x; wt f();",
+                "lambda expects 1 arguments, got 0",
+            ),
+            ("let f=(x:Int)=>x; wt f(false);", "expects Int, got Bool"),
+            (
+                "let f=(ref x:Int)=>x; wt f(3);",
+                "must be a variable for a 'ref' parameter",
+            ),
+            (
+                "fn inc(ref n:Int)->Int { n+=1; return n; } let n=0; let f=()=>inc(n);",
+                "must be a variable for a 'ref' parameter",
+            ),
+            (
+                "let a=[1]; let f=()=>a.pop_back();",
+                "expected a vector variable",
+            ),
+            (
+                "let f=(x:Int)=>x; wt f::<Int>(1);",
+                "lambda does not take type arguments",
+            ),
+            ("wt any([1],(x:Int)=>x);", "while instantiating 'any'"),
+            (
+                "wt fold([1],0,(a:Int,b:Int)=>true);",
+                "while instantiating 'fold'",
+            ),
+        ] {
+            let diagnostic = transpile(source, path).unwrap_err();
+            assert!(diagnostic.contains(message), "{diagnostic}");
+        }
+    }
+
+    #[test]
     fn checks_generic_specializations() {
         let path = Path::new("example.rusk");
         for (source, message) in [

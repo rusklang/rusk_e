@@ -1,0 +1,22 @@
+let base = [3];
+let add = (x: Int) => base[0] + x;
+base[0] = 8;
+wt add(2), base[0];
+fn apply_twice<F>(f: F, x: Int) -> Int { return f(f(x)); }
+wt apply_twice(add, 2);
+let make = (bias: Int) => (x: Int) => add(x) + bias;
+let step = make(10);
+wt step(1);
+fn shift(ref x: Int, amount: Int) -> Int { x += amount; return x; }
+let mutate = (ref x: Int) => shift(x, 2);
+let n = 1;
+wt mutate(n), n;
+struct Holder<F> { evaluate: F; }
+fn visit<F>(ref count: Int, holder: Holder<F>) -> Holder<F> { count += 1; return holder; }
+fn hold<F>(f: F) -> Holder<F> { return Holder::<F> {evaluate: f}; }
+let calls = 0;
+wt visit(calls, hold(add)).evaluate(calls), calls;
+let plus = (x: Int, y: Int) => x + y;
+wt fold([1,2,3], 2, plus), scan([1,2,3], 2, plus);
+wt all([2,3], (x: Int)=>x>1), any([1,0], (x:Int)=>x>1);
+wt first_true(-9223372036854775808,9223372036854775807,(x:Int)=>x>=0);

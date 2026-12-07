@@ -1,0 +1,7 @@
+fn apply<T,F>(value:T,operation:F)->T{return operation(value);}
+let operation=copy;
+wt apply(3,operation),apply("abc",operation);
+fn choose(value:Int)->Int{return value+1;}
+fn choose(value:Str)->Str{return value+"!";}
+let selected=choose;
+wt apply(4,selected),apply("yes",selected);

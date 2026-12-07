@@ -10,7 +10,7 @@ impl Function {
                 !has_references
                     && !matches!(
                         self.locals[i],
-                        Type::Int | Type::Char | Type::Bool | Type::Enum(_)
+                        Type::Function(_) | Type::Int | Type::Char | Type::Bool | Type::Enum(_)
                     )
                     && !writes(&self.statements, LocalId(i))
             })
@@ -64,7 +64,7 @@ fn writes(block: &[Statement], local: LocalId) -> bool {
                     && matches!(o.value, Value::Local(id) if id == local))
         }),
         Return(value) => value.as_ref().is_some_and(|v| v.may_write(local)),
-        Call(call) => call.arguments.iter().any(|a| a.may_write(local)),
+        Call(call) => call.may_write(local),
         Discard(v) | Assert(v, _, _) => v.may_write(local),
         ReadScalar { destination, .. } => *destination == local,
         ReadVector {

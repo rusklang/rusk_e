@@ -1,0 +1,11 @@
+in operation: Int;
+let values: Vec<Int> = [];
+let queue = PriorityQueue(values, (a: Int, b: Int) => a < b);
+if operation == 0 { queue.pop(); }
+if operation == 1 { queue.top(); }
+let seg = SegTree([1], 0, (a: Int, b: Int) => a + b);
+if operation == 2 { wt seg.max_right(1, (x: Int) => false); }
+if operation == 3 { wt seg.min_left(0, (x: Int) => false); }
+if operation == 4 { wt seg.get(1); }
+if operation == 5 { wt seg.prod(1, 0); }
+if operation == 6 { wt first_true(1, 0, (x: Int) => true); }

@@ -1,0 +1,6 @@
+let seed:=10;wt fold([1,2,3],seed,(a:Int,b:Int)=>a+b),seed;
+wt scan([1,2,3],0,(a:Int,b:Int)=>a+b);
+let snapshots:=scan([1,2,3],0,(a:Int,b:Int)=>(a+=b));wt snapshots;
+let empty:Vec<Int>:=[];wt fold(empty,7,(a:Int,b:Int)=>a+b),scan(empty,7,(a:Int,b:Int)=>a+b);
+wt first_true(0,100,(x:Int)=>x*x>=40),first_true(0,10,(x:Int)=>false),first_true(3,3,(x:Int)=>true);
+wt first_true(-9223372036854775808,9223372036854775807,(x:Int)=>x>=0);

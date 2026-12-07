@@ -1,3 +1,4 @@
+mod callable;
 use super::functions::Signature;
 use super::generics::ArgumentType;
 use super::{Lowering, error, lower_expected, require_type, truth};
@@ -161,6 +162,23 @@ pub(super) fn lower_call(
         .iter()
         .map(|ty| super::resolve_type(ty, context.types, sources))
         .collect::<Result<Vec<_>, _>>()?;
+    if !expression.method
+        && let Some(&id) = bindings.get(name.text.as_str())
+        && let Some(callee) = callable::Callee::resolve(&locals[id.0], context)
+    {
+        return callee.invoke(
+            super::lambdas::local(id, context),
+            callable::Site {
+                name,
+                arguments,
+                explicit: &explicit,
+                expected,
+            },
+            bindings,
+            locals,
+            context,
+        );
+    }
     let (known, mut hints) = argument_hints(
         name,
         arguments,
@@ -211,11 +229,34 @@ pub(super) fn lower_call(
             _ => {}
         }
     }
-    let mut values = arguments
-        .iter()
-        .zip(hints)
-        .map(|(arg, hint)| lower_expected(arg, bindings, locals, context, hint))
-        .collect::<Result<Vec<_>, _>>()?;
+    let mut values = Vec::with_capacity(arguments.len());
+    for (i, (argument, hint)) in arguments.iter().zip(hints).enumerate() {
+        let value = lower_expected(argument, bindings, locals, context, hint)?;
+        if expression.method
+            && i == 0
+            && let Ok((index, ty)) = super::records::field(&value.ty(locals), name, context)
+            && let Some(callee) = callable::Callee::resolve(&ty, context)
+        {
+            let receiver = Value::Field {
+                receiver: Box::new(value),
+                index,
+                ty,
+            };
+            return callee.invoke(
+                receiver,
+                callable::Site {
+                    name,
+                    arguments: &arguments[1..],
+                    explicit: &explicit,
+                    expected,
+                },
+                bindings,
+                locals,
+                context,
+            );
+        }
+        values.push(value);
+    }
     if context.standard_library && name.text == "__require__" {
         let [condition, Value::Str { bytes, .. }] = &values[..] else {
             return Err(error(
@@ -737,6 +778,17 @@ pub(super) fn resolve_overload(
     expected: Option<Type>,
     context: &Lowering<'_, '_>,
 ) -> Result<Option<std::rc::Rc<Signature>>, String> {
+    resolve_at(name, name, values, explicit, expected, context)
+}
+
+fn resolve_at(
+    name: &ast::Lexeme,
+    site: &ast::Lexeme,
+    values: &[ArgumentType],
+    explicit: &[Type],
+    expected: Option<Type>,
+    context: &Lowering<'_, '_>,
+) -> Result<Option<std::rc::Rc<Signature>>, String> {
     let sources = context.sources;
     let mut matches = context
         .signatures
@@ -776,7 +828,7 @@ pub(super) fn resolve_overload(
             } else {
                 "ambiguous call"
             };
-            return Err(error(sources, name, format!("{kind} to '{}'", name.text)));
+            return Err(error(sources, site, format!("{kind} to '{}'", name.text)));
         }
         let (decl, types) = matches.pop().unwrap();
         // The standard Option hooks participate in ordinary overload ranking.
@@ -786,7 +838,7 @@ pub(super) fn resolve_overload(
         }
         let signature = context
             .signatures
-            .instantiate(decl, types, name.position, sources)?;
+            .instantiate(decl, types, site.position, sources)?;
         return Ok(Some(signature));
     }
 
@@ -890,6 +942,7 @@ pub(super) fn bind_arguments<'a>(
         }
     }
     Ok(Call {
+        receiver: None,
         function: signature.id,
         arguments: values,
     })

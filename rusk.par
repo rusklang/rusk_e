@@ -137,7 +137,9 @@ BlockHead: PlainBrace | LabelledBlockHead;
 LabelledBlockHead: RecordBrace LoopLabel LoopForm;
 
 // Expression precedence, from lowest to highest.
-Expression: LogicalAnd { Disjunction } [ Coalescing ];
+Expression: Lambda | LogicalExpression;
+Lambda: '(' [ Bindings ] ')' '=>' Expression;
+LogicalExpression: LogicalAnd { Disjunction } [ Coalescing ];
 Coalescing: CoalesceOperator Expression;
 CoalesceOperator: '??';
 Disjunction: '||' LogicalAnd;

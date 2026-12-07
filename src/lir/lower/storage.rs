@@ -42,7 +42,7 @@ impl Storage {
             }
             H::Enum(_) | H::Int => Type::Int,
             H::Char => Type::Char,
-            H::Bool => Type::Bool,
+            H::Function(_) | H::Bool => Type::Bool,
             H::Str => Type::Str,
             H::Vector(child) | H::ValueArray(child) | H::Option(child) => {
                 Type::vector_of(self.ty(child))

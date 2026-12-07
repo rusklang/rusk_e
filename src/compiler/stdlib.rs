@@ -51,8 +51,15 @@ const MODULES: &[Module] = &[
         "__check_rectangle__"
     ),
     module!("data_structures/sum-segtree.rusk"),
+    module!("data_structures/segtree.rusk"),
     module!("data_structures/rollback-unionfind.rusk"),
     module!("algorithms/aggregate.rusk", "sum_values", "extreme_index"),
+    module!(
+        "data_structures/priority-queue.rusk",
+        "__priority_queue_sift_down__"
+    ),
+    module!("algorithms/sequence.rusk"),
+    module!("algorithms/search.rusk"),
     module!("algorithms/find.rusk"),
     module!("algorithms/scalar.rusk"),
     module!(
@@ -81,6 +88,7 @@ const MODULES: &[Module] = &[
     ),
     module!("graph/tree.rusk"),
     module!("graph/rooted-tree.rusk"),
+    module!("graph/rerooting-dp.rusk", "__rerooting_dp__"),
     module!("graph/grid-graph.rusk", "grid_visit"),
     module!("dp/longest-common-subsequence.rusk"),
     module!("algorithms/int-order.rusk", "int_merge_sort", "int_bisect"),

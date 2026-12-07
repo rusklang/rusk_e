@@ -18,6 +18,7 @@ pub(crate) struct RecordType {
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub(crate) enum Type {
+    Function(usize),
     Tuple(Rc<[Type]>),
     Enum(Rc<EnumType>),
     Record {
@@ -79,7 +80,7 @@ impl Type {
     }
     pub(crate) fn supports_order(&self, ordering: &Type) -> bool {
         match self {
-            Self::Tuple(_) | Self::Record { .. } | Self::Option(_) => false,
+            Self::Function(_) | Self::Tuple(_) | Self::Record { .. } | Self::Option(_) => false,
             Self::Enum(_) => self == ordering,
             Self::Vector(child) | Self::ValueArray(child) => child.supports_order(ordering),
             _ => true,
@@ -87,7 +88,11 @@ impl Type {
     }
     pub(crate) fn has_builtin_writer(&self) -> bool {
         match self {
-            Self::Tuple(_) | Self::Record { .. } | Self::Option(_) | Self::Enum(_) => false,
+            Self::Function(_)
+            | Self::Tuple(_)
+            | Self::Record { .. }
+            | Self::Option(_)
+            | Self::Enum(_) => false,
             Self::ValueArray(t) => **t == Self::Int,
             Self::Vector(t) => t.has_builtin_writer(),
             _ => true,
@@ -118,6 +123,7 @@ impl Type {
 impl fmt::Debug for Type {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::Function(id) => write!(f, "function family #{id}"),
             Self::Vector(t) => write!(f, "Vec<{t:?}>"),
             Self::Option(t) => write!(f, "Option<{t:?}>"),
             Self::ValueArray(t) => write!(f, "ValueArray<{t:?}>"),
