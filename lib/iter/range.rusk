@@ -1,0 +1,60 @@
+/// start..end は end を含まない整数範囲です。
+struct Range { start: Int; end: Int; }
+struct RangeIter { next: Int; end: Int; }
+struct ReverseRangeIter { start: Int; end: Int; }
+
+fn __range__(start: Int, end: Int) -> Range { return Range {start: start, end: end}; }
+fn __iter__(range: Range) -> RangeIter { return RangeIter {next: range.start, end: range.end}; }
+fn __iter__(it: RangeIter) -> RangeIter { return it; }
+fn __iter_has_next__(it: RangeIter) -> Bool { return it.next < it.end; }
+fn __iter_next__(ref it: RangeIter) -> Int {
+    __require__(it.next < it.end, "iterator exhausted");
+    let value = it.next;
+    it.next += 1;
+    return value;
+}
+
+fn reversed(range: Range) -> ReverseRangeIter {
+    return ReverseRangeIter {start: range.start, end: range.end};
+}
+fn __iter__(it: ReverseRangeIter) -> ReverseRangeIter { return it; }
+fn __iter_has_next__(it: ReverseRangeIter) -> Bool { return it.start < it.end; }
+fn __iter_next__(ref it: ReverseRangeIter) -> Int {
+    __require__(it.start < it.end, "iterator exhausted");
+    it.end -= 1;
+    return it.end;
+}
+
+struct SteppedRange { first: Int; last: Int; step: Int; empty: Bool; }
+struct SteppedRangeIter { remaining: SteppedRange; }
+
+fn step_by(range: Range, step: Int) -> SteppedRange {
+    __require__(step > 0, "step_by requires a positive step");
+    let last = range.start;
+    if range.start < range.end {
+        // 両端の距離が Int の最大値より大きい場合も、最後の要素は Int に収まります。
+        let distance = Int128(range.end) - Int128(range.start) - 1i128;
+        last = Int(Int128(range.end) - 1i128 - distance % Int128(step));
+    }
+    return SteppedRange {first: range.start, last: last, step: step, empty: range.start >= range.end};
+}
+fn __iter__(range: SteppedRange) -> SteppedRangeIter { return SteppedRangeIter {remaining: range}; }
+fn reversed(range: SteppedRange) -> SteppedRangeIter {
+    return SteppedRangeIter {remaining: SteppedRange {
+        first: range.last, last: range.first, step: -range.step, empty: range.empty
+    }};
+}
+fn __iter__(it: SteppedRangeIter) -> SteppedRangeIter { return it; }
+fn __iter_has_next__(it: SteppedRangeIter) -> Bool { return !it.remaining.empty; }
+fn __iter_next__(ref it: SteppedRangeIter) -> Int {
+    __require__(!it.remaining.empty, "iterator exhausted");
+    let value = it.remaining.first;
+    if value == it.remaining.last { it.remaining.empty = true; }
+    else { it.remaining.first += it.remaining.step; }
+    return value;
+}
+
+fn __copy__(it: RangeIter) -> RangeIter { return it; }
+fn __copy__(it: ReverseRangeIter) -> ReverseRangeIter { return it; }
+fn __copy__(range: SteppedRange) -> SteppedRange { return range; }
+fn __copy__(it: SteppedRangeIter) -> SteppedRangeIter { return it; }

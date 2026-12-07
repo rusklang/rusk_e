@@ -26,6 +26,11 @@ struct Set<K> { buckets: Vec<Int>; entries: Vec<HashEntry<K, Bool>>; }
 fn Dict<K, V>() -> Dict<K, V> { return Dict::<K, V> {buckets: [], entries: []}; }
 fn Set<K>() -> Set<K> { return Set::<K> {buckets: [], entries: []}; }
 
+/// 型の等値比較と整合するハッシュ値を取得します。
+fn hash<T>(value: T) -> Int { return __hash__(value); }
+
+fn hash_default_value<V>() -> V { return V(); }
+
 fn hash_bucket(hash: Int, size: Int) -> Int {
     return (hash ^ (hash >> 32) ^ (hash >> 16)) & (size - 1);
 }
@@ -110,7 +115,7 @@ fn get<K>(s: Set<K>, key: K) -> Option<K> {
 fn __setitem__<K, V>(ref d: Dict<K, V>, key: K, value: V) -> V { d.set(key, value); return value; }
 fn __getitem__<K, V>(ref d: Dict<K, V>, key: K) -> V {
     if let Some(value) = d.get(key) { return value; }
-    let value = V();
+    let value = hash_default_value::<V>();
     d.set(key, value);
     return value;
 }

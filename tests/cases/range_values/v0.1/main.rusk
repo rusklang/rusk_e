@@ -1,0 +1,22 @@
+fn mark(n: Int) -> Int { wt n; return n; }
+fn total(source: Range) -> Int {
+    let sum = 0;
+    for x in source { sum += x; }
+    return sum;
+}
+let r := mark(-2) .. mark(3);
+wt total(r), total(r), total(1+1 .. 1+5);
+for x in r.reversed() { wt x; }
+let steps = (1 .. 9).step_by(3);
+for x in steps { wt x; }
+for x in steps.reversed() { wt x; }
+for x in (5 .. 2).reversed() { wt "bad"; } else { wt "empty"; }
+let wide = (-9223372036854775808 .. 9223372036854775807).step_by(9223372036854775807);
+for x in wide { wt x; }
+for x in wide.reversed() { wt x; }
+let cursor = __iter__(r);
+wt __iter_next__(cursor);
+let copy = __copy__(cursor);
+wt __iter_next__(cursor), __iter_next__(copy);
+let last = (-9223372036854775808 .. -9223372036854775807).reversed();
+wt __iter_next__(last), __iter_has_next__(last);

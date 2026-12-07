@@ -7765,6 +7765,316 @@
         "tests/cases/compiler_metadata/main.rusk",
         "tools/candidate.py"
       ]
+    },
+    "api-stdlib-2c5d77478e162269": {
+      "status": "migration",
+      "note": "比較関数による安定ソート、入力順のキーの一度だけの評価、安定分割と前後の順列。0.2 は配列を ref 引数で更新し、クロージャが取得する外部の値はコピー。",
+      "tests": [
+        "tests/cases/callback_order/main.rusk",
+        "tests/cases/key_sort_lifetime/main.rusk",
+        "tests/cases/selection_numeric/main.rusk"
+      ]
+    },
+    "api-stdlib-46406bef99a5f752": {
+      "status": "migration",
+      "note": "比較関数による安定ソート、入力順のキーの一度だけの評価、安定分割と前後の順列。0.2 は配列を ref 引数で更新し、クロージャが取得する外部の値はコピー。",
+      "tests": [
+        "tests/cases/callback_order/main.rusk",
+        "tests/cases/key_sort_lifetime/main.rusk",
+        "tests/cases/selection_numeric/main.rusk"
+      ]
+    },
+    "api-stdlib-4c8ab3a2811d1311": {
+      "status": "migration",
+      "note": "比較関数による安定ソート、入力順のキーの一度だけの評価、安定分割と前後の順列。0.2 は配列を ref 引数で更新し、クロージャが取得する外部の値はコピー。",
+      "tests": [
+        "tests/cases/callback_order/main.rusk",
+        "tests/cases/key_sort_lifetime/main.rusk",
+        "tests/cases/selection_numeric/main.rusk"
+      ]
+    },
+    "api-stdlib-90c677f1a0860f91": {
+      "status": "migration",
+      "note": "比較関数による安定ソート、入力順のキーの一度だけの評価、安定分割と前後の順列。0.2 は配列を ref 引数で更新し、クロージャが取得する外部の値はコピー。",
+      "tests": [
+        "tests/cases/callback_order/main.rusk",
+        "tests/cases/key_sort_lifetime/main.rusk",
+        "tests/cases/selection_numeric/main.rusk"
+      ]
+    },
+    "api-stdlib-e54348fcea9e6ecf": {
+      "status": "migration",
+      "note": "比較関数による安定ソート、入力順のキーの一度だけの評価、安定分割と前後の順列。0.2 は配列を ref 引数で更新し、クロージャが取得する外部の値はコピー。",
+      "tests": [
+        "tests/cases/callback_order/main.rusk",
+        "tests/cases/key_sort_lifetime/main.rusk",
+        "tests/cases/selection_numeric/main.rusk"
+      ]
+    },
+    "api-stdlib-216367a5541ceac3": {
+      "status": "partial",
+      "note": "Vec の空入力・最初の同順位・逆順比較で要素または添字を返す。要素はコピー。一般の反復可能な値への拡張が残る。",
+      "tests": [
+        "tests/cases/callback_order/main.rusk"
+      ]
+    },
+    "api-stdlib-5de1281108864080": {
+      "status": "partial",
+      "note": "Vec の空入力・最初の同順位・逆順比較で要素または添字を返す。要素はコピー。一般の反復可能な値への拡張が残る。",
+      "tests": [
+        "tests/cases/callback_order/main.rusk"
+      ]
+    },
+    "api-stdlib-600b15dc0cf9a80d": {
+      "status": "partial",
+      "note": "Vec の空入力・最初の同順位・逆順比較で要素または添字を返す。要素はコピー。一般の反復可能な値への拡張が残る。",
+      "tests": [
+        "tests/cases/callback_order/main.rusk"
+      ]
+    },
+    "api-stdlib-accca97e60865b8a": {
+      "status": "partial",
+      "note": "Vec の空入力・最初の同順位・逆順比較で要素または添字を返す。要素はコピー。一般の反復可能な値への拡張が残る。",
+      "tests": [
+        "tests/cases/callback_order/main.rusk"
+      ]
+    },
+    "api-stdlib-129402cf03a1bb74": {
+      "status": "equivalent",
+      "note": "型ごとのハッシュ、既定値のコンストラクタ、Bool と利用者定義の比較を検証。ハッシュ値そのものは版間で固定しない。",
+      "tests": [
+        "tests/cases/hash_protocol/main.rusk"
+      ]
+    },
+    "api-stdlib-ca15889ae906a2d1": {
+      "status": "equivalent",
+      "note": "型ごとのハッシュ、既定値のコンストラクタ、Bool と利用者定義の比較を検証。ハッシュ値そのものは版間で固定しない。",
+      "tests": [
+        "tests/cases/hash_protocol/main.rusk"
+      ]
+    },
+    "api-stdlib-dc78f51ae78fae93": {
+      "status": "equivalent",
+      "note": "型ごとのハッシュ、既定値のコンストラクタ、Bool と利用者定義の比較を検証。ハッシュ値そのものは版間で固定しない。",
+      "tests": [
+        "tests/cases/hash_protocol/main.rusk"
+      ]
+    },
+    "api-stdlib-0bd1df1eeff3205b": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-0f157885c613625b": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-12689954f9d93ab8": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-17cbe0c36bd8fd25": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-18cd0b7b1b9fe67b": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-31865e02f70ba63d": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-39f3b5275c9de16a": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-4b5a2e8dbb4455b9": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-565a9d5172f17967": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-69c3300d1cc5a9b9": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-72c17c40e0532701": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-8921f755e1d9556d": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-89f7c79b9f747694": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-8b4b4b3e85608efe": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-8ec3bdef1243dd0f": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-980e88bb246eeb34": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-9af8313138470744": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-9b5f1c235eacad16": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-d4a5ad8a9b094bf8": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-da869c3fc0f32b0d": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-ea0aef6cf167bdab": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-f7759f86e6be153a": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-fb98f7d73a2735bf": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
+    },
+    "api-stdlib-fce875950d6f6962": {
+      "status": "migration",
+      "note": "半開区間、順方向・逆方向の走査、正の刻み、空区間と Int 全幅に対応。0.2 では範囲と走査位置はコピー。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
+      ]
     }
   },
   "verification": {
@@ -9123,7 +9433,7 @@
     },
     "tests/standard_expansion.rs": {
       "status": "partial",
-      "note": "selection_sorted_sets_and_numeric_algorithms_match_expected_results の選択・集合演算と数値列操作を移植し、重複・空入力・境界位置のケースを追加。述語付き partition など他の回帰項目は残る。 接尾辞配列と不正なLCP引数を移植。 IntArray の入出力、総和、要素の値読み出しも照合。",
+      "note": "selection_sorted_sets_and_numeric_algorithms_match_expected_results の選択・集合演算と数値列操作を移植し、重複・空入力・境界位置のケースを追加。述語付き partition も旧版の回帰入力で照合済み。 接尾辞配列と不正なLCP引数を移植。 IntArray の入出力、総和、要素の値読み出しも照合。",
       "tests": [
         "tests/cases/selection/main.rusk",
         "tests/cases/numeric_sequences/main.rusk",
@@ -9131,7 +9441,8 @@
         "tests/verify.py",
         "tests/cases/suffix_array/main.rusk",
         "tests/cases/lcp_errors/main.rusk",
-        "tests/cases/value_arrays/main.rusk"
+        "tests/cases/value_arrays/main.rusk",
+        "tests/cases/selection_numeric/main.rusk"
       ]
     },
     "tests/data_structures.rs": {
@@ -9609,6 +9920,13 @@
       "tests": [
         "tests/cases/container_sequences/main.rusk",
         "tests/cases/container_sequences/v0.1/default.out"
+      ]
+    },
+    "tests/fixtures/runtime/key_sort_lifetime.rusk": {
+      "status": "migration",
+      "note": "旧版の実行ソースを移植し、キーの順序と所有者の寿命を照合。0.2 では文字のコピーを更新しても元の文字列は変化しない。",
+      "tests": [
+        "tests/cases/key_sort_lifetime/main.rusk"
       ]
     }
   },
@@ -10255,11 +10573,12 @@
     },
     "docs/library/extended.md:86": {
       "status": "partial",
-      "note": "選択・回転・多重集合の併合と積集合などの操作、数値列操作を移植。述語を取る partition と BigInt は未対応。",
+      "note": "選択・回転・多重集合の併合と積集合などの操作、数値列操作を移植。述語を取る partition と BigInt を含めて旧回帰と照合。",
       "tests": [
         "tests/cases/selection/main.rusk",
         "tests/cases/numeric_sequences/main.rusk",
-        "tests/cases/selection_errors/main.rusk"
+        "tests/cases/selection_errors/main.rusk",
+        "tests/cases/selection_numeric/main.rusk"
       ]
     },
     "docs/reference/control-flow.md:44": {
@@ -11759,6 +12078,38 @@
         "tests/cases/compiler_metadata/main.rusk",
         "tools/candidate.py",
         "src/metadata.rs"
+      ]
+    },
+    "tests/standard_expansion.rs::selection_sorted_sets_and_numeric_algorithms_match_expected_results": {
+      "status": "equivalent",
+      "note": "旧版の回帰プログラム全体を両バックエンドで実行し、選択・分割・集合演算・累積和・BigInt を含む出力を照合。",
+      "tests": [
+        "tests/cases/selection_numeric/main.rusk"
+      ]
+    },
+    "tests/higher_order.rs::sorting_is_stable_and_keys_are_snapshotted_once": {
+      "status": "migration",
+      "note": "レコードと入れ子のキーで同順位の順序、空配列、各キーを計算する回数・順序を照合。0.2 のキー・要素はコピー。",
+      "tests": [
+        "tests/cases/callback_order/main.rusk",
+        "tests/cases/key_sort_lifetime/main.rusk"
+      ]
+    },
+    "tests/iteration_adapters.rs::step_by_and_stepped_loops_reject_nonpositive_steps": {
+      "status": "equivalent",
+      "note": "空範囲でも刻みの非正値は使用位置で失敗。rep と rrep でも実行時エラーを検査。",
+      "tests": [
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_step_error/main.rusk"
+      ]
+    },
+    "tests/iteration_adapters.rs::stepped_ranges_compose_and_keep_independent_positions": {
+      "status": "partial",
+      "note": "境界・逆順・コピーしたカーソルの独立性を照合。enumerate との合成は別途移植。",
+      "tests": [
+        "tests/cases/range_values/main.rusk",
+        "tests/cases/range_errors/main.rusk",
+        "tests/cases/rep_bounds/main.rusk"
       ]
     }
   }

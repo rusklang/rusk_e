@@ -70,6 +70,7 @@ mod tests {
         };
         let Unary::Power(expression) = expression
             .logical_expression
+            .first
             .logical_and
             .bit_or
             .bit_xor

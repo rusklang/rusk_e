@@ -11,7 +11,7 @@ use crate::{
             Block, BlockHead, CallArguments, CallBody, Compared, Comparison, DoEnd, ElseBranch,
             ElseValue, Expression as CstExpression, Extremum, ExtremumOperator, ForHead,
             FunctionDeclaration, IfExpression, IfStatement, IndexedRep, InputTarget, Item, Literal,
-            LogicalAnd, LoopForm, MethodCall, Multiplicative, NamedTail, NamedValue,
+            LogicalAnd, LoopForm, MethodCall, Multiplicative, NamedTail, NamedValue, OrExpression,
             Pattern as CstPattern, PatternAtom, PatternGuard, PlaceAction, PlaceStep, Postfix,
             PostfixPart, Primary, Product, RepBounds, RepHead, Shift, ShiftOperator,
             Statement as CstStatement, Sum, TypeArguments, TypeName as CstTypeName, TypeParameters,
@@ -665,18 +665,7 @@ impl Lowering<'_, '_> {
                 Statement::For {
                     label,
                     binding,
-                    source: Box::new({
-                        let first = self.lower_expression(&source.first);
-                        match &source.for_source_opt {
-                            Some(tail) => ForSource::Range {
-                                start: first,
-                                end: self.lower_expression(&tail.range_end.end),
-                                step: None,
-                                reverse: false,
-                            },
-                            None => ForSource::Sequence(first),
-                        }
-                    }),
+                    source: Box::new(self.lower_for_source(&source.first)),
                     body: self.lower_block(&statement.body),
                     else_block: statement
                         .for_statement_opt
@@ -808,6 +797,23 @@ impl Lowering<'_, '_> {
         }
     }
 
+    fn lower_for_source(&self, source: &CstExpression<'_>) -> ForSource {
+        if let CstExpression::LogicalExpression(expr) = source {
+            let expr = &expr.logical_expression;
+            if expr.logical_expression_opt0.is_none()
+                && let Some(tail) = &expr.logical_expression_opt
+            {
+                return ForSource::Range {
+                    start: self.lower_or(&expr.first),
+                    end: self.lower_or(&tail.range_end.end),
+                    step: None,
+                    reverse: false,
+                };
+            }
+        }
+        ForSource::Sequence(self.lower_expression(source))
+    }
+
     fn lower_expression(&self, expression: &CstExpression<'_>) -> Expression {
         let expression = match expression {
             CstExpression::Lambda(part) => {
@@ -823,8 +829,33 @@ impl Lowering<'_, '_> {
             }
             CstExpression::LogicalExpression(part) => &part.logical_expression,
         };
+        let mut left = self.lower_or(&expression.first);
+        if let Some(tail) = &expression.logical_expression_opt {
+            let position = self.position(&tail.range_end.range_dots.range_dots);
+            left = Expression::Call(Call {
+                name: Lexeme {
+                    text: "__range__".into(),
+                    position,
+                },
+                method: false,
+                type_arguments: Vec::new(),
+                arguments: vec![left, self.lower_or(&tail.range_end.end)],
+            });
+        }
+        if let Some(tail) = &expression.logical_expression_opt0 {
+            let tail = &tail.coalescing;
+            return Expression::Coalesce {
+                position: self.position(&tail.coalesce_operator.coalesce_operator),
+                option: Box::new(left),
+                fallback: Box::new(self.lower_expression(&tail.expression)),
+            };
+        }
+        left
+    }
+
+    fn lower_or(&self, expression: &OrExpression<'_>) -> Expression {
         let mut left = self.lower_and(&expression.logical_and);
-        for tail in &expression.logical_expression_list {
+        for tail in &expression.or_expression_list {
             let tail = &tail.disjunction;
             let position = self.position(&tail.or_or);
             left = logical_if(
@@ -836,14 +867,6 @@ impl Lowering<'_, '_> {
                 },
                 self.lower_and(&tail.logical_and),
             );
-        }
-        if let Some(tail) = &expression.logical_expression_opt {
-            let tail = &tail.coalescing;
-            return Expression::Coalesce {
-                position: self.position(&tail.coalesce_operator.coalesce_operator),
-                option: Box::new(left),
-                fallback: Box::new(self.lower_expression(&tail.expression)),
-            };
         }
         left
     }

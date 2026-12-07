@@ -1,0 +1,30 @@
+struct Item { key: Int; label: Str; }
+fn key_of(item: Item) -> Vec<Int> {
+    wt item.label;
+    return [item.key];
+}
+fn descending(a: Item, b: Item) -> Bool { return a.key > b.key; }
+
+let data = [Item {key: 2, label: "a"}, Item {key: 1, label: "b"},
+            Item {key: 2, label: "c"}, Item {key: 1, label: "d"}];
+data.sort_by_key(key_of);
+for item in data { wt item.label; }
+data.sort_by_comp(descending);
+for item in data { wt item.label; }
+wt data.argmin_by_comp(descending)?!, data.argmax_by_comp(descending) ?!;
+wt data.min_by_comp(descending)?!.label, data.max_by_comp(descending)?!.label;
+let none: Vec<Item> = [];
+none.sort_by_key(key_of);
+none.sort_by_comp(descending);
+wt none.min_by_comp(descending).is_none(), none.argmax_by_comp(descending).is_none();
+
+let nums = [3, 2, 2];
+let greater = (a: Int, b: Int) => a > b;
+rep 3 { let more = nums.next_permutation_by_comp(greater); wt more, nums; }
+rep 3 { let more = nums.prev_permutation_by_comp(greater); wt more, nums; }
+let items = [5, 2, 3, 6, 4, 1];
+let threshold = 3;
+let boundary = partition(items, (x: Int) => x > threshold);
+wt boundary, items;
+wt partition(items, (x: Int) => false);
+wt partition(items, (x: Int) => true);

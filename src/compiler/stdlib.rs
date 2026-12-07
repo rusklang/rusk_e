@@ -81,6 +81,16 @@ const MODULES: &[Module] = &[
     },
     module!("core/ordering.rusk", "ordering_rank", "compare_values"),
     module!("core/metadata.rusk"),
+    Module {
+        opaque: &[
+            "Range",
+            "RangeIter",
+            "ReverseRangeIter",
+            "SteppedRange",
+            "SteppedRangeIter",
+        ],
+        ..module!("iter/range.rusk")
+    },
     module!("collections/value-array.rusk"),
     Module {
         opaque: &["ReadonlySlice"],

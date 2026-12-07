@@ -61,10 +61,10 @@ fn reverse_range<T>(ref values: Vec<T>, left: Int, right: Int) {
     }
 }
 
-fn advance_permutation<T>(ref values: Vec<T>, backward: Bool) -> Bool {
+fn advance_permutation<T, F>(ref values: Vec<T>, backward: Bool, before: F) -> Bool {
     let pivot = values.len() - 2;
     while pivot >= 0 {
-        if (if backward { __total_less__(values[pivot + 1], values[pivot]) } else { __total_less__(values[pivot], values[pivot + 1]) }) {
+        if (if backward { before(values[pivot + 1], values[pivot]) } else { before(values[pivot], values[pivot + 1]) }) {
             break;
         }
         pivot -= 1;
@@ -74,7 +74,7 @@ fn advance_permutation<T>(ref values: Vec<T>, backward: Bool) -> Bool {
         return false;
     }
     let last = values.len() - 1;
-    while (if backward { !__total_less__(values[last], values[pivot]) } else { !__total_less__(values[pivot], values[last]) }) {
+    while (if backward { !before(values[last], values[pivot]) } else { !before(values[pivot], values[last]) }) {
         last -= 1;
     }
     let held = values[pivot];
@@ -84,8 +84,15 @@ fn advance_permutation<T>(ref values: Vec<T>, backward: Bool) -> Bool {
     return true;
 }
 
-fn next_permutation<T>(ref values: Vec<T>) -> Bool { return advance_permutation(values, false); }
-fn prev_permutation<T>(ref values: Vec<T>) -> Bool { return advance_permutation(values, true); }
+fn next_permutation<T>(ref values: Vec<T>) -> Bool { return advance_permutation(values, false, __total_less__); }
+fn prev_permutation<T>(ref values: Vec<T>) -> Bool { return advance_permutation(values, true, __total_less__); }
+
+fn next_permutation_by_comp<T, F>(ref values: Vec<T>, before: F) -> Bool {
+    return advance_permutation(values, false, before);
+}
+fn prev_permutation_by_comp<T, F>(ref values: Vec<T>, before: F) -> Bool {
+    return advance_permutation(values, true, before);
+}
 
 /// 辞書順で次に返す順列を保持します。
 struct Permutations<T> {

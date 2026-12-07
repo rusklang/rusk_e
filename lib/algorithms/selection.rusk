@@ -152,3 +152,19 @@ fn set_difference<T>(left: Vec<T>, right: Vec<T>) -> Vec<T> {
 fn set_symmetric_difference<T>(left: Vec<T>, right: Vec<T>) -> Vec<T> {
     return selection_set(left, right, true, false, true);
 }
+
+/// 条件を満たす要素を手前に集め、両側の順序を保ちます。
+fn partition<T, F>(ref values: Vec<T>, predicate: F) -> Int {
+    let tail: Vec<T> = [];
+    let boundary = 0;
+    for i in 0..values.len() {
+        let item = values[i];
+        let keep: Bool = predicate(item);
+        if keep {
+            values[boundary] = item;
+            boundary += 1;
+        } else { tail.push(item); }
+    }
+    for i in 0..tail.len() { values[boundary + i] = tail[i]; }
+    return boundary;
+}

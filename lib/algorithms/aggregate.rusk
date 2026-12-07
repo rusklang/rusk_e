@@ -9,25 +9,40 @@ fn sum<T>(values: Vec<T>) -> T { return sum_values(values, T()); }
 fn sum<T>(values: Vec<T>, initial: T) -> T { return sum_values(values, initial); }
 
 // Strict comparisons retain the first occurrence on ties.
-fn extreme_index<T>(ref values: Vec<T>, largest: Bool) -> Option<Int> {
+fn extreme_index<T, F>(ref values: Vec<T>, largest: Bool, before: F) -> Option<Int> {
     if values.len() == 0 { return None; }
     let best = 0;
     for i in 1 .. values.len() {
-        if if largest { __total_less__(values[best], values[i]) } else { __total_less__(values[i], values[best]) } {
+        if if largest { before(values[best], values[i]) } else { before(values[i], values[best]) } {
             best = i;
         }
     }
     return Some(best);
 }
 
-fn argmin<T>(values: Vec<T>) -> Option<Int> { return extreme_index(values, false); }
+fn argmin<T>(values: Vec<T>) -> Option<Int> { return extreme_index(values, false, __total_less__); }
 fn min<T>(values: Vec<T>) -> Option<T> {
-    if let Some(i) = extreme_index(values, false) { return Some(values[i]); }
+    if let Some(i) = extreme_index(values, false, __total_less__) { return Some(values[i]); }
     return None;
 }
 
-fn argmax<T>(values: Vec<T>) -> Option<Int> { return extreme_index(values, true); }
+fn argmax<T>(values: Vec<T>) -> Option<Int> { return extreme_index(values, true, __total_less__); }
 fn max<T>(values: Vec<T>) -> Option<T> {
-    if let Some(i) = extreme_index(values, true) { return Some(values[i]); }
+    if let Some(i) = extreme_index(values, true, __total_less__) { return Some(values[i]); }
+    return None;
+}
+
+fn argmin_by_comp<T, F>(values: Vec<T>, before: F) -> Option<Int> {
+    return extreme_index(values, false, before);
+}
+fn argmax_by_comp<T, F>(values: Vec<T>, before: F) -> Option<Int> {
+    return extreme_index(values, true, before);
+}
+fn min_by_comp<T, F>(values: Vec<T>, before: F) -> Option<T> {
+    if let Some(i) = extreme_index(values, false, before) { return Some(values[i]); }
+    return None;
+}
+fn max_by_comp<T, F>(values: Vec<T>, before: F) -> Option<T> {
+    if let Some(i) = extreme_index(values, true, before) { return Some(values[i]); }
     return None;
 }

@@ -414,6 +414,25 @@ pub(super) fn lower_call(
         return bind_call(expression, &signature, values, locals, context);
     }
 
+    // V() in a generic function uses the concrete record's own constructor.
+    if !expression.method
+        && explicit.is_empty()
+        && let Some(ty @ Type::Record { definition, .. }) = context
+            .types
+            .get(name.text.as_str())
+            .and_then(super::generics::TypeBinding::parameter)
+    {
+        let constructor = ast::Lexeme {
+            text: definition.name.clone(),
+            position: name.position,
+        };
+        if let Some(signature) =
+            resolve_at(&constructor, name, &types, &[], Some(ty.clone()), context)?
+            && signature.result.as_ref() == Some(ty)
+        {
+            return bind_call(expression, &signature, values, locals, context);
+        }
+    }
     if name.text == "__read__"
         && values.is_empty()
         && explicit.is_empty()
