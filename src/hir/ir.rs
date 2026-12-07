@@ -215,6 +215,11 @@ impl Pattern {
 }
 
 pub(crate) enum Value {
+    Unit,
+    Block {
+        statements: Vec<Statement>,
+        tail: Box<Value>,
+    },
     Function(usize),
     Match {
         branches: Match<Value>,
@@ -406,10 +411,18 @@ impl IntegerOp {
 }
 
 impl Value {
+    pub(super) fn after(statement: Statement) -> Self {
+        Self::Block {
+            statements: vec![statement],
+            tail: Box::new(Self::Unit),
+        }
+    }
+
     // An unconstrained [] defaults to Vec<Int>. Branches and concatenation can
     // carry that default until a surrounding declaration or operand supplies a type.
     pub(super) fn needs_vector_type(&self) -> bool {
         match self {
+            Self::Block { tail, .. } => tail.needs_vector_type(),
             Self::Vector {
                 elements,
                 inferable,
@@ -448,6 +461,7 @@ impl Value {
     // brackets still requires its own Vec layer.
     pub(super) fn minimum_vector_depth(&self) -> usize {
         match self {
+            Self::Block { tail, .. } => tail.minimum_vector_depth(),
             Self::Vector { elements, .. } => {
                 1 + elements
                     .iter()
@@ -480,6 +494,7 @@ impl Value {
 
     fn apply_vector_type(&mut self, expected: Type) {
         match self {
+            Self::Block { tail, .. } => tail.apply_vector_type(expected),
             Self::Match { branches, result } => {
                 *result = expected.clone();
                 for arm in &mut branches.arms {
@@ -518,6 +533,10 @@ impl Value {
 
     pub(crate) fn may_write(&self, local: LocalId) -> bool {
         match self {
+            Self::Block { statements, tail } => {
+                super::borrowing::writes(statements, local) || tail.may_write(local)
+            }
+            Self::Unit => false,
             Self::Call { call, .. } => call.may_write(local),
             Self::Compare {
                 op,
@@ -594,6 +613,8 @@ impl Value {
 
     pub(super) fn ty(&self, locals: &[Type]) -> Type {
         match self {
+            Self::Block { tail, .. } => tail.ty(locals),
+            Self::Unit => Type::Unit,
             Self::Binary { result, .. }
             | Self::FloatBits { result, .. }
             | Self::Convert { result, .. } => result.clone(),

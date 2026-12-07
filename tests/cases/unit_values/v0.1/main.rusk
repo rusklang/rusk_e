@@ -1,0 +1,21 @@
+fn implicit() {}
+fn explicit() -> Unit { return; }
+fn through() { return explicit(); }
+fn fallthrough() -> Unit {}
+fn consume(x: Unit) -> Int { return 9; }
+fn pass<T>(v: T) -> T { return v; }
+fn mark(n: Int) { wt n; }
+
+let from_call: Unit := implicit();
+let from_block: Unit := {};
+let from_effect: Unit := mark(1);
+wt consume(from_call), consume(from_block), consume(from_effect);
+let values: Vec<Unit> := [through(), fallthrough(), pass({})];
+let appended: Unit := values.push_back(assert(true));
+let count := 0;
+for u in values { count += consume(u); }
+wt count, consume(appended), consume(values.pop_back());
+let wrapped := Some(if true {} else { mark(99) });
+wt wrapped.is_some(), consume(wrapped.unwrap());
+let choose := (n: Int) => if n > 0 {} else { mark(2) };
+wt consume(choose(0));

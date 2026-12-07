@@ -676,7 +676,7 @@ mod tests {
             ("wt Some(1) ?? missing;", "undefined variable 'missing'"),
             (
                 "fn __unwrap__(x: Int) {} wt 4?!;",
-                "does not return a value",
+                "no output writer for Unit",
             ),
             (
                 "fn __unwrap__<T>(x:T)->Int{return 9;} wt Some(1)?!;",
@@ -1249,9 +1249,11 @@ mod tests {
                 "this function does not return a value",
             ),
             (
-                "fn f() {} let x = f();",
-                "function 'f' does not return a value",
+                "let x={}; wt x == x;",
+                "Unit values do not support equality",
             ),
+            ("let x={}; wt Bool(x);", "no truth conversion for Unit"),
+            ("let x={}; wt Int(x);", "cannot convert Unit to Int"),
             ("missing();", "undefined function 'missing'"),
             (
                 "fn f(ref x: Int) {} f(1);",
@@ -1605,7 +1607,7 @@ mod tests {
         for (source, message) in [
             ("assert(1);", "'assert' expects Bool"),
             ("assert();", "'assert' expects one argument"),
-            ("wt assert(true);", "'assert' does not return a value"),
+            ("wt assert(true);", "no output writer for Unit"),
         ] {
             let diagnostic = transpile(source, Path::new("example.rusk")).unwrap_err();
             assert!(diagnostic.ends_with(message), "{diagnostic}");
@@ -1616,10 +1618,7 @@ mod tests {
     fn checks_vector_push_and_pop() {
         let path = Path::new("example.rusk");
         for (source, message) in [
-            (
-                "let a = []; wt a.push(1);",
-                "'push' does not return a value",
-            ),
+            ("let a = []; wt a.push(1);", "no output writer for Unit"),
             ("let a = []; a.push(false);", "expected Int"),
             ("let a = []; a.push();", "'push' expects two arguments"),
             ("let a = []; wt a.pop(1);", "'pop' expects one argument"),

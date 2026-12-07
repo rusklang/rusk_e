@@ -8917,6 +8917,14 @@
         "tests/cases/persistent_errors/main.rusk",
         "tests/verify.py"
       ]
+    },
+    "api-stdlib-44a9f92434dafb5c": {
+      "status": "equivalent",
+      "note": "空ブロックと副作用を伴う呼び出しで生成でき、型注釈・汎用関数・Vec・Option・ラムダの引数や戻り値で使用できる。既定の出力・比較・真偽変換は定義しない。",
+      "tests": [
+        "tests/cases/unit_values/main.rusk",
+        "src/compiler.rs"
+      ]
     }
   },
   "verification": {

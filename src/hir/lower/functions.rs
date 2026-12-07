@@ -240,8 +240,13 @@ pub(super) fn lower_functions<'ast>(
             bindings.insert(param.name.text.as_str(), LocalId(index));
         }
         let body = lower_block(&function.body, &mut bindings, &mut locals, &context).and_then(
-            |statements| {
+            |mut statements| {
                 if signature.result.is_some() && flow(&statements).next {
+                    if signature.result == Some(Type::Unit) {
+                        statements
+                            .push(crate::hir::Statement::Return(Some(crate::hir::Value::Unit)));
+                        return Ok(statements);
+                    }
                     return Err(error(
                         sources,
                         &function.name,

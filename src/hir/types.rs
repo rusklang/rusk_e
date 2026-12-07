@@ -43,6 +43,7 @@ impl fmt::Debug for GenericArgument {
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub(crate) enum Type {
+    Unit,
     Function(usize),
     Tuple(Rc<[Type]>),
     Enum(Rc<EnumType>),
@@ -108,7 +109,11 @@ impl Type {
     }
     pub(crate) fn supports_order(&self, ordering: &Type) -> bool {
         match self {
-            Self::Function(_) | Self::Tuple(_) | Self::Record { .. } | Self::Option(_) => false,
+            Self::Unit
+            | Self::Function(_)
+            | Self::Tuple(_)
+            | Self::Record { .. }
+            | Self::Option(_) => false,
             Self::Enum(_) => self == ordering,
             Self::Vector(child) | Self::ValueArray(child) => child.supports_order(ordering),
             _ => true,
@@ -116,7 +121,8 @@ impl Type {
     }
     pub(crate) fn has_builtin_writer(&self) -> bool {
         match self {
-            Self::Int128
+            Self::Unit
+            | Self::Int128
             | Self::Float
             | Self::Function(_)
             | Self::Tuple(_)
@@ -153,6 +159,7 @@ impl Type {
 impl fmt::Debug for Type {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::Unit => f.write_str("Unit"),
             Self::Function(id) => write!(f, "function family #{id}"),
             Self::Vector(t) => write!(f, "Vec<{t:?}>"),
             Self::Option(t) => write!(f, "Option<{t:?}>"),

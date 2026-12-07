@@ -27,6 +27,7 @@ pub(super) fn known_argument_type(
 ) -> Option<Type> {
     use ast::Expression::*;
     match argument {
+        Unit(_) => Some(Type::Unit),
         Number(token) => Some(if token.text.contains(['.', 'e', 'E']) {
             Type::Float
         } else if token.text.ends_with("i128") {
@@ -797,7 +798,9 @@ pub(super) fn lower_call(
                 value.infer_vector_type(Type::vector_of(Type::Char));
             }
             let source = value.ty(locals);
-            if builtin == "Bool" && matches!(source, Type::Record { .. } | Type::Enum(_)) {
+            if builtin == "Bool"
+                && matches!(source, Type::Unit | Type::Record { .. } | Type::Enum(_))
+            {
                 return Ok(ResolvedCall::BuiltinValue(truth(
                     value,
                     locals,
@@ -807,7 +810,8 @@ pub(super) fn lower_call(
             }
             if matches!(
                 source,
-                Type::Tuple(_)
+                Type::Unit
+                    | Type::Tuple(_)
                     | Type::Record { .. }
                     | Type::Enum(_)
                     | Type::Option(_)
@@ -980,7 +984,7 @@ pub(super) fn output_value(
             format!("no output writer for {ty:?}"),
         )
     })?;
-    if signature.result.is_some() {
+    if !matches!(signature.result, None | Some(Type::Unit)) {
         return Err(error(
             context.sources,
             &name,
@@ -1039,6 +1043,12 @@ fn resolve_at(
                 matches.push((decl, types));
             }
         }
+    }
+    if name.text == "map" {
+        matches.retain(|(decl, types)| {
+            decl.function.origin != ast::FunctionOrigin::Library
+                || !matches!(types.last(), Some(GenericArgument::Type(Type::Unit)))
+        });
     }
     // Input reader overloads are selected by the requested result.
     if name.text == "__read__"

@@ -201,6 +201,7 @@ pub(crate) struct Call {
 }
 
 pub(crate) enum Expression {
+    Unit(Position),
     Lambda {
         position: Position,
         parameters: Vec<TypedBinding>,
@@ -291,6 +292,7 @@ pub(crate) enum Expression {
 impl Expression {
     pub(crate) fn position(&self) -> Position {
         match self {
+            Self::Unit(position) => *position,
             Self::Number(token) | Self::Char(token) | Self::Str(token) | Self::Name(token) => {
                 token.position
             }

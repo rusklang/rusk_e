@@ -97,7 +97,7 @@ fn resolve(
     )? {
         (signature, direct, ComparisonResult::Predicate)
     } else if matches!(part.op, NotEqual)
-        && matches!(left, Type::Record { .. })
+        && matches!(left, Type::Unit | Type::Record { .. })
         && left == right
         && let Some(signature) = resolve_overload(
             &name("__eq__"),
@@ -108,7 +108,9 @@ fn resolve(
         )?
     {
         (signature, "__eq__", ComparisonResult::NegatedPredicate)
-    } else if left == right && (equality || left.supports_order(context.ordering)) {
+    } else if left == right
+        && ((equality && left != Type::Unit) || left.supports_order(context.ordering))
+    {
         return Ok(Relation::Native(part.op));
     } else if !equality
         && let Some(signature) = resolve_overload(
@@ -126,6 +128,8 @@ fn resolve(
                 "'{}' requires operands of the same type",
                 part.operator.text
             )
+        } else if equality {
+            format!("{left:?} values do not support equality")
         } else {
             format!("{left:?} values do not support ordering")
         };

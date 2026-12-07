@@ -44,7 +44,7 @@ impl Storage {
             H::Int128 => Type::Int128,
             H::Float => Type::Float,
             H::Char => Type::Char,
-            H::Function(_) | H::Bool => Type::Bool,
+            H::Unit | H::Function(_) | H::Bool => Type::Bool,
             H::Str => Type::Str,
             H::Vector(child) | H::ValueArray(child) | H::Option(child) => {
                 Type::vector_of(self.ty(child))

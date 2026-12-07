@@ -11,6 +11,7 @@ impl Function {
                     && !matches!(
                         self.locals[i],
                         Type::Function(_)
+                            | Type::Unit
                             | Type::Int
                             | Type::Int128
                             | Type::Float
@@ -33,7 +34,7 @@ impl Argument {
     }
 }
 
-fn writes(block: &[Statement], local: LocalId) -> bool {
+pub(super) fn writes(block: &[Statement], local: LocalId) -> bool {
     use Statement::*;
     let path_writes = |path: &[Projection]| {
         path.iter()

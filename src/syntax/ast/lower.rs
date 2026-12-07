@@ -2,6 +2,7 @@ use super::{
     Call, ComparisonOp, Expression, File, ForBinding, ForSource, Function, GuardedPattern,
     IfOrigin, InputBinding, IntegerOp, Lexeme, Statement, TypeName, TypedBinding,
 };
+use crate::syntax::parser::rusk_grammar_trait::{NonBlockExpression, ValueBlock};
 use crate::{
     source::{Position, SourceFiles, SourceId},
     syntax::parser::{
@@ -798,7 +799,9 @@ impl Lowering<'_, '_> {
     }
 
     fn lower_for_source(&self, source: &CstExpression<'_>) -> ForSource {
-        if let CstExpression::LogicalExpression(expr) = source {
+        if let CstExpression::NonBlockExpression(part) = source
+            && let NonBlockExpression::LogicalExpression(expr) = part.non_block_expression.as_ref()
+        {
             let expr = &expr.logical_expression;
             if expr.logical_expression_opt0.is_none()
                 && let Some(tail) = &expr.logical_expression_opt
@@ -815,8 +818,24 @@ impl Lowering<'_, '_> {
     }
 
     fn lower_expression(&self, expression: &CstExpression<'_>) -> Expression {
+        match expression {
+            CstExpression::NonBlockExpression(part) => {
+                self.lower_nonblock(&part.non_block_expression)
+            }
+            CstExpression::ValueBlock(part) => self.lower_value_block(&part.value_block),
+        }
+    }
+
+    fn lower_value_block(&self, block: &ValueBlock<'_>) -> Expression {
+        match &block.value_block_opt {
+            Some(value) => self.lower_expression(&value.expression),
+            None => Expression::Unit(self.position(&block.plain_brace.plain_brace)),
+        }
+    }
+
+    fn lower_nonblock(&self, expression: &NonBlockExpression<'_>) -> Expression {
         let expression = match expression {
-            CstExpression::Lambda(part) => {
+            NonBlockExpression::Lambda(part) => {
                 let lambda = &part.lambda;
                 return Expression::Lambda {
                     position: self.position(&lambda.l_paren),
@@ -827,7 +846,7 @@ impl Lowering<'_, '_> {
                     body: Box::new(self.lower_expression(&lambda.expression)),
                 };
             }
-            CstExpression::LogicalExpression(part) => &part.logical_expression,
+            NonBlockExpression::LogicalExpression(part) => &part.logical_expression,
         };
         let mut left = self.lower_or(&expression.first);
         if let Some(tail) = &expression.logical_expression_opt {
@@ -1302,10 +1321,10 @@ impl Lowering<'_, '_> {
                             let arm = &part.value_arm;
                             let body = match arm.arm_value.as_ref() {
                                 ArmValue::ValueBlockArmValueOpt(block) => {
-                                    self.lower_expression(&block.value_block.expression)
+                                    self.lower_value_block(&block.value_block)
                                 }
-                                ArmValue::ExpressionListComma(expr) => {
-                                    self.lower_expression(&expr.expression)
+                                ArmValue::NonBlockExpressionListComma(expr) => {
+                                    self.lower_nonblock(&expr.non_block_expression)
                                 }
                             };
                             (
@@ -1381,7 +1400,7 @@ impl Lowering<'_, '_> {
 
     fn lower_if_expression(&self, expression: &IfExpression<'_>) -> Expression {
         let else_value = match expression.else_value.as_ref() {
-            ElseValue::ValueBlock(block) => self.lower_expression(&block.value_block.expression),
+            ElseValue::ValueBlock(block) => self.lower_value_block(&block.value_block),
             ElseValue::IfExpression(expression) => {
                 self.lower_if_expression(&expression.if_expression)
             }
@@ -1389,7 +1408,7 @@ impl Lowering<'_, '_> {
         Expression::If {
             origin: IfOrigin::Written(self.position(&expression.keyword.if_keyword)),
             condition: Box::new(self.lower_test(&expression.condition)),
-            then_value: Box::new(self.lower_expression(&expression.then_value.expression)),
+            then_value: Box::new(self.lower_value_block(&expression.then_value)),
             else_value: Box::new(else_value),
         }
     }

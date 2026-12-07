@@ -509,7 +509,15 @@ fn lower_block<'ast>(
                 };
                 let value = match (result, expression) {
                     (None, None) => None,
-                    (None, Some(_)) => {
+                    (Some(Type::Unit), None) => Some(Value::Unit),
+                    (None, Some(expr)) => {
+                        let value =
+                            lower_expected(expr, bindings, locals, context, Some(Type::Unit))?;
+                        if value.ty(locals) == Type::Unit {
+                            statements.push(Statement::Discard(value));
+                            statements.push(Statement::Return(None));
+                            continue;
+                        }
                         return Err(error(
                             sources,
                             keyword,
@@ -729,7 +737,7 @@ fn truth(
             Type::Tuple(_) => {
                 return Err(position.diagnostic(sources, "no truth conversion for tuple"));
             }
-            ty @ (Type::Record { .. } | Type::Enum(_)) => {
+            ty @ (Type::Unit | Type::Record { .. } | Type::Enum(_)) => {
                 let hook = ast::Lexeme {
                     text: "__bool__".into(),
                     position,
@@ -883,6 +891,7 @@ fn lower_expected(
 ) -> Result<Value, String> {
     let sources = context.sources;
     match expression {
+        ast::Expression::Unit(_) => Ok(Value::Unit),
         ast::Expression::Match(m) => {
             matches::lower_match_value(m, bindings, locals, context, expected)
         }
@@ -1154,20 +1163,14 @@ fn lower_expected(
             }
             match lowered {
                 ResolvedCall::BuiltinValue(value) => Ok(value),
-                ResolvedCall::Statement(_) => Err(error(
-                    sources,
-                    &call.name,
-                    format!("'{}' does not return a value", call.name.text),
-                )),
+                ResolvedCall::Statement(statement) => Ok(Value::after(*statement)),
                 ResolvedCall::Function {
                     call,
                     result: Some(result),
                 } => Ok(Value::Call { call, result }),
-                ResolvedCall::Function { result: None, .. } => Err(error(
-                    sources,
-                    &call.name,
-                    format!("function '{}' does not return a value", call.name.text),
-                )),
+                ResolvedCall::Function { call, result: None } => {
+                    Ok(Value::after(Statement::Call(call)))
+                }
             }
         }
         ast::Expression::LogicalNot { operator, operand } => {

@@ -72,6 +72,9 @@ pub(super) fn infer(
             };
             types.extend([callback.ty.clone(), cursor, item]);
             if matches!(kind, Inference::Map) {
+                if result == Type::Unit {
+                    return Ok(None);
+                }
                 types.push(result);
             } else if result != Type::Bool {
                 return Ok(None);

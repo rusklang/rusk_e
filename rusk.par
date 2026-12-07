@@ -137,7 +137,8 @@ BlockHead: PlainBrace | LabelledBlockHead;
 LabelledBlockHead: RecordBrace LoopLabel LoopForm;
 
 // Expression precedence, from lowest to highest.
-Expression: Lambda | LogicalExpression;
+Expression: NonBlockExpression | ValueBlock;
+NonBlockExpression: Lambda | LogicalExpression;
 Lambda: '(' [ Bindings ] ')' '=>' Expression;
 LogicalExpression: OrExpression@first [ RangeEnd ] [ Coalescing ];
 RangeEnd: RangeDots OrExpression@end;
@@ -219,7 +220,7 @@ StatementArm: ArmHead Block [ ',' ];
 MatchExpression: MatchKeyword Expression PlainBrace { ValueArm } '}';
 ValueArm: ArmHead ArmValue;
 ArmHead: Pattern PatternGuard '=>';
-ArmValue: ValueBlock [ ',' ] | Expression ',';
+ArmValue: ValueBlock [ ',' ] | NonBlockExpression ',';
 VectorLiteral: '[' [ VectorElements ] ']';
 VectorElements: Expression [ VectorTail ];
 VectorTail: RepeatElements | MoreElements;
@@ -230,7 +231,7 @@ IfExpression
     : IfKeyword@keyword Condition@condition ValueBlock@then_value
       ElseKeyword ElseValue
     ;
-ValueBlock: PlainBrace Expression '}';
+ValueBlock: PlainBrace [ Expression ] '}';
 ElseValue: ValueBlock | IfExpression;
 
 RecordValue: RecordBrace RecordEntry { ',' RecordEntry } [ ',' ] '}';

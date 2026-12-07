@@ -483,6 +483,15 @@ impl FunctionLowering<'_> {
 
     fn value(&mut self, value: &hir::Value) -> Operand {
         match value {
+            hir::Value::Unit => Operand::Bool(false),
+            hir::Value::Block { statements, tail } => {
+                if !self.statements(statements) {
+                    // Remaining operations in the enclosing expression are unreachable.
+                    let dead = self.new_block();
+                    self.start_block(dead);
+                }
+                self.value(tail)
+            }
             hir::Value::Match { branches, result } => {
                 let destination = self.local(self.storage.ty(result));
                 self.match_arms(branches, |this, body| {
