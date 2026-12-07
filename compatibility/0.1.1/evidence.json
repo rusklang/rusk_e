@@ -4799,6 +4799,686 @@
       "tests": [
         "tests/cases/spanning_forest/main.rusk"
       ]
+    },
+    "api-stdlib-0075406664c9b968": {
+      "status": "migration",
+      "note": "固定長配列の型、要素の読み書き、独立したコピーを移植。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/fixed_array/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-02ede16c78596995": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。同値のキーで辞書を検索できる。ハッシュ数値の版間安定性は保証しない。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-060961c728973aa9": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-124044f64ffb507e": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-12928db6fd84a25e": {
+      "status": "migration",
+      "note": "固定長配列の型、要素の読み書き、独立したコピーを移植。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/fixed_array/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-12d1844d5a6dd8e6": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-16dd7bca47a10059": {
+      "status": "migration",
+      "note": "固定長配列の型、要素の読み書き、独立したコピーを移植。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/fixed_array/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-19439ee40d05ac3f": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-1989f1128157fa34": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-26e3750e6ea205fe": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-2907e68949262cb8": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-2ce692e00b1d3dee": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-2d1d8e6b9c95e4b9": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-2de366f9e6aef702": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-2fa835f2d865a2d7": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-34174869234b1656": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-374ee97b0ef1fe99": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-37e38a17479db418": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-381dbd21b17314e3": {
+      "status": "migration",
+      "note": "固定長配列の型、要素の読み書き、独立したコピーを移植。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/fixed_array/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-3b499c195425c948": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-41ad0773e652e923": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-4e02724ef1b4b161": {
+      "status": "migration",
+      "note": "固定長配列の型、要素の読み書き、独立したコピーを移植。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/fixed_array/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-52d92d9166eebb69": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-5e10a08a6587d8f8": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-62bae9ca497e98f8": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-62ddc8ad8193f6de": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-65b8415212a5348b": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-67c562f64b2458b9": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-696146ec49fd4734": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-70c415a180b956d8": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-74a32267f26b41dc": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-760080b10b88a19d": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-77efb512e2bfb9d0": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-78889cad9040a129": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-7b78c3a029cd8a27": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-8196974c1202291c": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-84206dd78222f108": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-85ac81dbfdd6d9f7": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-864ec73a0bc93117": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-8b50ebf2245502c5": {
+      "status": "equivalent",
+      "note": "固定長配列の型、要素の読み書き、独立したコピーを移植。",
+      "tests": [
+        "tests/cases/fixed_array/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-8e9094af3c349058": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-91453efbdc75ef75": {
+      "status": "migration",
+      "note": "固定長配列の型、要素の読み書き、独立したコピーを移植。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/fixed_array/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-918ba00baaa6eb57": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-9316c06182daf767": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-9683ca284a8b6cbb": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-98ccd5018e9c9213": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-9af2805e28e3e2b2": {
+      "status": "migration",
+      "note": "固定長配列の型、要素の読み書き、独立したコピーを移植。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/fixed_array/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-9fe3e069f1341e86": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-a1495e8f749ab33f": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-a688b2dbaa2ca68b": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-ac6ede8d8248fbb5": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-b1ea44a8fa5b9714": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-b46fe01fe95c97d1": {
+      "status": "migration",
+      "note": "固定長配列の型、要素の読み書き、独立したコピーを移植。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/fixed_array/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-b4e4d6fc7438ca3e": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-b50f94db579ab2ea": {
+      "status": "migration",
+      "note": "固定長配列の型、要素の読み書き、独立したコピーを移植。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/fixed_array/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-b56c25d0ae1bb19e": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-b6d60fbb8bc519f3": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-ba8c7fdaa529c950": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-bed16ea1c7d39a7c": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-c4d0dd61fecfd75b": {
+      "status": "migration",
+      "note": "固定長配列の型、要素の読み書き、独立したコピーを移植。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/fixed_array/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-c50157894c89ab4e": {
+      "status": "migration",
+      "note": "固定長配列の型、要素の読み書き、独立したコピーを移植。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/fixed_array/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-c5c3cb162c009986": {
+      "status": "migration",
+      "note": "固定長配列の型、要素の読み書き、独立したコピーを移植。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/fixed_array/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-c63418e0e0f4b8a9": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-c7b61357b9711001": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-c93555126c21ffd4": {
+      "status": "migration",
+      "note": "固定長配列の型、要素の読み書き、独立したコピーを移植。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/fixed_array/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-ca7498396d808504": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-cba83417ab9e1ca6": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-cfdc7d97f50dd0fa": {
+      "status": "migration",
+      "note": "固定長配列の型、要素の読み書き、独立したコピーを移植。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/fixed_array/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-d189d7e11c8d529f": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。同値のキーで辞書を検索できる。ハッシュ数値の版間安定性は保証しない。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-d1eec936bfb77e13": {
+      "status": "migration",
+      "note": "固定長配列の型、要素の読み書き、独立したコピーを移植。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/fixed_array/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-d4862f90806b2562": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-d614a51565bb2287": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-d6efef05edab7fd6": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-d9991c853d63f482": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-ddb885ca06efb6c0": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-e4db97ec4f821290": {
+      "status": "migration",
+      "note": "固定長配列の型、要素の読み書き、独立したコピーを移植。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/fixed_array/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-e7af63aee43c0e04": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-ea121b2847ee270e": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-ea2f13e2044c65f1": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-ecacbf1ce398a977": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-f0865b8304a98472": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-f5f5e9de170b51bd": {
+      "status": "equivalent",
+      "note": "固定長配列の型、要素の読み書き、独立したコピーを移植。",
+      "tests": [
+        "tests/cases/fixed_array/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-f86fee17e67d57a6": {
+      "status": "equivalent",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-fbe394c1f3a061da": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
+    },
+    "api-stdlib-ffbdabc2a236bd97": {
+      "status": "migration",
+      "note": "64ビット単位で格納し、末尾マスク、ワード境界、負・過大シフト、空列を旧版と照合。格納・取得・走査は0.2のコピー仕様。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/sequence_errors/main.rusk"
+      ]
     }
   },
   "verification": {
@@ -8610,6 +9290,14 @@
       "note": "元の回帰ソース全体を移植。固定版、LLVM -O0/-O2、C++20 で同じ期待出力を確認。",
       "tests": [
         "tests/cases/congruences/main.rusk"
+      ]
+    },
+    "tests/standard_expansion.rs::packed_bit_operations_cross_word_boundaries_and_mask_the_tail": {
+      "status": "equivalent",
+      "note": "固定版の長さ0・1・63・64・65・127・128と10種のシフトの全組を照合。129・257ビット、Intの最小・最大シフトも検証。",
+      "tests": [
+        "tests/cases/packed_bits/main.rusk",
+        "tests/cases/packed_bits/words.in"
       ]
     }
   }

@@ -1,0 +1,22 @@
+let empty = Bits::<0>(false);
+wt empty.len(), empty.count(), empty.all(), empty.to_vec().len();
+let bits = Bits::<5>("00101");
+bits.flip(-1);
+bits.set(1, true);
+wt bits, bits >> 1, bits.len(), bits.to_vec(), bits.get(-1);
+wt bits & ~bits, bits | ~bits, bits ^ ~bits, bits.any(), bits.none();
+let it = __iter__(bits);
+wt __iter_next__(it), __iter_next__(it);
+let table = Dict::<Bits<5>,Int>();
+table.set(bits, 7);
+wt table.get(Bits::<5>(Str(bits)))?!;
+in count: Int;
+rep count {
+    in n: Int;
+    let a = BitVec();
+    let b = BitVec();
+    if n > 0 { in x,y: Str; a = BitVec(x); b = BitVec(y); }
+    wt Str(a & b), Str(a | b), Str(a ^ b), Str(~a), a.count();
+    in shifts: Int;
+    rep shifts { in amount: Int; wt Str(a << amount), Str(a >> amount), "|"; }
+}

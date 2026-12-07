@@ -1,0 +1,20 @@
+let input = [1, 2, 3];
+let table = Array::<Int,3>(input);
+let snapshot = table;
+let held = table[0];
+input[0] = 7;
+table[0] = 9;
+table.set(1, 8);
+wt table.len(), held, table.to_vec(), snapshot.to_vec(), input;
+let filled = Array::<Vec<Int>,2>([3,4]);
+let picked = filled.get(0);
+picked[0] = 90;
+filled.set(1, [5,6]);
+for row in filled { wt row; }
+let it = __iter__(table);
+let previous = __iter_next__(it);
+let other = it;
+wt previous, __iter_next__(it), __iter_next__(other);
+let empty: Vec<Int> = [];
+let zero = Array::<Int,0>(empty);
+wt zero.is_empty(), zero.len(), zero.to_vec().len();

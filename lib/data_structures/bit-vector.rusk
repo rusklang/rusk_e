@@ -1,0 +1,156 @@
+//! 添字 0 は最下位ビット。末尾ワードの未使用ビットは常に 0 に保つ。
+struct BitVec { size: Int; words: Vec<Int>; }
+struct Bits<N: Int> { data: BitVec; }
+
+fn bit_trim(ref a: BitVec) {
+    let remainder = a.size % 64;
+    if remainder != 0 { a.words[a.words.len() - 1] &= ~(-1 << remainder); }
+}
+fn BitVec(size: Int, value: Bool) -> BitVec {
+    __require__(size >= 0, "negative bit length");
+    let count = size / 64 + Int(size % 64 != 0);
+    let result = BitVec {size: size, words: [if value { -1 } else { 0 }; count]};
+    if value { bit_trim(result); }
+    return result;
+}
+fn BitVec() -> BitVec { return BitVec(0, false); }
+fn bit_index(a: BitVec, index: Int) -> Int {
+    let i = if index < 0 { index + a.size } else { index };
+    __require__(0 <= i && i < a.size, "array index out of range");
+    return i;
+}
+fn len(a: BitVec) -> Int { return a.size; }
+fn get(a: BitVec, index: Int) -> Bool {
+    let i = bit_index(a, index);
+    return (a.words[i / 64] & (1 << (i % 64))) != 0;
+}
+fn __getitem__(a: BitVec, i: Int) -> Bool { return a.get(i); }
+fn set(ref a: BitVec, index: Int, value: Bool) {
+    let i = bit_index(a, index);
+    let mask = 1 << (i % 64);
+    if value { a.words[i / 64] |= mask; } else { a.words[i / 64] &= ~mask; }
+}
+fn __setitem__(ref a: BitVec, i: Int, value: Bool) -> Bool { a.set(i, value); return value; }
+fn flip(ref a: BitVec, index: Int) {
+    let i = bit_index(a, index);
+    a.words[i / 64] ^= 1 << (i % 64);
+}
+fn BitVec(text: Str) -> BitVec {
+    let a = BitVec(text.len(), false);
+    for i in 0 .. text.len() {
+        let ch = text[i];
+        __require__(ch == '0' || ch == '1', "invalid bit string");
+        if ch == '1' { a.set(text.len() - 1 - i, true); }
+    }
+    return a;
+}
+fn count(a: BitVec) -> Int {
+    let n = 0;
+    for w in a.words { n += popcount(w); }
+    return n;
+}
+fn any(a: BitVec) -> Bool { for w in a.words { if w != 0 { return true; } } return false; }
+fn all(a: BitVec) -> Bool { return a.count() == a.size; }
+fn none(a: BitVec) -> Bool { return !a.any(); }
+fn Str(a: BitVec) -> Str {
+    let text = "";
+    rrep i, a.size { text.push_back(if a.get(i) { '1' } else { '0' }); }
+    return text;
+}
+fn __write__(a: BitVec) { __write__(Str(a)); }
+fn __eq__(a: BitVec, b: BitVec) -> Bool { return a.size == b.size && a.words == b.words; }
+fn __ne__(a: BitVec, b: BitVec) -> Bool { return !(a == b); }
+fn __hash__(a: BitVec) -> Int { return __hash__(a.words) ^ a.size; }
+fn bit_combine(a: BitVec, b: BitVec, op: Char) -> BitVec {
+    __require__(a.size == b.size, "bit length mismatch");
+    for i in 0 .. a.words.len() {
+        let x = a.words[i];
+        let y = b.words[i];
+        a.words[i] = if op == '&' { x & y } else if op == '|' { x | y } else { x ^ y };
+    }
+    return a;
+}
+fn __bitand__(a: BitVec, b: BitVec) -> BitVec { return bit_combine(a, b, '&'); }
+fn __bitor__(a: BitVec, b: BitVec) -> BitVec { return bit_combine(a, b, '|'); }
+fn __bitxor__(a: BitVec, b: BitVec) -> BitVec { return bit_combine(a, b, '^'); }
+fn __bitnot__(a: BitVec) -> BitVec {
+    for i in 0 .. a.words.len() { a.words[i] = ~a.words[i]; }
+    bit_trim(a);
+    return a;
+}
+fn bit_unsigned_right(word: Int, part: Int) -> Int {
+    return if part == 0 { word } else { (word >> part) & ~(-1 << (64 - part)) };
+}
+fn bit_shift(a: BitVec, shift: Int, left: Bool) -> BitVec {
+    let result = BitVec(a.size, false);
+    if shift >= a.size || shift <= -a.size { return result; }
+    if shift < 0 { shift = -shift; left = !left; }
+    let whole = shift / 64;
+    let part = shift % 64;
+    let n = a.words.len();
+    for i in 0 .. n - whole {
+        if left {
+            let word = a.words[i];
+            result.words[i + whole] |= word << part;
+            if part != 0 && i + whole + 1 < n {
+                result.words[i + whole + 1] |= bit_unsigned_right(word, 64 - part);
+            }
+        } else {
+            result.words[i] = bit_unsigned_right(a.words[i + whole], part);
+            if part != 0 && i + whole + 1 < n {
+                result.words[i] |= a.words[i + whole + 1] << (64 - part);
+            }
+        }
+    }
+    bit_trim(result);
+    return result;
+}
+fn __shl__(a: BitVec, shift: Int) -> BitVec { return bit_shift(a, shift, true); }
+fn __shr__(a: BitVec, shift: Int) -> BitVec { return bit_shift(a, shift, false); }
+struct BitVecIter { owner: BitVec; index: Int; }
+fn __iter__(a: BitVec) -> BitVecIter { return BitVecIter {owner: a, index: 0}; }
+fn __iter__(it: BitVecIter) -> BitVecIter { return it; }
+fn __iter_has_next__(it: BitVecIter) -> Bool { return it.index < it.owner.size; }
+fn __iter_next__(ref it: BitVecIter) -> Bool {
+    __require__(it.__iter_has_next__(), "iterator exhausted");
+    let i = it.index; it.index += 1; return it.owner.get(i);
+}
+fn to_vec(a: BitVec) -> Vec<Bool> {
+    let result: Vec<Bool> = [];
+    for i in 0 .. a.size { result.push_back(a.get(i)); }
+    return result;
+}
+
+fn Bits<N: Int>(value: Bool) -> Bits<N> { return Bits::<N> {data: BitVec(N, value)}; }
+fn Bits<N: Int>(text: Str) -> Bits<N> {
+    let parsed = BitVec(text);
+    __require__(parsed.len() == N, "bit length mismatch");
+    return Bits::<N> {data: parsed};
+}
+fn len<N: Int>(a: Bits<N>) -> Int { return N; }
+fn count<N: Int>(a: Bits<N>) -> Int { return a.data.count(); }
+fn all<N: Int>(a: Bits<N>) -> Bool { return a.data.all(); }
+fn any<N: Int>(a: Bits<N>) -> Bool { return a.data.any(); }
+fn none<N: Int>(a: Bits<N>) -> Bool { return a.data.none(); }
+fn Str<N: Int>(a: Bits<N>) -> Str { return Str(a.data); }
+fn to_vec<N: Int>(a: Bits<N>) -> Vec<Bool> { return a.data.to_vec(); }
+fn __hash__<N: Int>(a: Bits<N>) -> Int { return __hash__(a.data); }
+fn __write__<N: Int>(a: Bits<N>) { __write__(a.data); }
+fn get<N: Int>(a: Bits<N>, i: Int) -> Bool { return a.data.get(i); }
+fn __getitem__<N: Int>(a: Bits<N>, i: Int) -> Bool { return a.data.get(i); }
+fn flip<N: Int>(ref a: Bits<N>, i: Int) { a.data.flip(i); }
+fn set<N: Int>(ref a: Bits<N>, i: Int, value: Bool) { a.data.set(i, value); }
+fn __setitem__<N: Int>(ref a: Bits<N>, i: Int, value: Bool) -> Bool { a.set(i, value); return value; }
+fn __eq__<N: Int>(a: Bits<N>, b: Bits<N>) -> Bool { return a.data == b.data; }
+fn __ne__<N: Int>(a: Bits<N>, b: Bits<N>) -> Bool { return a.data != b.data; }
+fn __bitand__<N: Int>(a: Bits<N>, b: Bits<N>) -> Bits<N> { return Bits::<N> {data: a.data & b.data}; }
+fn __bitor__<N: Int>(a: Bits<N>, b: Bits<N>) -> Bits<N> { return Bits::<N> {data: a.data | b.data}; }
+fn __bitxor__<N: Int>(a: Bits<N>, b: Bits<N>) -> Bits<N> { return Bits::<N> {data: a.data ^ b.data}; }
+fn __shl__<N: Int>(a: Bits<N>, amount: Int) -> Bits<N> { return Bits::<N> {data: a.data << amount}; }
+fn __shr__<N: Int>(a: Bits<N>, amount: Int) -> Bits<N> { return Bits::<N> {data: a.data >> amount}; }
+fn __bitnot__<N: Int>(a: Bits<N>) -> Bits<N> { return Bits::<N> {data: ~a.data}; }
+struct BitsIter<N: Int> { inner: BitVecIter; }
+fn __iter__<N: Int>(a: Bits<N>) -> BitsIter<N> { return BitsIter::<N> {inner: __iter__(a.data)}; }
+fn __iter__<N: Int>(it: BitsIter<N>) -> BitsIter<N> { return it; }
+fn __iter_has_next__<N: Int>(it: BitsIter<N>) -> Bool { return it.inner.__iter_has_next__(); }
+fn __iter_next__<N: Int>(ref it: BitsIter<N>) -> Bool { return it.inner.__iter_next__(); }

@@ -48,6 +48,21 @@ const MODULES: &[Module] = &[
     },
     module!("core/ordering.rusk", "ordering_rank", "compare_values"),
     module!("collections/value-array.rusk"),
+    Module {
+        opaque: &["BitVec", "Bits", "BitVecIter", "BitsIter"],
+        ..module!(
+            "data_structures/bit-vector.rusk",
+            "bit_trim",
+            "bit_index",
+            "bit_combine",
+            "bit_unsigned_right",
+            "bit_shift"
+        )
+    },
+    Module {
+        opaque: &["Array", "ArrayIter"],
+        ..module!("data_structures/array.rusk")
+    },
     module!("collections/potential-union-find.rusk"),
     module!(
         "data_structures/potentialized-unionfind.rusk",
