@@ -75,6 +75,8 @@ pub(crate) enum Projection {
 }
 
 pub(crate) enum Statement {
+    Discard(Expression),
+    InvalidAssignment(Position),
     TypeDeclaration(TypeDeclaration),
     Block(Vec<Statement>),
     Match(Match<Vec<Statement>>),
@@ -202,6 +204,11 @@ pub(crate) struct Call {
 
 pub(crate) enum Expression {
     Unit(Position),
+    Block {
+        position: Position,
+        statements: Vec<Statement>,
+        tail: Box<Expression>,
+    },
     Lambda {
         position: Position,
         parameters: Vec<TypedBinding>,
@@ -292,7 +299,7 @@ pub(crate) enum Expression {
 impl Expression {
     pub(crate) fn position(&self) -> Position {
         match self {
-            Self::Unit(position) => *position,
+            Self::Unit(position) | Self::Block { position, .. } => *position,
             Self::Number(token) | Self::Char(token) | Self::Str(token) | Self::Name(token) => {
                 token.position
             }

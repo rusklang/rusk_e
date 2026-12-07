@@ -349,9 +349,9 @@ impl FunctionLowering<'_> {
                         .iter()
                         .rev()
                         .nth(*depth)
-                        .and_then(|targets| targets.break_target)
-                        .expect("HIR break must have a reachable loop exit");
-                    self.end_block(Terminator::Jump(target));
+                        .expect("HIR break is inside a loop")
+                        .break_target;
+                    self.end_block(target.map_or(Terminator::Unreachable, Terminator::Jump));
                     return false;
                 }
                 hir::Statement::Continue(depth) => {
@@ -374,6 +374,10 @@ impl FunctionLowering<'_> {
                         return false;
                     }
                 }
+            }
+            if !hir::statement_flow(statement).next {
+                self.end_block(Terminator::Unreachable);
+                return false;
             }
         }
         true
@@ -484,6 +488,7 @@ impl FunctionLowering<'_> {
     fn value(&mut self, value: &hir::Value) -> Operand {
         match value {
             hir::Value::Unit => Operand::Bool(false),
+            hir::Value::Unreachable(ty) => Operand::Local(self.local(self.storage.ty(ty))),
             hir::Value::Block { statements, tail } => {
                 if !self.statements(statements) {
                     // Remaining operations in the enclosing expression are unreachable.

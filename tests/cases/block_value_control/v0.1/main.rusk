@@ -1,0 +1,25 @@
+let n := 0;
+outer: while { n += 1; if n == 3 { break outer; } else {}; true } {
+    wt n;
+} else { wt 99; }
+outer: loop {
+    let a := if false { break outer; } else { 10 };
+    let b := if true { 20 } else { continue outer; };
+    let c := Some(30) ?? { break outer; };
+    let flag := false && { break outer; true };
+    wt a, b, c, flag;
+    wt 3 < 2 < { break outer; 9 };
+    wt 1 > 2 < { break outer; 9 } < 10;
+    break outer;
+}
+let f := (x: Int) => { if x < 0 { return 7; } else {}; let y := x + 1; y * 2 };
+wt f(-1), f(8);
+let result := { let cells := [3, 4]; cells[1] += 6; cells[1] };
+wt result;
+fn select(flag: Bool) -> Str {
+    let text := if flag { return "early"; } else { let s := "tail"; s };
+    return text;
+}
+wt select(true), select(false);
+let callback := (flag: Bool) => if flag { return ["left"]; } else { return ["right"]; };
+wt callback(true), callback(false);

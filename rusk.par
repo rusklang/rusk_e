@@ -39,21 +39,25 @@ JointRight: '>' ?= /[>=]/;
 
 // Statements and their blocks.
 Statement
+    : CommonStatement
+    | TupleAssignment
+    | PlaceStatement
+    | CallStatement
+    | IfStatement
+    | MatchStatement
+    | BlockStatement
+    ;
+BlockStatement: Block [ ';' ];
+CommonStatement
     : StructDeclaration
     | EnumDeclaration
     | TypeAlias
     | Declaration
-    | TupleAssignment
-    | PlaceStatement
-    | CallStatement
     | Input
     | ReadInto
     | Output
     | ReturnStatement
-    | IfStatement
-    | MatchStatement
     | Iteration
-    | Block
     | BreakStatement
     | ContinueStatement
     ;
@@ -137,9 +141,8 @@ BlockHead: PlainBrace | LabelledBlockHead;
 LabelledBlockHead: RecordBrace LoopLabel LoopForm;
 
 // Expression precedence, from lowest to highest.
-Expression: NonBlockExpression | ValueBlock;
-NonBlockExpression: Lambda | LogicalExpression;
-Lambda: '(' [ Bindings ] ')' '=>' Expression;
+Expression: Lambda | LogicalExpression;
+Lambda: '(' [ Bindings ] ')' ArmArrow Expression;
 LogicalExpression: OrExpression@first [ RangeEnd ] [ Coalescing ];
 RangeEnd: RangeDots OrExpression@end;
 RangeDots: '..';
@@ -214,13 +217,18 @@ Primary
     | IfExpression
     | MatchExpression
     | VectorLiteral
+    | ValueBlock
     ;
 MatchStatement: MatchKeyword Expression PlainBrace { StatementArm } '}' [ ';' ];
-StatementArm: ArmHead Block [ ',' ];
+StatementArm: ArmHead ArmArrow Block [ ',' ];
 MatchExpression: MatchKeyword Expression PlainBrace { ValueArm } '}';
 ValueArm: ArmHead ArmValue;
-ArmHead: Pattern PatternGuard '=>';
-ArmValue: ValueBlock [ ',' ] | NonBlockExpression ',';
+ArmHead: Pattern PatternGuard;
+ArmValue: BlockArrow ValueBlock [ ',' ] | ExprArrow Expression ',';
+// A braced match arm may omit its comma. A lambda accepts both arrow forms.
+ArmArrow: BlockArrow | ExprArrow;
+BlockArrow: '=>' ?= /(?:\s|\/\/[^\r\n]*[\r\n])*\{/;
+ExprArrow: '=>' ?! /(?:\s|\/\/[^\r\n]*[\r\n])*\{/;
 VectorLiteral: '[' [ VectorElements ] ']';
 VectorElements: Expression [ VectorTail ];
 VectorTail: RepeatElements | MoreElements;
@@ -231,7 +239,11 @@ IfExpression
     : IfKeyword@keyword Condition@condition ValueBlock@then_value
       ElseKeyword ElseValue
     ;
-ValueBlock: PlainBrace [ Expression ] '}';
+ValueBlock: BlockHead ValueItems '}';
+ValueItems: { CommonStatement } [ Expression [ ValueContinuation ] ];
+ValueContinuation: DiscardedValue | AssignedValue;
+DiscardedValue: ';' ValueItems;
+AssignedValue: AssignmentOperator Expression ';' ValueItems;
 ElseValue: ValueBlock | IfExpression;
 
 RecordValue: RecordBrace RecordEntry { ',' RecordEntry } [ ',' ] '}';

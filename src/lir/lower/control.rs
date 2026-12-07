@@ -27,7 +27,11 @@ impl FunctionLowering<'_> {
         let can_test = !test_after_body || hir::flow(body).reaches_test();
         let natural_exit =
             (can_test && !matches!(condition, hir::Value::Bool(true))).then(|| self.new_block());
-        let done = self.loop_join(body, else_block, natural_exit);
+        let done = if can_test && hir::value_flow(condition).breaks_current_loop() {
+            Some(self.new_block())
+        } else {
+            self.loop_join(body, else_block, natural_exit)
+        };
         self.end_block(Terminator::Jump(if test_after_body {
             body_target
         } else {
@@ -36,7 +40,12 @@ impl FunctionLowering<'_> {
 
         self.start_block(test);
         if let Some(exit) = natural_exit {
+            self.loops.push(LoopTargets {
+                continue_target: test,
+                break_target: done,
+            });
             let condition = self.value(condition);
+            self.loops.pop();
             self.branch(condition, body_target, exit);
         } else {
             self.end_block(Terminator::Jump(body_target));

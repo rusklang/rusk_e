@@ -141,6 +141,7 @@ fn emit_function(
             emit_operation(output, operation, function, functions, sources);
         }
         match &block.terminator {
+            Terminator::Unreachable => writeln!(output, "    std::abort();"),
             Terminator::Return(Some(value)) => writeln!(output, "    return {};", operand(*value)),
             Terminator::Return(None) => writeln!(output, "    return;"),
             Terminator::Fail(error) => {

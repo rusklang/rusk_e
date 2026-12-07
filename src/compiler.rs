@@ -909,6 +909,17 @@ mod tests {
     fn checks_lambda_parameters_and_captured_storage() {
         let path = Path::new("example.rusk");
         for (source, message) in [
+            (
+                "let n=2; let f=()=>{n+=1;n};",
+                "captured variable 'n' is read-only",
+            ),
+            (
+                "let f=(n:Int)=>{if n<0{return 1;}else{};false};",
+                "lambda return and tail must have the same type",
+            ),
+            ("let x={let a=1;a};wt a;", "undefined variable 'a'"),
+            ("let x:Int={3;};", "expected Int, got Unit"),
+            ("let x={1+2=3;};", "invalid assignment target"),
             ("let f=(a:Int,a:Int)=>a;", "duplicate variable 'a'"),
             (
                 "let f=(x:Int)=>x; wt f();",

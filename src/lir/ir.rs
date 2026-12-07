@@ -271,6 +271,7 @@ pub(crate) enum RuntimeError {
 }
 
 pub(crate) enum Terminator {
+    Unreachable,
     Return(Option<Operand>),
     Fail(RuntimeError),
     Jump(BlockId),

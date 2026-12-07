@@ -1,0 +1,11 @@
+fn mark(log:Vec<Int>,value:Int)->Int{log.push_back(value);return value;}
+fn add(a:Int,b:Int)->Int{return a+b;}
+let log:Vec<Int>:=[];
+outer: loop{let x:=add(mark(log,1),{break outer;});log.push_back(99);}
+outer: loop{let x:=[mark(log,2),{break outer;},mark(log,99)];}
+outer: loop{let x:=mark(log,3)+{break outer;};}
+wt log;
+fn choose(n:Int)->Int{let value:=if n<0{return 9;}else{let x:=n+1;x};return value*2;}
+fn finish()->Int{let value:={return 7;};}
+fn both(flag:Bool)->Int{let value:=if flag{return 3;}else{return 4;};}
+wt choose(-1),choose(2),finish(),both(true),both(false);

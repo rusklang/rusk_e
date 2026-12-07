@@ -75,6 +75,7 @@ struct Lowering<'context, 'ast> {
 enum ReturnContext {
     TopLevel,
     Function(Option<Type>),
+    Lambda(std::rc::Rc<std::cell::RefCell<Option<Type>>>),
 }
 
 fn lower_loop_body<'ast>(
@@ -84,15 +85,7 @@ fn lower_loop_body<'ast>(
     locals: &mut Vec<Type>,
     context: &Lowering<'_, '_>,
 ) -> Result<Vec<Statement>, String> {
-    let mut labels = context.loop_labels.to_vec();
-    if let Some(label) = label
-        && labels.contains(&Some(label.text.as_str()))
-    {
-        return Err(label
-            .position
-            .diagnostic(context.sources, "duplicate active loop label"));
-    }
-    labels.push(label.map(|name| name.text.as_str()));
+    let labels = loop_labels(label, context)?;
     lower_block(
         body,
         bindings,
@@ -102,6 +95,22 @@ fn lower_loop_body<'ast>(
             ..context.clone()
         },
     )
+}
+
+fn loop_labels<'a>(
+    label: Option<&'a ast::Lexeme>,
+    context: &'a Lowering<'_, '_>,
+) -> Result<Vec<Option<&'a str>>, String> {
+    let mut labels = context.loop_labels.to_vec();
+    if let Some(label) = label
+        && labels.contains(&Some(label.text.as_str()))
+    {
+        return Err(label
+            .position
+            .diagnostic(context.sources, "duplicate active loop label"));
+    }
+    labels.push(label.map(|name| name.text.as_str()));
+    Ok(labels)
 }
 
 fn jump_depth(
@@ -138,6 +147,16 @@ fn lower_block<'ast>(
     locals: &mut Vec<Type>,
     context: &Lowering<'_, '_>,
 ) -> Result<Vec<Statement>, String> {
+    lower_block_items(block, None, bindings, locals, context).map(|(items, _)| items)
+}
+
+fn lower_block_items<'ast>(
+    block: &'ast [ast::Statement],
+    tail: Option<(&'ast ast::Expression, Option<Type>)>,
+    bindings: &mut HashMap<&'ast str, LocalId>,
+    locals: &mut Vec<Type>,
+    context: &Lowering<'_, '_>,
+) -> Result<(Vec<Statement>, Option<Value>), String> {
     let sources = context.sources;
     let mut declarations = block
         .iter()
@@ -164,6 +183,12 @@ fn lower_block<'ast>(
     for statement in block {
         let lowered = match statement {
             ast::Statement::TypeDeclaration(_) => continue,
+            ast::Statement::Discard(expr) => {
+                Statement::Discard(lower_expression(expr, bindings, locals, context)?)
+            }
+            ast::Statement::InvalidAssignment(position) => {
+                return Err(position.diagnostic(sources, "invalid assignment target"));
+            }
             ast::Statement::Match(m) => Statement::Match(matches::lower_match(
                 m,
                 bindings,
@@ -500,6 +525,30 @@ fn lower_block<'ast>(
                 keyword,
                 value: expression,
             } => {
+                if let ReturnContext::Lambda(inferred) = &context.result {
+                    let hint = inferred.borrow().clone();
+                    let mut value = match expression {
+                        Some(expr) => {
+                            lower_expected(expr, bindings, locals, context, hint.clone())?
+                        }
+                        None => Value::Unit,
+                    };
+                    if let Some(ty) = hint {
+                        value.infer_vector_type(ty.clone());
+                        value = require_type(
+                            value,
+                            ty,
+                            locals,
+                            keyword.position,
+                            sources,
+                            "lambda return values must have the same type",
+                        )?;
+                    } else if super::value_flow(&value).next {
+                        inferred.replace(Some(value.ty(locals)));
+                    }
+                    statements.push(Statement::Return(Some(value)));
+                    continue;
+                }
                 let ReturnContext::Function(result) = context.result.clone() else {
                     return Err(error(
                         sources,
@@ -572,13 +621,17 @@ fn lower_block<'ast>(
                 body,
                 else_block,
             } => {
-                let mut matched = lower_test(condition, bindings, locals, context)?;
-                let body = lower_loop_body(
-                    label.as_ref(),
+                let labels = loop_labels(label.as_ref(), context)?;
+                let inner = Lowering {
+                    loop_labels: &labels,
+                    ..context.clone()
+                };
+                let mut matched = lower_test(condition, bindings, locals, &inner)?;
+                let body = lower_block(
                     body,
                     matched.scope.as_mut().unwrap_or(bindings),
                     locals,
-                    context,
+                    &inner,
                 )?;
                 Statement::While {
                     test_after_body: *test_after_body,
@@ -666,6 +719,9 @@ fn lower_block<'ast>(
         };
         statements.push(lowered);
     }
+    let value = tail
+        .map(|(expr, hint)| lower_expected(expr, bindings, locals, context, hint))
+        .transpose()?;
     for (name, previous) in declared {
         if let Some(local) = previous {
             bindings.insert(name, local);
@@ -673,7 +729,7 @@ fn lower_block<'ast>(
             bindings.remove(name);
         }
     }
-    Ok(statements)
+    Ok((statements, value))
 }
 
 fn check_new_binding(
@@ -892,6 +948,26 @@ fn lower_expected(
     let sources = context.sources;
     match expression {
         ast::Expression::Unit(_) => Ok(Value::Unit),
+        ast::Expression::Block {
+            statements, tail, ..
+        } => {
+            let (statements, value) = lower_block_items(
+                statements,
+                Some((tail, expected.clone())),
+                &mut bindings.clone(),
+                locals,
+                context,
+            )?;
+            let tail = if super::flow(&statements).next {
+                value.expect("a block expression has a tail")
+            } else {
+                Value::Unreachable(expected.unwrap_or(Type::Int))
+            };
+            Ok(Value::Block {
+                statements,
+                tail: Box::new(tail),
+            })
+        }
         ast::Expression::Match(m) => {
             matches::lower_match_value(m, bindings, locals, context, expected)
         }

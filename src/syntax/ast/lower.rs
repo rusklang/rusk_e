@@ -2,7 +2,7 @@ use super::{
     Call, ComparisonOp, Expression, File, ForBinding, ForSource, Function, GuardedPattern,
     IfOrigin, InputBinding, IntegerOp, Lexeme, Statement, TypeName, TypedBinding,
 };
-use crate::syntax::parser::rusk_grammar_trait::{NonBlockExpression, ValueBlock};
+use crate::syntax::parser::rusk_grammar_trait::{CommonStatement, ValueBlock, ValueContinuation};
 use crate::{
     source::{Position, SourceFiles, SourceId},
     syntax::parser::{
@@ -238,56 +238,7 @@ impl Lowering<'_, '_> {
 
     fn lower_statement(&self, statement: &CstStatement<'_>) -> Statement {
         match statement {
-            CstStatement::StructDeclaration(item) => {
-                let decl = &item.struct_declaration;
-                Statement::TypeDeclaration(super::TypeDeclaration {
-                    access: crate::types::RecordAccess::Public,
-                    name: self.lexeme(&decl.name.identifier),
-                    definition: super::TypeDefinition::Record {
-                        parameters: decl
-                            .struct_declaration_opt
-                            .as_ref()
-                            .map_or_else(Vec::new, |p| self.type_parameters(&p.type_parameters)),
-                        fields: decl
-                            .struct_declaration_list
-                            .iter()
-                            .map(|item| {
-                                let field = &item.struct_field;
-                                (
-                                    self.lexeme(&field.name.identifier),
-                                    self.lower_type_name(&field.ty),
-                                )
-                            })
-                            .collect(),
-                    },
-                })
-            }
-            CstStatement::EnumDeclaration(item) => {
-                let decl = &item.enum_declaration;
-                let variants = decl
-                    .enum_declaration_list
-                    .iter()
-                    .map(|item| &item.enum_member.identifier.identifier)
-                    .chain(
-                        decl.enum_declaration_opt
-                            .iter()
-                            .map(|tail| &tail.last.identifier),
-                    )
-                    .map(|token| self.lexeme(token))
-                    .collect();
-                Statement::TypeDeclaration(super::TypeDeclaration {
-                    access: crate::types::RecordAccess::Public,
-                    name: self.lexeme(&decl.name.identifier),
-                    definition: super::TypeDefinition::Enum(variants),
-                })
-            }
-            CstStatement::TypeAlias(item) => Statement::TypeDeclaration(super::TypeDeclaration {
-                access: crate::types::RecordAccess::Public,
-                name: self.lexeme(&item.type_alias.name.identifier),
-                definition: super::TypeDefinition::Alias(
-                    self.lower_type_name(&item.type_alias.target),
-                ),
-            }),
+            CstStatement::CommonStatement(item) => self.lower_common(&item.common_statement),
             CstStatement::MatchStatement(node) => {
                 let m = &node.match_statement;
                 Statement::Match(super::Match {
@@ -309,26 +260,6 @@ impl Lowering<'_, '_> {
                         .collect(),
                 })
             }
-            CstStatement::Declaration(statement) => Statement::Let {
-                pattern: self.pattern(&statement.declaration.pattern),
-                failure: statement
-                    .declaration
-                    .declaration_end
-                    .declaration_end_opt
-                    .as_ref()
-                    .map(|part| {
-                        (
-                            self.position(&part.else_keyword.else_keyword),
-                            self.lower_block(&part.block),
-                        )
-                    }),
-                ty: statement
-                    .declaration
-                    .declaration_opt
-                    .as_ref()
-                    .map(|part| self.lower_type_name(&part.annotation.type_name)),
-                value: self.lower_expression(&statement.declaration.expression),
-            },
             CstStatement::TupleAssignment(node) => {
                 let node = &node.tuple_assignment;
                 let mut writes = Vec::new();
@@ -376,32 +307,7 @@ impl Lowering<'_, '_> {
                         );
                     }
                 };
-                let compound = match assignment.assignment_operator.as_ref() {
-                    AssignmentOperator::Equ(_) => None,
-                    AssignmentOperator::RightShiftAssign(op) => Some((
-                        IntegerOp::ShiftRight,
-                        self.position(&op.right_shift_assign.joint_right.right_angle),
-                    )),
-                    AssignmentOperator::CompoundOperator(operator) => {
-                        let token = &operator.compound_operator.compound_operator;
-                        let op = match self.cst.text(token) {
-                            "+=" => IntegerOp::Add,
-                            "-=" => IntegerOp::Subtract,
-                            "*=" => IntegerOp::Multiply,
-                            "/=" => IntegerOp::Divide,
-                            "%=" => IntegerOp::Remainder,
-                            "&=" => IntegerOp::BitAnd,
-                            "|=" => IntegerOp::BitOr,
-                            "^=" => IntegerOp::BitXor,
-                            "<<=" => IntegerOp::ShiftLeft,
-                            "**=" => IntegerOp::Power,
-                            "<?=" => IntegerOp::Minimum,
-                            ">?=" => IntegerOp::Maximum,
-                            _ => unreachable!("grammar only accepts known compound operators"),
-                        };
-                        Some((op, self.position(token)))
-                    }
-                };
+                let compound = self.compound(&assignment.assignment_operator);
                 let value = self.lower_expression(&assignment.expression);
                 if !indices.is_empty() {
                     Statement::SetIndex {
@@ -428,7 +334,119 @@ impl Lowering<'_, '_> {
                     arguments: self.lower_call_arguments(&call.call_arguments),
                 })
             }
-            CstStatement::Output(statement) => Statement::Write(
+            CstStatement::BlockStatement(statement) => {
+                Statement::Block(self.lower_block(&statement.block_statement.block))
+            }
+            CstStatement::IfStatement(statement) => {
+                self.lower_if_statement(&statement.if_statement)
+            }
+        }
+    }
+
+    fn compound(&self, operator: &AssignmentOperator<'_>) -> Option<(IntegerOp, Position)> {
+        match operator {
+            AssignmentOperator::Equ(_) => None,
+            AssignmentOperator::RightShiftAssign(op) => Some((
+                IntegerOp::ShiftRight,
+                self.position(&op.right_shift_assign.joint_right.right_angle),
+            )),
+            AssignmentOperator::CompoundOperator(operator) => {
+                let token = &operator.compound_operator.compound_operator;
+                let op = match self.cst.text(token) {
+                    "+=" => IntegerOp::Add,
+                    "-=" => IntegerOp::Subtract,
+                    "*=" => IntegerOp::Multiply,
+                    "/=" => IntegerOp::Divide,
+                    "%=" => IntegerOp::Remainder,
+                    "&=" => IntegerOp::BitAnd,
+                    "|=" => IntegerOp::BitOr,
+                    "^=" => IntegerOp::BitXor,
+                    "<<=" => IntegerOp::ShiftLeft,
+                    "**=" => IntegerOp::Power,
+                    "<?=" => IntegerOp::Minimum,
+                    ">?=" => IntegerOp::Maximum,
+                    _ => unreachable!("grammar only accepts known compound operators"),
+                };
+                Some((op, self.position(token)))
+            }
+        }
+    }
+
+    fn lower_common(&self, statement: &CommonStatement<'_>) -> Statement {
+        match statement {
+            CommonStatement::StructDeclaration(item) => {
+                let decl = &item.struct_declaration;
+                Statement::TypeDeclaration(super::TypeDeclaration {
+                    access: crate::types::RecordAccess::Public,
+                    name: self.lexeme(&decl.name.identifier),
+                    definition: super::TypeDefinition::Record {
+                        parameters: decl
+                            .struct_declaration_opt
+                            .as_ref()
+                            .map_or_else(Vec::new, |p| self.type_parameters(&p.type_parameters)),
+                        fields: decl
+                            .struct_declaration_list
+                            .iter()
+                            .map(|item| {
+                                let field = &item.struct_field;
+                                (
+                                    self.lexeme(&field.name.identifier),
+                                    self.lower_type_name(&field.ty),
+                                )
+                            })
+                            .collect(),
+                    },
+                })
+            }
+            CommonStatement::EnumDeclaration(item) => {
+                let decl = &item.enum_declaration;
+                let variants = decl
+                    .enum_declaration_list
+                    .iter()
+                    .map(|item| &item.enum_member.identifier.identifier)
+                    .chain(
+                        decl.enum_declaration_opt
+                            .iter()
+                            .map(|tail| &tail.last.identifier),
+                    )
+                    .map(|token| self.lexeme(token))
+                    .collect();
+                Statement::TypeDeclaration(super::TypeDeclaration {
+                    access: crate::types::RecordAccess::Public,
+                    name: self.lexeme(&decl.name.identifier),
+                    definition: super::TypeDefinition::Enum(variants),
+                })
+            }
+            CommonStatement::TypeAlias(item) => {
+                Statement::TypeDeclaration(super::TypeDeclaration {
+                    access: crate::types::RecordAccess::Public,
+                    name: self.lexeme(&item.type_alias.name.identifier),
+                    definition: super::TypeDefinition::Alias(
+                        self.lower_type_name(&item.type_alias.target),
+                    ),
+                })
+            }
+            CommonStatement::Declaration(statement) => Statement::Let {
+                pattern: self.pattern(&statement.declaration.pattern),
+                failure: statement
+                    .declaration
+                    .declaration_end
+                    .declaration_end_opt
+                    .as_ref()
+                    .map(|part| {
+                        (
+                            self.position(&part.else_keyword.else_keyword),
+                            self.lower_block(&part.block),
+                        )
+                    }),
+                ty: statement
+                    .declaration
+                    .declaration_opt
+                    .as_ref()
+                    .map(|part| self.lower_type_name(&part.annotation.type_name)),
+                value: self.lower_expression(&statement.declaration.expression),
+            },
+            CommonStatement::Output(statement) => Statement::Write(
                 statement
                     .output
                     .output_opt
@@ -441,7 +459,7 @@ impl Lowering<'_, '_> {
                     _ => unreachable!("the grammar restricts output keywords"),
                 },
             ),
-            CstStatement::ReturnStatement(statement) => {
+            CommonStatement::ReturnStatement(statement) => {
                 let statement = &statement.return_statement;
                 Statement::Return {
                     keyword: self.lexeme(&statement.return_keyword.return_keyword),
@@ -451,8 +469,7 @@ impl Lowering<'_, '_> {
                         .map(|part| self.lower_expression(&part.expression)),
                 }
             }
-            CstStatement::Block(statement) => Statement::Block(self.lower_block(&statement.block)),
-            CstStatement::Input(statement) => {
+            CommonStatement::Input(statement) => {
                 let bindings = &statement.input.input_bindings;
                 let inputs = iter::once(bindings.input_binding.as_ref())
                     .chain(
@@ -479,7 +496,7 @@ impl Lowering<'_, '_> {
                     .collect();
                 Statement::Read(inputs)
             }
-            CstStatement::ReadInto(statement) => {
+            CommonStatement::ReadInto(statement) => {
                 let read = &statement.read_into;
                 Statement::Read(
                     iter::once(read.input_target.as_ref())
@@ -492,7 +509,7 @@ impl Lowering<'_, '_> {
                         .collect(),
                 )
             }
-            CstStatement::Iteration(part) => {
+            CommonStatement::Iteration(part) => {
                 let iteration = &part.iteration;
                 let label = iteration
                     .iteration_opt
@@ -500,7 +517,7 @@ impl Lowering<'_, '_> {
                     .map(|part| self.lexeme(&part.loop_label.loop_label_name.loop_label_name));
                 self.lower_loop(label, &iteration.loop_form)
             }
-            CstStatement::BreakStatement(statement) => Statement::Break(
+            CommonStatement::BreakStatement(statement) => Statement::Break(
                 self.position(&statement.break_statement.break_keyword.break_keyword),
                 statement
                     .break_statement
@@ -508,7 +525,7 @@ impl Lowering<'_, '_> {
                     .as_ref()
                     .map(|part| self.lexeme(&part.identifier.identifier)),
             ),
-            CstStatement::ContinueStatement(statement) => Statement::Continue(
+            CommonStatement::ContinueStatement(statement) => Statement::Continue(
                 self.position(
                     &statement
                         .continue_statement
@@ -521,9 +538,6 @@ impl Lowering<'_, '_> {
                     .as_ref()
                     .map(|part| self.lexeme(&part.identifier.identifier)),
             ),
-            CstStatement::IfStatement(statement) => {
-                self.lower_if_statement(&statement.if_statement)
-            }
         }
     }
 
@@ -766,15 +780,7 @@ impl Lowering<'_, '_> {
     }
 
     fn lower_block(&self, block: &Block<'_>) -> Vec<Statement> {
-        let first = match block.block_head.as_ref() {
-            BlockHead::LabelledBlockHead(p) => {
-                let prefix = &p.labelled_block_head;
-                let label = self.lexeme(&prefix.loop_label.loop_label_name.loop_label_name);
-                Some(self.lower_loop(Some(label), &prefix.loop_form))
-            }
-            _ => None,
-        };
-        first
+        self.leading_loop(&block.block_head)
             .into_iter()
             .chain(
                 block
@@ -783,6 +789,17 @@ impl Lowering<'_, '_> {
                     .map(|item| self.lower_statement(&item.statement)),
             )
             .collect()
+    }
+
+    fn leading_loop(&self, head: &BlockHead<'_>) -> Option<Statement> {
+        match head {
+            BlockHead::LabelledBlockHead(p) => {
+                let prefix = &p.labelled_block_head;
+                let label = self.lexeme(&prefix.loop_label.loop_label_name.loop_label_name);
+                Some(self.lower_loop(Some(label), &prefix.loop_form))
+            }
+            _ => None,
+        }
     }
 
     fn lower_input_target(&self, target: &InputTarget<'_>, ty: Option<TypeName>) -> InputBinding {
@@ -799,9 +816,7 @@ impl Lowering<'_, '_> {
     }
 
     fn lower_for_source(&self, source: &CstExpression<'_>) -> ForSource {
-        if let CstExpression::NonBlockExpression(part) = source
-            && let NonBlockExpression::LogicalExpression(expr) = part.non_block_expression.as_ref()
-        {
+        if let CstExpression::LogicalExpression(expr) = source {
             let expr = &expr.logical_expression;
             if expr.logical_expression_opt0.is_none()
                 && let Some(tail) = &expr.logical_expression_opt
@@ -817,25 +832,101 @@ impl Lowering<'_, '_> {
         ForSource::Sequence(self.lower_expression(source))
     }
 
-    fn lower_expression(&self, expression: &CstExpression<'_>) -> Expression {
-        match expression {
-            CstExpression::NonBlockExpression(part) => {
-                self.lower_nonblock(&part.non_block_expression)
-            }
-            CstExpression::ValueBlock(part) => self.lower_value_block(&part.value_block),
-        }
-    }
-
     fn lower_value_block(&self, block: &ValueBlock<'_>) -> Expression {
-        match &block.value_block_opt {
-            Some(value) => self.lower_expression(&value.expression),
-            None => Expression::Unit(self.position(&block.plain_brace.plain_brace)),
+        let position = match block.block_head.as_ref() {
+            BlockHead::PlainBrace(part) => self.position(&part.plain_brace.plain_brace),
+            BlockHead::LabelledBlockHead(part) => {
+                self.position(&part.labelled_block_head.record_brace.plain_brace)
+            }
+        };
+        let mut statements: Vec<_> = self.leading_loop(&block.block_head).into_iter().collect();
+        let mut items = block.value_items.as_ref();
+        let tail = loop {
+            statements.extend(
+                items
+                    .value_items_list
+                    .iter()
+                    .map(|item| self.lower_common(&item.common_statement)),
+            );
+            let Some(item) = &items.value_items_opt else {
+                break Expression::Unit(position);
+            };
+            let expr = self.lower_expression(&item.expression);
+            let Some(rest) = &item.value_items_opt0 else {
+                break expr;
+            };
+            items = match rest.value_continuation.as_ref() {
+                ValueContinuation::DiscardedValue(rest) => {
+                    statements.push(Statement::Discard(expr));
+                    &rest.discarded_value.value_items
+                }
+                ValueContinuation::AssignedValue(rest) => {
+                    let assignment = &rest.assigned_value;
+                    let value = self.lower_expression(&assignment.expression);
+                    statements.push(Self::assign_place(
+                        expr,
+                        self.compound(&assignment.assignment_operator),
+                        value,
+                    ));
+                    &assignment.value_items
+                }
+            };
+        };
+        if statements.is_empty() {
+            tail
+        } else {
+            Expression::Block {
+                position,
+                statements,
+                tail: Box::new(tail),
+            }
         }
     }
 
-    fn lower_nonblock(&self, expression: &NonBlockExpression<'_>) -> Expression {
+    fn assign_place(
+        mut target: Expression,
+        compound: Option<(IntegerOp, Position)>,
+        value: Expression,
+    ) -> Statement {
+        let mut indices = Vec::new();
+        loop {
+            match target {
+                Expression::Index {
+                    position,
+                    vector,
+                    index,
+                } => {
+                    indices.push(super::Projection::Index(position, *index));
+                    target = *vector;
+                }
+                Expression::Field { receiver, name } => {
+                    indices.push(super::Projection::Field(name));
+                    target = *receiver;
+                }
+                Expression::Name(name) if indices.is_empty() => {
+                    return Statement::Assign {
+                        name,
+                        compound,
+                        value,
+                    };
+                }
+                Expression::Name(name) => {
+                    indices.reverse();
+                    return Statement::SetIndex {
+                        name,
+                        indices,
+                        compound,
+                        value,
+                    };
+                }
+                other => return Statement::InvalidAssignment(other.position()),
+            }
+        }
+    }
+
+    fn lower_expression(&self, expression: &CstExpression<'_>) -> Expression {
         let expression = match expression {
-            NonBlockExpression::Lambda(part) => {
+            CstExpression::Lambda(part) => {
                 let lambda = &part.lambda;
                 return Expression::Lambda {
                     position: self.position(&lambda.l_paren),
@@ -846,7 +937,7 @@ impl Lowering<'_, '_> {
                     body: Box::new(self.lower_expression(&lambda.expression)),
                 };
             }
-            NonBlockExpression::LogicalExpression(part) => &part.logical_expression,
+            CstExpression::LogicalExpression(part) => &part.logical_expression,
         };
         let mut left = self.lower_or(&expression.first);
         if let Some(tail) = &expression.logical_expression_opt {
@@ -1308,6 +1399,7 @@ impl Lowering<'_, '_> {
 
     fn lower_primary(&self, primary: &Primary<'_>) -> Expression {
         match primary {
+            Primary::ValueBlock(part) => self.lower_value_block(&part.value_block),
             Primary::VariantValue(part) => self.variant(&part.variant_value),
             Primary::MatchExpression(node) => {
                 let m = &node.match_expression;
@@ -1320,11 +1412,11 @@ impl Lowering<'_, '_> {
                         .map(|part| {
                             let arm = &part.value_arm;
                             let body = match arm.arm_value.as_ref() {
-                                ArmValue::ValueBlockArmValueOpt(block) => {
+                                ArmValue::BlockArrowValueBlockArmValueOpt(block) => {
                                     self.lower_value_block(&block.value_block)
                                 }
-                                ArmValue::NonBlockExpressionListComma(expr) => {
-                                    self.lower_nonblock(&expr.non_block_expression)
+                                ArmValue::ExprArrowExpressionListComma(expr) => {
+                                    self.lower_expression(&expr.expression)
                                 }
                             };
                             (

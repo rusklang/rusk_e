@@ -1,0 +1,11 @@
+fn consume(value:Unit)->Int{return 9;}
+let source=[1];let selected={let local=source;local};selected[0]=7;
+let detached={source};detached[0]=8;
+let x={let local=10;local*2};
+let nested={{let local=3;local+1}};
+let u:Unit={};let discarded:Unit={x;};
+let discarded_if:Unit={if true{1}else{2};};
+let discarded_block:Unit={{1};};
+wt source,detached,x,nested,consume(u),consume(discarded),consume(discarded_if),consume(discarded_block);
+let result={if true{let n=4;n+1}else{0}};wt result;
+{let scoped=1;wt scoped;};

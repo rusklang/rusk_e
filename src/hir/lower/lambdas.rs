@@ -64,17 +64,39 @@ pub(super) fn lower(
         types: locals[first..].to_vec(),
         fields: RefCell::default(),
     };
-    let value = lower_expression(
+    let returns = Rc::new(RefCell::new(None));
+    let mut value = lower_expression(
         body,
         &bindings,
         &mut locals,
         &Lowering {
             captures: Some(&captures),
+            result: super::ReturnContext::Lambda(returns.clone()),
             loop_labels: &[],
             ..context.clone()
         },
     )?;
-    let result = value.ty(&locals);
+    let result = match returns.take() {
+        Some(ty) => {
+            value.infer_vector_type(ty.clone());
+            if crate::hir::value_flow(&value).next && ty != value.ty(&locals) {
+                return Err(position.diagnostic(
+                    context.sources,
+                    "lambda return and tail must have the same type",
+                ));
+            }
+            ty
+        }
+        None => value.ty(&locals),
+    };
+    for (offset, (name, _)) in candidates.iter().enumerate() {
+        if value.may_write(LocalId(first + offset)) {
+            return Err(position.diagnostic(
+                context.sources,
+                format!("captured variable '{name}' is read-only"),
+            ));
+        }
+    }
     let mut used: Vec<_> = captures.fields.into_inner().into_iter().collect();
     used.sort_unstable_by_key(|&(_, field)| field);
     let mut fields = Vec::new();

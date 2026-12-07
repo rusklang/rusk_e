@@ -59,17 +59,17 @@ mod tests {
         let Item::Statement(item) = cst.root.item.as_ref() else {
             panic!("expected a statement");
         };
-        let Statement::Declaration(declaration) = item.statement.as_ref() else {
+        let Statement::CommonStatement(common) = item.statement.as_ref() else {
+            panic!("expected a common statement")
+        };
+        let rusk_grammar_trait::CommonStatement::Declaration(declaration) =
+            common.common_statement.as_ref()
+        else {
             panic!("expected a declaration");
         };
         let declaration = declaration.declaration.as_ref();
-        let rusk_grammar_trait::Expression::NonBlockExpression(expression) =
+        let rusk_grammar_trait::Expression::LogicalExpression(expression) =
             declaration.expression.as_ref()
-        else {
-            panic!("expected a logical expression");
-        };
-        let rusk_grammar_trait::NonBlockExpression::LogicalExpression(expression) =
-            expression.non_block_expression.as_ref()
         else {
             panic!("expected a logical expression");
         };

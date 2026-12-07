@@ -13002,6 +13002,30 @@
       "tests": [
         "tests/cases/algorithms_and_structures/main.rusk"
       ]
+    },
+    "tests/blocks_labels.rs::blocks_return_shared_tail_values_and_unit_for_discarded_tails": {
+      "status": "migration",
+      "note": "ブロックの末尾式とセミコロンによる破棄、空の Unit、入れ子とローカル変数のスコープを照合。末尾の変数は0.2のコピー仕様に従う。",
+      "tests": [
+        "tests/cases/block_values/main.rusk",
+        "tests/cases/block_values/v0.1/main.rusk"
+      ]
+    },
+    "tests/blocks_labels.rs::exits_from_expression_operands_do_not_evaluate_later_operands": {
+      "status": "migration",
+      "note": "引数・配列要素・二項演算の途中での脱出、分岐・初期化式からの return の順序を元テストと照合。ログを更新する関数の仮引数には ref を付ける。",
+      "tests": [
+        "tests/cases/block_exits/main.rusk",
+        "tests/cases/block_exits/v0.1/main.rusk"
+      ]
+    },
+    "tests/blocks_labels.rs::short_circuiting_and_value_branches_allow_diverging_alternatives": {
+      "status": "partial",
+      "note": "if・??・論理式と比較連鎖の短絡、ループ条件内の脱出を照合。旧版の未初期化宣言と結び直しの式は対象外。",
+      "tests": [
+        "tests/cases/block_value_control/main.rusk",
+        "tests/cases/block_value_control/v0.1/main.rusk"
+      ]
     }
   }
 }

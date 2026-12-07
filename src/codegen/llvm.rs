@@ -746,6 +746,7 @@ impl FunctionEmitter<'_, '_> {
 
     fn terminator(&mut self, terminator: &Terminator, is_entry: bool) {
         match *terminator {
+            Terminator::Unreachable => self.ir.push_str("  unreachable\n"),
             Terminator::Return(None) if is_entry => {
                 self.release_sequences();
                 self.ir.push_str("  ret i32 0\n");

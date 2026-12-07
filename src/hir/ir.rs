@@ -216,6 +216,8 @@ impl Pattern {
 
 pub(crate) enum Value {
     Unit,
+    // A block that transfers control can occupy any expression position.
+    Unreachable(Type),
     Block {
         statements: Vec<Statement>,
         tail: Box<Value>,
@@ -422,6 +424,7 @@ impl Value {
     // carry that default until a surrounding declaration or operand supplies a type.
     pub(super) fn needs_vector_type(&self) -> bool {
         match self {
+            Self::Unreachable(_) => true,
             Self::Block { tail, .. } => tail.needs_vector_type(),
             Self::Vector {
                 elements,
@@ -494,6 +497,7 @@ impl Value {
 
     fn apply_vector_type(&mut self, expected: Type) {
         match self {
+            Self::Unreachable(ty) => *ty = expected,
             Self::Block { tail, .. } => tail.apply_vector_type(expected),
             Self::Match { branches, result } => {
                 *result = expected.clone();
@@ -536,7 +540,7 @@ impl Value {
             Self::Block { statements, tail } => {
                 super::borrowing::writes(statements, local) || tail.may_write(local)
             }
-            Self::Unit => false,
+            Self::Unit | Self::Unreachable(_) => false,
             Self::Call { call, .. } => call.may_write(local),
             Self::Compare {
                 op,
@@ -615,6 +619,7 @@ impl Value {
         match self {
             Self::Block { tail, .. } => tail.ty(locals),
             Self::Unit => Type::Unit,
+            Self::Unreachable(ty) => ty.clone(),
             Self::Binary { result, .. }
             | Self::FloatBits { result, .. }
             | Self::Convert { result, .. } => result.clone(),
