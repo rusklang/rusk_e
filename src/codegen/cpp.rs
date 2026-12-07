@@ -26,9 +26,21 @@ pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
         output.push_str(";\n");
     }
     for (index, function) in program.functions.iter().enumerate() {
-        emit_function(&mut output, &format!("fn{index}"), function, sources);
+        emit_function(
+            &mut output,
+            &format!("fn{index}"),
+            function,
+            sources,
+            &program.functions,
+        );
     }
-    emit_function(&mut output, "run", &program.entry, sources);
+    emit_function(
+        &mut output,
+        "run",
+        &program.entry,
+        sources,
+        &program.functions,
+    );
     output.push_str(
         "\n} // namespace rusk_detail\n\nint main() {\n    try {\n        rusk_detail::run();\n    } catch (const rusk_detail::runtime_failure&) {\n        return 1;\n    } catch (const std::bad_alloc&) {\n        return 1;\n    } catch (const std::length_error&) {\n        return 1;\n    }\n    return 0;\n}\n",
     );
@@ -72,10 +84,22 @@ fn signature(output: &mut String, name: &str, function: &Function) {
         };
         write!(output, "{}{reference} v{index}", type_name(*ty)).unwrap();
     }
+    if function.track_caller {
+        if !function.parameter_types().is_empty() {
+            output.push_str(", ");
+        }
+        output.push_str("[[maybe_unused]] const char* caller");
+    }
     output.push(')');
 }
 
-fn emit_function(output: &mut String, name: &str, function: &Function, sources: &SourceFiles) {
+fn emit_function(
+    output: &mut String,
+    name: &str,
+    function: &Function,
+    sources: &SourceFiles,
+    functions: &[Function],
+) {
     output.push('\n');
     signature(output, name, function);
     output.push_str(" {\n");
@@ -96,14 +120,16 @@ fn emit_function(output: &mut String, name: &str, function: &Function, sources: 
     for (index, block) in function.blocks.iter().enumerate() {
         writeln!(output, "bb{index}:").unwrap();
         for operation in &block.operations {
-            emit_operation(output, operation, &function.locals);
+            emit_operation(output, operation, function, functions, sources);
         }
         match &block.terminator {
             Terminator::Return(Some(value)) => writeln!(output, "    return {};", operand(*value)),
             Terminator::Return(None) => writeln!(output, "    return;"),
             Terminator::Fail(error) => {
-                let message = string_literal(&error.diagnostic(sources));
-                writeln!(output, "    fail({message});")
+                let (position, message) = error.parts();
+                let location = location(function, position, sources);
+                let message = string_literal(&message);
+                writeln!(output, "    fail({location}, {message});")
             }
             Terminator::Jump(BlockId(target)) => writeln!(output, "    goto bb{target};"),
             Terminator::Branch {
@@ -200,7 +226,26 @@ fn binary(op: BinaryOp, left: Operand, right: Operand) -> String {
     format!("{left} {operator} {right}")
 }
 
-fn emit_operation(output: &mut String, operation: &Operation, locals: &[Type]) {
+fn location(
+    function: &Function,
+    position: crate::source::Position,
+    sources: &SourceFiles,
+) -> String {
+    if function.track_caller {
+        "caller".into()
+    } else {
+        string_literal(&position.diagnostic(sources, ""))
+    }
+}
+
+fn emit_operation(
+    output: &mut String,
+    operation: &Operation,
+    owner: &Function,
+    functions: &[Function],
+    sources: &SourceFiles,
+) {
+    let locals = &owner.locals;
     match operation {
         Operation::Record {
             destination: LocalId(dst),
@@ -323,6 +368,7 @@ fn emit_operation(output: &mut String, operation: &Operation, locals: &[Type]) {
             )
         }
         Operation::Call {
+            position,
             destination,
             function: FunctionId(id),
             arguments,
@@ -348,6 +394,16 @@ fn emit_operation(output: &mut String, operation: &Operation, locals: &[Type]) {
                     } => write!(output, "v{root}.value->f{index}").unwrap(),
                     CallArgument::Ref(LocalId(local)) => write!(output, "v{local}").unwrap(),
                 }
+            }
+            if functions[*id].track_caller {
+                if !arguments.is_empty() {
+                    output.push_str(", ");
+                }
+                output.push_str(&location(
+                    owner,
+                    position.expect("library call site"),
+                    sources,
+                ));
             }
             writeln!(output, ");")
         }

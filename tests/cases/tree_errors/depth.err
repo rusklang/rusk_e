@@ -1,1 +1,1 @@
-<stdlib/graph/rooted-tree.rusk>:80:5: assertion failed
+tests/cases/tree_errors/main.rusk:8:61: assertion failed

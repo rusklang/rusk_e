@@ -1,1 +1,1 @@
-<stdlib/math/big-int.rusk>:178:5: negative integer exponent
+tests/cases/bigint_errors/main.rusk:7:27: negative integer exponent

@@ -59,6 +59,7 @@ pub(crate) fn generate(program: &Program, sources: &SourceFiles) -> String {
         "declare { i128, i1 } @llvm.ssub.with.overflow.i128(i128, i128)\n",
         "declare { i128, i1 } @llvm.smul.with.overflow.i128(i128, i128)\n\n",
     ));
+    runtime_error::emit_location_type(&mut ir);
     records::emit(&mut ir, program);
     let mut errors = RuntimeErrors::new(sources);
     let fallible = runtime_error::fallible_functions(&program.functions);
@@ -156,6 +157,12 @@ fn emit_function(
         } else {
             write!(ir, "{} %arg{index}", llvm_type(ty)).unwrap();
         }
+    }
+    if function.track_caller {
+        if !function.parameter_types().is_empty() {
+            ir.push_str(", ");
+        }
+        ir.push_str("%rusk.loc %caller");
     }
     ir.push_str(") {\nentry:\n");
     for (index, &ty) in function.locals.iter().enumerate() {
@@ -523,6 +530,7 @@ impl FunctionEmitter<'_, '_> {
                 self.store(destination, Type::Char, &result);
             }
             Operation::Call {
+                position,
                 destination,
                 function: FunctionId(function),
                 ref arguments,
@@ -531,7 +539,7 @@ impl FunctionEmitter<'_, '_> {
                 let parameters = callee.parameter_types();
                 let return_type = callee.return_type;
                 assert_eq!(arguments.len(), parameters.len(), "argument count mismatch");
-                let arguments = arguments
+                let mut arguments = arguments
                     .iter()
                     .zip(parameters)
                     .zip(&callee.ref_parameters)
@@ -567,6 +575,12 @@ impl FunctionEmitter<'_, '_> {
                         _ => unreachable!("LIR call argument mode does not match the parameter"),
                     })
                     .collect::<Vec<_>>();
+                if callee.track_caller {
+                    let location = self
+                        .errors
+                        .location(self.function, position.expect("library call site"));
+                    arguments.push(format!("%rusk.loc {location}"));
+                }
                 let arguments = arguments.join(", ");
                 let ty = return_type.map_or("void", llvm_type);
                 let call = format_args!("call {ty} @rusk.fn.{function}({arguments})");
@@ -762,7 +776,7 @@ impl FunctionEmitter<'_, '_> {
             }
             Terminator::Fail(ref error) => {
                 self.needs_cleanup = true;
-                self.errors.emit_failure(self.ir, error);
+                self.errors.emit_failure(self.ir, self.function, error);
             }
             Terminator::Jump(BlockId(target)) => {
                 writeln!(self.ir, "  br label %bb{target}").unwrap();
@@ -793,6 +807,7 @@ mod tests {
         let local = LocalId(0);
         let program = Program {
             entry: Function {
+                track_caller: false,
                 locals: vec![Type::Int, Type::Int],
                 ref_parameters: vec![],
                 return_type: None,

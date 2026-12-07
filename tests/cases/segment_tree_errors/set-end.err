@@ -1,1 +1,1 @@
-<stdlib/data_structures/lazy-segtree.rusk>:182:5: assertion failed
+tests/cases/segment_tree_errors/main.rusk:10:19: assertion failed

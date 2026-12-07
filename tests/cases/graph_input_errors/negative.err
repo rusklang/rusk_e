@@ -1,1 +1,1 @@
-<stdlib/graph/graph.rusk>:37:5: assertion failed
+tests/cases/graph_input_errors/main.rusk:2:4: assertion failed

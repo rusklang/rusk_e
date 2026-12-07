@@ -110,6 +110,7 @@ pub(super) fn lower(
         id,
         formals,
         Function {
+            track_caller: context.sources.is_library(position.file),
             locals,
             ref_parameters: refs,
             result: Some(result),

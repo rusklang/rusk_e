@@ -183,6 +183,7 @@ pub(crate) enum Operation {
         value: Operand,
     },
     Call {
+        position: Option<Position>,
         destination: Option<LocalId>,
         function: FunctionId,
         arguments: Vec<CallArgument>,
@@ -286,6 +287,7 @@ pub(crate) struct BasicBlock {
 }
 
 pub(crate) struct Function {
+    pub(crate) track_caller: bool,
     // The first ref_parameters.len() slots are initialized by the caller.
     // Every other slot must be assigned before it is read.
     pub(crate) locals: Vec<Type>,

@@ -1,1 +1,1 @@
-<stdlib/string/suffix-array.rusk>:62:9: assertion failed
+tests/cases/lcp_errors/main.rusk:2:4: invalid suffix array index

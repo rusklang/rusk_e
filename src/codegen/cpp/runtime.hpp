@@ -168,8 +168,9 @@ inline std::tuple<str, i64> read_str(bool line) {
 
 struct runtime_failure {};
 
-[[noreturn]] inline void fail(const char* message) {
+[[noreturn]] inline void fail(const char* location, const char* message) {
     std::fflush(nullptr);
+    std::fputs(location, stderr);
     std::fputs(message, stderr);
     std::fputc('\n', stderr);
     throw runtime_failure{};

@@ -1,0 +1,1 @@
+tests/cases/caller_locations/main.rusk:2:12: Float precision must be in 0..1000 inclusive

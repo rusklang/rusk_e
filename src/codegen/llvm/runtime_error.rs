@@ -1,8 +1,8 @@
 use crate::{
     lir::{Function, Operation, RuntimeError, Terminator},
-    source::SourceFiles,
+    source::{Position, SourceFiles},
 };
-use std::fmt::Write;
+use std::{collections::BTreeMap, fmt::Write};
 
 const WRITE: &str = if cfg!(windows) { "_write" } else { "write" };
 const WRITE_BITS: u32 = if cfg!(windows) { 32 } else { usize::BITS };
@@ -37,42 +37,67 @@ pub(super) fn fallible_functions(functions: &[Function]) -> Vec<bool> {
     fallible
 }
 
+pub(super) fn emit_location_type(ir: &mut String) {
+    writeln!(ir, "%rusk.loc = type {{ ptr, i{WRITE_BITS} }}").unwrap();
+}
+
 pub(super) struct RuntimeErrors<'a> {
     sources: &'a SourceFiles,
-    messages: Vec<String>,
+    strings: BTreeMap<String, usize>,
 }
 
 impl<'a> RuntimeErrors<'a> {
     pub(super) fn new(sources: &'a SourceFiles) -> Self {
         Self {
             sources,
-            messages: Vec::new(),
+            strings: BTreeMap::new(),
         }
     }
 
-    pub(super) fn emit_failure(&mut self, ir: &mut String, error: &RuntimeError) {
-        let message = error.diagnostic(self.sources);
-        let length = message.len() + 1;
-        let index = self.messages.len();
-        self.messages.push(message);
+    fn intern(&mut self, value: String) -> usize {
+        let next = self.strings.len();
+        *self.strings.entry(value).or_insert(next)
+    }
+
+    pub(super) fn location(&mut self, function: &Function, position: Position) -> String {
+        if function.track_caller {
+            return "%caller".into();
+        }
+        let prefix = position.diagnostic(self.sources, "");
+        let length = prefix.len();
+        let index = self.intern(prefix);
+        format!("{{ ptr @.rusk.error.{index}, i{WRITE_BITS} {length} }}")
+    }
+
+    pub(super) fn emit_failure(
+        &mut self,
+        ir: &mut String,
+        function: &Function,
+        error: &RuntimeError,
+    ) {
+        let (position, message) = error.parts();
+        let location = self.location(function, position);
+        let message = format!("{message}\n");
+        let length = message.len();
+        let index = self.intern(message);
         writeln!(
             ir,
-            "  call void @rusk.fail(ptr @.rusk.error.{index}, i{WRITE_BITS} {length})"
+            "  call void @rusk.fail(%rusk.loc {location}, ptr @.rusk.error.{index}, i{WRITE_BITS} {length})"
         )
         .unwrap();
         ir.push_str("  br label %failure.cleanup\n");
     }
 
     pub(super) fn emit_runtime(self, ir: &mut String) {
-        if self.messages.is_empty() {
+        if self.strings.is_empty() {
             return;
         }
         ir.push_str("\n@rusk.failed = internal global i1 false\n");
-        for (index, message) in self.messages.iter().enumerate() {
+        for (message, index) in &self.strings {
             write!(
                 ir,
                 "@.rusk.error.{index} = private unnamed_addr constant [{} x i8] c\"",
-                message.len() + 1
+                message.len()
             )
             .unwrap();
             for byte in message.bytes() {
@@ -83,7 +108,7 @@ impl<'a> RuntimeErrors<'a> {
                     _ => write!(ir, "\\{byte:02X}").unwrap(),
                 }
             }
-            ir.push_str("\\0A\"\n");
+            ir.push_str("\"\n");
         }
 
         writeln!(
@@ -93,10 +118,15 @@ impl<'a> RuntimeErrors<'a> {
         .unwrap();
         writeln!(
             ir,
-            "\ndefine internal void @rusk.fail(ptr %message, i{WRITE_BITS} %length) cold {{"
+            "\ndefine internal void @rusk.fail(%rusk.loc %loc, ptr %message, i{WRITE_BITS} %length) cold {{"
         )
         .unwrap();
-        ir.push_str("entry:\n  call i32 @fflush(ptr null)\n");
+        ir.push_str("entry:\n  call i32 @fflush(ptr null)\n  %prefix = extractvalue %rusk.loc %loc, 0\n  %prefix_length = extractvalue %rusk.loc %loc, 1\n");
+        writeln!(
+            ir,
+            "  call i{WRITE_BITS} @{WRITE}(i32 2, ptr %prefix, i{WRITE_BITS} %prefix_length)"
+        )
+        .unwrap();
         writeln!(
             ir,
             "  call i{WRITE_BITS} @{WRITE}(i32 2, ptr %message, i{WRITE_BITS} %length)"

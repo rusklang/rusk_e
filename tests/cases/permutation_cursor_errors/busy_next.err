@@ -1,1 +1,1 @@
-<stdlib/algorithms/permutation.rusk>:111:5: assertion failed
+tests/cases/permutation_cursor_errors/main.rusk:6:20: assertion failed

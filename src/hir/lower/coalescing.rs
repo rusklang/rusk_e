@@ -73,6 +73,7 @@ pub(super) fn lower(
                 Argument::Value(argument)
             };
             let call = Call {
+                position,
                 receiver: None,
                 function: signature.id,
                 arguments: vec![arg],

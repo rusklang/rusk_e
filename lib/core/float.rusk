@@ -57,7 +57,18 @@ fn float_from_decimal(digits: Str, exponent: Int) -> (Float, Int) {
     let bits = if power < -1022 { mantissa } else { ((power + 1022) << 52) + mantissa };
     return (__float_from_bits__(bits), 0);
 }
-fn __float_parse__(text: Str) -> (Float, Int) {
+fn Float() -> Float { return 0.0; }
+fn Float(x: Float) -> Float { return x; }
+fn Float(x: Int) -> Float { return __float_from_integer__(x); }
+fn Float(x: Int128) -> Float { return __float_from_integer__(x); }
+fn Float(text: Str) -> Float {
+    let (value, status) = float_parse(text);
+    __require__(status != 1, "invalid Float");
+    __require__(status != 2, "Float out of range");
+    return value;
+}
+
+fn float_parse(text: Str) -> (Float, Int) {
     if text == "inf" || text == "+inf" { return (__float_from_bits__(9218868437227405312), 0); }
     if text == "-inf" { return (__float_from_bits__(-4503599627370496), 0); }
     if text == "nan" { return (__float_from_bits__(9221120237041090560), 0); }
@@ -144,16 +155,16 @@ fn float_fixed_digits(digits: Str, scale: Int) -> Str {
     for i in point .. digits.len() { result.push_back(digits[i]); }
     return result;
 }
-fn __float_fixed__(x: Float, precision: Int) -> (Str, Int) {
-    if precision < 0 || precision > 1000 { return ("", 1); }
-    if !is_finite(x) { return (float_special(x), 0); }
-    if x == 0.0 { return (float_sign(x) + (if precision == 0 { "0" } else { "0." + float_zeros(precision) }), 0); }
+fn format_fixed(x: Float, precision: Int) -> Str {
+    __require__(0 <= precision && precision <= 1000, "Float precision must be in 0..1000 inclusive");
+    if !is_finite(x) { return float_special(x); }
+    if x == 0.0 { return float_sign(x) + (if precision == 0 { "0" } else { "0." + float_zeros(precision) }); }
     let (digits, _, _, scale, _) = float_interval(x);
     let keep = digits.len() - scale + precision;
     let rounded = if keep <= 0 { "0" } else { float_prefix(digits, min(keep, digits.len())) };
     if float_round_up(digits, keep) { rounded = Str(BigInt(rounded) + BigInt(1)); }
     if keep > digits.len() { rounded += float_zeros(keep - digits.len()); }
-    return (float_sign(x) + float_fixed_digits(rounded, precision), 0);
+    return float_sign(x) + float_fixed_digits(rounded, precision);
 }
 // Compare candidate * 10^padding to a decimal boundary without allocating the padding.
 fn float_boundary(candidate: Str, padding: Int, bound: Str) -> Int {

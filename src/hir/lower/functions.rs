@@ -269,6 +269,7 @@ pub(super) fn lower_functions<'ast>(
             }
         })?;
         lowered.push(Function {
+            track_caller: sources.is_library(function.name.position.file),
             locals,
             ref_parameters: signature.parameters.iter().map(|&(_, r)| r).collect(),
             result: signature.result.clone(),

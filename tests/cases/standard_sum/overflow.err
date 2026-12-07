@@ -1,1 +1,1 @@
-<stdlib/algorithms/aggregate.rusk>:2:48: integer overflow
+tests/cases/standard_sum/main.rusk:2:11: integer overflow

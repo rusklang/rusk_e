@@ -1,1 +1,1 @@
-<stdlib/math/modular-arithmetic.rusk>:75:5: assertion failed
+tests/cases/modular_errors/main.rusk:3:39: assertion failed

@@ -1,1 +1,1 @@
-<stdlib/data_structures/deque.rusk>:25:5: array index out of range
+tests/cases/deque_errors/main.rusk:10:21: array index out of range

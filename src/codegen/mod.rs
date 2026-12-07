@@ -1,84 +1,75 @@
 pub(crate) mod cpp;
 pub(crate) mod llvm;
 
-use crate::{lir::RuntimeError, source::SourceFiles};
+use crate::{lir::RuntimeError, source::Position};
 
 impl RuntimeError {
-    fn diagnostic(&self, sources: &SourceFiles) -> String {
+    fn parts(&self) -> (Position, std::borrow::Cow<'_, str>) {
         match *self {
-            RuntimeError::AbsentOption(position) => {
-                position.diagnostic(sources, "absent Option value")
-            }
+            RuntimeError::AbsentOption(position) => (position, "absent Option value".into()),
             RuntimeError::AssertionFailed(position, ref message) => {
-                position.diagnostic(sources, message)
+                (position, message.as_str().into())
             }
-            RuntimeError::InvalidStringToChar(position) => {
-                position.diagnostic(sources, "Char conversion requires one ASCII character")
-            }
+            RuntimeError::InvalidStringToChar(position) => (
+                position,
+                "Char conversion requires one ASCII character".into(),
+            ),
             RuntimeError::CharacterOutOfRange(position) => {
-                position.diagnostic(sources, "character out of ASCII range")
+                (position, "character out of ASCII range".into())
             }
-            RuntimeError::FloatConversion(position, ty) => {
-                position.diagnostic(sources, format!("Float cannot be converted to {ty:?}"))
-            }
-            RuntimeError::Int128Overflow(position) => {
-                position.diagnostic(sources, "Int128 overflow")
-            }
-            RuntimeError::InvalidInt128(position) => position.diagnostic(sources, "invalid Int128"),
-            RuntimeError::Int128OutOfRange(position) => {
-                position.diagnostic(sources, "Int128 out of range")
-            }
-            RuntimeError::IntegerOverflow(position) => {
-                position.diagnostic(sources, "integer overflow")
-            }
+            RuntimeError::FloatConversion(position, ty) => (
+                position,
+                format!("Float cannot be converted to {ty:?}").into(),
+            ),
+            RuntimeError::Int128Overflow(position) => (position, "Int128 overflow".into()),
+            RuntimeError::InvalidInt128(position) => (position, "invalid Int128".into()),
+            RuntimeError::Int128OutOfRange(position) => (position, "Int128 out of range".into()),
+            RuntimeError::IntegerOverflow(position) => (position, "integer overflow".into()),
             RuntimeError::InvalidRangeStep(position) => {
-                position.diagnostic(sources, "step_by requires a positive step")
+                (position, "step_by requires a positive step".into())
             }
-            RuntimeError::DivisionByZero(position) => {
-                position.diagnostic(sources, "division by zero")
-            }
+            RuntimeError::DivisionByZero(position) => (position, "division by zero".into()),
             RuntimeError::NegativeExponent(position) => {
-                position.diagnostic(sources, "negative integer exponent")
+                (position, "negative integer exponent".into())
             }
-            RuntimeError::UnexpectedEof(position) => position.diagnostic(sources, "unexpected EOF"),
-            RuntimeError::NonAsciiInput(position) => {
-                position.diagnostic(sources, "non-ASCII input")
-            }
+            RuntimeError::UnexpectedEof(position) => (position, "unexpected EOF".into()),
+            RuntimeError::NonAsciiInput(position) => (position, "non-ASCII input".into()),
             RuntimeError::InvalidBooleanInput(position) => {
-                position.diagnostic(sources, "invalid boolean input")
+                (position, "invalid boolean input".into())
             }
             RuntimeError::InvalidStringInput(position) => {
-                position.diagnostic(sources, "string input requires ASCII characters")
+                (position, "string input requires ASCII characters".into())
             }
             RuntimeError::StringAllocation(position) => {
-                position.diagnostic(sources, "string allocation failed")
+                (position, "string allocation failed".into())
             }
             RuntimeError::StringIndexOutOfRange(position) => {
-                position.diagnostic(sources, "string index out of range")
+                (position, "string index out of range".into())
             }
             RuntimeError::InvalidIntegerConversion(position) => {
-                position.diagnostic(sources, "invalid integer conversion")
+                (position, "invalid integer conversion".into())
             }
-            RuntimeError::InvalidOrOutOfRangeConversion(position) => {
-                position.diagnostic(sources, "invalid or out of range integer conversion")
-            }
+            RuntimeError::InvalidOrOutOfRangeConversion(position) => (
+                position,
+                "invalid or out of range integer conversion".into(),
+            ),
             RuntimeError::InvalidIntegerInput(position) => {
-                position.diagnostic(sources, "invalid integer input")
+                (position, "invalid integer input".into())
             }
             RuntimeError::IntegerInputOutOfRange(position) => {
-                position.diagnostic(sources, "integer input out of range")
+                (position, "integer input out of range".into())
             }
             RuntimeError::NegativeVectorLength(position) => {
-                position.diagnostic(sources, "negative array length")
+                (position, "negative array length".into())
             }
             RuntimeError::VectorAllocation(position) => {
-                position.diagnostic(sources, "array allocation failed")
+                (position, "array allocation failed".into())
             }
             RuntimeError::EmptyVectorPop(position) => {
-                position.diagnostic(sources, "cannot pop from an empty array")
+                (position, "cannot pop from an empty array".into())
             }
             RuntimeError::IndexOutOfRange(position) => {
-                position.diagnostic(sources, "array index out of range")
+                (position, "array index out of range".into())
             }
         }
     }

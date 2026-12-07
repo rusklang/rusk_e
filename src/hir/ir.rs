@@ -11,6 +11,7 @@ pub(crate) struct Program {
 }
 
 pub(crate) struct Function {
+    pub(crate) track_caller: bool,
     pub(crate) locals: Vec<Type>,
     pub(crate) ref_parameters: Vec<bool>,
     pub(crate) result: Option<Type>,
@@ -47,6 +48,7 @@ pub(crate) enum ComparisonResult {
 pub(crate) enum Relation {
     Native(ComparisonOp),
     Hook {
+        position: Position,
         function: FunctionId,
         references: [Option<LocalId>; 2],
         result: ComparisonResult,
@@ -61,7 +63,7 @@ impl Relation {
 
 pub(crate) struct OutputValue {
     pub(crate) value: Value,
-    pub(crate) writer: Option<(FunctionId, bool)>,
+    pub(crate) writer: Option<(FunctionId, bool, Position)>,
 }
 
 pub(crate) enum Projection {
@@ -167,6 +169,7 @@ pub(crate) enum ForSource {
 }
 
 pub(crate) struct Call {
+    pub(crate) position: Position,
     pub(crate) receiver: Option<Box<Value>>,
     pub(crate) function: FunctionId,
     pub(crate) arguments: Vec<Argument>,
@@ -290,11 +293,6 @@ pub(crate) enum Value {
     },
     Length(Box<Value>),
     CountBits(BitCount, Box<Value>),
-    CheckedFloatResult {
-        value: Box<Value>,
-        result: Type,
-        position: Position,
-    },
     FloatBits {
         value: Box<Value>,
         result: Type,
@@ -557,7 +555,6 @@ impl Value {
             }
             Self::Length(value)
             | Self::CountBits(_, value)
-            | Self::CheckedFloatResult { value, .. }
             | Self::FloatBits { value, .. }
             | Self::Convert { value, .. } => value.may_write(local),
             Self::Pop { vector, .. } => {
@@ -598,7 +595,6 @@ impl Value {
     pub(super) fn ty(&self, locals: &[Type]) -> Type {
         match self {
             Self::Binary { result, .. }
-            | Self::CheckedFloatResult { result, .. }
             | Self::FloatBits { result, .. }
             | Self::Convert { result, .. } => result.clone(),
             Self::Optional { element, .. } | Self::TryRead { element, .. } => {

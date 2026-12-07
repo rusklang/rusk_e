@@ -410,37 +410,6 @@ pub(super) fn lower_call(
         .iter()
         .map(|value| ArgumentType::from_value(value, locals))
         .collect();
-    let float_helper = match (name.text.as_str(), values.as_slice()) {
-        ("Float", [text]) if text.ty(locals) == Type::Str => Some(("__float_parse__", Type::Float)),
-        ("format_fixed", [x, n]) if x.ty(locals) == Type::Float && n.ty(locals) == Type::Int => {
-            Some(("__float_fixed__", Type::Str))
-        }
-        _ => None,
-    };
-    if explicit.is_empty()
-        && let Some((helper, result)) = float_helper
-    {
-        let helper = ast::Lexeme {
-            text: helper.into(),
-            position: name.position,
-        };
-        let pair = Type::Tuple([result.clone(), Type::Int].into());
-        let signature = resolve_overload(&helper, &types, &[], Some(pair.clone()), context)?
-            .expect("built-in floating point helper");
-        let call = bind_arguments(
-            &helper,
-            arguments.iter(),
-            &signature,
-            values,
-            locals,
-            context,
-        )?;
-        return Ok(ResolvedCall::BuiltinValue(Value::CheckedFloatResult {
-            value: Box::new(Value::Call { call, result: pair }),
-            result,
-            position: name.position,
-        }));
-    }
     if let Some(signature) = resolve_overload(name, &types, &explicit, expected.clone(), context)? {
         return bind_call(expression, &signature, values, locals, context);
     }
@@ -762,7 +731,17 @@ pub(super) fn lower_call(
         ("read_line", _) => {
             return Err(error(sources, name, "'read_line' expects no arguments"));
         }
-        ("Float", []) => return Ok(ResolvedCall::BuiltinValue(Value::Float(0.0))),
+        ("__float_from_integer__", [_]) if context.standard_library => {
+            let value = lowered.next().expect("arity checked");
+            if !matches!(value.ty(locals), Type::Int | Type::Int128) {
+                return Err(error(sources, name, "expected an integer"));
+            }
+            return Ok(ResolvedCall::BuiltinValue(Value::Convert {
+                value: Box::new(value),
+                result: Type::Float,
+                position: name.position,
+            }));
+        }
         ("Int128", []) => return Ok(ResolvedCall::BuiltinValue(Value::Int128(0))),
         ("Int", []) => return Ok(ResolvedCall::BuiltinValue(Value::Int(0))),
         ("Bool", []) => return Ok(ResolvedCall::BuiltinValue(Value::Bool(false))),
@@ -810,7 +789,6 @@ pub(super) fn lower_call(
                         context,
                     )?));
                 }
-                "Float" if matches!(source, Type::Int | Type::Int128 | Type::Float) => Type::Float,
                 "Int128"
                     if matches!(
                         source,
@@ -984,7 +962,7 @@ pub(super) fn output_value(
     }
     Ok(OutputValue {
         value,
-        writer: Some((signature.id, by_ref)),
+        writer: Some((signature.id, by_ref, expression.position())),
     })
 }
 
@@ -1184,6 +1162,7 @@ pub(super) fn bind_arguments<'a>(
         }
     }
     Ok(Call {
+        position: name.position,
         receiver: None,
         function: signature.id,
         arguments: values,

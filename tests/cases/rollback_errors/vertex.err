@@ -1,1 +1,1 @@
-<stdlib/data_structures/rollback-unionfind.rusk>:32:5: assertion failed
+tests/cases/rollback_errors/main.rusk:3:47: assertion failed

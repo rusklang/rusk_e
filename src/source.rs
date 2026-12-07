@@ -8,18 +8,28 @@ pub(crate) struct SourceId(usize);
 
 #[derive(Default)]
 pub(crate) struct SourceFiles {
-    paths: Vec<PathBuf>,
+    paths: Vec<(PathBuf, bool)>,
 }
 
 impl SourceFiles {
     pub(crate) fn add(&mut self, path: PathBuf) -> SourceId {
         let id = SourceId(self.paths.len());
-        self.paths.push(path);
+        self.paths.push((path, false));
         id
     }
 
+    pub(crate) fn add_library(&mut self, path: PathBuf) -> SourceId {
+        let id = self.add(path);
+        self.paths[id.0].1 = true;
+        id
+    }
+
+    pub(crate) fn is_library(&self, id: SourceId) -> bool {
+        self.paths[id.0].1
+    }
+
     pub(crate) fn path(&self, id: SourceId) -> &Path {
-        &self.paths[id.0]
+        &self.paths[id.0].0
     }
 }
 

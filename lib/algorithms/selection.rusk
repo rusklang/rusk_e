@@ -1,6 +1,6 @@
 fn rotate<T>(ref values: Vec<T>, middle: Int) {
     let n = values.len();
-    assert(0 <= middle && middle <= n);
+    __require__(0 <= middle && middle <= n, "rotation index out of range");
     if middle == 0 || middle == n { return; }
     // Fill each disjoint cycle from its next source, keeping the first value.
     let moved = 0;
@@ -62,14 +62,14 @@ fn selection_heap<T>(ref values: Vec<T>, start: Int, end: Int, count: Int) {
 
 fn partial_sort<T>(ref values: Vec<T>, n: Int) {
     let size = values.len();
-    assert(0 <= n && n <= size);
+    __require__(0 <= n && n <= size, "selection index out of range");
     selection_heap(values, 0, size, n);
 }
 
 fn nth_element<T>(ref values: Vec<T>, n: Int) {
     let lo = 0;
     let hi = values.len();
-    assert(0 <= n && n <= hi);
+    __require__(0 <= n && n <= hi, "selection index out of range");
     if n == hi { return; }
     let budget = 0;
     let width = hi;

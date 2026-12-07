@@ -41,7 +41,7 @@ pub(crate) fn lower(
             .zip(borrowed)
             .map(|(r, b)| *r || *b)
             .collect();
-        let (function, writes_integer) = lower_body(
+        let (mut lowered, writes_integer) = lower_body(
             &storage,
             &function.locals,
             &function.statements,
@@ -51,7 +51,8 @@ pub(crate) fn lower(
             hir.interactive,
         );
         needs_integer_output |= writes_integer;
-        functions.push(function);
+        lowered.track_caller = function.track_caller;
+        functions.push(lowered);
     }
     if needs_integer_output {
         functions.extend(integer_output::functions(FunctionId(integer_output.0 + 1)));
@@ -94,6 +95,7 @@ fn lower_body(
     }
     (
         Function {
+            track_caller: false,
             locals: body.locals,
             ref_parameters: ref_parameters.to_vec(),
             return_type,
@@ -261,7 +263,7 @@ impl FunctionLowering<'_> {
                         if index != 0 {
                             self.write_text(" ");
                         }
-                        if let Some((function, by_ref)) = output.writer {
+                        if let Some((function, by_ref, position)) = output.writer {
                             let argument = if by_ref {
                                 let Operand::Local(local) = value else {
                                     unreachable!("checked ref writer");
@@ -273,6 +275,7 @@ impl FunctionLowering<'_> {
                             self.operations.push(Operation::Call {
                                 destination: None,
                                 function: FunctionId(function.0),
+                                position: Some(position),
                                 arguments: vec![argument],
                             });
                         } else {
@@ -473,6 +476,7 @@ impl FunctionLowering<'_> {
         self.operations.push(Operation::Call {
             destination,
             function: FunctionId(call.function.0),
+            position: Some(call.position),
             arguments,
         });
     }
@@ -491,14 +495,6 @@ impl FunctionLowering<'_> {
             }
             hir::Value::Int128(n) => Operand::Int128(*n),
             hir::Value::Float(n) => Operand::Float(*n),
-            hir::Value::CheckedFloatResult {
-                value,
-                result,
-                position,
-            } => {
-                let pair = self.value(value);
-                self.checked_float_result(pair, self.storage.ty(result), *position)
-            }
             hir::Value::FloatBits { value, result } => {
                 let value = self.value(value);
                 let ty = self.storage.ty(result);
@@ -879,6 +875,7 @@ impl FunctionLowering<'_> {
         self.operations.push(Operation::Call {
             destination: None,
             function: self.integer_output,
+            position: None,
             arguments: vec![CallArgument::Value(value)],
         });
     }

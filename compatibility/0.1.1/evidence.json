@@ -695,7 +695,7 @@
     },
     "api-stdlib-04405b76442e5358": {
       "status": "partial",
-      "note": "partial_sort は三方比較を持つ要素型で利用できる。0.2 では ref で配列変数を更新。位置が範囲外なら両版とも実行時エラーで、ε の診断は標準関数の assert 位置。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
+      "note": "partial_sort は三方比較を持つ要素型で利用できる。0.2 では ref で配列変数を更新。位置が範囲外なら両版とも実行時エラーで、呼び出し位置と診断文も固定版と一致。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
       "tests": [
         "tests/cases/selection/main.rusk",
         "tests/cases/selection_errors/main.rusk",
@@ -749,7 +749,7 @@
     },
     "api-stdlib-a0d4da1181c6f6b5": {
       "status": "partial",
-      "note": "nth_element は三方比較を持つ要素型で利用できる。0.2 では ref で配列変数を更新。位置が範囲外なら両版とも実行時エラーで、ε の診断は標準関数の assert 位置。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
+      "note": "nth_element は三方比較を持つ要素型で利用できる。0.2 では ref で配列変数を更新。位置が範囲外なら両版とも実行時エラーで、呼び出し位置と診断文も固定版と一致。独自の < と三方比較が逆順の型でも三方比較に従うことを旧版と照合。",
       "tests": [
         "tests/cases/selection/main.rusk",
         "tests/cases/selection_errors/main.rusk",
@@ -769,7 +769,7 @@
     },
     "api-stdlib-aa0aac5fcb05231e": {
       "status": "partial",
-      "note": "rotate は組み込みの比較可能な要素型で利用できる。0.2 では ref で配列変数を更新。位置が範囲外なら両版とも実行時エラーで、ε の診断は標準関数の assert 位置。",
+      "note": "rotate は組み込みの比較可能な要素型で利用できる。0.2 では ref で配列変数を更新。位置が範囲外なら両版とも実行時エラーで、呼び出し位置と診断文も固定版と一致。",
       "tests": [
         "tests/cases/selection/main.rusk",
         "tests/cases/selection_errors/main.rusk",
@@ -798,7 +798,7 @@
     },
     "api-stdlib-7928355925293496": {
       "status": "equivalent",
-      "note": "Int 全域の基数、非負の指数、正の法を扱う。中間積が収まらない場合は剰余加算で乗算。Int 上限での平方、負の基数、法1、指数0、不正な指数・法を照合。 事前条件違反では終了コードとエラー種別が一致し、ε は標準関数の検査位置を表示する。",
+      "note": "Int 全域の基数、非負の指数、正の法を扱う。中間積が収まらない場合は剰余加算で乗算。Int 上限での平方、負の基数、法1、指数0、不正な指数・法を照合。 事前条件違反では終了コードとエラー種別が一致し、利用者の呼び出し位置も一致する。",
       "tests": [
         "tests/cases/modular_power/main.rusk",
         "tests/cases/standard_algorithms/main.rusk",
@@ -817,7 +817,7 @@
     },
     "api-stdlib-62b5e88d366d97b9": {
       "status": "equivalent",
-      "note": "寸法と全行の幅を検査。壁・到達不能・1マスを含む盤面を旧版と照合し、入力の保持を確認。 事前条件違反では終了コードとエラー種別が一致し、ε は標準関数の検査位置を表示する。",
+      "note": "寸法と全行の幅を検査。壁・到達不能・1マスを含む盤面を旧版と照合し、入力の保持を確認。 事前条件違反では終了コードとエラー種別が一致し、利用者の呼び出し位置も一致する。",
       "tests": [
         "tests/cases/standard_algorithms/main.rusk",
         "tests/cases/grid_bfs/main.rusk",
@@ -845,7 +845,7 @@
     },
     "api-stdlib-0eada5f3801f6966": {
       "status": "partial",
-      "note": "Str・Vec<Int> の接尾辞配列を計算し、旧版と独立した辞書順比較で照合。 LCP は不正な長さ、添字、順序で実行時エラー。診断はライブラリ内の assertion failed。",
+      "note": "Str・Vec<Int> の接尾辞配列を計算し、旧版と独立した辞書順比較で照合。 LCP は不正な長さ、添字、順序で実行時エラー。長さ、添字、整列順を区別する診断と呼び出し位置も固定版と一致。",
       "tests": [
         "tests/cases/suffix_array/main.rusk",
         "examples/atcoder/abc/abc141/abc141_e.rusk",
@@ -855,7 +855,7 @@
     },
     "api-stdlib-5f724aff2ab965b3": {
       "status": "partial",
-      "note": "Str・Vec<Int> の接尾辞配列を計算し、旧版と独立した辞書順比較で照合。 LCP は不正な長さ、添字、順序で実行時エラー。診断はライブラリ内の assertion failed。",
+      "note": "Str・Vec<Int> の接尾辞配列を計算し、旧版と独立した辞書順比較で照合。 LCP は不正な長さ、添字、順序で実行時エラー。長さ、添字、整列順を区別する診断と呼び出し位置も固定版と一致。",
       "tests": [
         "tests/cases/suffix_array/main.rusk",
         "examples/atcoder/abc/abc141/abc141_e.rusk",
@@ -1232,7 +1232,7 @@
     },
     "api-stdlib-af97f3a819af6b57": {
       "status": "migration",
-      "note": "prefix_prod は値引数で、構築式にも呼び出せる。読み取り専用の木は内部で借用する。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。ε の失敗位置はライブラリ内の assert。",
+      "note": "prefix_prod は値引数で、構築式にも呼び出せる。読み取り専用の木は内部で借用する。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。範囲違反は呼び出し位置で報告する。",
       "tests": [
         "lib/data_structures/fenwick-tree.rusk",
         "tests/cases/range_sum_trees/main.rusk",
@@ -1243,7 +1243,7 @@
     },
     "api-stdlib-c561f20cde846adf": {
       "status": "migration",
-      "note": "apply を変数の ref 受け手で実装。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。ε の失敗位置はライブラリ内の assert。",
+      "note": "apply を変数の ref 受け手で実装。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。範囲違反は呼び出し位置で報告する。",
       "tests": [
         "lib/data_structures/fenwick-tree.rusk",
         "tests/cases/range_sum_trees/main.rusk",
@@ -1254,7 +1254,7 @@
     },
     "api-stdlib-a6e81d76a7fb2f2d": {
       "status": "migration",
-      "note": "prod は値引数で、構築式にも呼び出せる。読み取り専用の木は内部で借用する。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。ε の失敗位置はライブラリ内の assert。",
+      "note": "prod は値引数で、構築式にも呼び出せる。読み取り専用の木は内部で借用する。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。範囲違反は呼び出し位置で報告する。",
       "tests": [
         "lib/data_structures/fenwick-tree.rusk",
         "tests/cases/range_sum_trees/main.rusk",
@@ -2077,7 +2077,7 @@
     },
     "api-stdlib-11f7fe0f63d9612d": {
       "status": "migration",
-      "note": "prod は値引数で、構築式にも呼び出せる。読み取り専用の木は内部で借用する。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。ε の失敗位置はライブラリ内の assert。",
+      "note": "prod は値引数で、構築式にも呼び出せる。読み取り専用の木は内部で借用する。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。範囲違反は呼び出し位置で報告する。",
       "tests": [
         "lib/data_structures/sum-segtree.rusk",
         "tests/cases/range_sum_trees/main.rusk",
@@ -2126,7 +2126,7 @@
     },
     "api-stdlib-b87b70dd2b896228": {
       "status": "migration",
-      "note": "set を変数の ref 受け手で実装。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。ε の失敗位置はライブラリ内の assert。",
+      "note": "set を変数の ref 受け手で実装。整数とユーザー定義演算、200回の更新・照会、境界違反を照合。範囲違反は呼び出し位置で報告する。",
       "tests": [
         "lib/data_structures/sum-segtree.rusk",
         "tests/cases/range_sum_trees/main.rusk",
@@ -2168,7 +2168,7 @@
     },
     "api-stdlib-310cc930e8ebe3bc": {
       "status": "migration",
-      "note": "全順序による登録順位を返し、未登録は両版とも同じ理由でエラー。ε は標準ライブラリ内の検査位置を表示する。",
+      "note": "全順序による登録順位を返し、未登録は両版とも同じ理由でエラー。診断は呼び出し位置を指す。",
       "tests": [
         "lib/data_structures/compress.rusk",
         "tests/cases/compress_api/main.rusk",
@@ -9930,7 +9930,7 @@
     },
     "docs/library/algorithms.md:375": {
       "status": "partial",
-      "note": "無向木の検証・重み付き入力・再入力に対応。入力の省略設定は位置引数で指定し、実行時エラーはライブラリ内の位置を報告する。",
+      "note": "無向木の検証・重み付き入力・再入力に対応。入力の省略設定は位置引数で指定し、実行時エラーは呼び出し位置を報告する。",
       "tests": [
         "tests/cases/tree_api/main.rusk",
         "tests/cases/tree_input/main.rusk",
@@ -10604,7 +10604,7 @@
     },
     "tests/standard_expansion.rs::algorithms_and_structures_reject_invalid_inputs": {
       "status": "partial",
-      "note": "空の RollbackUnionFind に対する不正なチェックポイントと頂点を、標準ライブラリのソース位置付き異常終了まで照合。その他の構造の異常系は未移植。",
+      "note": "空の RollbackUnionFind に対する不正なチェックポイントと頂点を、呼び出し位置付きの異常終了まで照合。その他の構造の異常系は未移植。",
       "tests": [
         "tests/cases/rollback_errors/main.rusk"
       ]
@@ -10661,7 +10661,7 @@
     },
     "tests/buffered_io.rs::graph_input_rejects_invalid_parameters_and_incomplete_edges": {
       "status": "partial",
-      "note": "不正な辺数・頂点・加算オーバーフロー・重み不足の終了状態を照合する。ε は標準ライブラリ内の位置を報告する。",
+      "note": "不正な辺数・頂点・加算オーバーフロー・重み不足の終了状態を照合する。エラーは利用者の呼び出し位置を指す。",
       "tests": [
         "tests/cases/graph_input_errors/main.rusk"
       ]
@@ -10782,7 +10782,7 @@
     },
     "tests/data_structures.rs::invalid_data_structure_indices_fail_instead_of_looping": {
       "status": "migration",
-      "note": "固定版の全6境界違反を検証。両版とも終了コード1で、旧版の呼び出し位置と ε のライブラリ内の検査位置をそれぞれ記録。",
+      "note": "固定版の全6境界違反を検証。両版とも終了コード1で、ε と旧版の呼び出し位置も一致。",
       "tests": [
         "tests/cases/range_sum_tree_errors/main.rusk",
         "tests/verify.py"
@@ -11117,8 +11117,8 @@
       ]
     },
     "tests/value_array.rs::int_lazy_segtree_invalid_ranges_keep_the_call_location": {
-      "status": "partial",
-      "note": "旧版と終了コード・エラー種別・それ以前の標準出力が一致。ε の診断位置は標準ライブラリの事前条件を示す。",
+      "status": "equivalent",
+      "note": "旧版と終了コード・エラー種別・それ以前の標準出力が一致。診断は旧版と同じ利用者のメソッド呼び出し位置を示す。",
       "tests": [
         "tests/cases/segment_tree_errors/main.rusk"
       ]

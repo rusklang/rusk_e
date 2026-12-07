@@ -1,1 +1,1 @@
-<stdlib/data_structures/compress.rusk>:37:5: value is not registered in Compress
+tests/cases/compress_errors/main.rusk:6:32: value is not registered in Compress

@@ -1,1 +1,1 @@
-<stdlib/math/big-int.rusk>:188:5: integer conversion out of range
+tests/cases/bigint_errors/main.rusk:2:17: integer conversion out of range

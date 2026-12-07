@@ -30,6 +30,7 @@ const MODULES: &[Module] = &[
     module!("core/int128.rusk"),
     module!(
         "core/float.rusk",
+        "float_parse",
         "float_trunc",
         "float_order_key",
         "float_at_least_power",
@@ -288,7 +289,7 @@ pub(super) fn append(
         if explicit.contains(module.path) {
             continue;
         }
-        let file = sources.add(module.path.into());
+        let file = sources.add_library(module.path.into());
         let cst = syntax::parse_cst(module.source, sources.path(file))?;
         let unit = ast::lower(&cst, file, sources)?;
         tuple_arities.extend(unit.tuple_arities);
@@ -297,7 +298,7 @@ pub(super) fn append(
         }
     }
     for arity in tuple_arities {
-        let file = sources.add(format!("<stdlib/derive/tuple-{arity}.rusk>").into());
+        let file = sources.add_library(format!("<stdlib/derive/tuple-{arity}.rusk>").into());
         let source = tuples::declarations(arity);
         let cst = syntax::parse_cst(&source, sources.path(file))?;
         for item in ast::lower(&cst, file, sources)?.items {

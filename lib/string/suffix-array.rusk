@@ -55,16 +55,16 @@ fn suffix_array(text: Str) -> Vec<Int> {
 
 fn suffix_lcp<T>(ref values: T, ref suffixes: Vec<Int>) -> Vec<Int> {
     let n = values.len();
-    assert(n == suffixes.len());
+    __require__(n == suffixes.len(), "invalid suffix array length");
     let inverse = [-1; n];
     rep i, n {
         let start = suffixes[i];
-        assert(0 <= start && start < n && inverse[start] == -1);
+        __require__(0 <= start && start < n && inverse[start] == -1, "invalid suffix array index");
         inverse[start] = i;
     }
     rep i, 1, n {
         let a = suffixes[i - 1]; let b = suffixes[i];
-        assert(values[a] < values[b] || (values[a] == values[b] && suffix_tail_rank(inverse, a, 1) < suffix_tail_rank(inverse, b, 1)));
+        __require__(values[a] < values[b] || (values[a] == values[b] && suffix_tail_rank(inverse, a, 1) < suffix_tail_rank(inverse, b, 1)), "suffix array is not sorted");
     }
 
     // Adjacent suffixes keep at least common - 1 equal elements after removing the head.

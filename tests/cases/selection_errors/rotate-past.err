@@ -1,1 +1,1 @@
-<stdlib/algorithms/selection.rusk>:3:5: assertion failed
+tests/cases/selection_errors/main.rusk:5:15: rotation index out of range

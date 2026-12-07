@@ -19,18 +19,12 @@ pub(super) fn resolve(
     }
     if *ty == Type::Float {
         let parser = Lexeme {
-            text: "__float_parse__".into(),
+            text: "Float".into(),
             position,
         };
         let arguments = [super::generics::ArgumentType::known(Type::Str)];
-        let signature = resolve_overload(
-            &parser,
-            &arguments,
-            &[],
-            Some(Type::Tuple([Type::Float, Type::Int].into())),
-            context,
-        )?
-        .expect("built-in floating point parser");
+        let signature = resolve_overload(&parser, &arguments, &[], Some(Type::Float), context)?
+            .expect("built-in floating point parser");
         return Ok(Reader::Float(signature.id));
     }
     match ty {

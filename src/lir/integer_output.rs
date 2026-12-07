@@ -12,6 +12,7 @@ fn write_integer(digits_id: FunctionId) -> Function {
     let negative = LocalId(1);
     let value_operand = Operand::Local(value);
     Function {
+        track_caller: false,
         locals: vec![Type::Int, Type::Bool],
         ref_parameters: vec![false],
         return_type: None,
@@ -44,6 +45,7 @@ fn write_integer(digits_id: FunctionId) -> Function {
             },
             BasicBlock {
                 operations: vec![Operation::Call {
+                    position: None,
                     destination: None,
                     function: digits_id,
                     arguments: vec![CallArgument::Value(value_operand)],
@@ -61,6 +63,7 @@ fn write_digits(digits_id: FunctionId) -> Function {
     let digit = LocalId(3);
     let character = LocalId(4);
     Function {
+        track_caller: false,
         locals: vec![Type::Int, Type::Int, Type::Bool, Type::Int, Type::Char],
         ref_parameters: vec![false],
         return_type: None,
@@ -88,6 +91,7 @@ fn write_digits(digits_id: FunctionId) -> Function {
             },
             BasicBlock {
                 operations: vec![Operation::Call {
+                    position: None,
                     destination: None,
                     function: digits_id,
                     arguments: vec![CallArgument::Value(Operand::Local(quotient))],

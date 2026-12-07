@@ -1,1 +1,1 @@
-<stdlib/algorithms/selection.rusk>:72:5: assertion failed
+tests/cases/selection_errors/main.rusk:3:21: selection index out of range

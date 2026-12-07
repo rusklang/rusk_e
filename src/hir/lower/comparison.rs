@@ -161,6 +161,7 @@ fn resolve(
         }
     }
     Ok(Relation::Hook {
+        position: part.operator.position,
         function: signature.id,
         references,
         result,

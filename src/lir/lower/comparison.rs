@@ -51,13 +51,14 @@ impl FunctionLowering<'_> {
         reuse: bool,
     ) -> (Operand, Operand) {
         let right = self.value(right);
-        let (function, references, hook_result) = match method {
+        let (function, references, hook_result, position) = match method {
             Relation::Native(op) => return (right, self.compare(op, left, right)),
             Relation::Hook {
+                position,
                 function,
                 references,
                 result: hook_result,
-            } => (function, references, hook_result),
+            } => (function, references, hook_result, position),
         };
         // Keep a middle operand alive if the hook can mutate its local or consume its
         // temporary sequence. The next comparison must see the value evaluated here.
@@ -87,6 +88,7 @@ impl FunctionLowering<'_> {
             Type::Bool
         });
         self.operations.push(Operation::Call {
+            position: Some(position),
             function: FunctionId(function.0),
             arguments,
             destination: Some(destination),

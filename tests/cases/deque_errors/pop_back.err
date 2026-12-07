@@ -1,1 +1,1 @@
-<stdlib/data_structures/deque.rusk>:72:5: empty deque
+tests/cases/deque_errors/main.rusk:6:22: empty deque

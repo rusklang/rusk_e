@@ -1,1 +1,1 @@
-<stdlib/string/suffix-array.rusk>:67:9: assertion failed
+tests/cases/lcp_errors/main.rusk:2:4: suffix array is not sorted

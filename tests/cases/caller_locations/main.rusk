@@ -1,0 +1,18 @@
+fn render(amount: Int) -> Str {
+    return format_fixed(2.0, amount);
+}
+
+fn combine(a: Int, b: Int) -> Int {
+    return a + Int(Float("bad")) + b;
+}
+
+in mode: Int;
+if mode == 0 { wt format_fixed(1.0, -1); }
+if mode == 1 { wt format_fixed(1.0, 1001); }
+if mode == 2 { wt render(-1); }
+if mode == 3 { let tree = SegTree([1, 2], 0, combine); wt tree.length; }
+if mode == 4 {
+    let parse = Float;
+    let fixed = format_fixed;
+    wt fixed(parse("1.25"), 1), parse(2), parse();
+}

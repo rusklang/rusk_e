@@ -1,1 +1,1 @@
-<stdlib/math/big-int.rusk>:150:5: division by zero
+tests/cases/bigint_errors/main.rusk:5:27: division by zero

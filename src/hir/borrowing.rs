@@ -66,7 +66,7 @@ fn writes(block: &[Statement], local: LocalId) -> bool {
         }
         Write(values, _) => values.iter().any(|o| {
             o.value.may_write(local)
-                || (matches!(o.writer, Some((_, true)))
+                || (matches!(o.writer, Some((_, true, _)))
                     && matches!(o.value, Value::Local(id) if id == local))
         }),
         Return(value) => value.as_ref().is_some_and(|v| v.may_write(local)),
